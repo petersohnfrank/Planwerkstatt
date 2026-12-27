@@ -6,10 +6,10 @@ UI.addPart({
   }
 }, class {
   async importGroupsFile(file) {
-    const plan = this.store.planGroupImport(await this.readText(file));
+    const plan = GroupImport.plan(this.store, await this.readText(file));
     const options = await this.askGroupImport(file.name, plan);
     if (!options) return;
-    const undo = this.store.importGroups(plan, options);
+    const undo = GroupImport.apply(this.store, plan, options);
     this.render();
     const parts = [`${plan.added} neu`, `${plan.updated} aktualisiert`];
     if (options.isFull) parts.push(`${plan.removed.length} gelöscht`);
