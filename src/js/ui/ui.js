@@ -37,7 +37,7 @@ class UI {
 
   init() {
     this.callHooks('setup');
-    this.store.onStorageError = () => this.notify(
+    this.store.storage.onError = () => this.notify(
       'Der Browser kann den Stand nicht zwischenspeichern. Bitte über „Als Datei speichern“ sichern.', 'error');
     if (!this.store.load()) {
       this.notify('Der zwischengespeicherte Stand ist nicht lesbar. Bitte die letzte gespeicherte Datei öffnen.', 'error');
@@ -47,7 +47,7 @@ class UI {
     window.addEventListener('hashchange', () => this.render());
     // Änderungen aus einem zweiten Tab übernehmen, statt sie zu überschreiben.
     window.addEventListener('storage', (event) => {
-      if (event.key === Store.DATA_KEY && this.store.load()) this.render();
+      this.syncFromOtherTab(event);
     });
     // Der Hash steuert die Ansicht, daher setzt der Skip-Link nur den Fokus.
     document.getElementById('skip-link').addEventListener('click', (event) => {
@@ -65,6 +65,18 @@ class UI {
     this.callHooks('start');
   }
 
+  async syncFromOtherTab({ key, newValue }) {
+    if (key === BrowserStorage.VAULT_KEY) {
+      // Gesperrt wird der neueste Stand erst beim Entsperren gelesen.
+      if (this.store.isLocked && newValue) return;
+      if (await this.store.syncProtected()) this.render();
+      // Schutz ein- oder ausgeschaltet, Passwort geändert oder alles gelöscht.
+      else location.reload();
+    } else if (key === BrowserStorage.DATA_KEY && !this.store.isLocked && !this.store.isProtected) {
+      if (this.store.load()) this.render();
+    }
+  }
+
   callHooks(name) {
     for (const part of UI.parts) part[name]?.call(this);
   }
@@ -73,6 +85,7 @@ class UI {
 
   render() {
     this.applySettings();
+    this.renderProtection();
     const [requested, area] = location.hash.slice(1).split('/');
     const isKnown = this.views.some((view) => view.dataset.view === requested);
     this.activeView = isKnown ? requested : UI.DEFAULT_VIEW;

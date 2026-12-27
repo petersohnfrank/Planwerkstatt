@@ -1,8 +1,5 @@
 /* ===== Store: zentraler Zustand ===== */
 class Store {
-  static KEY_PREFIX = 'vertretungsplan.';
-  static DATA_KEY = 'vertretungsplan.data';
-  static BACKUP_KEY = 'vertretungsplan.data.defekt';
   static LOCK_KEY = 'vertretungsplan.sphGesperrt';
   static THEME_KEY = 'vertretungsplan.theme';
   static THEMES = ['system', 'light', 'dark'];
@@ -10,30 +7,73 @@ class Store {
   constructor() {
     this.data = Store.createEmptyData();
     this.theme = this.#loadTheme();
-    this.onStorageError = () => {};
+    this.storage = new BrowserStorage(() => JSON_Handler.serialize(this.data));
   }
 
-  /** Lädt den Zwischenstand. Rückgabe false: Der Stand war nicht lesbar. */
+  /** Lädt den Zwischenstand. Rückgabe false: Der Stand war nicht lesbar. Verschlüsselte Stände öffnet unlock(). */
   load() {
-    let saved = null;
     try {
-      saved = localStorage.getItem(Store.DATA_KEY);
-      this.data = saved ? JSON_Handler.parse(saved) : Store.createEmptyData();
-      return true;
+      const { text, isBroken } = this.storage.read();
+      this.data = text ? JSON_Handler.parse(text) : Store.createEmptyData();
+      return !isBroken;
     } catch {
-      if (saved) {
-        try { localStorage.setItem(Store.BACKUP_KEY, saved); } catch { /* kein Platz */ }
-      }
+      this.storage.backUpPlain();
       return false;
     }
   }
 
   persist() {
+    this.storage.write();
+  }
+
+  get isLocked() {
+    return this.storage.isLocked;
+  }
+
+  get isProtected() {
+    return Boolean(this.storage.vault);
+  }
+
+  /** Öffnet den gesperrten Zwischenstand; text ist sein entschlüsselter Inhalt. */
+  unlock(vault, text) {
+    this.data = JSON_Handler.parse(text);
+    this.storage.vault = vault;
+    this.storage.isLocked = false;
+  }
+
+  /** Entsperrt ohne Passwort, wenn das Gerät gemerkt ist. Rückgabe: Erfolg. */
+  async unlockWithDevice() {
     try {
-      localStorage.setItem(Store.DATA_KEY, JSON_Handler.serialize(this.data));
+      const envelope = BrowserStorage.readEnvelope();
+      const key = await DeviceKey.load(envelope.keyId);
+      if (!key) return false;
+      const vault = new Vault(envelope.keyId, key, envelope.access);
+      this.unlock(vault, await vault.openDocument(envelope));
+      return true;
     } catch {
-      this.onStorageError();
+      return false;
     }
+  }
+
+  /** Übernimmt Änderungen aus einem anderen Tab. Rückgabe false: Dort gilt ein anderer Schlüssel oder keiner. */
+  async syncProtected() {
+    try {
+      const { vault } = this.storage;
+      const envelope = BrowserStorage.readEnvelope();
+      if (!vault || envelope?.keyId !== vault.keyId) return false;
+      const revision = ++this.storage.revision;
+      const data = JSON_Handler.parse(await vault.openDocument(envelope));
+      if (this.storage.revision === revision) this.data = data;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Inhalt einer App-Datei. Ohne Passwort bleibt der API-Key außen vor. */
+  async createFileText() {
+    if (this.isProtected) return this.storage.vault.sealDocument(JSON_Handler.serialize(this.data));
+    return JSON_Handler.serialize({ ...this.data, school: { ...this.data.school, apiKey: '' } });
   }
 
   /** Merkt sich, dass die Ansicht im SPH noch gesperrt sein kann (auch nach einem Absturz). */
@@ -325,13 +365,24 @@ class Store {
     };
   }
 
-  replaceAll(data) {
+  /** Unverschlüsselte Dateien enthalten keinen API-Key; für dieselbe Schule bleibt der vorhandene. */
+  #keepApiKey({ school }) {
+    const current = this.data.school;
+    if (!school.apiKey && school.number === current.number) school.apiKey = current.apiKey;
+  }
+
+  /** vault: Schlüssel einer verschlüsselten Datei, der ab jetzt gilt. Rückgabe: Ist der Stand gespeichert? */
+  async replaceAll(data, vault = null) {
+    this.#keepApiKey(data);
     this.data = data;
+    if (vault) return this.storage.protect(vault);
     this.persist();
+    return this.storage.whenSaved();
   }
 
   /** Übernimmt nur Stammdaten; Planeinträge, Fehlzeiten, Export-Log und Einstellungen bleiben erhalten. */
   replaceMasterData(data) {
+    this.#keepApiKey(data);
     const { entries, absences, notifications, exportLog, settings } = this.data;
     this.data = { ...data, entries, absences, notifications, exportLog, settings };
     this.persist();
@@ -342,18 +393,9 @@ class Store {
     this.persist();
   }
 
-  /**
-   * Entfernt alles, was die App im Browser abgelegt hat. Rückgabe: Erfolg.
-   * Nur eigene Schlüssel: Lokal geöffnete Dateien können sich den Speicher teilen.
-   */
+  /** Entfernt alles, was die App im Browser abgelegt hat. Rückgabe: Erfolg. */
   wipe() {
-    const getKeys = () => Object.keys(localStorage).filter((key) => key.startsWith(Store.KEY_PREFIX));
-    try {
-      for (const key of getKeys()) localStorage.removeItem(key);
-      return getKeys().length === 0;
-    } catch {
-      return false;
-    }
+    return this.storage.wipe();
   }
 
   addLog(action, target, status) {

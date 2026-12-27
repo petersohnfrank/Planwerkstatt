@@ -39,17 +39,41 @@ UI.addPart({
     }
   }
 
+  /**
+   * Liest eine App-Datei und fragt bei Bedarf nach ihrem Passwort. Rückgabe: { text, vault, remember }
+   * oder null nach Abbruch; vault nur, wenn die Datei einen anderen Schlüssel hat als dieser Browser.
+   */
+  async readAppFile(file, canRemember) {
+    const text = await this.readText(file);
+    const envelope = Vault.parseDocument(text);
+    if (!envelope) return { text, vault: null };
+    const { vault } = this.store.storage;
+    if (vault?.keyId === envelope.keyId) return { text: await vault.openDocument(envelope), vault: null };
+    return this.askSecret({
+      title: 'Datei entsperren', text: `„${file.name}“ ist verschlüsselt.`, canRemember, getEnvelope: () => envelope
+    });
+  }
+
   async openAppFile(file) {
-    const data = JSON_Handler.parse(await this.readText(file), { settings: this.store.data.settings });
+    const content = await this.readAppFile(file, true);
+    if (!content) return;
+    const data = JSON_Handler.parse(content.text, { settings: this.store.data.settings });
     if (this.store.hasData() && !await this.confirm('Datei öffnen?',
       `„${file.name}“ ersetzt alle aktuellen Stammdaten, Planeinträge, Fehlzeiten, Einstellungen und das Export-Log.`, 'Ersetzen')) return;
-    this.store.replaceAll(data);
+    const isSaved = await this.store.replaceAll(data, content.vault);
+    if (content.vault && isSaved) {
+      // Ein für die bisherigen Daten gemerktes Gerät kennt den neuen Schlüssel nicht.
+      await this.setRemembered(content.remember);
+    }
     this.render();
-    this.notify(`„${file.name}“ wurde geöffnet.`);
+    if (!isSaved) return;
+    this.notify(`„${file.name}“ wurde geöffnet.${content.vault ? ' In diesem Browser gilt jetzt das Passwort der Datei.' : ''}`);
   }
 
   async importMasterFile(file) {
-    const data = JSON_Handler.parse(await this.readText(file), this.store.data);
+    const content = await this.readAppFile(file, false);
+    if (!content) return;
+    const data = JSON_Handler.parse(content.text, this.store.data);
     if (this.store.hasMasterData() && !await this.confirm('Stammdaten ersetzen?',
       `Die Stammdaten aus „${file.name}“ ersetzen alle aktuellen Stammdaten einschließlich Schule und API-Key. Planeinträge bleiben erhalten.`,
       'Ersetzen')) return;
@@ -67,15 +91,17 @@ UI.addPart({
     setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
 
-  saveAppFile() {
+  async saveAppFile() {
+    if (this.store.isLocked) return;
     const now = new Date();
     const pad = (number) => String(number).padStart(2, '0');
     const fileName = `vertretungsplan_${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
       + `_${pad(now.getHours())}${pad(now.getMinutes())}.json`;
     this.store.addLog('JSON-Datei gespeichert', fileName, 'Download gestartet');
 
-    this.downloadFile(fileName, JSON_Handler.serialize(this.store.data), 'application/json');
+    this.downloadFile(fileName, await this.store.createFileText(), 'application/json');
     if (location.hash === '#export') this.renderLog();
-    this.notify(`„${fileName}“ wird heruntergeladen.`);
+    const hasKey = this.store.data.school.apiKey && !this.store.isProtected;
+    this.notify(`„${fileName}“ wird heruntergeladen.${hasKey ? ' Der API-Key ist nicht enthalten, weil kein Passwort eingerichtet ist.' : ''}`);
   }
 });

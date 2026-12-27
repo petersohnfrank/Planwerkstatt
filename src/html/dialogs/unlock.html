@@ -1,0 +1,23 @@
+<dialog id="unlock-dialog" aria-labelledby="unlock-title" aria-describedby="unlock-text">
+  <h2 id="unlock-title"></h2>
+  <form id="unlock-form" method="dialog">
+    <div class="form-fields">
+      <p id="unlock-text"></p>
+      <div class="field">
+        <label for="unlock-secret">Passwort oder Wiederherstellungscode</label>
+        <input type="password" id="unlock-secret" autocomplete="current-password" aria-describedby="unlock-problem">
+        <p class="error-text" id="unlock-problem" role="alert"></p>
+      </div>
+      <label class="check"><input type="checkbox" id="unlock-show">Eingabe anzeigen</label>
+      <div id="unlock-remember-row">
+        <label class="check"><input type="checkbox" id="unlock-remember" aria-describedby="unlock-remember-hint">Auf diesem Gerät merken</label>
+        <p class="hint" id="unlock-remember-hint">Nur ankreuzen, wenn kein Unbefugter dieses Benutzerkonto des Rechners verwendet. Die App öffnet sich dann ohne Passwort.</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-danger" type="button" id="unlock-wipe">Zugang verloren: alle Daten löschen</button>
+      <button class="btn" type="button" id="unlock-cancel">Abbrechen</button>
+      <button class="btn btn-primary" type="submit" id="unlock-submit">Entsperren</button>
+    </div>
+  </form>
+</dialog>

@@ -5,6 +5,12 @@ Die Nummern folgen dem Muster `Haupt.Neben.Fehler`:
 - **Neben:** neue Funktionen
 - **Fehler:** nur Korrekturen
 
+## Unveröffentlicht
+
+- Verschlüsselung mit Passwort und Wiederherstellungscode, für die Daten im Browser und in gespeicherten Dateien. Einzurichten unter „Einstellungen“.
+- Ohne Passwort enthalten gespeicherte Dateien den API-Key nicht mehr. Vor einem Wechsel des Rechners den Key notieren oder ein Passwort einrichten.
+- Verschlüsselte Dateien lassen sich mit Version 0.9.0 nicht öffnen.
+
 ## 0.9.0
 
 Erste nummerierte Version.

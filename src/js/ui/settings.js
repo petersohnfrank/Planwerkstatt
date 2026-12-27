@@ -59,7 +59,7 @@ UI.addPart({
     if (!await this.confirm('Alle Daten aus dem Browser löschen?',
       `Plan, Fehlzeiten, Stammdaten, API-Key, Export-Log und Einstellungen werden aus diesem Browser entfernt. Was nicht über „Als Datei speichern“ gesichert ist, geht endgültig verloren.${lockHint}`,
       'Endgültig löschen')) return;
-    if (!this.store.wipe()) {
+    if (!await this.store.wipe()) {
       this.notify('Der Browser hat das Löschen nicht vollständig zugelassen. Bitte die Websitedaten in den Browsereinstellungen löschen.', 'error');
       return;
     }

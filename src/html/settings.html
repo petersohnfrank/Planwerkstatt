@@ -13,6 +13,20 @@
   </div>
   <p class="hint">Änderungen gelten sofort. Mit „Als Datei speichern“ werden sie in der JSON-Datei mitgespeichert und beim Öffnen der Datei übernommen.</p>
   <div class="panel form-fields">
+    <h3 style="margin:0">Verschlüsselung</h3>
+    <p id="protection-status"></p>
+    <div id="remember-row">
+      <label class="check"><input type="checkbox" id="setting-remember" aria-describedby="setting-remember-hint">Auf diesem Gerät merken</label>
+      <p class="hint" id="setting-remember-hint">Die App öffnet sich dann ohne Passwort. Nur verwenden, wenn kein Unbefugter dieses Benutzerkonto des Rechners nutzt.</p>
+    </div>
+    <p class="hint">Ausdrucke, CSV-Dateien, Mails und der Upload ins Schulportal sind nicht verschlüsselt.</p>
+    <div class="actions">
+      <button class="btn btn-primary" type="button" id="setup-password"></button>
+      <button class="btn" type="button" id="lock-app">Jetzt sperren</button>
+      <button class="btn btn-danger" type="button" id="remove-password">Verschlüsselung ausschalten</button>
+    </div>
+  </div>
+  <div class="panel form-fields">
     <h3 style="margin:0">Daten in diesem Browser</h3>
     <p>Die App speichert Plan, Fehlzeiten, Stammdaten, API-Key, Export-Log und Einstellungen in diesem Browser zwischen. Hier lässt sich alles restlos entfernen, zum Beispiel an einem gemeinsam genutzten Rechner.</p>
     <p class="hint">Gespeicherte Dateien im Download-Ordner und der Browserverlauf bleiben erhalten. Der Verlauf kann Adressen und Texte geöffneter Mails enthalten.</p>
