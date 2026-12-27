@@ -11,6 +11,7 @@ Die Nummern folgen dem Muster `Haupt.Neben.Fehler`:
 - Dateien älterer Versionen werden beim Laden schrittweise auf das aktuelle Format umgestellt, auch wenn Versionen übersprungen wurden. Der vorherige Stand im Browser wird vorher gesichert.
 - Trifft die App auf Daten einer neueren Version, bittet sie um ein Update und überschreibt nichts.
 - Angaben, die erst eine neuere Version kennt, gehen beim Speichern nicht mehr verloren.
+- Doppelbuchungen werden auch erkannt, wenn ein Kürzel unterschiedlich geschrieben ist, zum Beispiel „Mus“ und „MUS“.
 
 ## 0.10.0
 

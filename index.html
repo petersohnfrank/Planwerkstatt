@@ -1558,21 +1558,21 @@
       static comparePair(entry, other, add) {
         if (Validator.isIntended(entry, other)) return;
         const where = Validator.describe(other);
-        const otherTeachers = splitList(other.teacher);
-        const otherSubstitutes = splitList(other.substitute);
+        // Wie überall in der App zählt bei Kürzeln die Groß- und Kleinschreibung nicht.
+        const includes = (text, name) => splitList(text).some((item) => item.toLowerCase() === name.toLowerCase());
         const isSwap = [entry, other].some((item) => Validator.SWAP_KINDS.includes(item.kind));
 
         for (const name of splitList(entry.substitute)) {
-          if (otherSubstitutes.includes(name)) {
+          if (includes(other.substitute, name)) {
             add(entry, 'substitute', `Vertreter ${name} ist gleichzeitig eingeplant (${where}).`);
-          } else if (!isSwap && otherTeachers.includes(name)) {
+          } else if (!isSwap && includes(other.teacher, name)) {
             add(entry, 'substitute', `Vertreter ${name} ist gleichzeitig selbst als Lehrer eingetragen (${where}).`);
           }
         }
         for (const name of splitList(entry.teacher)) {
-          if (otherTeachers.includes(name)) {
+          if (includes(other.teacher, name)) {
             add(entry, 'teacher', `Lehrer ${name} ist gleichzeitig noch einmal eingetragen (${where}).`);
-          } else if (!isSwap && otherSubstitutes.includes(name)) {
+          } else if (!isSwap && includes(other.substitute, name)) {
             add(entry, 'teacher', `Lehrer ${name} ist gleichzeitig als Vertreter eingeplant (${where}).`);
           }
         }
