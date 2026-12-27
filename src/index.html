@@ -34,6 +34,8 @@
 
     /* @include css/notices.css */
 
+    /* @include css/protection.css */
+
     /* @include css/print.css */
   </style>
 </head>
@@ -70,6 +72,8 @@
   <main class="app-main" id="main" tabindex="-1">
     <div id="notices" aria-live="polite"></div>
 
+    <!-- @include html/protection-hint.html -->
+
     <!-- @include html/plan.html -->
 
     <!-- @include html/absences.html -->
@@ -92,6 +96,10 @@
   <!-- @include html/dialogs/notifications.html -->
 
   <!-- @include html/dialogs/group-import.html -->
+
+  <!-- @include html/dialogs/protect.html -->
+
+  <!-- @include html/dialogs/unlock.html -->
 
   <!-- @include html/dialogs/confirm.html -->
 
@@ -124,7 +132,15 @@
 
     /* @include js/core/absences.js */
 
+    /* @include js/core/vault.js */
+
+    /* @include js/core/device-key.js */
+
+    /* @include js/core/browser-storage.js */
+
     /* @include js/core/store.js */
+
+    /* @include js/core/group-import.js */
 
     /* @include js/ui/dom.js */
 
@@ -155,6 +171,8 @@
     /* @include js/ui/print.js */
 
     /* @include js/ui/settings.js */
+
+    /* @include js/ui/protection.js */
 
     /* @include js/main.js */
   </script>

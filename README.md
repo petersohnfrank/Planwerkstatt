@@ -11,7 +11,11 @@ Vertretungspläne für Schulen erstellen, drucken und ins Schulportal Hessen hoc
 
 Zum Arbeiten genügt die Datei `index.html`. Alle anderen Dateien und Ordner dienen der Weiterentwicklung.
 
-**Daten sichern:** Die App merkt sich den Arbeitsstand nur in diesem Browser. Regelmäßig über „Als Datei speichern“ sichern. Die gespeicherte JSON-Datei enthält Personendaten und den API-Key und gehört nur in geschützte Ordner.
+**Daten sichern:** Die App merkt sich den Arbeitsstand nur in diesem Browser. Regelmäßig über „Als Datei speichern“ sichern. Die gespeicherte JSON-Datei enthält Personendaten und gehört nur in geschützte Ordner.
+
+**Daten verschlüsseln:** Unter „Einstellungen“ ein Passwort mit mindestens 10 Zeichen einrichten. Es schützt die Daten im Browser und in allen danach gespeicherten Dateien. Wer mitarbeitet, braucht dasselbe Passwort. Den Wiederherstellungscode ausdrucken und sicher aufbewahren: **Ohne Passwort und Code sind die Daten endgültig verloren.** Ohne Passwort enthalten gespeicherte Dateien den API-Key nicht. CSV-Dateien, Ausdrucke, Mails und der Upload ins Schulportal sind nicht verschlüsselt.
+
+**Passwort vergessen:** Beim Entsperren den Wiederherstellungscode in dasselbe Feld wie das Passwort eingeben. Danach unter „Einstellungen“ ein neues Passwort einrichten und den neuen Code ausdrucken. Ältere Dateien behalten ihr altes Passwort und ihren alten Code.
 
 **Neue Version einspielen:** Die installierte Version steht unter „Einstellungen“, die Neuerungen in `CHANGELOG.md`.
 1. In der alten Version „Als Datei speichern“.

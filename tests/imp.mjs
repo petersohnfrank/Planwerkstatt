@@ -21,7 +21,7 @@ await ev("app.store.data.entries=[{Tag:'2027-01-11',Stunde:'2'}];app.store.saveI
 const before=await ev('app.store.data');
 await T.key('s',83,2);const t0=Date.now();while(Date.now()-t0<8000&&!fs.readdirSync(T.dl).some(n=>/^vertretungsplan_.*\d{4}\.json$/.test(n)))await w(50);console.log('Download nach ms:',Date.now()-t0);
 const f=fs.readdirSync(T.dl).find(n=>/^vertretungsplan_\d{4}-\d\d-\d\d_\d{4}\.json$/.test(n));eq('Strg+S laedt Datei',!!f,true);
-const saved=fs.readFileSync(T.dl+'/'+f,'utf8'),J=JSON.parse(saved);eq('Log in Datei',J.exportLog.length,1);eq('Datei = Stand',[J.teachers,J.periods,J.groups,J.entries,J.school],[before.teachers,before.periods,before.groups,before.entries,before.school]);
+const saved=fs.readFileSync(T.dl+'/'+f,'utf8'),J=JSON.parse(saved);eq('Log in Datei',J.exportLog.length,1);eq('Datei = Stand',[J.teachers,J.periods,J.groups,J.entries,J.school],[before.teachers,before.periods,before.groups,before.entries,{...before.school,apiKey:''}]);
 await go('export');has('Log-Tabelle',await ev("document.getElementById('log-content').textContent"),f);
 await go('stammdaten/klassen');
 const master={...J,entries:[],exportLog:[],teachers:[{short:'ZZ',lastName:'Neu',firstName:''}]};

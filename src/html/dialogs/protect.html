@@ -1,0 +1,30 @@
+<dialog id="protect-dialog" aria-labelledby="protect-title">
+  <h2 id="protect-title"></h2>
+  <form id="protect-form" method="dialog" autocomplete="off">
+    <div class="form-fields" id="protect-step-password">
+      <p>Das Passwort verschlüsselt alle Daten in diesem Browser und in jeder Datei, die ab jetzt gespeichert wird. Wer mitarbeiten soll, braucht dasselbe Passwort.</p>
+      <div class="field">
+        <label for="protect-password">Neues Passwort</label>
+        <input type="password" id="protect-password" autocomplete="new-password" required aria-describedby="protect-password-hint">
+        <p class="hint" id="protect-password-hint">Mindestens 10 Zeichen. Gut sind vier oder mehr zufällige Wörter.</p>
+      </div>
+      <div class="field">
+        <label for="protect-repeat">Passwort wiederholen</label>
+        <input type="password" id="protect-repeat" autocomplete="new-password" required>
+      </div>
+      <label class="check"><input type="checkbox" id="protect-show">Passwort anzeigen</label>
+      <p class="hint" id="protect-old-files"></p>
+    </div>
+    <div class="form-fields" id="protect-step-code" hidden>
+      <p>Mit diesem Wiederherstellungscode lassen sich die Daten öffnen, wenn das Passwort vergessen wurde. Er wird nur jetzt angezeigt.</p>
+      <p class="recovery-code" id="protect-code" tabindex="-1"></p>
+      <p>Bitte ausdrucken oder abschreiben und getrennt vom Rechner aufbewahren, zum Beispiel im Schultresor. <strong>Ohne Passwort und Code sind die Daten endgültig verloren.</strong></p>
+      <div><button class="btn" type="button" id="protect-print">Code drucken</button></div>
+      <label class="check"><input type="checkbox" id="protect-noted">Der Code ist sicher notiert</label>
+    </div>
+    <div class="actions">
+      <button class="btn" type="button" id="protect-cancel">Abbrechen</button>
+      <button class="btn btn-primary" type="submit" id="protect-submit"></button>
+    </div>
+  </form>
+</dialog>

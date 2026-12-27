@@ -525,6 +525,34 @@
       .app-main { padding: var(--space-3); }
     }
 
+    /* ===== Passwortschutz ===== */
+    .protection-hint {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2) var(--space-3);
+      margin-bottom: var(--space-3);
+      padding: var(--space-2) var(--space-3);
+      color: var(--warning-color);
+      background: var(--warning-soft-color);
+      border-radius: var(--radius);
+    }
+    .protection-hint > span { flex: 1 1 20rem; }
+    .protection-hint .btn { color: inherit; background: transparent; border-color: currentColor; }
+    .error-text { color: var(--error-color); }
+    .error-text:empty { display: none; }
+    .recovery-code {
+      padding: var(--space-3);
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 1.25rem;
+      font-weight: 600;
+      text-align: center;
+      overflow-wrap: anywhere;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      user-select: all;
+    }
+
     /* ===== Druck ===== */
     #print-area { display: none; }
 
@@ -542,7 +570,7 @@
       /* Der Ausdruck behält seine Größe, unabhängig von der Bildschirmskalierung. */
       html { font-size: 100%; }
       body { display: block; font-size: 10pt; }
-      .app-header, .app-nav, .sub-nav, .skip-link, #notices, .btn, .row-actions { display: none !important; }
+      .app-header, .app-nav, .sub-nav, .skip-link, #notices, .protection-hint, .btn, .row-actions { display: none !important; }
       body.print-plan > :not(#print-area) { display: none !important; }
       body.print-plan #print-area { display: block; }
 
@@ -608,6 +636,12 @@
 
   <main class="app-main" id="main" tabindex="-1">
     <div id="notices" aria-live="polite"></div>
+
+    <div class="protection-hint" id="protection-hint" role="region" aria-label="Hinweis zum Schutz der Daten" hidden>
+      <span>Die Daten sind <strong>nicht verschlüsselt</strong>. Wer an diesen Rechner oder an gespeicherte Dateien kommt, kann sie lesen.</span>
+      <button class="btn" type="button" id="protection-hint-setup">Passwort einrichten</button>
+      <button class="btn" type="button" id="protection-hint-later">Später</button>
+    </div>
 
     <section class="view" data-view="plan" aria-labelledby="plan-title">
       <div class="section-head">
@@ -698,6 +732,20 @@
         </div>
       </div>
       <p class="hint">Änderungen gelten sofort. Mit „Als Datei speichern“ werden sie in der JSON-Datei mitgespeichert und beim Öffnen der Datei übernommen.</p>
+      <div class="panel form-fields">
+        <h3 style="margin:0">Verschlüsselung</h3>
+        <p id="protection-status"></p>
+        <div id="remember-row">
+          <label class="check"><input type="checkbox" id="setting-remember" aria-describedby="setting-remember-hint">Auf diesem Gerät merken</label>
+          <p class="hint" id="setting-remember-hint">Die App öffnet sich dann ohne Passwort. Nur verwenden, wenn kein Unbefugter dieses Benutzerkonto des Rechners nutzt.</p>
+        </div>
+        <p class="hint">Ausdrucke, CSV-Dateien, Mails und der Upload ins Schulportal sind nicht verschlüsselt.</p>
+        <div class="actions">
+          <button class="btn btn-primary" type="button" id="setup-password"></button>
+          <button class="btn" type="button" id="lock-app">Jetzt sperren</button>
+          <button class="btn btn-danger" type="button" id="remove-password">Verschlüsselung ausschalten</button>
+        </div>
+      </div>
       <div class="panel form-fields">
         <h3 style="margin:0">Daten in diesem Browser</h3>
         <p>Die App speichert Plan, Fehlzeiten, Stammdaten, API-Key, Export-Log und Einstellungen in diesem Browser zwischen. Hier lässt sich alles restlos entfernen, zum Beispiel an einem gemeinsam genutzten Rechner.</p>
@@ -804,6 +852,62 @@
       <div class="actions">
         <button class="btn" value="cancel">Abbrechen</button>
         <button class="btn btn-primary" value="ok" id="import-ok"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="protect-dialog" aria-labelledby="protect-title">
+    <h2 id="protect-title"></h2>
+    <form id="protect-form" method="dialog" autocomplete="off">
+      <div class="form-fields" id="protect-step-password">
+        <p>Das Passwort verschlüsselt alle Daten in diesem Browser und in jeder Datei, die ab jetzt gespeichert wird. Wer mitarbeiten soll, braucht dasselbe Passwort.</p>
+        <div class="field">
+          <label for="protect-password">Neues Passwort</label>
+          <input type="password" id="protect-password" autocomplete="new-password" required aria-describedby="protect-password-hint">
+          <p class="hint" id="protect-password-hint">Mindestens 10 Zeichen. Gut sind vier oder mehr zufällige Wörter.</p>
+        </div>
+        <div class="field">
+          <label for="protect-repeat">Passwort wiederholen</label>
+          <input type="password" id="protect-repeat" autocomplete="new-password" required>
+        </div>
+        <label class="check"><input type="checkbox" id="protect-show">Passwort anzeigen</label>
+        <p class="hint" id="protect-old-files"></p>
+      </div>
+      <div class="form-fields" id="protect-step-code" hidden>
+        <p>Mit diesem Wiederherstellungscode lassen sich die Daten öffnen, wenn das Passwort vergessen wurde. Er wird nur jetzt angezeigt.</p>
+        <p class="recovery-code" id="protect-code" tabindex="-1"></p>
+        <p>Bitte ausdrucken oder abschreiben und getrennt vom Rechner aufbewahren, zum Beispiel im Schultresor. <strong>Ohne Passwort und Code sind die Daten endgültig verloren.</strong></p>
+        <div><button class="btn" type="button" id="protect-print">Code drucken</button></div>
+        <label class="check"><input type="checkbox" id="protect-noted">Der Code ist sicher notiert</label>
+      </div>
+      <div class="actions">
+        <button class="btn" type="button" id="protect-cancel">Abbrechen</button>
+        <button class="btn btn-primary" type="submit" id="protect-submit"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="unlock-dialog" aria-labelledby="unlock-title" aria-describedby="unlock-text">
+    <h2 id="unlock-title"></h2>
+    <form id="unlock-form" method="dialog">
+      <div class="form-fields">
+        <p id="unlock-text"></p>
+        <div class="field">
+          <label for="unlock-secret">Passwort oder Wiederherstellungscode</label>
+          <input type="password" id="unlock-secret" autocomplete="current-password" aria-describedby="unlock-hint unlock-problem">
+          <p class="hint" id="unlock-hint">Passwort vergessen? Hier den ausgedruckten Wiederherstellungscode eingeben.</p>
+          <p class="error-text" id="unlock-problem" role="alert"></p>
+        </div>
+        <label class="check"><input type="checkbox" id="unlock-show">Eingabe anzeigen</label>
+        <div id="unlock-remember-row">
+          <label class="check"><input type="checkbox" id="unlock-remember" aria-describedby="unlock-remember-hint">Auf diesem Gerät merken</label>
+          <p class="hint" id="unlock-remember-hint">Nur ankreuzen, wenn kein Unbefugter dieses Benutzerkonto des Rechners verwendet. Die App öffnet sich dann ohne Passwort.</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-danger" type="button" id="unlock-wipe">Zugang verloren: alle Daten löschen</button>
+        <button class="btn" type="button" id="unlock-cancel">Abbrechen</button>
+        <button class="btn btn-primary" type="submit" id="unlock-submit">Entsperren</button>
       </div>
     </form>
   </dialog>
@@ -1725,11 +1829,401 @@
       }
     }
 
-    /* ===== Store: zentraler Zustand ===== */
-    class Store {
+    /* ===== Vault: Verschlüsselung, unabhängig vom Speicherort ===== */
+    /**
+     * Ein zufälliger Datenschlüssel verschlüsselt die Daten (AES-256-GCM). Er selbst liegt je Zugang
+     * (Passwort, Wiederherstellungscode) einmal verschlüsselt bei den Daten.
+     * seal() und open() arbeiten mit beliebigen Texten: heute der ganze Datenbestand,
+     * in einer Datenbank oder einem verteilten System später je Datensatz.
+     */
+    class Vault {
+      /** Version des verschlüsselten Formats, unabhängig von JSON_Handler.VERSION. */
+      static VERSION = 1;
+      static ITERATIONS = 600000;
+      // Schützt vor manipulierten Dateien, die den Browser endlos rechnen lassen.
+      static MAX_ITERATIONS = 10000000;
+      static MIN_PASSWORD_LENGTH = 10;
+      static DOCUMENT = 'document';
+      // Ohne I, L, O und U, damit sich der Code sicher abschreiben lässt.
+      static CODE_CHARS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+      static CODE_GROUPS = 5;
+      static DAMAGED = 'Die verschlüsselten Daten sind beschädigt.';
+
+      /** key: nicht auslesbarer CryptoKey; access: verschlüsselte Fassungen davon je Zugang. */
+      constructor(keyId, key, access) {
+        this.keyId = keyId;
+        this.key = key;
+        this.access = access;
+      }
+
+      static get isSupported() {
+        return Boolean(globalThis.crypto?.subtle);
+      }
+
+      /** Neuer Datenschlüssel mit Passwort. Rückgabe: { vault, recoveryCode }; der Code wird nirgends gespeichert. */
+      static async create(password) {
+        const keyId = Vault.toBase64(crypto.getRandomValues(new Uint8Array(12)));
+        const raw = crypto.getRandomValues(new Uint8Array(32));
+        const recoveryCode = Vault.createRecoveryCode();
+        const access = [
+          await Vault.wrapKey(raw, keyId, 'password', password),
+          await Vault.wrapKey(raw, keyId, 'recovery', recoveryCode)
+        ];
+        const vault = new Vault(keyId, await Vault.importKey(raw), access);
+        raw.fill(0);
+        return { vault, recoveryCode };
+      }
+
+      /** Öffnet mit Passwort oder Wiederherstellungscode. Rückgabe: { vault, type } oder null, wenn nichts passt. */
+      static async unlock({ keyId, access }, secret) {
+        for (const item of access) {
+          const key = await Vault.deriveKey(item, secret);
+          let raw;
+          try {
+            raw = await Vault.decrypt(key, item.wrapped, Vault.context(keyId, `key:${item.type}`));
+          } catch {
+            continue;
+          }
+          const vault = new Vault(keyId, await Vault.importKey(raw), access);
+          raw.fill(0);
+          return { vault, type: item.type };
+        }
+        return null;
+      }
+
+      /** context bindet den Inhalt an seinen Platz, etwa "entries:<id>"; vertauschte Datensätze fallen so auf. */
+      async seal(text, context) {
+        return Vault.encrypt(this.key, new TextEncoder().encode(text), Vault.context(this.keyId, context));
+      }
+
+      async open(sealed, context) {
+        try {
+          return new TextDecoder().decode(await Vault.decrypt(this.key, sealed, Vault.context(this.keyId, context)));
+        } catch {
+          throw new Error(Vault.DAMAGED);
+        }
+      }
+
+      /* ----- Ganzer Datenbestand als eine JSON-Datei ----- */
+
+      async sealDocument(text) {
+        return JSON.stringify({
+          app: 'vertretungsplan', encryption: Vault.VERSION, appVersion: APP_VERSION,
+          keyId: this.keyId, access: this.access, payload: await this.seal(text, Vault.DOCUMENT)
+        }, null, 2);
+      }
+
+      openDocument(envelope) {
+        return this.open(envelope.payload, Vault.DOCUMENT);
+      }
+
+      /** Rückgabe: verschlüsselter Datenbestand oder null bei unverschlüsseltem Inhalt; wirft bei unlesbarem. */
+      static parseDocument(text) {
+        let raw;
+        try {
+          raw = JSON.parse(text.replace(/^\uFEFF/, ''));
+        } catch {
+          return null;
+        }
+        if (raw?.app !== 'vertretungsplan' || raw.encryption === undefined) return null;
+        if (raw.encryption > Vault.VERSION) throw new Error('Die Daten stammen aus einer neueren Version dieser App.');
+        const isSealed = (item) => item?.alg === 'A256GCM' && typeof item.iv === 'string' && typeof item.data === 'string';
+        const isAccess = (item) => typeof item?.type === 'string' && item.kdf === 'PBKDF2-SHA256'
+          && Number.isInteger(item.iterations) && item.iterations > 0 && item.iterations <= Vault.MAX_ITERATIONS
+          && typeof item.salt === 'string' && isSealed(item.wrapped);
+        if (raw.encryption !== Vault.VERSION || typeof raw.keyId !== 'string' || !isSealed(raw.payload)
+          || !Array.isArray(raw.access) || !raw.access.length || raw.access.length > 20 || !raw.access.every(isAccess)) {
+          throw new Error(Vault.DAMAGED);
+        }
+        return raw;
+      }
+
+      /* ----- Schlüssel ----- */
+
+      static createRecoveryCode() {
+        const bytes = crypto.getRandomValues(new Uint8Array(Vault.CODE_GROUPS * 5));
+        const code = Array.from(bytes, (byte) => Vault.CODE_CHARS[byte % 32]).join('');
+        return code.match(/.{5}/g).join('-');
+      }
+
+      /** Gleicht Schreibweisen an: beim Code zählen Trennzeichen, Kleinschreibung und O/0 nicht. */
+      static normalizeSecret(type, secret) {
+        if (type !== 'recovery') return secret.normalize('NFKC');
+        return secret.toUpperCase().replace(/[^0-9A-Z]/g, '').replaceAll('O', '0').replace(/[IL]/g, '1');
+      }
+
+      static async wrapKey(raw, keyId, type, secret) {
+        const item = {
+          type, kdf: 'PBKDF2-SHA256', iterations: Vault.ITERATIONS,
+          salt: Vault.toBase64(crypto.getRandomValues(new Uint8Array(16)))
+        };
+        const key = await Vault.deriveKey(item, secret);
+        return { ...item, wrapped: await Vault.encrypt(key, raw, Vault.context(keyId, `key:${type}`)) };
+      }
+
+      static async deriveKey({ type, iterations, salt }, secret) {
+        const bytes = new TextEncoder().encode(Vault.normalizeSecret(type, secret));
+        const base = await crypto.subtle.importKey('raw', bytes, 'PBKDF2', false, ['deriveKey']);
+        return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: Vault.fromBase64(salt), iterations },
+          base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+      }
+
+      static importKey(raw) {
+        return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+      }
+
+      /* ----- Bausteine ----- */
+
+      static context(keyId, context) {
+        return new TextEncoder().encode(JSON.stringify(['vertretungsplan', Vault.VERSION, keyId, context]));
+      }
+
+      static async encrypt(key, bytes, additionalData) {
+        // Jede Verschlüsselung braucht einen neuen Startwert, sonst wäre AES-GCM unsicher.
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData }, key, bytes);
+        return { alg: 'A256GCM', iv: Vault.toBase64(iv), data: Vault.toBase64(new Uint8Array(data)) };
+      }
+
+      static async decrypt(key, { iv, data }, additionalData) {
+        return new Uint8Array(await crypto.subtle.decrypt(
+          { name: 'AES-GCM', iv: Vault.fromBase64(iv), additionalData }, key, Vault.fromBase64(data)));
+      }
+
+      static toBase64(bytes) {
+        const parts = [];
+        // Stückweise, weil Browser die Zahl der Argumente begrenzen.
+        for (let i = 0; i < bytes.length; i += 0x8000) parts.push(String.fromCharCode(...bytes.subarray(i, i + 0x8000)));
+        return btoa(parts.join(''));
+      }
+
+      static fromBase64(text) {
+        return Uint8Array.from(atob(text), (char) => char.charCodeAt(0));
+      }
+    }
+
+    /* ===== DeviceKey: „Auf diesem Gerät merken“ ===== */
+    /** Legt den nicht auslesbaren Datenschlüssel in IndexedDB ab. Das Passwort wird nie gespeichert. */
+    class DeviceKey {
+      static DATABASE = 'vertretungsplan';
+      static STORE = 'keys';
+
+      static #request(request) {
+        return new Promise((resolve, reject) => {
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+      }
+
+      static async #run(mode, action) {
+        const opening = indexedDB.open(DeviceKey.DATABASE, 1);
+        opening.onupgradeneeded = () => opening.result.createObjectStore(DeviceKey.STORE);
+        const database = await DeviceKey.#request(opening);
+        try {
+          const transaction = database.transaction(DeviceKey.STORE, mode);
+          const done = new Promise((resolve, reject) => {
+            transaction.oncomplete = resolve;
+            transaction.onabort = () => reject(transaction.error);
+          });
+          const [result] = await Promise.all([DeviceKey.#request(action(transaction.objectStore(DeviceKey.STORE))), done]);
+          return result;
+        } finally {
+          database.close();
+        }
+      }
+
+      static async save({ keyId, key }) {
+        // Es gilt immer nur ein Schlüssel; ältere sind nach einem neuen Passwort wertlos.
+        await DeviceKey.clear();
+        await DeviceKey.#run('readwrite', (keys) => keys.put(key, keyId));
+      }
+
+      /** Rückgabe: CryptoKey oder null. */
+      static async load(keyId) {
+        try {
+          return await DeviceKey.#run('readonly', (keys) => keys.get(keyId)) ?? null;
+        } catch {
+          return null;
+        }
+      }
+
+      static async clear() {
+        await DeviceKey.#request(indexedDB.deleteDatabase(DeviceKey.DATABASE));
+      }
+    }
+
+    /* ===== BrowserStorage: Zwischenstand in localStorage, mit oder ohne Verschlüsselung ===== */
+    class BrowserStorage {
       static KEY_PREFIX = 'vertretungsplan.';
       static DATA_KEY = 'vertretungsplan.data';
       static BACKUP_KEY = 'vertretungsplan.data.defekt';
+      // Eigener Schlüssel: Version 0.9.0 hielte verschlüsselte Daten für defekt und würde sie überschreiben.
+      static VAULT_KEY = 'vertretungsplan.tresor';
+      static VAULT_BACKUP_KEY = 'vertretungsplan.tresor.defekt';
+
+      #isDirty = false;
+      #writing = null;
+      #isSaved = true;
+
+      /** getText liefert den aktuellen Datenbestand als Text. */
+      constructor(getText) {
+        this.getText = getText;
+        this.vault = null;
+        this.isLocked = false;
+        this.onError = () => {};
+        // Zählt Änderungen, damit ein älterer Stand aus einem anderen Tab keine neuere Eingabe ersetzt.
+        this.revision = 0;
+      }
+
+      /** Rückgabe: { text, isBroken }. Bei verschlüsselten Daten ist danach isLocked gesetzt. */
+      read() {
+        this.vault = null;
+        this.isLocked = false;
+        let isBroken = false;
+        const sealed = localStorage.getItem(BrowserStorage.VAULT_KEY);
+        if (sealed !== null) {
+          try {
+            this.isLocked = Boolean(BrowserStorage.readEnvelope());
+          } catch {
+            BrowserStorage.#move(BrowserStorage.VAULT_KEY, BrowserStorage.VAULT_BACKUP_KEY);
+            isBroken = true;
+          }
+          if (this.isLocked) return { text: null, isBroken };
+        }
+        return { text: localStorage.getItem(BrowserStorage.DATA_KEY), isBroken };
+      }
+
+      /** Gespeicherter verschlüsselter Stand oder null; wirft, wenn er unlesbar ist. */
+      static readEnvelope() {
+        const sealed = localStorage.getItem(BrowserStorage.VAULT_KEY);
+        if (sealed === null) return null;
+        const envelope = Vault.parseDocument(sealed);
+        if (!envelope) throw new Error(Vault.DAMAGED);
+        return envelope;
+      }
+
+      static #move(from, to) {
+        const text = localStorage.getItem(from);
+        localStorage.removeItem(from);
+        try {
+          localStorage.setItem(to, text);
+        } catch {
+          localStorage.setItem(from, text);
+        }
+      }
+
+      backUpPlain() {
+        try {
+          const text = localStorage.getItem(BrowserStorage.DATA_KEY);
+          if (text) localStorage.setItem(BrowserStorage.BACKUP_KEY, text);
+        } catch { /* kein Platz */ }
+      }
+
+      /** Verschlüsseltes wird nacheinander im Hintergrund geschrieben; es gilt immer der neueste Stand. */
+      write() {
+        // Gesperrt ist der Datenbestand leer und darf den gespeicherten nicht ersetzen.
+        if (this.isLocked) return;
+        this.revision++;
+        if (this.vault) {
+          this.#isDirty = true;
+          this.#writing ??= this.#writeSealed();
+          return;
+        }
+        try {
+          localStorage.setItem(BrowserStorage.DATA_KEY, this.getText());
+          this.#isSaved = true;
+        } catch {
+          this.#isSaved = false;
+          this.onError();
+        }
+      }
+
+      async #writeSealed() {
+        await null;
+        while (this.#isDirty) {
+          this.#isDirty = false;
+          try {
+            const sealed = await this.vault.sealDocument(this.getText());
+            localStorage.setItem(BrowserStorage.VAULT_KEY, sealed);
+            this.#isSaved = true;
+          } catch {
+            this.#isSaved = false;
+            this.onError();
+          }
+        }
+        this.#writing = null;
+      }
+
+      get isWriting() {
+        return Boolean(this.#writing);
+      }
+
+      /** Wartet auf laufende Schreibvorgänge. Rückgabe: Ist der letzte Stand gespeichert? */
+      async whenSaved() {
+        await this.#writing;
+        return this.#isSaved;
+      }
+
+      /** Verschlüsselt ab jetzt mit vault. Unverschlüsseltes verschwindet erst, wenn das gelungen ist. */
+      async protect(vault) {
+        await this.whenSaved();
+        const [previous, wasLocked] = [this.vault, this.isLocked];
+        this.vault = vault;
+        this.isLocked = false;
+        this.write();
+        if (!await this.whenSaved()) {
+          this.vault = previous;
+          this.isLocked = wasLocked;
+          return false;
+        }
+        localStorage.removeItem(BrowserStorage.DATA_KEY);
+        return true;
+      }
+
+      /** Speichert wieder unverschlüsselt. Rückgabe: Erfolg. */
+      async unprotect() {
+        await this.whenSaved();
+        try {
+          localStorage.setItem(BrowserStorage.DATA_KEY, this.getText());
+          localStorage.removeItem(BrowserStorage.VAULT_KEY);
+        } catch {
+          localStorage.removeItem(BrowserStorage.DATA_KEY);
+          return false;
+        }
+        this.vault = null;
+        await DeviceKey.clear().catch(() => {});
+        return true;
+      }
+
+      /** Neben dem verschlüsselten liegt noch ein unverschlüsselter Stand, etwa aus einer älteren App-Version. */
+      get hasPlainLeftovers() {
+        return Boolean(this.vault) && [BrowserStorage.DATA_KEY, BrowserStorage.BACKUP_KEY]
+          .some((key) => localStorage.getItem(key) !== null);
+      }
+
+      removePlainLeftovers() {
+        for (const key of [BrowserStorage.DATA_KEY, BrowserStorage.BACKUP_KEY]) localStorage.removeItem(key);
+      }
+
+      /**
+       * Entfernt alles, was die App im Browser abgelegt hat. Rückgabe: Erfolg.
+       * Nur eigene Schlüssel: Lokal geöffnete Dateien können sich den Speicher teilen.
+       */
+      async wipe() {
+        const getKeys = () => Object.keys(localStorage).filter((key) => key.startsWith(BrowserStorage.KEY_PREFIX));
+        try {
+          await this.whenSaved();
+          for (const key of getKeys()) localStorage.removeItem(key);
+          await DeviceKey.clear();
+          return getKeys().length === 0;
+        } catch {
+          return false;
+        }
+      }
+    }
+
+    /* ===== Store: zentraler Zustand ===== */
+    class Store {
       static LOCK_KEY = 'vertretungsplan.sphGesperrt';
       static THEME_KEY = 'vertretungsplan.theme';
       static THEMES = ['system', 'light', 'dark'];
@@ -1737,30 +2231,73 @@
       constructor() {
         this.data = Store.createEmptyData();
         this.theme = this.#loadTheme();
-        this.onStorageError = () => {};
+        this.storage = new BrowserStorage(() => JSON_Handler.serialize(this.data));
       }
 
-      /** Lädt den Zwischenstand. Rückgabe false: Der Stand war nicht lesbar. */
+      /** Lädt den Zwischenstand. Rückgabe false: Der Stand war nicht lesbar. Verschlüsselte Stände öffnet unlock(). */
       load() {
-        let saved = null;
         try {
-          saved = localStorage.getItem(Store.DATA_KEY);
-          this.data = saved ? JSON_Handler.parse(saved) : Store.createEmptyData();
-          return true;
+          const { text, isBroken } = this.storage.read();
+          this.data = text ? JSON_Handler.parse(text) : Store.createEmptyData();
+          return !isBroken;
         } catch {
-          if (saved) {
-            try { localStorage.setItem(Store.BACKUP_KEY, saved); } catch { /* kein Platz */ }
-          }
+          this.storage.backUpPlain();
           return false;
         }
       }
 
       persist() {
+        this.storage.write();
+      }
+
+      get isLocked() {
+        return this.storage.isLocked;
+      }
+
+      get isProtected() {
+        return Boolean(this.storage.vault);
+      }
+
+      /** Öffnet den gesperrten Zwischenstand; text ist sein entschlüsselter Inhalt. */
+      unlock(vault, text) {
+        this.data = JSON_Handler.parse(text);
+        this.storage.vault = vault;
+        this.storage.isLocked = false;
+      }
+
+      /** Entsperrt ohne Passwort, wenn das Gerät gemerkt ist. Rückgabe: Erfolg. */
+      async unlockWithDevice() {
         try {
-          localStorage.setItem(Store.DATA_KEY, JSON_Handler.serialize(this.data));
+          const envelope = BrowserStorage.readEnvelope();
+          const key = await DeviceKey.load(envelope.keyId);
+          if (!key) return false;
+          const vault = new Vault(envelope.keyId, key, envelope.access);
+          this.unlock(vault, await vault.openDocument(envelope));
+          return true;
         } catch {
-          this.onStorageError();
+          return false;
         }
+      }
+
+      /** Übernimmt Änderungen aus einem anderen Tab. Rückgabe false: Dort gilt ein anderer Schlüssel oder keiner. */
+      async syncProtected() {
+        try {
+          const { vault } = this.storage;
+          const envelope = BrowserStorage.readEnvelope();
+          if (!vault || envelope?.keyId !== vault.keyId) return false;
+          const revision = ++this.storage.revision;
+          const data = JSON_Handler.parse(await vault.openDocument(envelope));
+          if (this.storage.revision === revision) this.data = data;
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      /** Inhalt einer App-Datei. Ohne Passwort bleibt der API-Key außen vor. */
+      async createFileText() {
+        if (this.isProtected) return this.storage.vault.sealDocument(JSON_Handler.serialize(this.data));
+        return JSON_Handler.serialize({ ...this.data, school: { ...this.data.school, apiKey: '' } });
       }
 
       /** Merkt sich, dass die Ansicht im SPH noch gesperrt sein kann (auch nach einem Absturz). */
@@ -1978,87 +2515,24 @@
         return { added: added.size, updated: updated.size, skipped, badTimes };
       }
 
-      /** Vergleicht eine Lerngruppen-CSV mit dem Bestand, ohne etwas zu ändern. */
-      planGroupImport(text) {
-        const { delimiter, columns, optionalColumns } = LISTS.groups.csv;
-        const items = new Map();
-        const unknownClasses = new Map();
-        const unknownTeachers = new Map();
-        const knownClasses = new Set(this.data.classes.map((item) => item.name.toLowerCase()));
-        let skipped = 0;
-        for (const row of CSV_Parser.parseColumns(text, delimiter, columns, optionalColumns)) {
-          if (!row.name) { skipped++; continue; }
-          const key = row.name.toLowerCase();
-          // Steht eine Lerngruppe mehrfach in der Datei, zählen alle ihre Klassen und Lehrkräfte.
-          const item = items.get(key) ?? { name: row.name, title: row.title, classNames: [], teachers: [] };
-          item.title ||= row.title;
-          item.classNames.push(...splitList(row.classes));
-          // Die Datei trennt mehrere Kürzel mit Leerzeichen: "MUS BEIS".
-          for (const short of row.teachers.split(/[\s,;]+/).filter(Boolean)) {
-            if (!item.teachers.includes(short)) item.teachers.push(short);
-            if (!this.findTeacher(short)) unknownTeachers.set(short.toLowerCase(), short);
-          }
-          items.set(key, item);
-          for (const name of splitList(row.classes)) {
-            const classKey = name.toLowerCase();
-            if (!knownClasses.has(classKey) && !unknownClasses.has(classKey)) unknownClasses.set(classKey, name);
-          }
-        }
-        // Sonst würde ein voller Import mit einer falschen Datei alles löschen.
-        if (!items.size) throw new Error('Die CSV-Datei enthält keine Lerngruppe mit LUSD-Name.');
-        const existing = new Set(this.data.groups.map((group) => group.name.toLowerCase()));
-        const updated = [...items.keys()].filter((key) => existing.has(key)).length;
-        return {
-          items: [...items.values()], added: items.size - updated, updated, skipped,
-          removed: this.sorted('groups').filter((group) => !items.has(group.name.toLowerCase()))
-            .map((group) => group.name),
-          unknownClasses: [...unknownClasses.values()],
-          unknownTeachers: [...unknownTeachers.values()]
-        };
+      /** Unverschlüsselte Dateien enthalten keinen API-Key; für dieselbe Schule bleibt der vorhandene. */
+      #keepApiKey({ school }) {
+        const current = this.data.school;
+        if (!school.apiKey && school.number === current.number) school.apiKey = current.apiKey;
       }
 
-      /**
-       * Voller Import: Der Bestand entspricht danach genau der Datei. Teilimport: löscht nichts.
-       * Rückgabe: Funktion zum Rückgängigmachen; sie liefert false nach späteren Änderungen.
-       */
-      importGroups(plan, { isFull, addClasses }) {
-        const getState = () => JSON.stringify([this.data.groups, this.data.classes]);
-        const before = getState();
-        if (addClasses) {
-          this.data.classes.push(...plan.unknownClasses.map((name) => ({ id: createId(), name })));
-        }
-        const classIds = new Map(this.data.classes.map((item) => [item.name.toLowerCase(), item.id]));
-        const existing = new Map(this.data.groups.map((group) => [group.name.toLowerCase(), group]));
-        const imported = plan.items.map(({ name, title, classNames, teachers }) => {
-          const group = existing.get(name.toLowerCase())
-            ?? { id: createId(), title: '', teachers: '', classIds: [] };
-          const ids = [...new Set(classNames.map((item) => classIds.get(item.toLowerCase())).filter(Boolean))];
-          group.name = name;
-          // Beim Teilimport überschreiben leere Angaben nichts.
-          if (isFull || title) group.title = title;
-          if (isFull || teachers.length) group.teachers = teachers.join(', ');
-          if (isFull || ids.length) group.classIds = ids;
-          return group;
-        });
-        this.data.groups = isFull ? imported
-          : [...this.data.groups, ...imported.filter((group) => !this.data.groups.includes(group))];
-        this.persist();
-        const after = getState();
-        return () => {
-          if (getState() !== after) return false;
-          [this.data.groups, this.data.classes] = JSON.parse(before);
-          this.persist();
-          return true;
-        };
-      }
-
-      replaceAll(data) {
+      /** vault: Schlüssel einer verschlüsselten Datei, der ab jetzt gilt. Rückgabe: Ist der Stand gespeichert? */
+      async replaceAll(data, vault = null) {
+        this.#keepApiKey(data);
         this.data = data;
+        if (vault) return this.storage.protect(vault);
         this.persist();
+        return this.storage.whenSaved();
       }
 
       /** Übernimmt nur Stammdaten; Planeinträge, Fehlzeiten, Export-Log und Einstellungen bleiben erhalten. */
       replaceMasterData(data) {
+        this.#keepApiKey(data);
         const { entries, absences, notifications, exportLog, settings } = this.data;
         this.data = { ...data, entries, absences, notifications, exportLog, settings };
         this.persist();
@@ -2069,18 +2543,9 @@
         this.persist();
       }
 
-      /**
-       * Entfernt alles, was die App im Browser abgelegt hat. Rückgabe: Erfolg.
-       * Nur eigene Schlüssel: Lokal geöffnete Dateien können sich den Speicher teilen.
-       */
+      /** Entfernt alles, was die App im Browser abgelegt hat. Rückgabe: Erfolg. */
       wipe() {
-        const getKeys = () => Object.keys(localStorage).filter((key) => key.startsWith(Store.KEY_PREFIX));
-        try {
-          for (const key of getKeys()) localStorage.removeItem(key);
-          return getKeys().length === 0;
-        } catch {
-          return false;
-        }
+        return this.storage.wipe();
       }
 
       addLog(action, target, status) {
@@ -2124,6 +2589,83 @@
         } catch {
           return 'system';
         }
+      }
+    }
+
+    /* ===== GroupImport: Lerngruppen aus einer CSV-Datei abgleichen ===== */
+    class GroupImport {
+      /** Vergleicht eine Lerngruppen-CSV mit dem Bestand, ohne etwas zu ändern. */
+      static plan(store, text) {
+        const { delimiter, columns, optionalColumns } = LISTS.groups.csv;
+        const items = new Map();
+        const unknownClasses = new Map();
+        const unknownTeachers = new Map();
+        const knownClasses = new Set(store.data.classes.map((item) => item.name.toLowerCase()));
+        let skipped = 0;
+        for (const row of CSV_Parser.parseColumns(text, delimiter, columns, optionalColumns)) {
+          if (!row.name) { skipped++; continue; }
+          const key = row.name.toLowerCase();
+          // Steht eine Lerngruppe mehrfach in der Datei, zählen alle ihre Klassen und Lehrkräfte.
+          const item = items.get(key) ?? { name: row.name, title: row.title, classNames: [], teachers: [] };
+          item.title ||= row.title;
+          item.classNames.push(...splitList(row.classes));
+          // Die Datei trennt mehrere Kürzel mit Leerzeichen: "MUS BEIS".
+          for (const short of row.teachers.split(/[\s,;]+/).filter(Boolean)) {
+            if (!item.teachers.includes(short)) item.teachers.push(short);
+            if (!store.findTeacher(short)) unknownTeachers.set(short.toLowerCase(), short);
+          }
+          items.set(key, item);
+          for (const name of splitList(row.classes)) {
+            const classKey = name.toLowerCase();
+            if (!knownClasses.has(classKey) && !unknownClasses.has(classKey)) unknownClasses.set(classKey, name);
+          }
+        }
+        // Sonst würde ein voller Import mit einer falschen Datei alles löschen.
+        if (!items.size) throw new Error('Die CSV-Datei enthält keine Lerngruppe mit LUSD-Name.');
+        const existing = new Set(store.data.groups.map((group) => group.name.toLowerCase()));
+        const updated = [...items.keys()].filter((key) => existing.has(key)).length;
+        return {
+          items: [...items.values()], added: items.size - updated, updated, skipped,
+          removed: store.sorted('groups').filter((group) => !items.has(group.name.toLowerCase()))
+            .map((group) => group.name),
+          unknownClasses: [...unknownClasses.values()],
+          unknownTeachers: [...unknownTeachers.values()]
+        };
+      }
+
+      /**
+       * Voller Import: Der Bestand entspricht danach genau der Datei. Teilimport: löscht nichts.
+       * Rückgabe: Funktion zum Rückgängigmachen; sie liefert false nach späteren Änderungen.
+       */
+      static apply(store, plan, { isFull, addClasses }) {
+        const getState = () => JSON.stringify([store.data.groups, store.data.classes]);
+        const before = getState();
+        if (addClasses) {
+          store.data.classes.push(...plan.unknownClasses.map((name) => ({ id: createId(), name })));
+        }
+        const classIds = new Map(store.data.classes.map((item) => [item.name.toLowerCase(), item.id]));
+        const existing = new Map(store.data.groups.map((group) => [group.name.toLowerCase(), group]));
+        const imported = plan.items.map(({ name, title, classNames, teachers }) => {
+          const group = existing.get(name.toLowerCase())
+            ?? { id: createId(), title: '', teachers: '', classIds: [] };
+          const ids = [...new Set(classNames.map((item) => classIds.get(item.toLowerCase())).filter(Boolean))];
+          group.name = name;
+          // Beim Teilimport überschreiben leere Angaben nichts.
+          if (isFull || title) group.title = title;
+          if (isFull || teachers.length) group.teachers = teachers.join(', ');
+          if (isFull || ids.length) group.classIds = ids;
+          return group;
+        });
+        store.data.groups = isFull ? imported
+          : [...store.data.groups, ...imported.filter((group) => !store.data.groups.includes(group))];
+        store.persist();
+        const after = getState();
+        return () => {
+          if (getState() !== after) return false;
+          [store.data.groups, store.data.classes] = JSON.parse(before);
+          store.persist();
+          return true;
+        };
       }
     }
 
@@ -2188,7 +2730,7 @@
 
       init() {
         this.callHooks('setup');
-        this.store.onStorageError = () => this.notify(
+        this.store.storage.onError = () => this.notify(
           'Der Browser kann den Stand nicht zwischenspeichern. Bitte über „Als Datei speichern“ sichern.', 'error');
         if (!this.store.load()) {
           this.notify('Der zwischengespeicherte Stand ist nicht lesbar. Bitte die letzte gespeicherte Datei öffnen.', 'error');
@@ -2198,7 +2740,7 @@
         window.addEventListener('hashchange', () => this.render());
         // Änderungen aus einem zweiten Tab übernehmen, statt sie zu überschreiben.
         window.addEventListener('storage', (event) => {
-          if (event.key === Store.DATA_KEY && this.store.load()) this.render();
+          this.syncFromOtherTab(event);
         });
         // Der Hash steuert die Ansicht, daher setzt der Skip-Link nur den Fokus.
         document.getElementById('skip-link').addEventListener('click', (event) => {
@@ -2216,6 +2758,18 @@
         this.callHooks('start');
       }
 
+      async syncFromOtherTab({ key, newValue }) {
+        if (key === BrowserStorage.VAULT_KEY) {
+          // Gesperrt wird der neueste Stand erst beim Entsperren gelesen.
+          if (this.store.isLocked && newValue) return;
+          if (await this.store.syncProtected()) this.render();
+          // Schutz ein- oder ausgeschaltet, Passwort geändert oder alles gelöscht.
+          else location.reload();
+        } else if (key === BrowserStorage.DATA_KEY && !this.store.isLocked && !this.store.isProtected) {
+          if (this.store.load()) this.render();
+        }
+      }
+
       callHooks(name) {
         for (const part of UI.parts) part[name]?.call(this);
       }
@@ -2224,6 +2778,7 @@
 
       render() {
         this.applySettings();
+        this.renderProtection();
         const [requested, area] = location.hash.slice(1).split('/');
         const isKnown = this.views.some((view) => view.dataset.view === requested);
         this.activeView = isKnown ? requested : UI.DEFAULT_VIEW;
@@ -2419,17 +2974,41 @@
         }
       }
 
+      /**
+       * Liest eine App-Datei und fragt bei Bedarf nach ihrem Passwort. Rückgabe: { text, vault, remember }
+       * oder null nach Abbruch; vault nur, wenn die Datei einen anderen Schlüssel hat als dieser Browser.
+       */
+      async readAppFile(file, canRemember) {
+        const text = await this.readText(file);
+        const envelope = Vault.parseDocument(text);
+        if (!envelope) return { text, vault: null };
+        const { vault } = this.store.storage;
+        if (vault?.keyId === envelope.keyId) return { text: await vault.openDocument(envelope), vault: null };
+        return this.askSecret({
+          title: 'Datei entsperren', text: `„${file.name}“ ist verschlüsselt.`, canRemember, getEnvelope: () => envelope
+        });
+      }
+
       async openAppFile(file) {
-        const data = JSON_Handler.parse(await this.readText(file), { settings: this.store.data.settings });
+        const content = await this.readAppFile(file, true);
+        if (!content) return;
+        const data = JSON_Handler.parse(content.text, { settings: this.store.data.settings });
         if (this.store.hasData() && !await this.confirm('Datei öffnen?',
           `„${file.name}“ ersetzt alle aktuellen Stammdaten, Planeinträge, Fehlzeiten, Einstellungen und das Export-Log.`, 'Ersetzen')) return;
-        this.store.replaceAll(data);
+        const isSaved = await this.store.replaceAll(data, content.vault);
+        if (content.vault && isSaved) {
+          // Ein für die bisherigen Daten gemerktes Gerät kennt den neuen Schlüssel nicht.
+          await this.setRemembered(content.remember);
+        }
         this.render();
-        this.notify(`„${file.name}“ wurde geöffnet.`);
+        if (!isSaved) return;
+        this.notify(`„${file.name}“ wurde geöffnet.${content.vault ? ' In diesem Browser gilt jetzt das Passwort der Datei.' : ''}`);
       }
 
       async importMasterFile(file) {
-        const data = JSON_Handler.parse(await this.readText(file), this.store.data);
+        const content = await this.readAppFile(file, false);
+        if (!content) return;
+        const data = JSON_Handler.parse(content.text, this.store.data);
         if (this.store.hasMasterData() && !await this.confirm('Stammdaten ersetzen?',
           `Die Stammdaten aus „${file.name}“ ersetzen alle aktuellen Stammdaten einschließlich Schule und API-Key. Planeinträge bleiben erhalten.`,
           'Ersetzen')) return;
@@ -2447,16 +3026,18 @@
         setTimeout(() => URL.revokeObjectURL(url), 10000);
       }
 
-      saveAppFile() {
+      async saveAppFile() {
+        if (this.store.isLocked) return;
         const now = new Date();
         const pad = (number) => String(number).padStart(2, '0');
         const fileName = `vertretungsplan_${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
           + `_${pad(now.getHours())}${pad(now.getMinutes())}.json`;
         this.store.addLog('JSON-Datei gespeichert', fileName, 'Download gestartet');
 
-        this.downloadFile(fileName, JSON_Handler.serialize(this.store.data), 'application/json');
+        this.downloadFile(fileName, await this.store.createFileText(), 'application/json');
         if (location.hash === '#export') this.renderLog();
-        this.notify(`„${fileName}“ wird heruntergeladen.`);
+        const hasKey = this.store.data.school.apiKey && !this.store.isProtected;
+        this.notify(`„${fileName}“ wird heruntergeladen.${hasKey ? ' Der API-Key ist nicht enthalten, weil kein Passwort eingerichtet ist.' : ''}`);
       }
     });
 
@@ -3291,7 +3872,8 @@
         keyField.append(
           el('label', { class: 'check' }, showKey, 'API-Key anzeigen'),
           el('p', { class: 'hint', id: 'api-key-hint' },
-            'Der Key steht unverschlüsselt in diesem Browser und in jeder gespeicherten Datei. Dateien nur an Berechtigte weitergeben.')
+            this.store.isProtected ? 'Der Key wird verschlüsselt gespeichert, im Browser und in Dateien.'
+              : 'Der Key steht unverschlüsselt in diesem Browser. In gespeicherten Dateien fehlt er, solange unter „Einstellungen“ kein Passwort eingerichtet ist.')
         );
         const mailField = createField('mailUrl', 'Adresse des Webmail-Postfachs', {
           type: 'url', placeholder: 'https://…/owa/', 'aria-describedby': 'mail-url-hint'
@@ -3483,10 +4065,10 @@
       }
     }, class {
       async importGroupsFile(file) {
-        const plan = this.store.planGroupImport(await this.readText(file));
+        const plan = GroupImport.plan(this.store, await this.readText(file));
         const options = await this.askGroupImport(file.name, plan);
         if (!options) return;
-        const undo = this.store.importGroups(plan, options);
+        const undo = GroupImport.apply(this.store, plan, options);
         this.render();
         const parts = [`${plan.added} neu`, `${plan.updated} aktualisiert`];
         if (options.isFull) parts.push(`${plan.removed.length} gelöscht`);
@@ -3925,15 +4507,22 @@
       setup() {
         const byId = (id) => document.getElementById(id);
         this.printArea = byId('print-area');
+        // Inhalt, der statt des Plans gedruckt wird.
+        this.printNote = null;
         byId('print-range').addEventListener('click', () => this.print());
         byId('print-plan').addEventListener('click', () => this.print());
         // Greift auch, wenn der Druck über Strg+P oder das Browsermenü startet.
         window.addEventListener('beforeprint', () => this.preparePrint());
-        window.addEventListener('afterprint', () => { document.title = APP_NAME; });
+        window.addEventListener('afterprint', () => {
+          document.title = APP_NAME;
+          if (this.printNote) this.printArea.replaceChildren();
+          this.printNote = null;
+        });
       }
     }, class {
       /** Planansicht: gefilterte Auswahl. Export-Ansicht: gewählter Zeitraum. Sonst null. */
       getPrintJob() {
+        if (this.store.isLocked) return null;
         const active = this.views.find((view) => !view.hidden).dataset.view;
         const entries = this.store.sortedEntries();
         if (active === 'plan') {
@@ -3958,6 +4547,11 @@
       }
 
       preparePrint() {
+        if (this.printNote) {
+          document.body.classList.add('print-plan');
+          this.printArea.replaceChildren(...this.printNote);
+          return;
+        }
         const job = this.getPrintJob();
         document.body.classList.toggle('print-plan', Boolean(job));
         if (!job) return;
@@ -4068,13 +4662,318 @@
         if (!await this.confirm('Alle Daten aus dem Browser löschen?',
           `Plan, Fehlzeiten, Stammdaten, API-Key, Export-Log und Einstellungen werden aus diesem Browser entfernt. Was nicht über „Als Datei speichern“ gesichert ist, geht endgültig verloren.${lockHint}`,
           'Endgültig löschen')) return;
-        if (!this.store.wipe()) {
+        if (!await this.store.wipe()) {
           this.notify('Der Browser hat das Löschen nicht vollständig zugelassen. Bitte die Websitedaten in den Browsereinstellungen löschen.', 'error');
           return;
         }
         // Neu laden entfernt auch die Daten im Arbeitsspeicher und in ausgeblendeten Ansichten.
         history.replaceState({ isWiped: true }, '');
         location.reload();
+      }
+    });
+
+    /* ===== Passwortschutz: Entsperren, Passwort einrichten, Hinweis und Einstellungen dazu. ===== */
+    UI.addPart({
+      setup() {
+        const byId = (id) => document.getElementById(id);
+        this.protectDialog = byId('protect-dialog');
+        this.protectForm = byId('protect-form');
+        this.protectionHint = byId('protection-hint');
+        this.unlockDialog = byId('unlock-dialog');
+        this.unlockSecret = byId('unlock-secret');
+        this.rememberCheckbox = byId('setting-remember');
+        this.isHintDismissed = false;
+        this.isDeviceRemembered = false;
+        this.pendingVault = null;
+        this.unlockRequest = null;
+
+        this.registerForm(this.protectDialog, this.protectForm, () => this.submitProtection());
+        this.protectForm.addEventListener('submit', (event) => {
+          event.preventDefault();
+          this.submitProtection();
+        });
+        this.protectForm.addEventListener('input', () => {
+          for (const input of [byId('protect-password'), byId('protect-repeat')]) input.setCustomValidity('');
+          byId('protect-noted').setCustomValidity('');
+        });
+        byId('protect-show').addEventListener('change', (event) => {
+          for (const id of ['protect-password', 'protect-repeat']) byId(id).type = event.target.checked ? 'text' : 'password';
+        });
+        byId('protect-print').addEventListener('click', () => this.printRecoveryCode());
+        byId('protect-cancel').addEventListener('click', () => this.protectDialog.close());
+        this.protectDialog.addEventListener('close', () => {
+          this.pendingVault = null;
+          this.protectForm.reset();
+          byId('protect-code').textContent = '';
+        });
+
+        byId('unlock-form').addEventListener('submit', (event) => {
+          event.preventDefault();
+          this.submitUnlock();
+        });
+        byId('unlock-show').addEventListener('change', (event) => {
+          this.unlockSecret.type = event.target.checked ? 'text' : 'password';
+        });
+        byId('unlock-cancel').addEventListener('click', () => this.unlockDialog.close());
+        byId('unlock-wipe').addEventListener('click', () => this.wipeData());
+        this.unlockDialog.addEventListener('close', () => this.finishUnlock(null));
+
+        for (const id of ['protection-hint-setup', 'setup-password']) {
+          byId(id).addEventListener('click', () => this.openProtection());
+        }
+        byId('protection-hint-later').addEventListener('click', () => {
+          this.isHintDismissed = true;
+          this.renderProtection();
+          this.main.focus();
+        });
+        this.rememberCheckbox.addEventListener('change', () => this.setRemembered(this.rememberCheckbox.checked));
+        byId('lock-app').addEventListener('click', () => this.lockApp());
+        byId('remove-password').addEventListener('click', () => this.removeProtection());
+        window.addEventListener('beforeunload', (event) => {
+          if (this.store.storage.isWriting) event.preventDefault();
+        });
+      },
+
+      start() {
+        if (this.store.isLocked) this.unlockApp();
+      }
+    }, class {
+      renderProtection() {
+        const { isLocked, isProtected } = this.store;
+        this.main.hidden = isLocked;
+        this.protectionHint.hidden = isLocked || isProtected || this.isHintDismissed || !this.store.hasData();
+        document.getElementById('protection-status').textContent = isProtected
+          ? 'Eingeschaltet. Die Daten in diesem Browser und in neu gespeicherten Dateien sind verschlüsselt.'
+          : 'Ausgeschaltet. Die Daten in diesem Browser und in gespeicherten Dateien sind lesbar. Der API-Key wird deshalb nicht in Dateien gespeichert.';
+        document.getElementById('setup-password').textContent = isProtected ? 'Passwort ändern' : 'Passwort einrichten';
+        for (const id of ['remember-row', 'remove-password']) document.getElementById(id).hidden = !isProtected;
+        // Ein gemerktes Gerät würde sich sofort wieder entsperren.
+        document.getElementById('lock-app').hidden = !isProtected || this.isDeviceRemembered;
+        this.rememberCheckbox.checked = this.isDeviceRemembered;
+      }
+
+      /* ----- Entsperren ----- */
+
+      async unlockApp() {
+        if (await this.store.unlockWithDevice()) {
+          this.isDeviceRemembered = true;
+          this.finishAppUnlock();
+          return;
+        }
+        const result = await this.askSecret({
+          title: 'Planwerkstatt ist gesperrt', text: 'Die Daten in diesem Browser sind verschlüsselt.', isStart: true,
+          // Erst beim Entsperren lesen: Ein anderer Tab kann inzwischen gespeichert haben.
+          getEnvelope: () => BrowserStorage.readEnvelope(),
+          onOpen: (vault, text) => this.store.unlock(vault, text)
+        });
+        if (result.remember) await this.setRemembered(true);
+        this.finishAppUnlock(result.type);
+      }
+
+      finishAppUnlock(type) {
+        this.render();
+        this.main.focus();
+        if (type === 'recovery') {
+          this.notify('Mit dem Wiederherstellungscode entsperrt. Bitte jetzt ein neues Passwort einrichten.', 'warning',
+            { label: 'Passwort ändern', run: () => this.openProtection() });
+        } else if (this.store.storage.hasPlainLeftovers) {
+          this.notifyLeftovers();
+        }
+      }
+
+      notifyLeftovers() {
+        this.notify('In diesem Browser liegt zusätzlich ein unverschlüsselter Stand, etwa aus einer älteren Version der App. Wird er nicht mehr gebraucht, bitte löschen.', 'warning', {
+          label: 'Unverschlüsselten Stand löschen',
+          run: async () => {
+            if (!await this.confirm('Unverschlüsselten Stand löschen?',
+              'Der verschlüsselte Stand, mit dem gerade gearbeitet wird, bleibt erhalten.', 'Löschen')) return;
+            this.store.storage.removePlainLeftovers();
+            this.notify('Der unverschlüsselte Stand ist gelöscht.');
+          }
+        });
+      }
+
+      /**
+       * Fragt nach Passwort oder Code, bis die Daten offen sind. onOpen(vault, text) darf werfen.
+       * Rückgabe: { vault, type, text, remember } oder null nach Abbruch.
+       */
+      askSecret({ title, text, getEnvelope, isStart = false, canRemember = isStart, onOpen = () => {} }) {
+        document.getElementById('unlock-title').textContent = title;
+        document.getElementById('unlock-text').textContent = text;
+        document.getElementById('unlock-problem').textContent = '';
+        document.getElementById('unlock-form').reset();
+        this.unlockSecret.type = 'password';
+        document.getElementById('unlock-remember-row').hidden = !canRemember;
+        document.getElementById('unlock-wipe').hidden = !isStart;
+        document.getElementById('unlock-cancel').hidden = isStart;
+        this.unlockDialog.showModal();
+        this.unlockSecret.focus();
+        return new Promise((resolve) => { this.unlockRequest = { getEnvelope, isStart, onOpen, resolve }; });
+      }
+
+      async submitUnlock() {
+        const request = this.unlockRequest;
+        const submit = document.getElementById('unlock-submit');
+        if (!request || submit.disabled) return;
+        const problem = document.getElementById('unlock-problem');
+        problem.textContent = '';
+        submit.disabled = true;
+        try {
+          if (!Vault.isSupported) throw new Error('Dieser Browser kann die Daten nicht entschlüsseln.');
+          const envelope = request.getEnvelope();
+          const result = await Vault.unlock(envelope, this.unlockSecret.value);
+          if (!result) throw new Error('Das Passwort oder der Code ist falsch.');
+          const text = await result.vault.openDocument(envelope);
+          // Während des Rechnens kann der Dialog abgebrochen worden sein.
+          if (this.unlockRequest !== request) return;
+          request.onOpen(result.vault, text);
+          this.finishUnlock({ ...result, text, remember: document.getElementById('unlock-remember').checked });
+        } catch (error) {
+          problem.textContent = error.message;
+          this.unlockSecret.select();
+          this.unlockSecret.focus();
+        } finally {
+          submit.disabled = false;
+        }
+      }
+
+      finishUnlock(result) {
+        const request = this.unlockRequest;
+        if (!request) return;
+        if (!result && request.isStart) {
+          // Der Browser schließt Dialoge bei wiederholtem Esc trotzdem; ohne Passwort geht es nicht weiter.
+          this.unlockDialog.showModal();
+          return;
+        }
+        this.unlockRequest = null;
+        this.unlockSecret.value = '';
+        if (this.unlockDialog.open) this.unlockDialog.close();
+        request.resolve(result);
+      }
+
+      /* ----- Passwort einrichten oder ändern ----- */
+
+      openProtection() {
+        if (!Vault.isSupported) {
+          this.notify('Dieser Browser unterstützt die Verschlüsselung nicht. Bitte einen aktuellen Browser verwenden.', 'error');
+          return;
+        }
+        const { isProtected } = this.store;
+        document.getElementById('protect-title').textContent = isProtected ? 'Passwort ändern' : 'Passwort einrichten';
+        document.getElementById('protect-old-files').textContent = isProtected
+          ? 'Bisher gespeicherte Dateien behalten ihr altes Passwort und ihren alten Code.'
+          : 'Bisher gespeicherte Dateien bleiben unverschlüsselt. Bitte löschen, wenn sie nicht mehr gebraucht werden.';
+        this.protectForm.reset();
+        for (const id of ['protect-password', 'protect-repeat']) document.getElementById(id).type = 'password';
+        this.showProtectionStep(false);
+        this.savedFormState = this.getFormState(this.protectForm);
+        this.protectDialog.showModal();
+        document.getElementById('protect-password').focus();
+      }
+
+      showProtectionStep(isCode) {
+        document.getElementById('protect-step-password').hidden = isCode;
+        document.getElementById('protect-step-code').hidden = !isCode;
+        document.getElementById('protect-submit').textContent = isCode ? 'Verschlüsselung einschalten' : 'Weiter';
+      }
+
+      /** Erst Passwort, dann Code; vor dem zweiten Schritt ändert sich nichts an den Daten. */
+      async submitProtection() {
+        const submit = document.getElementById('protect-submit');
+        if (submit.disabled) return;
+        submit.disabled = true;
+        try {
+          if (this.pendingVault) await this.activateProtection();
+          else await this.prepareProtection();
+        } finally {
+          submit.disabled = false;
+        }
+      }
+
+      async prepareProtection() {
+        const [password, repeat] = ['protect-password', 'protect-repeat'].map((id) => document.getElementById(id));
+        password.setCustomValidity(password.value.trim().length < Vault.MIN_PASSWORD_LENGTH
+          ? `Bitte mindestens ${Vault.MIN_PASSWORD_LENGTH} Zeichen verwenden.` : '');
+        repeat.setCustomValidity(repeat.value === password.value ? '' : 'Die Passwörter stimmen nicht überein.');
+        if (!this.protectForm.reportValidity()) return;
+        const { vault, recoveryCode } = await Vault.create(password.value);
+        if (!this.protectDialog.open) return;
+        this.pendingVault = vault;
+        const code = document.getElementById('protect-code');
+        code.textContent = recoveryCode;
+        this.showProtectionStep(true);
+        code.focus();
+      }
+
+      async activateProtection() {
+        const noted = document.getElementById('protect-noted');
+        noted.setCustomValidity(noted.checked ? '' : 'Bitte den Code zuerst drucken oder abschreiben.');
+        if (!noted.reportValidity()) return;
+        const isChange = this.store.isProtected;
+        const isActive = await this.store.storage.protect(this.pendingVault);
+        if (isActive) {
+          try {
+            // Der neue Schlüssel ersetzt den gemerkten, sonst bliebe das Gerät ungewollt gesperrt.
+            if (this.isDeviceRemembered) await DeviceKey.save(this.store.storage.vault);
+          } catch {
+            this.isDeviceRemembered = false;
+          }
+        }
+        this.protectDialog.close();
+        this.render();
+        if (!isActive) {
+          this.notify('Die Verschlüsselung ließ sich nicht einschalten, weil der Browser nicht speichern konnte. Es gilt weiter der bisherige Schutz.', 'error');
+        } else if (this.store.storage.hasPlainLeftovers) {
+          this.notifyLeftovers();
+        } else {
+          this.notify(isChange
+            ? 'Das neue Passwort gilt ab jetzt. Der alte Wiederherstellungscode gilt nur noch für ältere Dateien.'
+            : 'Die Verschlüsselung ist eingeschaltet. Ältere gespeicherte Dateien sind weiterhin unverschlüsselt.');
+        }
+      }
+
+      printRecoveryCode() {
+        this.printNote = [
+          el('h1', {}, 'Planwerkstatt: Wiederherstellungscode'),
+          el('p', {}, `Erstellt am ${new Date().toLocaleDateString('de-DE')}. Bitte sicher und getrennt vom Rechner aufbewahren.`),
+          el('p', { class: 'recovery-code' }, document.getElementById('protect-code').textContent),
+          el('p', {}, 'Der Code öffnet die verschlüsselten Daten, wenn das Passwort vergessen wurde. Nach einer Änderung des Passworts gilt ein neuer Code.')
+        ];
+        window.print();
+      }
+
+      /* ----- Einstellungen ----- */
+
+      async setRemembered(isRemembered) {
+        try {
+          if (isRemembered) await DeviceKey.save(this.store.storage.vault);
+          else await DeviceKey.clear();
+          this.isDeviceRemembered = isRemembered;
+        } catch {
+          this.notify('Der Browser hat die Änderung für dieses Gerät nicht gespeichert.', 'error');
+        }
+        this.renderProtection();
+      }
+
+      async lockApp() {
+        if (this.isUploading) return;
+        if (!await this.store.storage.whenSaved()) {
+          this.notify('Der letzte Stand ist noch nicht gespeichert. Bitte zuerst „Als Datei speichern“.', 'error');
+          return;
+        }
+        // Neu laden entfernt Daten und Schlüssel aus dem Arbeitsspeicher.
+        location.reload();
+      }
+
+      async removeProtection() {
+        if (!await this.confirm('Verschlüsselung ausschalten?',
+          'Die Daten liegen danach wieder lesbar in diesem Browser und in neu gespeicherten Dateien. Bereits gespeicherte verschlüsselte Dateien behalten ihr Passwort.',
+          'Ausschalten')) return;
+        const isDone = await this.store.storage.unprotect();
+        if (isDone) this.isDeviceRemembered = false;
+        this.render();
+        if (isDone) this.notify('Die Verschlüsselung ist ausgeschaltet.', 'warning');
+        else this.notify('Der Browser konnte nicht speichern. Die Verschlüsselung bleibt eingeschaltet.', 'error');
       }
     });
 

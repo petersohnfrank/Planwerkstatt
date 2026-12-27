@@ -1,8 +1,5 @@
 /* ===== Store: zentraler Zustand ===== */
 class Store {
-  static KEY_PREFIX = 'vertretungsplan.';
-  static DATA_KEY = 'vertretungsplan.data';
-  static BACKUP_KEY = 'vertretungsplan.data.defekt';
   static LOCK_KEY = 'vertretungsplan.sphGesperrt';
   static THEME_KEY = 'vertretungsplan.theme';
   static THEMES = ['system', 'light', 'dark'];
@@ -10,30 +7,73 @@ class Store {
   constructor() {
     this.data = Store.createEmptyData();
     this.theme = this.#loadTheme();
-    this.onStorageError = () => {};
+    this.storage = new BrowserStorage(() => JSON_Handler.serialize(this.data));
   }
 
-  /** Lädt den Zwischenstand. Rückgabe false: Der Stand war nicht lesbar. */
+  /** Lädt den Zwischenstand. Rückgabe false: Der Stand war nicht lesbar. Verschlüsselte Stände öffnet unlock(). */
   load() {
-    let saved = null;
     try {
-      saved = localStorage.getItem(Store.DATA_KEY);
-      this.data = saved ? JSON_Handler.parse(saved) : Store.createEmptyData();
-      return true;
+      const { text, isBroken } = this.storage.read();
+      this.data = text ? JSON_Handler.parse(text) : Store.createEmptyData();
+      return !isBroken;
     } catch {
-      if (saved) {
-        try { localStorage.setItem(Store.BACKUP_KEY, saved); } catch { /* kein Platz */ }
-      }
+      this.storage.backUpPlain();
       return false;
     }
   }
 
   persist() {
+    this.storage.write();
+  }
+
+  get isLocked() {
+    return this.storage.isLocked;
+  }
+
+  get isProtected() {
+    return Boolean(this.storage.vault);
+  }
+
+  /** Öffnet den gesperrten Zwischenstand; text ist sein entschlüsselter Inhalt. */
+  unlock(vault, text) {
+    this.data = JSON_Handler.parse(text);
+    this.storage.vault = vault;
+    this.storage.isLocked = false;
+  }
+
+  /** Entsperrt ohne Passwort, wenn das Gerät gemerkt ist. Rückgabe: Erfolg. */
+  async unlockWithDevice() {
     try {
-      localStorage.setItem(Store.DATA_KEY, JSON_Handler.serialize(this.data));
+      const envelope = BrowserStorage.readEnvelope();
+      const key = await DeviceKey.load(envelope.keyId);
+      if (!key) return false;
+      const vault = new Vault(envelope.keyId, key, envelope.access);
+      this.unlock(vault, await vault.openDocument(envelope));
+      return true;
     } catch {
-      this.onStorageError();
+      return false;
     }
+  }
+
+  /** Übernimmt Änderungen aus einem anderen Tab. Rückgabe false: Dort gilt ein anderer Schlüssel oder keiner. */
+  async syncProtected() {
+    try {
+      const { vault } = this.storage;
+      const envelope = BrowserStorage.readEnvelope();
+      if (!vault || envelope?.keyId !== vault.keyId) return false;
+      const revision = ++this.storage.revision;
+      const data = JSON_Handler.parse(await vault.openDocument(envelope));
+      if (this.storage.revision === revision) this.data = data;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Inhalt einer App-Datei. Ohne Passwort bleibt der API-Key außen vor. */
+  async createFileText() {
+    if (this.isProtected) return this.storage.vault.sealDocument(JSON_Handler.serialize(this.data));
+    return JSON_Handler.serialize({ ...this.data, school: { ...this.data.school, apiKey: '' } });
   }
 
   /** Merkt sich, dass die Ansicht im SPH noch gesperrt sein kann (auch nach einem Absturz). */
@@ -251,87 +291,24 @@ class Store {
     return { added: added.size, updated: updated.size, skipped, badTimes };
   }
 
-  /** Vergleicht eine Lerngruppen-CSV mit dem Bestand, ohne etwas zu ändern. */
-  planGroupImport(text) {
-    const { delimiter, columns, optionalColumns } = LISTS.groups.csv;
-    const items = new Map();
-    const unknownClasses = new Map();
-    const unknownTeachers = new Map();
-    const knownClasses = new Set(this.data.classes.map((item) => item.name.toLowerCase()));
-    let skipped = 0;
-    for (const row of CSV_Parser.parseColumns(text, delimiter, columns, optionalColumns)) {
-      if (!row.name) { skipped++; continue; }
-      const key = row.name.toLowerCase();
-      // Steht eine Lerngruppe mehrfach in der Datei, zählen alle ihre Klassen und Lehrkräfte.
-      const item = items.get(key) ?? { name: row.name, title: row.title, classNames: [], teachers: [] };
-      item.title ||= row.title;
-      item.classNames.push(...splitList(row.classes));
-      // Die Datei trennt mehrere Kürzel mit Leerzeichen: "MUS BEIS".
-      for (const short of row.teachers.split(/[\s,;]+/).filter(Boolean)) {
-        if (!item.teachers.includes(short)) item.teachers.push(short);
-        if (!this.findTeacher(short)) unknownTeachers.set(short.toLowerCase(), short);
-      }
-      items.set(key, item);
-      for (const name of splitList(row.classes)) {
-        const classKey = name.toLowerCase();
-        if (!knownClasses.has(classKey) && !unknownClasses.has(classKey)) unknownClasses.set(classKey, name);
-      }
-    }
-    // Sonst würde ein voller Import mit einer falschen Datei alles löschen.
-    if (!items.size) throw new Error('Die CSV-Datei enthält keine Lerngruppe mit LUSD-Name.');
-    const existing = new Set(this.data.groups.map((group) => group.name.toLowerCase()));
-    const updated = [...items.keys()].filter((key) => existing.has(key)).length;
-    return {
-      items: [...items.values()], added: items.size - updated, updated, skipped,
-      removed: this.sorted('groups').filter((group) => !items.has(group.name.toLowerCase()))
-        .map((group) => group.name),
-      unknownClasses: [...unknownClasses.values()],
-      unknownTeachers: [...unknownTeachers.values()]
-    };
+  /** Unverschlüsselte Dateien enthalten keinen API-Key; für dieselbe Schule bleibt der vorhandene. */
+  #keepApiKey({ school }) {
+    const current = this.data.school;
+    if (!school.apiKey && school.number === current.number) school.apiKey = current.apiKey;
   }
 
-  /**
-   * Voller Import: Der Bestand entspricht danach genau der Datei. Teilimport: löscht nichts.
-   * Rückgabe: Funktion zum Rückgängigmachen; sie liefert false nach späteren Änderungen.
-   */
-  importGroups(plan, { isFull, addClasses }) {
-    const getState = () => JSON.stringify([this.data.groups, this.data.classes]);
-    const before = getState();
-    if (addClasses) {
-      this.data.classes.push(...plan.unknownClasses.map((name) => ({ id: createId(), name })));
-    }
-    const classIds = new Map(this.data.classes.map((item) => [item.name.toLowerCase(), item.id]));
-    const existing = new Map(this.data.groups.map((group) => [group.name.toLowerCase(), group]));
-    const imported = plan.items.map(({ name, title, classNames, teachers }) => {
-      const group = existing.get(name.toLowerCase())
-        ?? { id: createId(), title: '', teachers: '', classIds: [] };
-      const ids = [...new Set(classNames.map((item) => classIds.get(item.toLowerCase())).filter(Boolean))];
-      group.name = name;
-      // Beim Teilimport überschreiben leere Angaben nichts.
-      if (isFull || title) group.title = title;
-      if (isFull || teachers.length) group.teachers = teachers.join(', ');
-      if (isFull || ids.length) group.classIds = ids;
-      return group;
-    });
-    this.data.groups = isFull ? imported
-      : [...this.data.groups, ...imported.filter((group) => !this.data.groups.includes(group))];
-    this.persist();
-    const after = getState();
-    return () => {
-      if (getState() !== after) return false;
-      [this.data.groups, this.data.classes] = JSON.parse(before);
-      this.persist();
-      return true;
-    };
-  }
-
-  replaceAll(data) {
+  /** vault: Schlüssel einer verschlüsselten Datei, der ab jetzt gilt. Rückgabe: Ist der Stand gespeichert? */
+  async replaceAll(data, vault = null) {
+    this.#keepApiKey(data);
     this.data = data;
+    if (vault) return this.storage.protect(vault);
     this.persist();
+    return this.storage.whenSaved();
   }
 
   /** Übernimmt nur Stammdaten; Planeinträge, Fehlzeiten, Export-Log und Einstellungen bleiben erhalten. */
   replaceMasterData(data) {
+    this.#keepApiKey(data);
     const { entries, absences, notifications, exportLog, settings } = this.data;
     this.data = { ...data, entries, absences, notifications, exportLog, settings };
     this.persist();
@@ -342,18 +319,9 @@ class Store {
     this.persist();
   }
 
-  /**
-   * Entfernt alles, was die App im Browser abgelegt hat. Rückgabe: Erfolg.
-   * Nur eigene Schlüssel: Lokal geöffnete Dateien können sich den Speicher teilen.
-   */
+  /** Entfernt alles, was die App im Browser abgelegt hat. Rückgabe: Erfolg. */
   wipe() {
-    const getKeys = () => Object.keys(localStorage).filter((key) => key.startsWith(Store.KEY_PREFIX));
-    try {
-      for (const key of getKeys()) localStorage.removeItem(key);
-      return getKeys().length === 0;
-    } catch {
-      return false;
-    }
+    return this.storage.wipe();
   }
 
   addLog(action, target, status) {

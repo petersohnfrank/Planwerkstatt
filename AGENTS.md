@@ -7,7 +7,7 @@ Entwicklung einer rein clientseitigen Webanwendung zur Erstellung, Verwaltung un
 1. **Single-File-Auslieferung:** Ausgeliefert wird **exakt eine HTML-Datei** (`index.html`) mit eingebettetem HTML, CSS und JavaScript. Der Quellcode liegt aufgeteilt in `src/` und wird mit `node build.mjs` zusammengesetzt. **`index.html` nie von Hand ändern.**
 2. **Keine externen Abhängigkeiten:** Es dürfen KEINE externen CDNs genutzt werden. Alles muss mit nativem HTML5, Vanilla JS (ES6+) und modernem CSS3 (Custom Properties, Grid, Flexbox) umgesetzt werden.
 3. **Datensouveränität & Privacy:** Die App verarbeitet alle Daten ausschließlich lokal im Browser. Es gibt keine Telemetrie, keine externen Tracking-Scripts und keine Backend-Server.
-4. **Speicherung:** Persistenz erfolgt ausschließlich über den Download/Upload einer lokalen JSON-Datei oder via `localStorage` / `IndexedDB` (für Zwischenspeicherung). **Keine Verschlüsselung** in der ersten Phase, um die Komplexität gering zu halten.
+4. **Speicherung:** Persistenz erfolgt ausschließlich über den Download/Upload einer lokalen JSON-Datei oder via `localStorage` / `IndexedDB` (für Zwischenspeicherung). Die Daten lassen sich mit einem gemeinsamen Passwort **verschlüsseln** (freiwillig, siehe „Verschlüsselung“). Nur mit der im Browser eingebauten Web Crypto API, keine eigenen oder fremden Verfahren. Keine Benutzerverwaltung.
 
 ## Datenmodelle (Stammdaten)
 Die Anwendung verwaltet folgende Stammdaten (CRUD-Operationen):
@@ -114,7 +114,20 @@ Der Aufbau eines Vertretungsplan-Eintrags orientiert sich zwingend an der SPH-CS
 - Eigener Reiter „Einstellungen“. Die Werte werden als `settings` in der JSON-Datei gespeichert und beim Öffnen übernommen; der Nur-Stammdaten-Import lässt sie unverändert.
 - **Schriftgröße und Zoom** (`zoom`, in Prozent): skaliert Schrift und alle Elemente gemeinsam, nicht den Ausdruck.
 - **E-Mail-Benachrichtigung** (`emailNotifications`): blendet die Benachrichtigung der Lehrkräfte ein oder aus.
-- **Daten löschen:** Entfernt nach Rückfrage alle `localStorage`-Schlüssel mit dem Präfix `vertretungsplan.`. Neue Schlüssel müssen dieses Präfix verwenden. Das Export-Log lässt sich unter „Export & Log“ einzeln löschen.
+- **Verschlüsselung:** Passwort einrichten oder ändern, Gerät merken, sperren, ausschalten.
+- **Daten löschen:** Entfernt nach Rückfrage alle `localStorage`-Schlüssel mit dem Präfix `vertretungsplan.` und die Datenbank `vertretungsplan` in `IndexedDB`. Neue Schlüssel müssen dieses Präfix verwenden. Das Export-Log lässt sich unter „Export & Log“ einzeln löschen.
+
+## Verschlüsselung
+- **Freiwillig:** Ohne Passwort arbeitet die App unverschlüsselt. Bei vorhandenen Daten weist sie bei jedem Start darauf hin („Später“ gilt bis zum Neuladen). Gespeicherte Dateien enthalten den SPH-API-Key dann **nicht**.
+- **Verfahren:** Ein zufälliger Datenschlüssel verschlüsselt die Daten (AES-256-GCM). Er liegt je Zugang (`password`, `recovery`) einmal verschlüsselt bei den Daten, abgeleitet mit PBKDF2-SHA256 und mindestens 600.000 Runden. Verfahren und Runden stehen im Format, damit sie sich später ändern lassen.
+- **Unabhängig vom Speicherort:** `Vault.seal(text, context)` und `open()` verschlüsseln beliebige Texte. Heute ist das der ganze Datenbestand; bei einer Datenbank oder gemeinsamen Datei je Datensatz mit eigenem `context` (z. B. `entries:<id>`). ID und Änderungsstand bleiben dann zum Abgleich lesbar.
+- **Dateiformat:** `{ app, encryption, appVersion, keyId, access: […], payload }`. `Vault.VERSION` (`encryption`) gilt für diese Hülle, `JSON_Handler.VERSION` für den Inhalt darin.
+- **Neues Passwort:** Erzeugt immer auch einen neuen Datenschlüssel und Wiederherstellungscode. Ältere Dateien behalten ihr altes Passwort.
+- **Wiederherstellungscode:** Wird einmal angezeigt und nie gespeichert. Ohne Passwort und Code sind die Daten verloren.
+- **„Auf diesem Gerät merken“:** Legt den nicht auslesbaren Schlüssel in `IndexedDB` ab, nie das Passwort. Wer das Benutzerkonto des Rechners nutzt, kommt dann an die Daten.
+- **Speicherort im Browser:** Verschlüsselt unter `vertretungsplan.tresor`, sonst unter `vertretungsplan.data`. Den gesperrten Stand darf nichts überschreiben.
+- **Grenzen:** CSV, Ausdruck, Mails und SPH-Upload sind lesbar. Ein entsperrter oder mit Schadsoftware befallener Rechner ist nicht geschützt.
+- Passwort, Code und Schlüssel nie protokollieren oder in Meldungen anzeigen.
 
 ## Benachrichtigung der Lehrkräfte
 - Die App versendet selbst keine E-Mails. Sie öffnet je Vertretungslehrkraft einen fertigen Entwurf im Webmail-Postfach: `<Webmail-Adresse>?path=/mail/action/compose&to=…&subject=…&body=…`.
@@ -133,6 +146,7 @@ Aufbau von `src/` (Einzelheiten in `README.md`):
 
 Wichtige Klassen:
 - `Store`: Zentraler State-Manager für Stammdaten, den aktuellen Plan und den Export-Log.
+- `Vault`: Verschlüsselung ohne Kenntnis des Speicherorts. `BrowserStorage`: Zwischenstand in `localStorage`, mit oder ohne `Vault`. `DeviceKey`: gemerkter Schlüssel in `IndexedDB`.
 - `UI`: Renderer für die verschiedenen Views (Stammdaten-Formulare, zentrale Plan-Tabelle, Filter).
 - `CSV_Parser`: Robuster Parser, der mit folgenden Besonderheiten umgehen kann:
   - Trennzeichen: `,` (Stundentafel) oder `;` (Lehrkräfte, Vertretungsplan)
@@ -182,7 +196,7 @@ Die KI muss die Entwicklung strikt in diesen Schritten vorantreiben und nach jed
   - Haben zwei Personen denselben Datensatz geändert, fragt die App, welche Fassung gilt.
 - **Dafür nötig:** Änderungsstand je Datensatz und Vermerke für Gelöschtes, damit es beim Zusammenführen nicht zurückkehrt. Ältere Dateien müssen lesbar bleiben.
 - **Grenzen:** Eine Dateifreigabe bietet keine sichere Sperre; bei exakt gleichzeitigem Speichern kann eine Änderung verloren gehen. Gedacht für etwa zwei bis fünf Personen. Synchronisierte Ordner können Konfliktkopien erzeugen, ein Netzlaufwerk ist vorzuziehen.
-- **Datenschutz:** Der SPH-API-Key gehört nicht in die gemeinsame Datei. Zugriff auf den Ordner nur für Berechtigte.
+- **Datenschutz:** Die Datei mit `Vault` je Datensatz verschlüsseln. Der SPH-API-Key gehört nicht in die gemeinsame Datei. Zugriff auf den Ordner nur für Berechtigte.
 - **Bei der Umsetzung anpassen:** Technologie-Regel 4 (Speicherung) und „Daten löschen“, das dann auch den gemerkten Dateizugriff in `IndexedDB` entfernen muss.
 - **Offene Fragen:** Gibt es ein Netzlaufwerk mit Schreibrecht für alle Beteiligten? Wie viele Personen arbeiten gleichzeitig? Welche Einstellungen gelten gemeinsam, welche je Arbeitsplatz (z. B. Zoom)?
 

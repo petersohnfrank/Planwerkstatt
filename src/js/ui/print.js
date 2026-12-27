@@ -3,15 +3,22 @@ UI.addPart({
   setup() {
     const byId = (id) => document.getElementById(id);
     this.printArea = byId('print-area');
+    // Inhalt, der statt des Plans gedruckt wird.
+    this.printNote = null;
     byId('print-range').addEventListener('click', () => this.print());
     byId('print-plan').addEventListener('click', () => this.print());
     // Greift auch, wenn der Druck über Strg+P oder das Browsermenü startet.
     window.addEventListener('beforeprint', () => this.preparePrint());
-    window.addEventListener('afterprint', () => { document.title = APP_NAME; });
+    window.addEventListener('afterprint', () => {
+      document.title = APP_NAME;
+      if (this.printNote) this.printArea.replaceChildren();
+      this.printNote = null;
+    });
   }
 }, class {
   /** Planansicht: gefilterte Auswahl. Export-Ansicht: gewählter Zeitraum. Sonst null. */
   getPrintJob() {
+    if (this.store.isLocked) return null;
     const active = this.views.find((view) => !view.hidden).dataset.view;
     const entries = this.store.sortedEntries();
     if (active === 'plan') {
@@ -36,6 +43,11 @@ UI.addPart({
   }
 
   preparePrint() {
+    if (this.printNote) {
+      document.body.classList.add('print-plan');
+      this.printArea.replaceChildren(...this.printNote);
+      return;
+    }
     const job = this.getPrintJob();
     document.body.classList.toggle('print-plan', Boolean(job));
     if (!job) return;
