@@ -68,6 +68,16 @@ class BrowserStorage {
     } catch { /* kein Platz */ }
   }
 
+  /** App-Version des gespeicherten Stands, auch ohne ihn zu entschlüsseln; sonst ''. */
+  get savedVersion() {
+    try {
+      const text = localStorage.getItem(BrowserStorage.VAULT_KEY) ?? localStorage.getItem(BrowserStorage.DATA_KEY);
+      return /^\d+\.\d+\.\d+$/.exec(JSON.parse(text)?.appVersion)?.[0] ?? '';
+    } catch {
+      return '';
+    }
+  }
+
   /** Rückgabe: Erfolg. */
   backUpForUpgrade() {
     try {

@@ -15,7 +15,7 @@
   /* Der Ausdruck behält seine Größe, unabhängig von der Bildschirmskalierung. */
   html { font-size: 100%; }
   body { display: block; font-size: 10pt; }
-  .app-header, .app-nav, .sub-nav, .skip-link, #notices, .protection-hint, .btn, .row-actions { display: none !important; }
+  .app-header, .app-nav, .sub-nav, .skip-link, #notices, .hint-bar, .btn, .row-actions { display: none !important; }
   body.print-plan > :not(#print-area) { display: none !important; }
   body.print-plan #print-area { display: block; }
 

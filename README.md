@@ -17,12 +17,12 @@ Zum Arbeiten genügt die Datei `index.html`. Alle anderen Dateien und Ordner die
 
 **Passwort vergessen:** Beim Entsperren den Wiederherstellungscode in dasselbe Feld wie das Passwort eingeben. Danach unter „Einstellungen“ ein neues Passwort einrichten und den neuen Code ausdrucken. Ältere Dateien behalten ihr altes Passwort und ihren alten Code.
 
-**Neue Version einspielen:** Die installierte Version steht unter „Einstellungen“, die Neuerungen in `CHANGELOG.md`.
-1. In der alten Version „Als Datei speichern“.
-2. Neue ZIP-Datei entpacken und die neue `index.html` öffnen.
+**Neue Version einspielen:** Unter „Einstellungen“ auf „Nach Updates suchen“ klicken. Auf Wunsch sucht die App einmal pro Woche selbst.
+1. „Daten sichern und Update laden“ wählen. Heruntergeladen werden eine Sicherung der Daten und die neue `index.html`.
+2. Die alte `index.html` durch die neue ersetzen und diese öffnen.
 3. Falls die Daten fehlen: „Datei öffnen“ und die gespeicherte JSON-Datei wählen.
 
-Versionen dürfen übersprungen werden. Dateien älterer Versionen bleiben lesbar. Umgekehrt sollten alle Beteiligten dieselbe Version nutzen; ab 0.11.0 weist eine zu alte App darauf hin, statt neuere Daten zu überschreiben.
+Versionen dürfen übersprungen werden. Dateien älterer Versionen bleiben lesbar. Umgekehrt sollten alle Beteiligten dieselbe Version nutzen; eine zu alte App weist darauf hin, statt neuere Daten zu überschreiben.
 
 **Mails an Lehrkräfte:** Die App versendet nichts selbst, sie öffnet fertige Entwürfe im eigenen Webmail-Postfach. Dafür unter „Stammdaten“, Bereich „Schule“ die Webmail-Adresse eintragen. Das Postfach muss Links der Form `?path=/mail/action/compose&to=…` verstehen.
 
@@ -30,6 +30,7 @@ Versionen dürfen übersprungen werden. Dateien älterer Versionen bleiben lesba
 
 - Dies ist ein unabhängiges Projekt. Es ist kein Angebot des Schulportals Hessen oder des Landes Hessen und steht mit ihnen in keiner Verbindung. Der Name dient nur dazu, die unterstützte Schnittstelle zu beschreiben.
 - Die App überträgt Daten nur, wenn der Upload ausgelöst oder ein Mailentwurf geöffnet wird. Sie enthält keine Telemetrie.
+- Die Suche nach Updates fragt bei GitHub nach der neuesten Version, nur auf Knopfdruck oder nach Zustimmung. GitHub erfährt dabei wie bei jedem Seitenaufruf die IP-Adresse, aber keine Schuldaten.
 - Für den datenschutzgerechten Einsatz ist die jeweilige Schule verantwortlich. Bitte keine Krankheitsangaben erfassen.
 - Erstellte Pläne vor der Veröffentlichung prüfen. Die Nutzung erfolgt auf eigene Verantwortung.
 - Beim Melden von Fehlern keine echten Pläne, Namen, Bildschirmfotos mit Personendaten oder API-Keys veröffentlichen.
@@ -66,7 +67,8 @@ Benötigt werden Node.js 22 oder neuer und für die Tests ein Chromium-basierter
 
 1. `APP_VERSION` in `src/js/data/version.js` erhöhen und die Neuerungen in `CHANGELOG.md` als obersten Eintrag `## x.y.z` ergänzen.
 2. `node build.mjs`, `node tests/files/create.mjs` (Beispieldateien dieser Version) und `node tests/run.mjs` ausführen. Ein Test prüft, ob beide Nummern übereinstimmen und die Beispieldatei vorhanden ist.
-3. Committen und mit `git tag vx.y.z` kennzeichnen.
+3. Committen, mit `git tag vx.y.z` kennzeichnen und beides hochladen.
+4. Auf GitHub ein Release zu dieser Kennzeichnung anlegen und die Datei **`index.html` als Anhang** hinzufügen. Erst dann finden die Apps das Update und können es direkt laden. Die Beschreibung erscheint in der App.
 
 ### Eine neue Ansicht ergänzen
 

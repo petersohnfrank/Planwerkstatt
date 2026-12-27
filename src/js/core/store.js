@@ -12,12 +12,15 @@ class Store {
     this.newerVersion = null;
     // { isBackedUp } nach der Umstellung auf ein neues Datenformat, bis es gemeldet ist.
     this.upgrade = null;
+    // App-Version, die den geladenen Stand gespeichert hat.
+    this.savedVersion = '';
   }
 
   /** Lädt den Zwischenstand. Rückgabe false: Der Stand war nicht lesbar. Verschlüsselte Stände öffnet unlock(). */
   load() {
     try {
       const { text, isBroken } = this.storage.read();
+      this.savedVersion = this.storage.savedVersion;
       this.data = text ? this.#parseSaved(text) : Store.createEmptyData();
       return !isBroken;
     } catch (error) {

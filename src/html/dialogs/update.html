@@ -1,0 +1,16 @@
+<dialog id="update-dialog" aria-labelledby="update-title">
+  <h2 id="update-title"></h2>
+  <div class="form-fields">
+    <p class="update-notes" id="update-notes" tabindex="0" role="region" aria-label="Neuerungen"></p>
+    <ol class="steps" id="update-steps">
+      <li><strong>Daten sichern und Update laden</strong> wählen. Es werden zwei Dateien heruntergeladen: die Sicherung der Daten und die neue <strong>index.html</strong>.</li>
+      <li>Diese App schließen und die alte index.html durch die neue ersetzen. Heißt die neue Datei „index (1).html“, bitte in „index.html“ umbenennen.</li>
+      <li>Die neue index.html doppelklicken. Fehlen die Daten, die Sicherung mit „Datei öffnen“ laden.</li>
+    </ol>
+    <p id="update-no-file">Diese Version steht auf der Projektseite als ZIP-Datei bereit. Bitte vor dem Wechsel „Als Datei speichern“.</p>
+  </div>
+  <div class="actions">
+    <button class="btn" type="button" id="update-close">Schließen</button>
+    <a class="btn btn-primary" id="update-download" target="_blank" rel="noopener noreferrer"></a>
+  </div>
+</dialog>

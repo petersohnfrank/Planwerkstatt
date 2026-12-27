@@ -20,7 +20,7 @@ eq('nicht im SPH-Export',await ev("SPH_Export.toCsv(app.store.data.entries).incl
 await file('#import-master','m.json',read('0.9.0.json'));await click('#confirm-ok');eq('Stammdaten-Import lässt Unbekanntes',[await ev('app.store.data.neueListe'),await ev('app.store.data.entries[0].note')],[[{a:1}],'geändert']);
 // Mehrere Formatschritte auf einmal, wie nach übersprungenen Versionen
 const steps="Migrations.STEPS.push(d=>{d.teachers.forEach(t=>{t.lastName+='-2'})},d=>({...d,teachers:d.teachers.map(t=>({...t,lastName:t.lastName+'-3'}))}))";
-const A=read('0.9.0.json');await set('data',A);await ev(steps+';app.store.load();app.render();app.notifyUpgrade()');
+const A=read('0.9.0.json');await set('data',A);await ev(steps+';app.store.load();app.render();app.notifyVersionChange()');
 eq('alle Schritte in Reihenfolge',[await ev('app.store.data.teachers[0].lastName'),await ev('Migrations.VERSION')],['Müller-2-3',3]);has('Meldung',await notice(),'Sicherung unter');eq('Original gesichert',await get('sicherung'),A);
 await ev('app.store.persist()');eq('neues Format gespeichert',await ev("JSON.parse(localStorage.getItem('vertretungsplan.data')).version"),3);await ev('app.store.load()');eq('nicht doppelt umgestellt',await ev('app.store.data.teachers[0].lastName'),'Müller-2-3');
 await ev(`(()=>{const d=JSON.parse(${JSON.stringify(A)});d.version=2;window.Z=JSON_Handler.parse(JSON.stringify(d)).teachers[0].lastName})()`);eq('nur fehlende Schritte',await ev('Z'),'Müller-3');
@@ -30,7 +30,7 @@ await go('einstellungen');eq('Sicherung angeboten',await ev("!!document.getEleme
 await ev('localStorage.clear()');const C=read('0.10.0-verschluesselt.json');await set('tresor',C);await reload();await ev(steps+";document.getElementById('unlock-secret').value='beispiel-passwort'");await click('#unlock-submit');await until('offen','!app.store.isLocked');
 eq('verschlüsselt umgestellt und gesichert',[await ev('app.store.data.teachers[0].lastName'),(await get('sicherung'))===C,await ev('app.store.storage.hasPlainLeftovers')],['Müller-2-3',true,false]);
 await set('sicherung',A);eq('lesbare Sicherung gilt als Klartextrest',await ev('app.store.storage.hasPlainLeftovers'),true);
-eq('kein Platz für Sicherung wird gemeldet',await ev(`(()=>{const o=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw Error('voll')};app.store.unlock(app.store.storage.vault,${JSON.stringify(A)});Storage.prototype.setItem=o;app.notifyUpgrade();return document.querySelector('.notice span').textContent.includes('fehlte')})()`),true);
+eq('kein Platz für Sicherung wird gemeldet',await ev(`(()=>{const o=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw Error('voll')};app.store.unlock(app.store.storage.vault,${JSON.stringify(A)});Storage.prototype.setItem=o;app.notifyVersionChange();return document.querySelector('.notice span').textContent.includes('fehlte')})()`),true);
 // Neuere Daten: gesperrt, unverändert, verständliche Meldung
 const N=JSON.stringify({...JSON.parse(A),version:99,appVersion:'7.0.0',teachers:undefined});
 for(const[n,k,v]of[['Klartext','data',N],['Hülle','tresor',JSON.stringify({app:'vertretungsplan',encryption:99,appVersion:'7.0.0'})]]){

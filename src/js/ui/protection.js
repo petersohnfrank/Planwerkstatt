@@ -63,7 +63,7 @@ UI.addPart({
   start() {
     if (this.store.newerVersion) this.showOutdated();
     else if (this.store.isLocked) this.unlockApp();
-    else this.notifyUpgrade();
+    else this.notifyVersionChange();
   }
 }, class {
   renderProtection() {
@@ -71,6 +71,7 @@ UI.addPart({
     this.main.hidden = isLocked;
     this.renderBackup();
     this.protectionHint.hidden = isLocked || isProtected || this.isHintDismissed || !this.store.hasData();
+    this.renderUpdates();
     document.getElementById('protection-status').textContent = isProtected
       ? 'Eingeschaltet. Die Daten in diesem Browser und in neu gespeicherten Dateien sind verschlüsselt.'
       : 'Ausgeschaltet. Die Daten in diesem Browser und in gespeicherten Dateien sind lesbar. Der API-Key wird deshalb nicht in Dateien gespeichert.';
@@ -106,7 +107,7 @@ UI.addPart({
   finishAppUnlock(type) {
     this.render();
     this.main.focus();
-    this.notifyUpgrade();
+    this.notifyVersionChange();
     if (type === 'recovery') {
       this.notify('Mit dem Wiederherstellungscode entsperrt. Bitte jetzt ein neues Passwort einrichten.', 'warning',
         { label: 'Passwort ändern', run: () => this.openProtection() });

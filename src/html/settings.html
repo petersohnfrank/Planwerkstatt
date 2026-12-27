@@ -41,6 +41,15 @@
   <div class="panel form-fields">
     <h3 style="margin:0">Über die App</h3>
     <p id="app-version"></p>
+    <p id="update-status" role="status"></p>
+    <div>
+      <label class="check"><input type="checkbox" id="setting-updates" aria-describedby="setting-updates-hint">Einmal pro Woche nach Updates suchen</label>
+      <p class="hint" id="setting-updates-hint">Die App fragt dafür bei GitHub nach. Übertragen wird die IP-Adresse, aber keine Schuldaten. Gilt nur für diesen Browser.</p>
+    </div>
+    <div class="actions">
+      <button class="btn" type="button" id="check-updates">Nach Updates suchen</button>
+      <button class="btn btn-primary" type="button" id="show-update">Update ansehen</button>
+    </div>
     <p class="hint">Freie Software unter der GNU General Public License, Version 3 (GPL-3.0), ohne jede Gewährleistung. Der Lizenztext liegt als Datei „LICENSE“ bei.</p>
   </div>
 </section>

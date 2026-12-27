@@ -1,17 +1,28 @@
-/* ===== Passwortschutz ===== */
-.protection-hint {
+/* ===== Hinweisleisten, Passwortschutz und Updates ===== */
+.hint-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-3);
   margin-bottom: var(--space-3);
   padding: var(--space-2) var(--space-3);
-  color: var(--warning-color);
-  background: var(--warning-soft-color);
+  color: var(--accent-color);
+  background: var(--accent-soft-color);
   border-radius: var(--radius);
 }
-.protection-hint > span { flex: 1 1 20rem; }
-.protection-hint .btn { color: inherit; background: transparent; border-color: currentColor; }
+.hint-bar-warning { color: var(--warning-color); background: var(--warning-soft-color); }
+.hint-bar > span { flex: 1 1 20rem; }
+.hint-bar .btn { color: inherit; background: transparent; border-color: currentColor; }
+.update-notes {
+  max-height: 14rem;
+  padding: var(--space-3);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+}
+.steps { display: grid; gap: var(--space-2); margin: 0; padding-left: 1.5rem; }
 .error-text { color: var(--error-color); }
 .error-text:empty { display: none; }
 .recovery-code {

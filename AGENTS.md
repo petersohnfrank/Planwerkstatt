@@ -6,7 +6,7 @@ Entwicklung einer rein clientseitigen Webanwendung zur Erstellung, Verwaltung un
 ## Strenge Technologie-Regeln (Constraints)
 1. **Single-File-Auslieferung:** Ausgeliefert wird **exakt eine HTML-Datei** (`index.html`) mit eingebettetem HTML, CSS und JavaScript. Der Quellcode liegt aufgeteilt in `src/` und wird mit `node build.mjs` zusammengesetzt. **`index.html` nie von Hand ändern.**
 2. **Keine externen Abhängigkeiten:** Es dürfen KEINE externen CDNs genutzt werden. Alles muss mit nativem HTML5, Vanilla JS (ES6+) und modernem CSS3 (Custom Properties, Grid, Flexbox) umgesetzt werden.
-3. **Datensouveränität & Privacy:** Die App verarbeitet alle Daten ausschließlich lokal im Browser. Es gibt keine Telemetrie, keine externen Tracking-Scripts und keine Backend-Server.
+3. **Datensouveränität & Privacy:** Die App verarbeitet alle Daten ausschließlich lokal im Browser. Es gibt keine Telemetrie, keine externen Tracking-Scripts und keine Backend-Server. Einzige Abfrage nach außen neben dem SPH-Upload ist die Suche nach Updates bei GitHub, nur auf Knopfdruck oder nach Zustimmung und ohne Schuldaten.
 4. **Speicherung:** Persistenz erfolgt ausschließlich über den Download/Upload einer lokalen JSON-Datei oder via `localStorage` / `IndexedDB` (für Zwischenspeicherung). Die Daten lassen sich mit einem gemeinsamen Passwort **verschlüsseln** (freiwillig, siehe „Verschlüsselung“). Nur mit der im Browser eingebauten Web Crypto API, keine eigenen oder fremden Verfahren. Keine Benutzerverwaltung.
 
 ## Datenmodelle (Stammdaten)
@@ -137,16 +137,18 @@ Der Aufbau eines Vertretungsplan-Eintrags orientiert sich zwingend an der SPH-CS
 - Alle Wege laufen durch `JSON_Handler.parse()`: Browserdaten, Dateien, Stammdaten-Import und Entschlüsseltes. Künftige Speicherorte (z. B. SQLite) müssen dieselbe Umwandlung nutzen.
 - **Sicherung:** Vor der Umstellung des Browserstands wird das Original unter `vertretungsplan.sicherung` abgelegt, verschlüsselt wie zuvor. Es lässt sich unter „Einstellungen“ als Datei speichern. Geöffnete Dateien bleiben unverändert.
 - **Neuere Daten in älterer App:** `NewerVersionError`. Die App bleibt gesperrt, fordert zum Aktualisieren auf und überschreibt nichts.
-- **Ausnahme 0.9.0 und 0.10.0:** Diese Versionen entfernen unbekannte Felder und starten bei neueren Formaten leer. Den ersten Schritt in `Migrations.STEPS` deshalb erst veröffentlichen, wenn möglichst alle mindestens 0.11.0 nutzen.
+- **0.9.0 und 0.10.0** haben diesen Schutz noch nicht, waren aber laut User nicht an Schulen im Einsatz. Darauf ist keine Rücksicht nötig.
 - **Tests:** `tests/files/` enthält je veröffentlichter Version Beispieldateien, die jede neue Version lesen können muss (Test `formats`). Vorhandene Beispieldateien nie ändern.
 
-### Teil B: Updates finden und einspielen (geplant)
-- Button „Nach Updates suchen“ unter „Einstellungen“. Dazu eine automatische Prüfung einmal pro Woche, die beim ersten Start angeboten wird und **nur nach Zustimmung** läuft.
+### Teil B: Updates finden und einspielen (umgesetzt)
+- Button „Nach Updates suchen“ unter „Einstellungen“. Dazu eine automatische Prüfung einmal pro Woche, die beim ersten Start angeboten wird und **nur nach Zustimmung** läuft. Zustimmung und letztes Ergebnis gelten je Browser (`vertretungsplan.updates`) und stehen nicht in der App-Datei.
+- Es erscheint höchstens eine Hinweisleiste: verfügbares Update, dann fehlender Passwortschutz, dann die Frage nach der Zustimmung.
 - Abfrage: `https://api.github.com/repos/petersohnfrank/Planwerkstatt/releases/latest` (aus der lokal geöffneten Datei möglich, geprüft in Chrome und Firefox; höchstens 60 Abfragen je Stunde und IP-Adresse). Übertragen werden keine Schuldaten. Ohne Internet bleibt die App ohne Fehlermeldung nutzbar.
 - „Daten sichern und Update laden“ speichert die Daten als Datei und lädt die neue `index.html`, die jedem Release als Anhang beiliegt. Das Ersetzen der alten Datei bleibt Handarbeit und wird erklärt.
-- Nach dem Wechsel bestätigt die App beim ersten Start die neue Version.
+- Fehlt der Anhang, führt der Dialog nur zur Projektseite.
+- Nach dem Wechsel bestätigt die App beim ersten Start die neue Version. Die vorherige steht als `appVersion` im gespeicherten Stand.
 - **Sicherheit:** Die App lädt nie Programmcode nach und führt keinen aus. Antworten nur als Text anzeigen, Links fest auf das eigene GitHub-Projekt setzen.
-- **Bei der Umsetzung anpassen:** Technologie-Regel 3 und den Hinweis zur Datenübertragung in `README.md`.
+- Tests bilden die Antwort von GitHub nach und fragen nie das echte GitHub ab.
 
 ## Benachrichtigung der Lehrkräfte
 - Die App versendet selbst keine E-Mails. Sie öffnet je Vertretungslehrkraft einen fertigen Entwurf im Webmail-Postfach: `<Webmail-Adresse>?path=/mail/action/compose&to=…&subject=…&body=…`.
@@ -167,6 +169,7 @@ Wichtige Klassen:
 - `Store`: Zentraler State-Manager für Stammdaten, den aktuellen Plan und den Export-Log.
 - `Vault`: Verschlüsselung ohne Kenntnis des Speicherorts. `BrowserStorage`: Zwischenstand in `localStorage`, mit oder ohne `Vault`. `DeviceKey`: gemerkter Schlüssel in `IndexedDB`.
 - `Migrations`: stellt ältere Datenformate schrittweise um und bewahrt unbekannte Felder.
+- `Updater`: fragt die neueste Version ab und merkt sich Zustimmung und Ergebnis.
 - `UI`: Renderer für die verschiedenen Views (Stammdaten-Formulare, zentrale Plan-Tabelle, Filter).
 - `CSV_Parser`: Robuster Parser, der mit folgenden Besonderheiten umgehen kann:
   - Trennzeichen: `,` (Stundentafel) oder `;` (Lehrkräfte, Vertretungsplan)
