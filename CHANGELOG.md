@@ -5,7 +5,7 @@ Die Nummern folgen dem Muster `Haupt.Neben.Fehler`:
 - **Neben:** neue Funktionen
 - **Fehler:** nur Korrekturen
 
-## Unveröffentlicht
+## 0.11.0
 
 - Suche nach Updates unter „Einstellungen“, auf Wunsch einmal pro Woche von selbst. „Daten sichern und Update laden“ lädt die neue App zusammen mit einer Sicherung.
 - Dateien älterer Versionen werden beim Laden schrittweise auf das aktuelle Format umgestellt, auch wenn Versionen übersprungen wurden. Der vorherige Stand im Browser wird vorher gesichert.
