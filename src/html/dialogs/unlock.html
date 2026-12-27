@@ -5,7 +5,8 @@
       <p id="unlock-text"></p>
       <div class="field">
         <label for="unlock-secret">Passwort oder Wiederherstellungscode</label>
-        <input type="password" id="unlock-secret" autocomplete="current-password" aria-describedby="unlock-problem">
+        <input type="password" id="unlock-secret" autocomplete="current-password" aria-describedby="unlock-hint unlock-problem">
+        <p class="hint" id="unlock-hint">Passwort vergessen? Hier den ausgedruckten Wiederherstellungscode eingeben.</p>
         <p class="error-text" id="unlock-problem" role="alert"></p>
       </div>
       <label class="check"><input type="checkbox" id="unlock-show">Eingabe anzeigen</label>
