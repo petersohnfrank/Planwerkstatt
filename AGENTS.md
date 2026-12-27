@@ -145,6 +145,7 @@ Der Aufbau eines Vertretungsplan-Eintrags orientiert sich zwingend an der SPH-CS
 - Es erscheint höchstens eine Hinweisleiste: verfügbares Update, dann fehlender Passwortschutz, dann die Frage nach der Zustimmung.
 - Abfrage: `https://api.github.com/repos/petersohnfrank/Planwerkstatt/releases/latest` (aus der lokal geöffneten Datei möglich, geprüft in Chrome und Firefox; höchstens 60 Abfragen je Stunde und IP-Adresse). Übertragen werden keine Schuldaten. Ohne Internet bleibt die App ohne Fehlermeldung nutzbar.
 - „Daten sichern und Update laden“ speichert die Daten als Datei und lädt die neue `index.html`, die jedem Release als Anhang beiliegt. Das Ersetzen der alten Datei bleibt Handarbeit und wird erklärt.
+- **Release:** `.github/workflows/release.yml` legt zu jeder hochgeladenen Kennzeichnung `vx.y.z` das Release an, mit `index.html` als Anhang und dem Abschnitt aus `CHANGELOG.md`. Dieser Text erscheint in der App und richtet sich an Schulen.
 - Fehlt der Anhang, führt der Dialog nur zur Projektseite.
 - Nach dem Wechsel bestätigt die App beim ersten Start die neue Version. Die vorherige steht als `appVersion` im gespeicherten Stand.
 - **Sicherheit:** Die App lädt nie Programmcode nach und führt keinen aus. Antworten nur als Text anzeigen, Links fest auf das eigene GitHub-Projekt setzen.
@@ -188,7 +189,7 @@ Wichtige Klassen:
 - `Migrations.VERSION` ist die Version des Datenformats, siehe „Updatekonzept“.
 
 ## Versionsverwaltung und Tests
-- Ausgeliefert wird nur `index.html`. Sie bleibt trotz Erzeugung im Repository, damit Anwender das ZIP entpacken und direkt starten können. Nach jeder Änderung in `src/` neu erzeugen und mit committen; der Test `html` prüft das.
+- Ausgeliefert wird nur `index.html`. Sie bleibt trotz Erzeugung im Repository, damit auch die ZIP-Datei direkt nutzbar ist. Anwendern wird nur die einzelne `index.html` aus dem Release empfohlen. Nach jeder Änderung in `src/` neu erzeugen und mit committen; der Test `html` prüft das.
 - Vor jedem Commit `node tests/run.mjs` ausführen (braucht Node.js 22 oder neuer und einen Chromium-basierten Browser, keine Zusatzpakete). Einzelne Tests: `node tests/run.mjs plan mail`.
 - Tests laufen nur gegen lokale Nachbildungen, nie gegen das echte Schulportal oder die echte Dienstmail.
 - **Öffentliches Repository:** Keine echten Namen, Kürzel, Schulnummern, API-Keys, Postfach- oder Serveradressen einzelner Schulen und keine Namen fremder Produkte aufnehmen, soweit sie nicht technisch nötig sind.

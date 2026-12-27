@@ -1,0 +1,33 @@
+# Legt zu jeder hochgeladenen Kennzeichnung wie v0.11.0 ein Release mit der index.html als Anhang an.
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Version, index.html und Beispieldateien prüfen
+        run: node tests/run.mjs html
+      - name: Beschreibung aus dem Changelog lesen
+        run: node .github/release-notes.mjs "$TAG" > "$RUNNER_TEMP/notes.md"
+      - name: Release mit index.html anlegen
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" index.html --clobber
+          else
+            gh release create "$TAG" index.html --verify-tag --title "Planwerkstatt ${TAG#v}" --notes-file "$RUNNER_TEMP/notes.md"
+          fi

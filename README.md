@@ -6,10 +6,10 @@ Vertretungspläne für Schulen erstellen, drucken und ins Schulportal Hessen hoc
 
 ## Für Anwender
 
-1. ZIP-Datei herunterladen und **vollständig entpacken** (nicht aus dem ZIP heraus starten).
+1. Auf der Seite der [neuesten Version](https://github.com/petersohnfrank/Planwerkstatt/releases/latest) unter „Assets“ die Datei **`index.html`** herunterladen und in einen eigenen Ordner legen.
 2. `index.html` doppelklicken. Nötig ist ein aktueller Browser; getestet wird mit Chromium-basierten Browsern.
 
-Zum Arbeiten genügt die Datei `index.html`. Alle anderen Dateien und Ordner dienen der Weiterentwicklung.
+Diese eine Datei ist die komplette App. Die ZIP-Datei mit dem Quellcode ist für Entwickler gedacht. Wer sie trotzdem nutzt: vollständig entpacken und die `index.html` direkt im Ordner öffnen, nicht die im Unterordner `src`.
 
 **Daten sichern:** Die App merkt sich den Arbeitsstand nur in diesem Browser. Regelmäßig über „Als Datei speichern“ sichern. Die gespeicherte JSON-Datei enthält Personendaten und gehört nur in geschützte Ordner.
 
@@ -19,7 +19,7 @@ Zum Arbeiten genügt die Datei `index.html`. Alle anderen Dateien und Ordner die
 
 **Neue Version einspielen:** Unter „Einstellungen“ auf „Nach Updates suchen“ klicken. Auf Wunsch sucht die App einmal pro Woche selbst.
 1. „Daten sichern und Update laden“ wählen. Heruntergeladen werden eine Sicherung der Daten und die neue `index.html`.
-2. Die alte `index.html` durch die neue ersetzen und diese öffnen.
+2. Die alte `index.html` durch die neue ersetzen und diese öffnen. In einem entpackten ZIP-Ordner ist das die Datei direkt im Ordner, nicht die in `src`.
 3. Falls die Daten fehlen: „Datei öffnen“ und die gespeicherte JSON-Datei wählen.
 
 Versionen dürfen übersprungen werden. Dateien älterer Versionen bleiben lesbar. Umgekehrt sollten alle Beteiligten dieselbe Version nutzen; eine zu alte App weist darauf hin, statt neuere Daten zu überschreiben.
@@ -68,7 +68,7 @@ Benötigt werden Node.js 22 oder neuer und für die Tests ein Chromium-basierter
 1. `APP_VERSION` in `src/js/data/version.js` erhöhen und die Neuerungen in `CHANGELOG.md` als obersten Eintrag `## x.y.z` ergänzen.
 2. `node build.mjs`, `node tests/files/create.mjs` (Beispieldateien dieser Version) und `node tests/run.mjs` ausführen. Ein Test prüft, ob beide Nummern übereinstimmen und die Beispieldatei vorhanden ist.
 3. Committen, mit `git tag vx.y.z` kennzeichnen und beides hochladen.
-4. Auf GitHub ein Release zu dieser Kennzeichnung anlegen und die Datei **`index.html` als Anhang** hinzufügen. Erst dann finden die Apps das Update und können es direkt laden. Die Beschreibung erscheint in der App.
+4. GitHub legt daraufhin selbst das Release an, mit `index.html` als Anhang und dem Text aus `CHANGELOG.md` (`.github/workflows/release.yml`). Erst dann finden die Apps das Update. Der Text erscheint in der App und sollte für Schulen verständlich sein. Ob es geklappt hat, steht auf GitHub unter „Actions“.
 
 ### Eine neue Ansicht ergänzen
 
