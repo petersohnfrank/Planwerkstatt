@@ -6,7 +6,7 @@ Entwicklung einer rein clientseitigen Webanwendung zur Erstellung, Verwaltung un
 ## Strenge Technologie-Regeln (Constraints)
 1. **Single-File-Auslieferung:** Ausgeliefert wird **exakt eine HTML-Datei** (`index.html`) mit eingebettetem HTML, CSS und JavaScript. Der Quellcode liegt aufgeteilt in `src/` und wird mit `node build.mjs` zusammengesetzt. **`index.html` nie von Hand ändern.**
 2. **Keine externen Abhängigkeiten:** Es dürfen KEINE externen CDNs genutzt werden. Alles muss mit nativem HTML5, Vanilla JS (ES6+) und modernem CSS3 (Custom Properties, Grid, Flexbox) umgesetzt werden.
-3. **Datensouveränität & Privacy:** Die App verarbeitet alle Daten ausschließlich lokal im Browser. Es gibt keine Telemetrie, keine externen Tracking-Scripts und keine Backend-Server.
+3. **Datensouveränität & Privacy:** Die App verarbeitet alle Daten ausschließlich lokal im Browser. Es gibt keine Telemetrie, keine externen Tracking-Scripts und keine Backend-Server. Einzige Abfrage nach außen neben dem SPH-Upload ist die Suche nach Updates bei GitHub, nur auf Knopfdruck oder nach Zustimmung und ohne Schuldaten.
 4. **Speicherung:** Persistenz erfolgt ausschließlich über den Download/Upload einer lokalen JSON-Datei oder via `localStorage` / `IndexedDB` (für Zwischenspeicherung). Die Daten lassen sich mit einem gemeinsamen Passwort **verschlüsseln** (freiwillig, siehe „Verschlüsselung“). Nur mit der im Browser eingebauten Web Crypto API, keine eigenen oder fremden Verfahren. Keine Benutzerverwaltung.
 
 ## Datenmodelle (Stammdaten)
@@ -121,13 +121,35 @@ Der Aufbau eines Vertretungsplan-Eintrags orientiert sich zwingend an der SPH-CS
 - **Freiwillig:** Ohne Passwort arbeitet die App unverschlüsselt. Bei vorhandenen Daten weist sie bei jedem Start darauf hin („Später“ gilt bis zum Neuladen). Gespeicherte Dateien enthalten den SPH-API-Key dann **nicht**.
 - **Verfahren:** Ein zufälliger Datenschlüssel verschlüsselt die Daten (AES-256-GCM). Er liegt je Zugang (`password`, `recovery`) einmal verschlüsselt bei den Daten, abgeleitet mit PBKDF2-SHA256 und mindestens 600.000 Runden. Verfahren und Runden stehen im Format, damit sie sich später ändern lassen.
 - **Unabhängig vom Speicherort:** `Vault.seal(text, context)` und `open()` verschlüsseln beliebige Texte. Heute ist das der ganze Datenbestand; bei einer Datenbank oder gemeinsamen Datei je Datensatz mit eigenem `context` (z. B. `entries:<id>`). ID und Änderungsstand bleiben dann zum Abgleich lesbar.
-- **Dateiformat:** `{ app, encryption, appVersion, keyId, access: […], payload }`. `Vault.VERSION` (`encryption`) gilt für diese Hülle, `JSON_Handler.VERSION` für den Inhalt darin.
+- **Dateiformat:** `{ app, encryption, appVersion, keyId, access: […], payload }`. `Vault.VERSION` (`encryption`) gilt für diese Hülle, `Migrations.VERSION` für den Inhalt darin.
 - **Neues Passwort:** Erzeugt immer auch einen neuen Datenschlüssel und Wiederherstellungscode. Ältere Dateien behalten ihr altes Passwort.
 - **Wiederherstellungscode:** Wird einmal angezeigt und nie gespeichert. Ohne Passwort und Code sind die Daten verloren.
 - **„Auf diesem Gerät merken“:** Legt den nicht auslesbaren Schlüssel in `IndexedDB` ab, nie das Passwort. Wer das Benutzerkonto des Rechners nutzt, kommt dann an die Daten.
 - **Speicherort im Browser:** Verschlüsselt unter `vertretungsplan.tresor`, sonst unter `vertretungsplan.data`. Den gesperrten Stand darf nichts überschreiben.
 - **Grenzen:** CSV, Ausdruck, Mails und SPH-Upload sind lesbar. Ein entsperrter oder mit Schadsoftware befallener Rechner ist nicht geschützt.
 - Passwort, Code und Schlüssel nie protokollieren oder in Meldungen anzeigen.
+
+## Updatekonzept
+### Teil A: Datenformat (umgesetzt)
+- Jede Datei enthält `version` (Datenformat, entscheidet über die Umwandlung) und `appVersion` (Release, nur für Meldungen).
+- **Neue Felder und Listen:** Formatnummer nicht erhöhen, neue Listen in `LISTS` mit `optional: true` anlegen. Unbekannte Felder neuerer Versionen bleiben beim Lesen und Speichern erhalten (`Migrations.getUnknown`). Neue Bereiche in `JSON_Handler.parse` müssen das ebenso tun.
+- **Umbauten,** die ältere Versionen nicht verstehen: einen Schritt an `Migrations.STEPS` anhängen, die Formatnummer steigt dadurch von selbst. Schritte nie löschen, umsortieren oder nach einer Veröffentlichung ändern. So bleiben Dateien auch über viele übersprungene Versionen lesbar.
+- Alle Wege laufen durch `JSON_Handler.parse()`: Browserdaten, Dateien, Stammdaten-Import und Entschlüsseltes. Künftige Speicherorte (z. B. SQLite) müssen dieselbe Umwandlung nutzen.
+- **Sicherung:** Vor der Umstellung des Browserstands wird das Original unter `vertretungsplan.sicherung` abgelegt, verschlüsselt wie zuvor. Es lässt sich unter „Einstellungen“ als Datei speichern. Geöffnete Dateien bleiben unverändert.
+- **Neuere Daten in älterer App:** `NewerVersionError`. Die App bleibt gesperrt, fordert zum Aktualisieren auf und überschreibt nichts.
+- **0.9.0 und 0.10.0** haben diesen Schutz noch nicht, waren aber laut User nicht an Schulen im Einsatz. Darauf ist keine Rücksicht nötig.
+- **Tests:** `tests/files/` enthält je veröffentlichter Version Beispieldateien, die jede neue Version lesen können muss (Test `formats`). Vorhandene Beispieldateien nie ändern.
+
+### Teil B: Updates finden und einspielen (umgesetzt)
+- Button „Nach Updates suchen“ unter „Einstellungen“. Dazu eine automatische Prüfung einmal pro Woche, die beim ersten Start angeboten wird und **nur nach Zustimmung** läuft. Zustimmung und letztes Ergebnis gelten je Browser (`vertretungsplan.updates`) und stehen nicht in der App-Datei.
+- Es erscheint höchstens eine Hinweisleiste: verfügbares Update, dann fehlender Passwortschutz, dann die Frage nach der Zustimmung.
+- Abfrage: `https://api.github.com/repos/petersohnfrank/Planwerkstatt/releases/latest` (aus der lokal geöffneten Datei möglich, geprüft in Chrome und Firefox; höchstens 60 Abfragen je Stunde und IP-Adresse). Übertragen werden keine Schuldaten. Ohne Internet bleibt die App ohne Fehlermeldung nutzbar.
+- „Daten sichern und Update laden“ speichert die Daten als Datei und lädt die neue `index.html`, die jedem Release als Anhang beiliegt. Das Ersetzen der alten Datei bleibt Handarbeit und wird erklärt.
+- **Release:** `.github/workflows/release.yml` legt zu jeder hochgeladenen Kennzeichnung `vx.y.z` das Release an, mit `index.html` als Anhang und dem Abschnitt aus `CHANGELOG.md`. Dieser Text erscheint in der App und richtet sich an Schulen.
+- Fehlt der Anhang, führt der Dialog nur zur Projektseite.
+- Nach dem Wechsel bestätigt die App beim ersten Start die neue Version. Die vorherige steht als `appVersion` im gespeicherten Stand.
+- **Sicherheit:** Die App lädt nie Programmcode nach und führt keinen aus. Antworten nur als Text anzeigen, Links fest auf das eigene GitHub-Projekt setzen.
+- Tests bilden die Antwort von GitHub nach und fragen nie das echte GitHub ab.
 
 ## Benachrichtigung der Lehrkräfte
 - Die App versendet selbst keine E-Mails. Sie öffnet je Vertretungslehrkraft einen fertigen Entwurf im Webmail-Postfach: `<Webmail-Adresse>?path=/mail/action/compose&to=…&subject=…&body=…`.
@@ -147,6 +169,8 @@ Aufbau von `src/` (Einzelheiten in `README.md`):
 Wichtige Klassen:
 - `Store`: Zentraler State-Manager für Stammdaten, den aktuellen Plan und den Export-Log.
 - `Vault`: Verschlüsselung ohne Kenntnis des Speicherorts. `BrowserStorage`: Zwischenstand in `localStorage`, mit oder ohne `Vault`. `DeviceKey`: gemerkter Schlüssel in `IndexedDB`.
+- `Migrations`: stellt ältere Datenformate schrittweise um und bewahrt unbekannte Felder.
+- `Updater`: fragt die neueste Version ab und merkt sich Zustimmung und Ergebnis.
 - `UI`: Renderer für die verschiedenen Views (Stammdaten-Formulare, zentrale Plan-Tabelle, Filter).
 - `CSV_Parser`: Robuster Parser, der mit folgenden Besonderheiten umgehen kann:
   - Trennzeichen: `,` (Stundentafel) oder `;` (Lehrkräfte, Vertretungsplan)
@@ -162,14 +186,14 @@ Wichtige Klassen:
 - `localStorage`-Schlüssel (`vertretungsplan.`) und Kennung `app: 'vertretungsplan'` in der JSON-Datei **nicht umbenennen**, sonst gehen Daten verloren.
 - Lizenz: GPL-3.0-only (`LICENSE`). Übernommener Fremdcode muss damit vereinbar sein.
 - `APP_VERSION` in `src/js/data/version.js` ist die einzige Stelle für die Versionsnummer (`Haupt.Neben.Fehler`). Erhöht wird sie nur bei einer Veröffentlichung, zusammen mit `CHANGELOG.md`; bis dahin Neuerungen dort unter `## Unveröffentlicht` sammeln.
-- `JSON_Handler.VERSION` ist die Version des Dateiformats. Nur erhöhen, wenn ältere App-Versionen die Datei nicht mehr lesen dürfen.
+- `Migrations.VERSION` ist die Version des Datenformats, siehe „Updatekonzept“.
 
 ## Versionsverwaltung und Tests
-- Ausgeliefert wird nur `index.html`. Sie bleibt trotz Erzeugung im Repository, damit Anwender das ZIP entpacken und direkt starten können. Nach jeder Änderung in `src/` neu erzeugen und mit committen; der Test `html` prüft das.
+- Ausgeliefert wird nur `index.html`. Sie bleibt trotz Erzeugung im Repository, damit auch die ZIP-Datei direkt nutzbar ist. Anwendern wird nur die einzelne `index.html` aus dem Release empfohlen. Nach jeder Änderung in `src/` neu erzeugen und mit committen; der Test `html` prüft das.
 - Vor jedem Commit `node tests/run.mjs` ausführen (braucht Node.js 22 oder neuer und einen Chromium-basierten Browser, keine Zusatzpakete). Einzelne Tests: `node tests/run.mjs plan mail`.
 - Tests laufen nur gegen lokale Nachbildungen, nie gegen das echte Schulportal oder die echte Dienstmail.
 - **Öffentliches Repository:** Keine echten Namen, Kürzel, Schulnummern, API-Keys, Postfach- oder Serveradressen einzelner Schulen und keine Namen fremder Produkte aufnehmen, soweit sie nicht technisch nötig sind.
-- Gespeicherte Pläne, CSV- und PDF-Dateien gehören nicht ins Repository (`.gitignore`). In Tests nur erfundene Namen und Kürzel verwenden.
+- Gespeicherte Pläne, CSV- und PDF-Dateien gehören nicht ins Repository (`.gitignore`). In Tests nur erfundene Namen und Kürzel verwenden. Einzige Ausnahme sind die Beispieldateien mit erfundenen Daten in `tests/files/`.
 
 ## Schritt-für-Schritt Entwicklungsplan (Milestones)
 Die KI muss die Entwicklung strikt in diesen Schritten vorantreiben und nach jedem Schritt auf Bestätigung warten:

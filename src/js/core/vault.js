@@ -6,7 +6,7 @@
  * in einer Datenbank oder einem verteilten System später je Datensatz.
  */
 class Vault {
-  /** Version des verschlüsselten Formats, unabhängig von JSON_Handler.VERSION. */
+  /** Version des verschlüsselten Formats, unabhängig von Migrations.VERSION. */
   static VERSION = 1;
   static ITERATIONS = 600000;
   // Schützt vor manipulierten Dateien, die den Browser endlos rechnen lassen.
@@ -95,7 +95,7 @@ class Vault {
       return null;
     }
     if (raw?.app !== 'vertretungsplan' || raw.encryption === undefined) return null;
-    if (raw.encryption > Vault.VERSION) throw new Error('Die Daten stammen aus einer neueren Version dieser App.');
+    if (raw.encryption > Vault.VERSION) throw new NewerVersionError(raw.appVersion);
     const isSealed = (item) => item?.alg === 'A256GCM' && typeof item.iv === 'string' && typeof item.data === 'string';
     const isAccess = (item) => typeof item?.type === 'string' && item.kdf === 'PBKDF2-SHA256'
       && Number.isInteger(item.iterations) && item.iterations > 0 && item.iterations <= Vault.MAX_ITERATIONS
@@ -144,7 +144,8 @@ class Vault {
   /* ----- Bausteine ----- */
 
   static context(keyId, context) {
-    return new TextEncoder().encode(JSON.stringify(['vertretungsplan', Vault.VERSION, keyId, context]));
+    // Die 1 bleibt auch bei neuen Formatversionen, sonst ließen sich ältere Daten nicht mehr entschlüsseln.
+    return new TextEncoder().encode(JSON.stringify(['vertretungsplan', 1, keyId, context]));
   }
 
   static async encrypt(key, bytes, additionalData) {

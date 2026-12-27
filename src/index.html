@@ -5,7 +5,8 @@
   Copyright (C) 2026 Frank Petersohn
   SPDX-License-Identifier: GPL-3.0-only
   Freie Software unter der GNU General Public License, Version 3, ohne jede Gewährleistung.
-  Lizenztext: Datei LICENSE oder https://www.gnu.org/licenses/gpl-3.0.html
+  Lizenztext: https://www.gnu.org/licenses/gpl-3.0.html
+  Quellcode: https://github.com/petersohnfrank/Planwerkstatt
 -->
 <html lang="de" data-theme="light">
 <head>
@@ -74,6 +75,8 @@
 
     <!-- @include html/protection-hint.html -->
 
+    <!-- @include html/update-hints.html -->
+
     <!-- @include html/plan.html -->
 
     <!-- @include html/absences.html -->
@@ -101,6 +104,10 @@
 
   <!-- @include html/dialogs/unlock.html -->
 
+  <!-- @include html/dialogs/outdated.html -->
+
+  <!-- @include html/dialogs/update.html -->
+
   <!-- @include html/dialogs/confirm.html -->
 
   <div id="print-area"></div>
@@ -120,6 +127,8 @@
 
     /* @include js/core/csv-parser.js */
 
+    /* @include js/core/migrations.js */
+
     /* @include js/core/json-handler.js */
 
     /* @include js/core/validator.js */
@@ -137,6 +146,8 @@
     /* @include js/core/device-key.js */
 
     /* @include js/core/browser-storage.js */
+
+    /* @include js/core/updater.js */
 
     /* @include js/core/store.js */
 
@@ -173,6 +184,8 @@
     /* @include js/ui/settings.js */
 
     /* @include js/ui/protection.js */
+
+    /* @include js/ui/updates.js */
 
     /* @include js/main.js */
   </script>

@@ -74,6 +74,7 @@ class UI {
       else location.reload();
     } else if (key === BrowserStorage.DATA_KEY && !this.store.isLocked && !this.store.isProtected) {
       if (this.store.load()) this.render();
+      if (this.store.newerVersion) this.showOutdated();
     }
   }
 

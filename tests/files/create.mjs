@@ -1,0 +1,19 @@
+// Erzeugt die Beispieldateien einer Version, einmal vor jeder Veröffentlichung: node tests/files/create.mjs
+// Für ältere Versionen den Pfad ihrer index.html angeben. Nur erfundene Daten. Vorhandene Dateien bleiben unverändert.
+import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {pathToFileURL} from 'node:url';
+const page=process.argv[2]&&path.resolve(process.argv[2]);
+process.argv[2]=fs.mkdtempSync(path.join(os.tmpdir(),'vertretungsplan-test-'));
+const {start}=await import('../lib.mjs');const T=await start('files'),{ev,s,w}=T;
+if(page){await s('Page.navigate',{url:pathToFileURL(page).href});await w(1000)}
+await ev(`(()=>{let n=0;const add=(name,x)=>app.store.data[name].push({id:'beispiel-'+(++n),...x}),blank=Object.fromEntries(ENTRY_FIELDS.map(f=>[f.key,'']));
+Object.assign(app.store.data.school,{name:'Beispielschule',number:'0000',apiKey:'BEISPIEL-KEY',mailUrl:'https://mail.example.org/owa/'});
+add('teachers',{short:'Mü',lastName:'Müller',firstName:'Änne',email:'mue@example.org'});add('subjects',{short:'Deu',name:'Deutsch'});add('periods',{short:'2/3',name:'2/3 Pause',start:'09:10',end:'09:30'});
+add('classes',{name:'5a'});add('groups',{name:'01DEU12-ÜG',title:'Deutsch',teachers:'Mü',classIds:[app.store.data.classes[0].id]});add('rooms',{name:'Nr. 28 (Bauteil C)'});add('noteTemplates',{text:'Aufgaben im Schulportal'});add('kindTemplates',{text:'Projekttag'});add('absenceNotes',{text:'Fortbildung',types:['teacher']});
+add('entries',{...blank,date:'2099-01-12',period:'1-2',class:'5a',teacher:'Mü',substitute:'Li',subject:'Deu',room:'Nr. 28 (Bauteil C)',kind:'Vertretung',note:'Stunde; "vorgezogen"',group:'01DEU12-ÜG'});
+add('absences',{type:'teacher',name:'Mü',from:'2099-01-12',to:'2099-01-13',periodFrom:'2',periodTo:'',note:'Fortbildung'});
+app.store.data.notifications.push({teacher:'Li',timestamp:'2099-01-01T08:00:00.000Z',entries:[{id:'beispiel-10',date:'2099-01-12',text:'Stunde 1 - 2'}]});app.store.data.exportLog.push({timestamp:'2099-01-01T08:00:00.000Z',action:'Test',target:'Beispiel',status:'Erfolgreich'});
+app.store.data.settings={...app.store.data.settings,zoom:125,emailNotifications:false}})()`);
+const version=await ev('APP_VERSION'),write=(name,text)=>{const file=path.join(import.meta.dirname,name);if(fs.existsSync(file))console.log('Schon vorhanden:',name);else{fs.writeFileSync(file,text+'\n');console.log('Erzeugt:',name)}};
+write(version+'.json',await ev('JSON_Handler.serialize(app.store.data)'));
+if(await ev("typeof Vault!=='undefined'"))write(version+'-verschluesselt.json',await ev("(async()=>{const{vault}=await Vault.create('beispiel-passwort');return vault.sealDocument(JSON_Handler.serialize(app.store.data))})()"));
+await T.end();

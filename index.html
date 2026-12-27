@@ -5,7 +5,8 @@
   Copyright (C) 2026 Frank Petersohn
   SPDX-License-Identifier: GPL-3.0-only
   Freie Software unter der GNU General Public License, Version 3, ohne jede Gewährleistung.
-  Lizenztext: Datei LICENSE oder https://www.gnu.org/licenses/gpl-3.0.html
+  Lizenztext: https://www.gnu.org/licenses/gpl-3.0.html
+  Quellcode: https://github.com/petersohnfrank/Planwerkstatt
 -->
 <html lang="de" data-theme="light">
 <head>
@@ -525,20 +526,31 @@
       .app-main { padding: var(--space-3); }
     }
 
-    /* ===== Passwortschutz ===== */
-    .protection-hint {
+    /* ===== Hinweisleisten, Passwortschutz und Updates ===== */
+    .hint-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: var(--space-2) var(--space-3);
       margin-bottom: var(--space-3);
       padding: var(--space-2) var(--space-3);
-      color: var(--warning-color);
-      background: var(--warning-soft-color);
+      color: var(--accent-color);
+      background: var(--accent-soft-color);
       border-radius: var(--radius);
     }
-    .protection-hint > span { flex: 1 1 20rem; }
-    .protection-hint .btn { color: inherit; background: transparent; border-color: currentColor; }
+    .hint-bar-warning { color: var(--warning-color); background: var(--warning-soft-color); }
+    .hint-bar > span { flex: 1 1 20rem; }
+    .hint-bar .btn { color: inherit; background: transparent; border-color: currentColor; }
+    .update-notes {
+      max-height: 14rem;
+      padding: var(--space-3);
+      overflow-y: auto;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+    }
+    .steps { display: grid; gap: var(--space-2); margin: 0; padding-left: 1.5rem; }
     .error-text { color: var(--error-color); }
     .error-text:empty { display: none; }
     .recovery-code {
@@ -570,7 +582,7 @@
       /* Der Ausdruck behält seine Größe, unabhängig von der Bildschirmskalierung. */
       html { font-size: 100%; }
       body { display: block; font-size: 10pt; }
-      .app-header, .app-nav, .sub-nav, .skip-link, #notices, .protection-hint, .btn, .row-actions { display: none !important; }
+      .app-header, .app-nav, .sub-nav, .skip-link, #notices, .hint-bar, .btn, .row-actions { display: none !important; }
       body.print-plan > :not(#print-area) { display: none !important; }
       body.print-plan #print-area { display: block; }
 
@@ -637,10 +649,21 @@
   <main class="app-main" id="main" tabindex="-1">
     <div id="notices" aria-live="polite"></div>
 
-    <div class="protection-hint" id="protection-hint" role="region" aria-label="Hinweis zum Schutz der Daten" hidden>
+    <div class="hint-bar hint-bar-warning" id="protection-hint" role="region" aria-label="Hinweis zum Schutz der Daten" hidden>
       <span>Die Daten sind <strong>nicht verschlüsselt</strong>. Wer an diesen Rechner oder an gespeicherte Dateien kommt, kann sie lesen.</span>
       <button class="btn" type="button" id="protection-hint-setup">Passwort einrichten</button>
       <button class="btn" type="button" id="protection-hint-later">Später</button>
+    </div>
+
+    <div class="hint-bar" id="update-hint" role="region" aria-label="Hinweis auf ein Update" hidden>
+      <span id="update-hint-text"></span>
+      <button class="btn" type="button" id="update-hint-open">Update ansehen</button>
+      <button class="btn" type="button" id="update-hint-later">Später</button>
+    </div>
+    <div class="hint-bar" id="update-question" role="region" aria-label="Frage zur Suche nach Updates" hidden>
+      <span>Soll die App <strong>einmal pro Woche nach Updates suchen</strong>? Sie fragt dafür bei GitHub nach. Übertragen wird die IP-Adresse, aber keine Schuldaten.</span>
+      <button class="btn" type="button" id="update-question-yes">Ja, wöchentlich suchen</button>
+      <button class="btn" type="button" id="update-question-no">Nein</button>
     </div>
 
     <section class="view" data-view="plan" aria-labelledby="plan-title">
@@ -750,6 +773,10 @@
         <h3 style="margin:0">Daten in diesem Browser</h3>
         <p>Die App speichert Plan, Fehlzeiten, Stammdaten, API-Key, Export-Log und Einstellungen in diesem Browser zwischen. Hier lässt sich alles restlos entfernen, zum Beispiel an einem gemeinsam genutzten Rechner.</p>
         <p class="hint">Gespeicherte Dateien im Download-Ordner und der Browserverlauf bleiben erhalten. Der Verlauf kann Adressen und Texte geöffneter Mails enthalten.</p>
+        <div id="backup-row">
+          <p>Vor der letzten Umstellung auf ein neues Datenformat hat die App den vorherigen Stand gesichert.</p>
+          <div class="actions"><button class="btn" type="button" id="save-backup">Sicherung als Datei speichern</button></div>
+        </div>
         <div class="actions">
           <button class="btn btn-danger" type="button" id="wipe-data">Alle Daten aus dem Browser löschen</button>
         </div>
@@ -757,7 +784,16 @@
       <div class="panel form-fields">
         <h3 style="margin:0">Über die App</h3>
         <p id="app-version"></p>
-        <p class="hint">Freie Software unter der GNU General Public License, Version 3 (GPL-3.0), ohne jede Gewährleistung. Der Lizenztext liegt als Datei „LICENSE“ bei.</p>
+        <p id="update-status" role="status"></p>
+        <div>
+          <label class="check"><input type="checkbox" id="setting-updates" aria-describedby="setting-updates-hint">Einmal pro Woche nach Updates suchen</label>
+          <p class="hint" id="setting-updates-hint">Die App fragt dafür bei GitHub nach. Übertragen wird die IP-Adresse, aber keine Schuldaten. Gilt nur für diesen Browser.</p>
+        </div>
+        <div class="actions">
+          <button class="btn" type="button" id="check-updates">Nach Updates suchen</button>
+          <button class="btn btn-primary" type="button" id="show-update">Update ansehen</button>
+        </div>
+        <p class="hint">Freie Software unter der GNU General Public License, Version 3 (GPL-3.0), ohne jede Gewährleistung. <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">Lizenztext</a> und <a href="https://github.com/petersohnfrank/Planwerkstatt" target="_blank" rel="noopener noreferrer">Quellcode</a> stehen im Internet.</p>
       </div>
     </section>
   </main>
@@ -912,6 +948,34 @@
     </form>
   </dialog>
 
+  <dialog id="outdated-dialog" aria-labelledby="outdated-title" aria-describedby="outdated-text">
+    <h2 id="outdated-title">Bitte die App aktualisieren</h2>
+    <div class="form-fields">
+      <p id="outdated-text"></p>
+      <p>Die Daten sind unverändert. Bitte die neuere <strong>index.html</strong> öffnen oder die aktuelle Version herunterladen.</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-primary" id="outdated-link" target="_blank" rel="noopener noreferrer">Aktuelle Version bei GitHub öffnen</a>
+    </div>
+  </dialog>
+
+  <dialog id="update-dialog" aria-labelledby="update-title">
+    <h2 id="update-title"></h2>
+    <div class="form-fields">
+      <p class="update-notes" id="update-notes" tabindex="0" role="region" aria-label="Neuerungen"></p>
+      <ol class="steps" id="update-steps">
+        <li><strong>Daten sichern und Update laden</strong> wählen. Es werden zwei Dateien heruntergeladen: die Sicherung der Daten und die neue <strong>index.html</strong>.</li>
+        <li>Diese App schließen und die alte index.html durch die neue ersetzen. Heißt die neue Datei „index (1).html“, bitte in „index.html“ umbenennen. In einem entpackten ZIP-Ordner die Datei direkt im Ordner ersetzen, nicht die in „src“.</li>
+        <li>Die neue index.html doppelklicken. Fehlen die Daten, die Sicherung mit „Datei öffnen“ laden.</li>
+      </ol>
+      <p id="update-no-file">Diese Version steht auf der Projektseite als ZIP-Datei bereit. Bitte vor dem Wechsel „Als Datei speichern“.</p>
+    </div>
+    <div class="actions">
+      <button class="btn" type="button" id="update-close">Schließen</button>
+      <a class="btn btn-primary" id="update-download" target="_blank" rel="noopener noreferrer"></a>
+    </div>
+  </dialog>
+
   <dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
     <h2 id="confirm-title"></h2>
     <p id="confirm-text"></p>
@@ -928,6 +992,7 @@
 
     /* ===== Name und Version der App ===== */
     const APP_NAME = 'Planwerkstatt';
+    const PROJECT_URL = 'https://github.com/petersohnfrank/Planwerkstatt';
     /** Bei jeder Veröffentlichung zusammen mit CHANGELOG.md erhöhen. */
     const APP_VERSION = '0.10.0';
 
@@ -1154,6 +1219,8 @@
     /** Ergänzt fehlende und ersetzt ungültige Einstellungen durch Standardwerte. */
     function normalizeSettings(settings) {
       return {
+        // Einstellungen neuerer App-Versionen bleiben erhalten.
+        ...Migrations.getUnknown(settings ?? {}, ['zoom', 'emailNotifications']),
         zoom: ZOOM_LEVELS.includes(settings?.zoom) ? settings.zoom : 100,
         emailNotifications: settings?.emailNotifications !== false
       };
@@ -1225,20 +1292,62 @@
       }
     }
 
+    /* ===== Migrations: ältere Datenformate schrittweise aktualisieren ===== */
+    /** Daten einer neueren App-Version. Sie dürfen weder als defekt gelten noch überschrieben werden. */
+    class NewerVersionError extends Error {
+      constructor(appVersion) {
+        const version = /^\d+\.\d+\.\d+$/.test(appVersion) ? appVersion : '';
+        super(`Die Daten stammen aus einer neueren Version dieser App${version ? ` (${version})` : ''}. Bitte die App aktualisieren.`);
+        this.appVersion = version;
+      }
+    }
+
+    class Migrations {
+      /**
+       * STEPS[0] macht aus Format 1 das Format 2, STEPS[1] aus Format 2 das Format 3 usw.
+       * Jeder Schritt erhält den Inhalt der Datei und ändert ihn direkt oder gibt einen neuen zurück.
+       * Regeln: Schritte nie löschen, umsortieren oder nach einer Veröffentlichung ändern, sonst sind ältere
+       * Dateien nicht mehr lesbar. Keine Konstanten der App verwenden, denn sie ändern sich später.
+       * Neue Felder brauchen keinen Schritt, nur Umbauten, die ältere App-Versionen nicht verstehen.
+       */
+      static STEPS = [];
+
+      /** Aktuelles Datenformat, unabhängig von APP_VERSION. */
+      static get VERSION() {
+        return Migrations.STEPS.length + 1;
+      }
+
+      /** onUpgrade(appVersion) läuft einmal vor dem ersten Schritt. Wirft bei neueren Formaten. */
+      static upgrade(raw, onUpgrade = () => {}) {
+        const version = Number.isInteger(raw.version) && raw.version > 0 ? raw.version : 1;
+        if (version > Migrations.VERSION) throw new NewerVersionError(raw.appVersion);
+        if (version === Migrations.VERSION) return raw;
+        onUpgrade(/^\d+\.\d+\.\d+$/.test(raw.appVersion) ? raw.appVersion : '');
+        return Migrations.STEPS.slice(version - 1).reduce((data, step) => step(data) ?? data, raw);
+      }
+
+      /** Felder, die diese App-Version nicht kennt. Sie bleiben erhalten, damit neuere Versionen sie wiederfinden. */
+      static getUnknown(source, knownKeys) {
+        return Object.fromEntries(Object.entries(source)
+          .filter(([key]) => !knownKeys.includes(key) && key !== '__proto__'));
+      }
+    }
+
     /* ===== JSON_Handler ===== */
     class JSON_Handler {
-      /** Version des Dateiformats, unabhängig von APP_VERSION. */
-      static VERSION = 1;
+      /** Angaben zur Datei selbst, die nicht zum Datenbestand gehören. */
+      static META_KEYS = ['app', 'version', 'appVersion'];
 
       static serialize(data) {
-        return JSON.stringify({ app: 'vertretungsplan', version: JSON_Handler.VERSION, appVersion: APP_VERSION, ...data }, null, 2);
+        return JSON.stringify({ app: 'vertretungsplan', version: Migrations.VERSION, appVersion: APP_VERSION, ...data }, null, 2);
       }
 
       /**
        * Prüft und bereinigt den Inhalt einer App-Datei; wirft bei unbrauchbaren Dateien.
        * fallback liefert Listen und Einstellungen, die in älteren Dateien noch fehlen.
+       * onUpgrade(appVersion) läuft, bevor ein älteres Format umgestellt wird.
        */
-      static parse(text, fallback = {}) {
+      static parse(text, fallback = {}, onUpgrade = undefined) {
         let raw;
         try {
           raw = JSON.parse(text.replace(/^\uFEFF/, ''));
@@ -1246,19 +1355,20 @@
           throw new Error('Die Datei enthält kein gültiges JSON.');
         }
         const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+        if (isObject(raw)) raw = Migrations.upgrade(raw, onUpgrade);
         const missing = Object.keys(LISTS).filter((name) =>
           !LISTS[name].optional && !Array.isArray(raw?.[name]));
         if (!isObject(raw?.school) || missing.length) {
           throw new Error('Die Datei ist keine vollständige Datei dieser App.');
         }
-        if (raw.version > JSON_Handler.VERSION) {
-          throw new Error('Die Datei stammt aus einer neueren Version dieser App.');
-        }
 
         const toText = (value) =>
           ['string', 'number'].includes(typeof value) ? String(value).trim() : '';
         const data = Store.createEmptyData();
-        for (const key of Object.keys(data.school)) data.school[key] = toText(raw.school[key]);
+        const { getUnknown } = Migrations;
+        Object.assign(data, getUnknown(raw, [...JSON_Handler.META_KEYS, ...Object.keys(data)]));
+        Object.assign(data.school, getUnknown(raw.school, Object.keys(data.school)));
+        for (const key of Object.keys(Store.createEmptyData().school)) data.school[key] = toText(raw.school[key]);
 
         for (const [name, list] of Object.entries(LISTS)) {
           if (!Array.isArray(raw[name])) {
@@ -1270,7 +1380,7 @@
             let id = toText(source.id);
             if (!id || usedIds.has(id)) id = createId();
             usedIds.add(id);
-            const item = { id };
+            const item = { ...getUnknown(source, list.fields.map((field) => field.key)), id };
             for (const field of list.fields) {
               if (isMultiField(field)) {
                 item[field.key] = Array.isArray(source[field.key]) ? source[field.key].map(toText) : [];
@@ -1296,7 +1406,7 @@
             let id = toText(source.id);
             if (!id || usedIds.has(id)) id = createId();
             usedIds.add(id);
-            const entry = { id };
+            const entry = { ...getUnknown(source, ENTRY_FIELDS.map((field) => field.key)), id };
             for (const { key } of ENTRY_FIELDS) entry[key] = toText(source[key]);
             entry.date = normalizeDate(entry.date);
             return entry;
@@ -1309,8 +1419,9 @@
               let id = toText(source.id);
               if (!id || usedIds.has(id)) id = createId();
               usedIds.add(id);
-              const item = { id, type: source.type };
-              for (const key of ['name', 'from', 'to', 'periodFrom', 'periodTo', 'note']) item[key] = toText(source[key]);
+              const keys = ['name', 'from', 'to', 'periodFrom', 'periodTo', 'note'];
+              const item = { ...getUnknown(source, keys), id, type: source.type };
+              for (const key of keys) item[key] = toText(source[key]);
               item.from = normalizeDate(item.from);
               item.to = normalizeDate(item.to) || item.from;
               return item;
@@ -1319,6 +1430,7 @@
         data.settings = normalizeSettings(raw.settings ?? fallback.settings);
         if (Array.isArray(raw.notifications)) {
           data.notifications = raw.notifications.filter(isObject).map((item) => ({
+            ...getUnknown(item, []),
             teacher: toText(item.teacher),
             timestamp: toText(item.timestamp),
             entries: (Array.isArray(item.entries) ? item.entries : []).filter(isObject).map((entry) => ({
@@ -1328,6 +1440,7 @@
         }
         if (Array.isArray(raw.exportLog)) {
           data.exportLog = raw.exportLog.filter(isObject).map((entry) => ({
+            ...getUnknown(entry, []),
             timestamp: toText(entry.timestamp),
             action: toText(entry.action),
             target: toText(entry.target),
@@ -1837,7 +1950,7 @@
      * in einer Datenbank oder einem verteilten System später je Datensatz.
      */
     class Vault {
-      /** Version des verschlüsselten Formats, unabhängig von JSON_Handler.VERSION. */
+      /** Version des verschlüsselten Formats, unabhängig von Migrations.VERSION. */
       static VERSION = 1;
       static ITERATIONS = 600000;
       // Schützt vor manipulierten Dateien, die den Browser endlos rechnen lassen.
@@ -1926,7 +2039,7 @@
           return null;
         }
         if (raw?.app !== 'vertretungsplan' || raw.encryption === undefined) return null;
-        if (raw.encryption > Vault.VERSION) throw new Error('Die Daten stammen aus einer neueren Version dieser App.');
+        if (raw.encryption > Vault.VERSION) throw new NewerVersionError(raw.appVersion);
         const isSealed = (item) => item?.alg === 'A256GCM' && typeof item.iv === 'string' && typeof item.data === 'string';
         const isAccess = (item) => typeof item?.type === 'string' && item.kdf === 'PBKDF2-SHA256'
           && Number.isInteger(item.iterations) && item.iterations > 0 && item.iterations <= Vault.MAX_ITERATIONS
@@ -1975,7 +2088,8 @@
       /* ----- Bausteine ----- */
 
       static context(keyId, context) {
-        return new TextEncoder().encode(JSON.stringify(['vertretungsplan', Vault.VERSION, keyId, context]));
+        // Die 1 bleibt auch bei neuen Formatversionen, sonst ließen sich ältere Daten nicht mehr entschlüsseln.
+        return new TextEncoder().encode(JSON.stringify(['vertretungsplan', 1, keyId, context]));
       }
 
       static async encrypt(key, bytes, additionalData) {
@@ -2060,6 +2174,8 @@
       // Eigener Schlüssel: Version 0.9.0 hielte verschlüsselte Daten für defekt und würde sie überschreiben.
       static VAULT_KEY = 'vertretungsplan.tresor';
       static VAULT_BACKUP_KEY = 'vertretungsplan.tresor.defekt';
+      // Stand vor der letzten Umstellung auf ein neues Datenformat, verschlüsselt wie das Original.
+      static UPGRADE_KEY = 'vertretungsplan.sicherung';
 
       #isDirty = false;
       #writing = null;
@@ -2084,7 +2200,8 @@
         if (sealed !== null) {
           try {
             this.isLocked = Boolean(BrowserStorage.readEnvelope());
-          } catch {
+          } catch (error) {
+            if (error instanceof NewerVersionError) throw error;
             BrowserStorage.#move(BrowserStorage.VAULT_KEY, BrowserStorage.VAULT_BACKUP_KEY);
             isBroken = true;
           }
@@ -2117,6 +2234,62 @@
           const text = localStorage.getItem(BrowserStorage.DATA_KEY);
           if (text) localStorage.setItem(BrowserStorage.BACKUP_KEY, text);
         } catch { /* kein Platz */ }
+      }
+
+      /** App-Version des gespeicherten Stands, auch ohne ihn zu entschlüsseln; sonst ''. */
+      get savedVersion() {
+        try {
+          const text = localStorage.getItem(BrowserStorage.VAULT_KEY) ?? localStorage.getItem(BrowserStorage.DATA_KEY);
+          return /^\d+\.\d+\.\d+$/.exec(JSON.parse(text)?.appVersion)?.[0] ?? '';
+        } catch {
+          return '';
+        }
+      }
+
+      /** Rückgabe: Erfolg. */
+      backUpForUpgrade() {
+        try {
+          const text = localStorage.getItem(BrowserStorage.VAULT_KEY) ?? localStorage.getItem(BrowserStorage.DATA_KEY);
+          localStorage.setItem(BrowserStorage.UPGRADE_KEY, text);
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      get hasUpgradeBackup() {
+        try {
+          return localStorage.getItem(BrowserStorage.UPGRADE_KEY) !== null;
+        } catch {
+          return false;
+        }
+      }
+
+      /** Inhalt der Sicherung für eine Datei; wie dort fehlt der API-Key, wenn sie unverschlüsselt ist. */
+      readUpgradeBackup() {
+        const text = localStorage.getItem(BrowserStorage.UPGRADE_KEY);
+        try {
+          const raw = JSON.parse(text);
+          if (!raw?.school?.apiKey) return text;
+          raw.school.apiKey = '';
+          return JSON.stringify(raw, null, 2);
+        } catch {
+          return text;
+        }
+      }
+
+      static #isPlain(key) {
+        const text = localStorage.getItem(key);
+        if (text === null) return false;
+        try {
+          return !Vault.parseDocument(text);
+        } catch {
+          return false;
+        }
+      }
+
+      static get #plainKeys() {
+        return [BrowserStorage.DATA_KEY, BrowserStorage.BACKUP_KEY, BrowserStorage.UPGRADE_KEY].filter(BrowserStorage.#isPlain);
       }
 
       /** Verschlüsseltes wird nacheinander im Hintergrund geschrieben; es gilt immer der neueste Stand. */
@@ -2197,12 +2370,11 @@
 
       /** Neben dem verschlüsselten liegt noch ein unverschlüsselter Stand, etwa aus einer älteren App-Version. */
       get hasPlainLeftovers() {
-        return Boolean(this.vault) && [BrowserStorage.DATA_KEY, BrowserStorage.BACKUP_KEY]
-          .some((key) => localStorage.getItem(key) !== null);
+        return Boolean(this.vault) && BrowserStorage.#plainKeys.length > 0;
       }
 
       removePlainLeftovers() {
-        for (const key of [BrowserStorage.DATA_KEY, BrowserStorage.BACKUP_KEY]) localStorage.removeItem(key);
+        for (const key of BrowserStorage.#plainKeys) localStorage.removeItem(key);
       }
 
       /**
@@ -2222,6 +2394,97 @@
       }
     }
 
+    /* ===== Updater: fragt GitHub nach der neuesten veröffentlichten Version ===== */
+    /** Lädt nie Programmcode nach. Aus der Antwort werden nur Versionsnummer und Text verwendet, keine Adressen. */
+    class Updater {
+      static API_URL = 'https://api.github.com/repos/petersohnfrank/Planwerkstatt/releases/latest';
+      static KEY = 'vertretungsplan.updates';
+      static FILE = 'index.html';
+      static INTERVAL_MS = 7 * 24 * 60 * 60 * 1000;
+      static TIMEOUT_MS = 10000;
+      static MAX_NOTES = 4000;
+
+      constructor() {
+        // Gilt je Browser und steht deshalb nicht in der App-Datei. auto: null = noch nicht gefragt.
+        this.state = { auto: null, lastCheck: '', latest: null };
+        try {
+          const saved = JSON.parse(localStorage.getItem(Updater.KEY));
+          if (typeof saved?.auto === 'boolean') this.state.auto = saved.auto;
+          if (!Number.isNaN(Date.parse(saved?.lastCheck))) this.state.lastCheck = saved.lastCheck;
+          this.state.latest = Updater.normalize(saved?.latest);
+        } catch { /* unlesbar oder Speicher blockiert: Standardwerte */ }
+      }
+
+      static normalize(release) {
+        const version = /^v?(\d+\.\d+\.\d+)$/.exec(release?.version)?.[1];
+        if (!version) return null;
+        return { version, notes: String(release.notes ?? '').slice(0, Updater.MAX_NOTES), hasFile: release.hasFile === true };
+      }
+
+      static isNewer(version, than = APP_VERSION) {
+        const [a, b] = [version, than].map((text) => text.split('.').map(Number));
+        const index = a.findIndex((number, i) => number !== b[i]);
+        return index >= 0 && a[index] > b[index];
+      }
+
+      static getDownloadUrl(version) {
+        return `${PROJECT_URL}/releases/download/v${version}/${Updater.FILE}`;
+      }
+
+      static getReleaseUrl(version) {
+        return `${PROJECT_URL}/releases/tag/v${version}`;
+      }
+
+      /** Neuere Version aus der letzten Prüfung oder null. */
+      get available() {
+        const { latest } = this.state;
+        return latest && Updater.isNewer(latest.version) ? latest : null;
+      }
+
+      setAuto(auto) {
+        this.state.auto = auto;
+        this.#save();
+      }
+
+      isDue(now = Date.now()) {
+        const age = now - Date.parse(this.state.lastCheck);
+        // Ein Datum in der Zukunft (verstellte Uhr) zählt nicht als geprüft.
+        return this.state.auto === true && !(age >= 0 && age < Updater.INTERVAL_MS);
+      }
+
+      /** Rückgabe: neuere Version oder null. Wirft mit verständlichem Text, wenn die Prüfung nicht gelingt. */
+      async check() {
+        let response;
+        let release;
+        try {
+          response = await fetch(Updater.API_URL, {
+            credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', signal: AbortSignal.timeout(Updater.TIMEOUT_MS)
+          });
+          if (response.ok) release = await response.json();
+        } catch {
+          throw new Error('GitHub ist nicht erreichbar. Bitte die Internetverbindung prüfen.');
+        }
+        if ([403, 429].includes(response.status)) {
+          throw new Error('GitHub nimmt von diesem Anschluss gerade keine weiteren Abfragen an. Bitte in einer Stunde noch einmal versuchen.');
+        }
+        const latest = Updater.normalize({
+          version: release?.tag_name, notes: release?.body,
+          hasFile: Array.isArray(release?.assets) && release.assets.some((asset) => asset?.name === Updater.FILE)
+        });
+        if (!latest) throw new Error('GitHub hat keine lesbare Versionsangabe geliefert.');
+        this.state.latest = latest;
+        this.state.lastCheck = new Date().toISOString();
+        this.#save();
+        return this.available;
+      }
+
+      #save() {
+        try {
+          localStorage.setItem(Updater.KEY, JSON.stringify(this.state));
+        } catch { /* Speicher blockiert: gilt bis zum Neuladen */ }
+      }
+    }
+
     /* ===== Store: zentraler Zustand ===== */
     class Store {
       static LOCK_KEY = 'vertretungsplan.sphGesperrt';
@@ -2232,18 +2495,38 @@
         this.data = Store.createEmptyData();
         this.theme = this.#loadTheme();
         this.storage = new BrowserStorage(() => JSON_Handler.serialize(this.data));
+        // NewerVersionError, wenn die gespeicherten Daten neuer sind als diese App.
+        this.newerVersion = null;
+        // { isBackedUp } nach der Umstellung auf ein neues Datenformat, bis es gemeldet ist.
+        this.upgrade = null;
+        // App-Version, die den geladenen Stand gespeichert hat.
+        this.savedVersion = '';
       }
 
       /** Lädt den Zwischenstand. Rückgabe false: Der Stand war nicht lesbar. Verschlüsselte Stände öffnet unlock(). */
       load() {
         try {
           const { text, isBroken } = this.storage.read();
-          this.data = text ? JSON_Handler.parse(text) : Store.createEmptyData();
+          this.savedVersion = this.storage.savedVersion;
+          this.data = text ? this.#parseSaved(text) : Store.createEmptyData();
           return !isBroken;
-        } catch {
+        } catch (error) {
+          if (error instanceof NewerVersionError) {
+            this.data = Store.createEmptyData();
+            this.newerVersion = error;
+            this.storage.isLocked = true;
+            return true;
+          }
           this.storage.backUpPlain();
           return false;
         }
+      }
+
+      /** Sichert den gespeicherten Stand, bevor er auf ein neues Format umgestellt wird. */
+      #parseSaved(text) {
+        return JSON_Handler.parse(text, {}, () => {
+          this.upgrade = { isBackedUp: this.storage.backUpForUpgrade() };
+        });
       }
 
       persist() {
@@ -2260,7 +2543,7 @@
 
       /** Öffnet den gesperrten Zwischenstand; text ist sein entschlüsselter Inhalt. */
       unlock(vault, text) {
-        this.data = JSON_Handler.parse(text);
+        this.data = this.#parseSaved(text);
         this.storage.vault = vault;
         this.storage.isLocked = false;
       }
@@ -2274,7 +2557,8 @@
           const vault = new Vault(envelope.keyId, key, envelope.access);
           this.unlock(vault, await vault.openDocument(envelope));
           return true;
-        } catch {
+        } catch (error) {
+          if (error instanceof NewerVersionError) this.newerVersion = error;
           return false;
         }
       }
@@ -2534,7 +2818,10 @@
       replaceMasterData(data) {
         this.#keepApiKey(data);
         const { entries, absences, notifications, exportLog, settings } = this.data;
-        this.data = { ...data, entries, absences, notifications, exportLog, settings };
+        // Unbekannte Bereiche können Planeinträge neuerer Versionen sein, daher gelten hier die vorhandenen.
+        const known = Object.keys(Store.createEmptyData());
+        const masterData = Object.fromEntries(known.map((key) => [key, data[key]]));
+        this.data = { ...Migrations.getUnknown(this.data, known), ...masterData, entries, absences, notifications, exportLog, settings };
         this.persist();
       }
 
@@ -2767,6 +3054,7 @@
           else location.reload();
         } else if (key === BrowserStorage.DATA_KEY && !this.store.isLocked && !this.store.isProtected) {
           if (this.store.load()) this.render();
+          if (this.store.newerVersion) this.showOutdated();
         }
       }
 
@@ -2992,7 +3280,9 @@
       async openAppFile(file) {
         const content = await this.readAppFile(file, true);
         if (!content) return;
-        const data = JSON_Handler.parse(content.text, { settings: this.store.data.settings });
+        let oldVersion = null;
+        const data = JSON_Handler.parse(content.text, { settings: this.store.data.settings },
+          (appVersion) => { oldVersion = appVersion; });
         if (this.store.hasData() && !await this.confirm('Datei öffnen?',
           `„${file.name}“ ersetzt alle aktuellen Stammdaten, Planeinträge, Fehlzeiten, Einstellungen und das Export-Log.`, 'Ersetzen')) return;
         const isSaved = await this.store.replaceAll(data, content.vault);
@@ -3002,7 +3292,8 @@
         }
         this.render();
         if (!isSaved) return;
-        this.notify(`„${file.name}“ wurde geöffnet.${content.vault ? ' In diesem Browser gilt jetzt das Passwort der Datei.' : ''}`);
+        this.notify(`„${file.name}“ wurde geöffnet.${content.vault ? ' In diesem Browser gilt jetzt das Passwort der Datei.' : ''}`
+          + (oldVersion === null ? '' : ` Ihr Inhalt${oldVersion ? ` aus Version ${oldVersion}` : ''} wurde auf das aktuelle Format umgestellt, die Datei selbst ist unverändert.`));
       }
 
       async importMasterFile(file) {
@@ -4735,13 +5026,17 @@
       },
 
       start() {
-        if (this.store.isLocked) this.unlockApp();
+        if (this.store.newerVersion) this.showOutdated();
+        else if (this.store.isLocked) this.unlockApp();
+        else this.notifyVersionChange();
       }
     }, class {
       renderProtection() {
         const { isLocked, isProtected } = this.store;
         this.main.hidden = isLocked;
+        this.renderBackup();
         this.protectionHint.hidden = isLocked || isProtected || this.isHintDismissed || !this.store.hasData();
+        this.renderUpdates();
         document.getElementById('protection-status').textContent = isProtected
           ? 'Eingeschaltet. Die Daten in diesem Browser und in neu gespeicherten Dateien sind verschlüsselt.'
           : 'Ausgeschaltet. Die Daten in diesem Browser und in gespeicherten Dateien sind lesbar. Der API-Key wird deshalb nicht in Dateien gespeichert.';
@@ -4760,6 +5055,10 @@
           this.finishAppUnlock();
           return;
         }
+        if (this.store.newerVersion) {
+          this.showOutdated();
+          return;
+        }
         const result = await this.askSecret({
           title: 'Planwerkstatt ist gesperrt', text: 'Die Daten in diesem Browser sind verschlüsselt.', isStart: true,
           // Erst beim Entsperren lesen: Ein anderer Tab kann inzwischen gespeichert haben.
@@ -4773,6 +5072,7 @@
       finishAppUnlock(type) {
         this.render();
         this.main.focus();
+        this.notifyVersionChange();
         if (type === 'recovery') {
           this.notify('Mit dem Wiederherstellungscode entsperrt. Bitte jetzt ein neues Passwort einrichten.', 'warning',
             { label: 'Passwort ändern', run: () => this.openProtection() });
@@ -4974,6 +5274,156 @@
         this.render();
         if (isDone) this.notify('Die Verschlüsselung ist ausgeschaltet.', 'warning');
         else this.notify('Der Browser konnte nicht speichern. Die Verschlüsselung bleibt eingeschaltet.', 'error');
+      }
+    });
+
+    /* ===== Updates suchen und laden, Versionswechsel, veraltete App. ===== */
+    UI.addPart({
+      setup() {
+        const byId = (id) => document.getElementById(id);
+        this.outdatedDialog = byId('outdated-dialog');
+        byId('outdated-link').href = `${PROJECT_URL}/releases/latest`;
+        // Der Browser schließt Dialoge bei wiederholtem Esc trotzdem.
+        this.outdatedDialog.addEventListener('close', () => { if (this.store.isLocked) this.outdatedDialog.showModal(); });
+        byId('save-backup').addEventListener('click', () => this.saveBackup());
+
+        this.updater = new Updater();
+        this.updateDialog = byId('update-dialog');
+        this.isUpdateDismissed = false;
+        this.isCheckingUpdates = false;
+        this.updateProblem = '';
+        byId('check-updates').addEventListener('click', () => this.checkUpdates());
+        byId('setting-updates').addEventListener('change', (event) => this.setAutoUpdates(event.target.checked));
+        for (const id of ['update-hint-open', 'show-update']) byId(id).addEventListener('click', () => this.openUpdate());
+        byId('update-hint-later').addEventListener('click', () => {
+          this.isUpdateDismissed = true;
+          this.renderProtection();
+          this.main.focus();
+        });
+        for (const [id, auto] of [['update-question-yes', true], ['update-question-no', false]]) {
+          byId(id).addEventListener('click', () => {
+            this.setAutoUpdates(auto);
+            this.main.focus();
+          });
+        }
+        byId('update-close').addEventListener('click', () => this.updateDialog.close());
+        // Der Link selbst lädt die neue App, davor werden die Daten gesichert.
+        byId('update-download').addEventListener('click', () => {
+          if (this.updater.available?.hasFile && this.store.hasData()) this.saveAppFile();
+        });
+      },
+
+      start() {
+        if (this.updater.isDue()) this.checkUpdates(true);
+      }
+    }, class {
+      /** Die Daten im Browser sind neuer als diese App. Es bleibt gesperrt, damit nichts überschrieben wird. */
+      showOutdated() {
+        const { appVersion } = this.store.newerVersion;
+        document.getElementById('outdated-text').textContent =
+          `Die Daten in diesem Browser wurden mit ${appVersion ? `Version ${appVersion}` : 'einer neueren Version'} gespeichert. Diese App hat Version ${APP_VERSION} und kann sie nicht lesen.`;
+        for (const dialog of document.querySelectorAll('dialog[open]')) {
+          if (dialog !== this.outdatedDialog) dialog.close();
+        }
+        if (!this.outdatedDialog.open) this.outdatedDialog.showModal();
+      }
+
+      renderBackup() {
+        document.getElementById('backup-row').hidden = this.store.isLocked || !this.store.storage.hasUpgradeBackup;
+      }
+
+      /** Bestätigt nach dem Laden den Wechsel auf eine neuere App-Version und die Umstellung der Daten. */
+      notifyVersionChange() {
+        const { upgrade, savedVersion } = this.store;
+        this.store.upgrade = null;
+        this.store.savedVersion = '';
+        const isUpdated = savedVersion && Updater.isNewer(APP_VERSION, savedVersion);
+        if (!upgrade && !isUpdated) return;
+        // Merkt sich die neue Version, damit die Meldung nur einmal erscheint.
+        this.store.persist();
+        const texts = isUpdated ? [`${APP_NAME} wurde von Version ${savedVersion} auf ${APP_VERSION} aktualisiert.`] : [];
+        if (upgrade?.isBackedUp === false) {
+          this.notify([...texts, 'Die Daten wurden auf das neue Format umgestellt. Für eine Sicherung des vorherigen Stands fehlte im Browser der Platz. Bitte prüfen, ob alles vorhanden ist, und „Als Datei speichern“.'].join(' '), 'warning');
+          return;
+        }
+        // Die Warnung vor einer gesperrten Ansicht im Schulportal ist wichtiger.
+        if (this.store.isSphLocked) return;
+        if (upgrade) texts.push('Die Daten wurden auf das neue Format umgestellt. Der vorherige Stand liegt als Sicherung unter „Einstellungen“.');
+        this.notify(texts.join(' '), 'info', isUpdated ? {
+          label: 'Neuerungen ansehen', run: () => window.open(Updater.getReleaseUrl(APP_VERSION), '_blank', 'noopener,noreferrer')
+        } : null);
+      }
+
+      /* ----- Nach Updates suchen ----- */
+
+      /** Es erscheint höchstens eine Hinweisleiste: Update, dann fehlender Passwortschutz, dann die Frage. */
+      renderUpdates() {
+        const { state, available } = this.updater;
+        const byId = (id) => document.getElementById(id);
+        const showUpdate = Boolean(available) && !this.isUpdateDismissed;
+        byId('update-hint').hidden = !showUpdate;
+        if (showUpdate) {
+          byId('update-hint-text').textContent = `Version ${available.version} ist verfügbar. Installiert ist ${APP_VERSION}.`;
+          this.protectionHint.hidden = true;
+        }
+        byId('update-question').hidden = state.auto !== null || showUpdate || !this.protectionHint.hidden;
+        byId('setting-updates').checked = state.auto === true;
+        byId('show-update').hidden = !available;
+        byId('check-updates').disabled = this.isCheckingUpdates;
+        if (this.isCheckingUpdates) byId('update-status').textContent = 'Es wird nach Updates gesucht …';
+        else if (this.updateProblem) byId('update-status').textContent = this.updateProblem;
+        else if (available) byId('update-status').textContent = `Version ${available.version} ist verfügbar.`;
+        else {
+          const checked = state.lastCheck && new Date(state.lastCheck).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+          byId('update-status').textContent = checked ? `Diese Version ist aktuell. Zuletzt geprüft: ${checked}.` : 'Noch nicht nach Updates gesucht.';
+        }
+      }
+
+      setAutoUpdates(auto) {
+        this.updater.setAuto(auto);
+        this.renderProtection();
+        if (this.updater.isDue()) this.checkUpdates(true);
+      }
+
+      /** isSilent: Die automatische Prüfung stört nicht, wenn etwa die Internetverbindung fehlt. */
+      async checkUpdates(isSilent = false) {
+        if (this.isCheckingUpdates) return;
+        this.isCheckingUpdates = true;
+        this.updateProblem = '';
+        this.renderUpdates();
+        let available = null;
+        try {
+          available = await this.updater.check();
+          this.isUpdateDismissed = false;
+        } catch (error) {
+          if (!isSilent) this.updateProblem = error.message;
+        }
+        this.isCheckingUpdates = false;
+        this.renderProtection();
+        if (available && !isSilent) this.openUpdate();
+      }
+
+      openUpdate() {
+        const { available } = this.updater;
+        if (!available || document.querySelector('dialog[open]')) return;
+        const { version, notes, hasFile } = available;
+        const byId = (id) => document.getElementById(id);
+        byId('update-title').textContent = `Version ${version} ist verfügbar`;
+        // Die Beschreibung kommt von außen und wird nur als Text gezeigt, ohne Markdown-Zeichen.
+        byId('update-notes').textContent = notes.replaceAll('**', '').replace(/^#+\s*/gm, '').trim() || 'Keine Beschreibung vorhanden.';
+        byId('update-steps').hidden = !hasFile;
+        byId('update-no-file').hidden = hasFile;
+        const link = byId('update-download');
+        link.textContent = hasFile ? 'Daten sichern und Update laden' : 'Projektseite öffnen';
+        link.href = hasFile ? Updater.getDownloadUrl(version) : Updater.getReleaseUrl(version);
+        this.updateDialog.showModal();
+      }
+
+      saveBackup() {
+        const text = this.store.storage.readUpgradeBackup();
+        if (!text) return;
+        this.downloadFile('vertretungsplan_sicherung.json', text, 'application/json');
+        this.notify('Die Sicherung wird heruntergeladen. Sie lässt sich mit „Datei öffnen“ laden.');
       }
     });
 
