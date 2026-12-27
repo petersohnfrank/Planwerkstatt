@@ -1,0 +1,14 @@
+import {start} from './lib.mjs';
+const T=await start('week'),{ev,eq,has,click,shot,w,s}=T;
+const f=(y,m,d)=>ev(`getSchoolWeekEnd(new Date(${y},${m-1},${d},23,59))`);
+for(const[n,a,e]of[['Mo',[2027,1,11],'2027-01-15'],['Do',[2027,1,14],'2027-01-15'],['Fr',[2027,1,15],'2027-01-15'],['Sa',[2027,1,16],'2027-01-22'],['So',[2027,1,17],'2027-01-22'],['Jahreswechsel',[2026,12,29],'2027-01-01'],['Zeitumstellung',[2027,3,27],'2027-04-02']])eq(n,await f(...a),e);
+const V=()=>ev('[app.planFrom.value,app.planTo.value]'),D=await ev('[toIsoDate(new Date()),getSchoolWeekEnd(new Date())]');
+eq('Start',await V(),D);console.log(D);
+await ev(`(()=>{const a=x=>app.store.saveEntry({...Object.fromEntries(ENTRY_FIELDS.map(f=>[f.key,''])),period:'1',...x});a({date:'${D[1]}'});a({date:'2099-01-12'});app.render()})()`);
+has('nur diese Woche',await ev('app.planCount.textContent'),'1 von 2 Einträgen. Außerhalb des Zeitraums: 1');await shot('week');
+await ev("app.planTo.value='';app.renderPlan()");has('leeres Bis zeigt alles',await ev('app.planCount.textContent'),'2 von 2');
+await click('#reset-filters');eq('Zuruecksetzen',await V(),D);
+await ev("app.defaultFrom=app.planFrom.value='2020-01-06';app.defaultTo=app.planTo.value='2020-01-10';app.renderPlan()");eq('Tageswechsel',await V(),D);
+await ev("app.defaultFrom=app.planFrom.value='2020-01-06';app.defaultTo='2020-01-10';app.planTo.value='2099-12-31';app.renderPlan()");eq('eigene Wahl bleibt',await V(),[D[0],'2099-12-31']);
+eq('Upload weiter vollstaendig',await ev('(app.clearFilters(),app.selectUploadEntries().included.length)'),2);
+await T.end();

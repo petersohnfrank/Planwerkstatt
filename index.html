@@ -1,0 +1,4085 @@
+<!DOCTYPE html>
+<!-- Erzeugt mit build.mjs aus dem Ordner src/. Änderungen bitte dort vornehmen. -->
+<!--
+  Planwerkstatt: Vertretungspläne für kleine Schulen
+  Copyright (C) 2026 Frank Petersohn
+  SPDX-License-Identifier: GPL-3.0-only
+  Freie Software unter der GNU General Public License, Version 3, ohne jede Gewährleistung.
+  Lizenztext: Datei LICENSE oder https://www.gnu.org/licenses/gpl-3.0.html
+-->
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planwerkstatt</title>
+  <link rel="icon" href="data:,">
+  <style>
+    /* ===== Design-Tokens ===== */
+    :root {
+      color-scheme: light;
+      --bg-color: #f3f5f7;
+      --surface-color: #ffffff;
+      --text-color: #17212b;
+      --muted-color: #4d5b69;
+      --border-color: #cdd5dc;
+      --control-border-color: #74818d;
+      --accent-color: #0b5c7a;
+      --accent-soft-color: #e0eef4;
+      --warning-color: #7a4b00;
+      --warning-soft-color: #fff1cf;
+      --error-color: #a62019;
+      --error-soft-color: #fde8e6;
+
+      --space-1: 0.25rem;
+      --space-2: 0.5rem;
+      --space-3: 1rem;
+      --space-4: 1.5rem;
+      --space-5: 2.5rem;
+      --radius: 6px;
+      --font: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-color: #12181e;
+      --surface-color: #1b242c;
+      --text-color: #e8edf1;
+      --muted-color: #a9b6c1;
+      --border-color: #35424d;
+      --control-border-color: #7f8e9b;
+      --accent-color: #7cc7e4;
+      --accent-soft-color: #1d3a48;
+      --warning-color: #f5c662;
+      --warning-soft-color: #3d3011;
+      --error-color: #ff9d94;
+      --error-soft-color: #47201d;
+    }
+
+    /* ===== Basis ===== */
+    /* Alle Maße sind in rem angegeben; --zoom aus den Einstellungen skaliert die gesamte Oberfläche. */
+    html { font-size: calc(75% * var(--zoom, 1)); }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      grid-template-columns: minmax(0, 1fr);
+      background: var(--bg-color);
+      color: var(--text-color);
+      font: 1rem/1.5 var(--font);
+    }
+
+    h1, h2, p { margin: 0; }
+    [hidden] { display: none !important; }
+
+    /* Nur für Screenreader */
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--accent-color);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: var(--space-2);
+      left: var(--space-2);
+      z-index: 10;
+      padding: var(--space-2) var(--space-3);
+      background: var(--surface-color);
+      color: var(--accent-color);
+      border-radius: var(--radius);
+    }
+    .skip-link:not(:focus) { transform: translateY(-200%); }
+
+    /* ===== Kopfbereich ===== */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2) var(--space-3);
+      padding: 0 var(--space-4);
+      background: var(--surface-color);
+      border-bottom: 1px solid var(--border-color);
+    }
+    .app-header > .actions { padding: var(--space-2) 0; }
+    .app-title { font-size: 1.25rem; line-height: 1.3; }
+
+    .theme-control {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      color: var(--muted-color);
+    }
+    .theme-control select {
+      min-height: 2.75rem;
+      padding: 0 var(--space-2);
+      font: inherit;
+      color: var(--text-color);
+      background: var(--surface-color);
+      border: 1px solid var(--control-border-color);
+      border-radius: var(--radius);
+    }
+
+    /* ===== Navigation ===== */
+    .app-nav { flex: 1 1 auto; align-self: stretch; }
+    .app-nav ul, .app-nav li { height: 100%; }
+    .app-nav a { height: 100%; }
+    .app-nav ul {
+      display: flex;
+      flex-wrap: wrap;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .app-nav a {
+      display: flex;
+      align-items: center;
+      min-height: 2.75rem;
+      padding: 0 var(--space-3);
+      color: var(--muted-color);
+      text-decoration: none;
+      border-bottom: 3px solid transparent;
+    }
+    .app-nav a:hover { color: var(--text-color); background: var(--accent-soft-color); }
+    .app-nav a:focus-visible { outline-offset: -3px; }
+    .app-nav a[aria-current="page"] {
+      color: var(--accent-color);
+      border-bottom-color: var(--accent-color);
+      font-weight: 600;
+    }
+
+    /* ===== Inhalt ===== */
+    .app-main { padding: var(--space-4); }
+    .app-main:focus { outline: none; }
+    .view { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+    .view h2 { font-size: 1.5rem; line-height: 1.3; }
+
+    .empty-state {
+      padding: var(--space-5) var(--space-4);
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+    }
+    .empty-state p { max-width: 60ch; }
+    .empty-state p + p { margin-top: var(--space-1); color: var(--muted-color); }
+
+    /* ===== Bedienelemente ===== */
+    .btn {
+      min-height: 2.75rem;
+      padding: 0 var(--space-3);
+      font: inherit;
+      color: var(--text-color);
+      background: var(--surface-color);
+      border: 1px solid var(--control-border-color);
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--accent-soft-color); }
+    .btn-primary {
+      color: var(--surface-color);
+      background: var(--accent-color);
+      border-color: var(--accent-color);
+      font-weight: 600;
+    }
+    .btn-primary:hover { background: var(--accent-color); filter: brightness(1.12); }
+    .btn:disabled { opacity: 0.55; cursor: default; }
+    .btn-danger { color: var(--error-color); }
+    .btn-danger:hover { background: var(--error-soft-color); }
+
+    a.btn { display: inline-flex; align-items: center; text-decoration: none; }
+    #notify-dialog { width: min(72rem, calc(100vw - 2rem)); }
+    #notify-dialog .table-wrap { margin-top: var(--space-3); }
+    #notify-dialog td { vertical-align: top; }
+    #notify-dialog td .actions { justify-content: flex-start; margin: 0; white-space: nowrap; }
+    #notify-dialog td:nth-child(2) { min-width: 20rem; }
+    #notify-dialog td input { min-width: 13rem; }
+    .btn-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.75rem;
+      padding: 0;
+      vertical-align: middle;
+    }
+    .btn-icon svg {
+      width: 1.5rem;
+      height: 1.5rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2) var(--space-3);
+    }
+    .section-head h3 { margin: 0; font-size: 1.2rem; }
+
+    .sub-nav { border-bottom: 1px solid var(--border-color); }
+    .sub-nav ul { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
+    .sub-nav a {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-height: 2.75rem;
+      padding: 0 var(--space-3);
+      color: var(--muted-color);
+      text-decoration: none;
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+    .sub-nav a:hover { color: var(--text-color); }
+    .sub-nav a[aria-current="page"] {
+      color: var(--accent-color);
+      background: var(--accent-soft-color);
+      font-weight: 600;
+    }
+    .count { font-size: 0.875rem; font-weight: 400; }
+
+    /* ===== Tabellen ===== */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      padding: var(--space-2) var(--space-3);
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+    }
+    tbody tr:last-child td { border-bottom: 0; }
+    th { color: var(--muted-color); font-size: 0.9rem; font-weight: 600; }
+    td { font-variant-numeric: tabular-nums; }
+    td.row-actions { width: 1%; white-space: nowrap; }
+    td.row-actions .btn + .btn { margin-left: var(--space-2); }
+    .warning-text {
+      display: inline-block;
+      margin-left: var(--space-2);
+      padding: 0 var(--space-2);
+      color: var(--warning-color);
+      background: var(--warning-soft-color);
+      border-radius: var(--radius);
+    }
+
+    /* ===== Formulare und Dialoge ===== */
+    .panel {
+      max-width: 40rem;
+      padding: var(--space-4);
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+    }
+    .form-fields { display: grid; gap: var(--space-3); }
+    .field { display: grid; align-content: start; gap: var(--space-1); }
+    .field label, .checks legend { font-weight: 600; }
+    .field input, .field select {
+      width: 100%;
+      min-width: 0;
+      min-height: 2.75rem;
+      padding: 0 var(--space-2);
+      font: inherit;
+      color: var(--text-color);
+      background: var(--surface-color);
+      border: 1px solid var(--control-border-color);
+      border-radius: var(--radius);
+    }
+    .hint { color: var(--muted-color); font-size: 0.9rem; }
+    .adopt-row { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+    .adopt-row input { flex: 1 1 4rem; width: 4rem; }
+    .adopt-row .btn-icon { flex: none; gap: var(--space-1); color: var(--accent-color); border-color: currentColor; }
+    .adopt-row .has-text { width: auto; max-width: 100%; padding: 0 var(--space-2); }
+    .adopt-done { display: inline-flex; align-items: center; color: var(--accent-color); }
+    .adopt-done svg {
+      width: 1.5rem;
+      height: 1.5rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .checks { margin: 0; padding: 0; border: 0; }
+    .check-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+      max-height: 14rem;
+      overflow-y: auto;
+    }
+    .check { display: flex; align-items: center; gap: var(--space-2); min-height: 2.5rem; }
+    .check input { width: 1.2rem; height: 1.2rem; accent-color: var(--accent-color); }
+
+    dialog {
+      width: min(32rem, calc(100vw - 2rem));
+      padding: var(--space-4);
+      color: var(--text-color);
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+    }
+    .day-chips { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-1); }
+    .day-chips .btn { min-height: 2.25rem; padding: 0 var(--space-2); font-weight: 400; }
+    .day-chips .day-open { color: var(--warning-color); background: var(--warning-soft-color); border-color: currentColor; font-weight: 600; }
+    #import-dialog { width: min(40rem, calc(100vw - 2rem)); }
+    #import-dialog .check input { flex: none; }
+    #import-preview p + p { margin-top: var(--space-2); }
+    #import-preview .warning-text { display: block; max-height: 9rem; overflow-y: auto; overflow-wrap: anywhere; }
+    dialog::backdrop { background: rgb(0 0 0 / 0.5); }
+    dialog h2 { margin-bottom: var(--space-3); font-size: 1.25rem; }
+    dialog .actions { justify-content: flex-end; margin-top: var(--space-4); }
+
+    /* ===== Planansicht ===== */
+    .plan-toolbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: var(--space-2) var(--space-3);
+    }
+    .plan-toolbar .date-range { grid-column: 2; }
+    .plan-toolbar .actions { grid-column: 3; justify-content: flex-end; }
+    .date-range {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      margin: 0;
+      padding: 0;
+      border: 0;
+      font-weight: 600;
+    }
+    .date-range input {
+      min-height: 2.75rem;
+      padding: 0 var(--space-2);
+      font: inherit;
+      font-weight: 400;
+      color: var(--text-color);
+      background: var(--surface-color);
+      border: 1px solid var(--control-border-color);
+      border-radius: var(--radius);
+    }
+    @media (max-width: 700px) {
+      .plan-toolbar { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+      .plan-toolbar .date-range, .plan-toolbar .actions { grid-column: 1; justify-content: center; }
+    }
+
+    /* Spaltenfilter: Die Überschrift liegt sichtbar unter einer durchsichtigen Auswahlliste. */
+    .column-filter {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      padding: var(--space-1);
+      margin: 0 calc(-1 * var(--space-1));
+      border-radius: var(--radius);
+      white-space: nowrap;
+    }
+    .column-filter:hover { background: var(--accent-soft-color); color: var(--text-color); }
+    .column-filter:focus-within { outline: 2px solid var(--accent-color); }
+    .column-filter.active { color: var(--accent-color); background: var(--accent-soft-color); }
+    .column-filter span:first-child { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
+    .column-filter select {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      font: inherit;
+      font-weight: 400;
+      color: var(--text-color);
+      background: var(--surface-color);
+      opacity: 0;
+      cursor: pointer;
+    }
+    .plan-table td { vertical-align: middle; }
+    .plan-table .date { white-space: nowrap; }
+    .plan-table .note { min-width: 12rem; overflow-wrap: anywhere; }
+    .plan-table th, .plan-table td { padding-inline: 0.75rem; }
+    .secondary { display: block; color: var(--muted-color); font-size: 0.9rem; }
+
+    .plan-table .cell-warning { background: var(--warning-soft-color); color: var(--warning-color); font-weight: 600; }
+    .plan-table .cell-error { background: var(--error-soft-color); color: var(--error-color); font-weight: 600; }
+    .plan-table .issues-open td { border-bottom: 0; }
+    .plan-table tbody:not(:last-child) tr:last-child td { border-bottom: 1px solid var(--border-color); }
+    .plan-table .day-row th {
+      padding-block: var(--space-2);
+      color: var(--text-color);
+      background: var(--bg-color);
+      font-size: 1rem;
+    }
+    .plan-table .day-row span { position: sticky; left: 0.75rem; }
+    .plan-table .day-row small { margin-left: var(--space-2); color: var(--muted-color); font-size: 0.9rem; font-weight: 400; }
+    .plan-table .day-today th {
+      color: var(--accent-color);
+      background: var(--accent-soft-color);
+      box-shadow: inset 4px 0 0 var(--accent-color);
+    }
+    .plan-table .day-undated th { color: var(--error-color); background: var(--error-soft-color); }
+    .issue-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      min-height: 2rem;
+      margin-left: var(--space-2);
+      vertical-align: middle;
+      padding: 0 var(--space-2);
+      font: inherit;
+      font-weight: 600;
+      color: var(--warning-color);
+      background: var(--warning-soft-color);
+      border: 1px solid currentColor;
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+    .issue-toggle.has-error { color: var(--error-color); background: var(--error-soft-color); }
+    .issue-toggle svg {
+      width: 1.2rem;
+      height: 1.2rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .issue-list { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+    .issue-list li { color: var(--warning-color); }
+    .issue-list li.issue-error { color: var(--error-color); }
+    .issue-list strong { margin-right: var(--space-1); }
+    .issue-row .issue-list {
+      position: sticky;
+      left: 0.75rem;
+      width: fit-content;
+      max-width: min(60rem, calc(100vw - 13rem));
+    }
+    #entry-issues:not(:empty) {
+      margin-top: var(--space-3);
+      padding: var(--space-2) var(--space-3);
+      background: var(--warning-soft-color);
+      border-radius: var(--radius);
+    }
+    #entry-issues.has-error { background: var(--error-soft-color); }
+    #entry-fields .input-warning { border: 2px solid var(--warning-color); }
+    #entry-fields .input-error { border: 2px solid var(--error-color); }
+
+    #entry-dialog { width: min(52rem, calc(100vw - 2rem)); }
+    .entry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+      gap: var(--space-3);
+    }
+    .entry-grid-when { grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); }
+    .presets { margin: 0; padding: 0; border: 0; }
+    .presets legend { margin-bottom: var(--space-1); font-weight: 600; }
+    details summary { min-height: 2.75rem; padding: var(--space-2) 0; cursor: pointer; font-weight: 600; }
+
+    @media (max-width: 825px) {
+      /* Die Tabelle scrollt seitlich, die Aktionen bleiben erreichbar. */
+      .plan-table thead th:last-child, .plan-table td.row-actions {
+        position: sticky;
+        right: 0;
+        background: var(--surface-color);
+        box-shadow: -1px 0 0 var(--border-color), -10px 0 10px -6px rgb(0 0 0 / 0.35);
+      }
+    }
+
+    /* ===== Meldungen ===== */
+    /* Bleibt beim Scrollen am oberen Rand sichtbar. */
+    #notices { position: sticky; top: var(--space-2); z-index: 5; }
+    #notices .notice { box-shadow: 0 2px 10px rgb(0 0 0 / 0.25); }
+    .notice > span { flex: 1; }
+
+    .notice {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-bottom: var(--space-3);
+      padding: var(--space-2) var(--space-3);
+      color: var(--accent-color);
+      background: var(--accent-soft-color);
+      border-radius: var(--radius);
+    }
+    .notice-warning { color: var(--warning-color); background: var(--warning-soft-color); }
+    .notice-error { color: var(--error-color); background: var(--error-soft-color); }
+    .notice .btn { color: inherit; background: transparent; border-color: currentColor; }
+
+    @media (max-width: 450px) {
+      .app-header { padding: 0 var(--space-3); }
+      .app-title { padding-top: var(--space-2); }
+      .app-main { padding: var(--space-3); }
+    }
+
+    /* ===== Druck ===== */
+    #print-area { display: none; }
+
+    @page { size: A4 landscape; margin: 12mm; }
+
+    @media print {
+      :root, :root[data-theme="dark"] {
+        color-scheme: light;
+        --bg-color: #ffffff;
+        --surface-color: #ffffff;
+        --text-color: #000000;
+        --muted-color: #333333;
+        --border-color: #888888;
+      }
+      /* Der Ausdruck behält seine Größe, unabhängig von der Bildschirmskalierung. */
+      html { font-size: 100%; }
+      body { display: block; font-size: 10pt; }
+      .app-header, .app-nav, .sub-nav, .skip-link, #notices, .btn, .row-actions { display: none !important; }
+      body.print-plan > :not(#print-area) { display: none !important; }
+      body.print-plan #print-area { display: block; }
+
+      #print-area h1 { font-size: 16pt; }
+      #print-area h2 { margin: 5mm 0 1.5mm; font-size: 12pt; break-after: avoid; }
+      #print-area th, #print-area td {
+        padding: 1mm 2mm;
+        border: 1px solid var(--border-color);
+        vertical-align: top;
+        overflow-wrap: anywhere;
+      }
+      #print-area table { table-layout: fixed; }
+      #print-area th { color: var(--text-color); }
+      #print-area thead { display: table-header-group; }
+      #print-area tr { break-inside: avoid; }
+      #print-area .secondary { font-size: 9pt; }
+    }
+  </style>
+</head>
+<body>
+  <svg hidden aria-hidden="true">
+    <symbol id="icon-edit" viewBox="0 0 24 24">
+      <path d="M4 20h4L19 9a2.83 2.83 0 0 0-4-4L4 16v4z"></path><path d="M13.5 6.5l4 4"></path>
+    </symbol>
+    <symbol id="icon-adopt" viewBox="0 0 24 24">
+      <path d="M4 6h16"></path><path d="M4 12h9"></path><path d="M4 18h7"></path><path d="M18 12v8"></path><path d="M14 16h8"></path>
+    </symbol>
+    <symbol id="icon-done" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"></path></symbol>
+    <symbol id="icon-warning" viewBox="0 0 24 24">
+      <path d="M12 3.5L2.5 20h19L12 3.5z"></path><path d="M12 10v4.5"></path><path d="M12 17.4v.1"></path>
+    </symbol>
+    <symbol id="icon-delete" viewBox="0 0 24 24">
+      <path d="M4 7h16"></path><path d="M9 7V4h6v3"></path><path d="M6 7l1 13h10l1-13"></path><path d="M10 11v5"></path><path d="M14 11v5"></path>
+    </symbol>
+  </svg>
+
+  <a class="skip-link" href="#main" id="skip-link">Zum Inhalt springen</a>
+
+  <header class="app-header">
+    <h1 class="app-title">Planwerkstatt</h1>
+    <nav class="app-nav" aria-label="Hauptnavigation">
+      <ul>
+        <li><a href="#plan">Plan</a></li>
+        <li><a href="#fehlzeiten">Fehlzeiten</a></li>
+        <li><a href="#stammdaten">Stammdaten</a></li>
+        <li><a href="#export">Export &amp; Log</a></li>
+        <li><a href="#einstellungen">Einstellungen</a></li>
+      </ul>
+    </nav>
+    <div class="actions">
+      <button class="btn" type="button" id="open-file">Datei öffnen</button>
+      <button class="btn btn-primary" type="button" id="save-file" title="Strg+S">Als Datei speichern</button>
+      <div class="theme-control">
+        <label for="theme-select">Darstellung</label>
+        <select id="theme-select">
+          <option value="system">System</option>
+          <option value="light">Hell</option>
+          <option value="dark">Dunkel</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main" id="main" tabindex="-1">
+    <div id="notices" aria-live="polite"></div>
+
+    <section class="view" data-view="plan" aria-labelledby="plan-title">
+      <div class="section-head">
+        <h2 id="plan-title" class="visually-hidden">Einträge</h2>
+        <p class="hint" id="plan-count" role="status"></p>
+        <div class="actions">
+          <button class="btn" type="button" id="print-plan">Auswahl drucken / PDF</button>
+          <button class="btn" type="button" id="open-notify">Lehrkräfte benachrichtigen</button>
+          <button class="btn" type="button" data-upload>Ins Schulportal hochladen</button>
+          <button class="btn btn-primary" type="button" id="add-entry" title="Alt+N oder Strg+N">Eintrag hinzufügen</button>
+        </div>
+      </div>
+      <form class="plan-toolbar" id="filters" role="search" aria-label="Einträge auswählen">
+        <fieldset class="date-range" aria-label="Zeitraum">
+          <label for="plan-from">Von</label><input type="date" id="plan-from" name="from">
+          <label for="plan-to">bis</label><input type="date" id="plan-to" name="to">
+        </fieldset>
+        <div class="actions">
+          <label class="check"><input type="checkbox" name="issues">Nur mit Warnungen</label>
+          <button class="btn" type="button" id="reset-filters">Zurücksetzen</button>
+        </div>
+      </form>
+      <div id="plan-content"></div>
+    </section>
+
+    <section class="view" data-view="fehlzeiten" aria-labelledby="absences-title" hidden>
+      <div class="section-head">
+        <h2 id="absences-title">Fehlzeiten</h2>
+        <div class="actions">
+          <label class="check" id="absences-past"><input type="checkbox">Vergangene anzeigen</label>
+          <button class="btn btn-primary" type="button" id="add-absence">Fehlzeit hinzufügen</button>
+        </div>
+      </div>
+      <p class="hint">Abwesende Lehrkräfte und Klassen sowie gesperrte Räume. Der Abgleich zeigt je Schultag, wie viele Planeinträge es dazu gibt. Ein Klick auf einen Tag legt einen passenden Eintrag an. Fehlzeiten werden weder ins Schulportal übertragen noch gedruckt.</p>
+      <div id="absences-content"></div>
+    </section>
+
+    <section class="view" data-view="stammdaten" aria-labelledby="stammdaten-title" hidden>
+      <div class="section-head">
+        <h2 id="stammdaten-title">Stammdaten</h2>
+        <button class="btn" type="button" id="import-master">Stammdaten importieren (JSON)</button>
+      </div>
+      <nav class="sub-nav" aria-label="Stammdaten-Bereiche"><ul id="master-nav"></ul></nav>
+      <div class="view" id="master-content"></div>
+    </section>
+
+    <section class="view" data-view="export" aria-labelledby="export-title" hidden>
+      <h2 id="export-title">Export &amp; Log</h2>
+      <div class="panel form-fields">
+        <h3 style="margin:0">Upload ins Schulportal</h3>
+        <p id="upload-summary"></p>
+        <p class="hint">Der Upload ersetzt den gesamten Plan im Schulportal. Übertragen werden immer alle Einträge ab heute.</p>
+        <div class="actions">
+          <button class="btn btn-primary" type="button" data-upload>Ins Schulportal hochladen</button>
+          <button class="btn" type="button" id="unlock-sph">Ansicht im Schulportal freigeben</button>
+        </div>
+      </div>
+      <form class="panel form-fields" id="export-form">
+        <h3 style="margin:0">CSV-Datei und Druck</h3>
+        <div class="entry-grid">
+          <div class="field"><label for="export-from">Von</label><input type="date" id="export-from"></div>
+          <div class="field"><label for="export-to">Bis (leer = ohne Ende)</label><input type="date" id="export-to"></div>
+        </div>
+        <div id="export-summary" role="status"></div>
+        <div class="actions">
+          <button class="btn" type="submit" id="export-csv">CSV für SPH exportieren</button>
+          <button class="btn" type="button" id="print-range">Drucken / PDF</button>
+        </div>
+      </form>
+      <div class="section-head">
+        <h3>Export-Log</h3>
+        <button class="btn btn-danger" type="button" id="clear-log">Log löschen</button>
+      </div>
+      <div id="log-content"></div>
+    </section>
+
+    <section class="view" data-view="einstellungen" aria-labelledby="settings-title" hidden>
+      <h2 id="settings-title">Einstellungen</h2>
+      <div class="panel form-fields">
+        <div class="field">
+          <label for="setting-zoom">Schriftgröße und Zoom</label>
+          <select id="setting-zoom" aria-describedby="setting-zoom-hint"></select>
+          <p class="hint" id="setting-zoom-hint">Vergrößert Schrift, Felder und Buttons gemeinsam. Der Ausdruck bleibt unverändert.</p>
+        </div>
+        <div class="field">
+          <label class="check"><input type="checkbox" id="setting-email" aria-describedby="setting-email-hint">E-Mail-Benachrichtigung</label>
+          <p class="hint" id="setting-email-hint">Zeigt in der Planansicht den Button „Lehrkräfte benachrichtigen“.</p>
+        </div>
+      </div>
+      <p class="hint">Änderungen gelten sofort. Mit „Als Datei speichern“ werden sie in der JSON-Datei mitgespeichert und beim Öffnen der Datei übernommen.</p>
+      <div class="panel form-fields">
+        <h3 style="margin:0">Daten in diesem Browser</h3>
+        <p>Die App speichert Plan, Fehlzeiten, Stammdaten, API-Key, Export-Log und Einstellungen in diesem Browser zwischen. Hier lässt sich alles restlos entfernen, zum Beispiel an einem gemeinsam genutzten Rechner.</p>
+        <p class="hint">Gespeicherte Dateien im Download-Ordner und der Browserverlauf bleiben erhalten. Der Verlauf kann Adressen und Texte geöffneter Mails enthalten.</p>
+        <div class="actions">
+          <button class="btn btn-danger" type="button" id="wipe-data">Alle Daten aus dem Browser löschen</button>
+        </div>
+      </div>
+      <div class="panel form-fields">
+        <h3 style="margin:0">Über die App</h3>
+        <p id="app-version"></p>
+        <p class="hint">Freie Software unter der GNU General Public License, Version 3 (GPL-3.0), ohne jede Gewährleistung. Der Lizenztext liegt als Datei „LICENSE“ bei.</p>
+      </div>
+    </section>
+  </main>
+
+  <input type="file" id="file-input" aria-label="Datei auswählen" hidden>
+
+  <dialog id="edit-dialog" aria-labelledby="edit-title">
+    <h2 id="edit-title"></h2>
+    <form id="edit-form" method="dialog" autocomplete="off">
+      <div class="form-fields" id="edit-fields"></div>
+      <div class="actions">
+        <button class="btn" type="button" id="edit-cancel">Abbrechen</button>
+        <button class="btn" type="button" id="edit-next">Speichern und weiter</button>
+        <button class="btn btn-primary" type="submit">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="entry-dialog" aria-labelledby="entry-title">
+    <h2 id="entry-title"></h2>
+    <div id="entry-notices" aria-live="polite"></div>
+    <form id="entry-form" method="dialog" autocomplete="off" novalidate>
+      <div class="form-fields" id="entry-fields"></div>
+      <p class="visually-hidden" id="adopt-status" role="status"></p>
+      <div id="entry-issues" role="status"></div>
+      <div class="actions">
+        <button class="btn" type="button" id="entry-cancel">Abbrechen</button>
+        <button class="btn" type="button" id="entry-next">Speichern und weiter</button>
+        <button class="btn btn-primary" type="submit">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="absence-dialog" aria-labelledby="absence-title">
+    <h2 id="absence-title"></h2>
+    <form id="absence-form" method="dialog" autocomplete="off">
+      <div class="form-fields">
+        <div class="entry-grid">
+          <div class="field"><label for="absence-type">Was fällt aus?</label><select id="absence-type" name="type"></select></div>
+          <div class="field">
+            <label for="absence-name" id="absence-name-label"></label>
+            <input type="text" id="absence-name" name="name" list="absence-names" required aria-describedby="absence-name-hint">
+            <datalist id="absence-names"></datalist>
+            <p class="hint" id="absence-name-hint" role="status"></p>
+          </div>
+        </div>
+        <div class="entry-grid">
+          <div class="field"><label for="absence-from">Von</label><input type="date" id="absence-from" name="from" required></div>
+          <div class="field"><label for="absence-periodFrom">ab Stunde</label><input type="number" id="absence-periodFrom" name="periodFrom" min="1" max="20" placeholder="ganztägig"></div>
+        </div>
+        <div class="entry-grid">
+          <div class="field"><label for="absence-to">Bis (leer = nur ein Tag)</label><input type="date" id="absence-to" name="to"></div>
+          <div class="field"><label for="absence-periodTo">bis Stunde</label><input type="number" id="absence-periodTo" name="periodTo" min="1" max="20" placeholder="ganztägig"></div>
+        </div>
+        <div class="field">
+          <label for="absence-note">Bemerkung</label>
+          <div class="adopt-row"><input type="text" id="absence-note" name="note" list="absence-notes" aria-describedby="absence-note-hint"></div>
+          <datalist id="absence-notes"></datalist>
+          <p class="visually-hidden" id="absence-note-status" role="status"></p>
+          <p class="hint" id="absence-note-hint">Zum Beispiel „Klassenfahrt“ oder „Wasserschaden“. Bitte keine Krankheitsangaben eintragen.</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn" type="button" id="absence-cancel">Abbrechen</button>
+        <button class="btn btn-primary" type="submit">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="notify-dialog" aria-labelledby="notify-title">
+    <h2 id="notify-title">Lehrkräfte benachrichtigen</h2>
+    <p id="notify-range"></p>
+    <p class="hint">Vorher im selben Browser in der Dienstmail anmelden. „Mail öffnen“ legt eine fertige Mail an, gesendet wird sie erst dort.</p>
+    <p class="hint" id="notify-status" role="status"></p>
+    <div id="notify-content"></div>
+    <div class="actions"><button class="btn" type="button" id="notify-close">Schließen</button></div>
+  </dialog>
+
+  <dialog id="import-dialog" aria-labelledby="import-title">
+    <h2 id="import-title">Lerngruppen importieren</h2>
+    <form id="import-form" method="dialog">
+      <div class="form-fields">
+        <p id="import-file"></p>
+        <fieldset class="checks">
+          <legend>Art des Imports</legend>
+          <label class="check"><input type="radio" name="mode" value="partial">Teilimport: fehlende ergänzen, vorhandene aktualisieren</label>
+          <label class="check"><input type="radio" name="mode" value="full">Voller Import: alle gespeicherten Lerngruppen ersetzen</label>
+        </fieldset>
+        <div id="import-preview" role="status"></div>
+        <label class="check" id="import-classes"><input type="checkbox" name="addClasses"><span></span></label>
+      </div>
+      <div class="actions">
+        <button class="btn" value="cancel">Abbrechen</button>
+        <button class="btn btn-primary" value="ok" id="import-ok"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-text"></p>
+    <form class="actions" method="dialog">
+      <button class="btn" value="cancel" id="confirm-cancel"></button>
+      <button class="btn btn-danger" value="ok" id="confirm-ok"></button>
+    </form>
+  </dialog>
+
+  <div id="print-area"></div>
+
+  <script>
+    'use strict';
+
+    /* ===== Name und Version der App ===== */
+    const APP_NAME = 'Planwerkstatt';
+    /** Bei jeder Veröffentlichung zusammen mit CHANGELOG.md erhöhen. */
+    const APP_VERSION = '0.9.0';
+
+    /* ===== Beschreibung der Stammdaten-Listen ===== */
+    const compareText = (a, b) => a.localeCompare(b, 'de', { numeric: true });
+
+    const LISTS = {
+      teachers: {
+        slug: 'lehrkraefte', title: 'Lehrkräfte', singular: 'Lehrkraft', key: 'short',
+        fields: [
+          { key: 'short', label: 'Kürzel', required: true },
+          { key: 'lastName', label: 'Nachname' },
+          { key: 'firstName', label: 'Vorname' },
+          { key: 'email', label: 'E-Mail', type: 'email' }
+        ],
+        compare: (a, b) => compareText(a.lastName, b.lastName)
+          || compareText(a.firstName, b.firstName) || compareText(a.short, b.short),
+        csv: {
+          button: 'CSV importieren (Schulportal)', delimiter: ';',
+          columns: { short: 'Lehrer_Kuerzel', lastName: 'Nachname', firstName: 'Vorname' },
+          optionalColumns: { email: ['E-Mail', 'Email', 'E-Mail-Adresse', 'Mail', 'Dienstmail'] }
+        }
+      },
+      subjects: {
+        slug: 'faecher', title: 'Fächer', singular: 'Fach', key: 'short',
+        fields: [
+          { key: 'short', label: 'Kürzel', required: true },
+          { key: 'name', label: 'Fachbezeichnung' }
+        ],
+        compare: (a, b) => compareText(a.name || a.short, b.name || b.short)
+      },
+      periods: {
+        slug: 'stundentafel', title: 'Stundentafel', singular: 'Stunde', key: 'short',
+        fields: [
+          { key: 'short', label: 'Kurzbezeichnung', required: true },
+          { key: 'name', label: 'Bezeichnung' },
+          { key: 'start', label: 'Beginn', type: 'time' },
+          { key: 'end', label: 'Ende', type: 'time' }
+        ],
+        compare: (a, b) => compareText(a.start || '99', b.start || '99')
+          || compareText(a.short, b.short),
+        warning: (item) => item.start && item.end && item.end <= item.start
+          ? 'Ende liegt nicht nach dem Beginn' : '',
+        csv: {
+          button: 'CSV importieren (tableExport)', delimiter: ',',
+          columns: { short: 'Kurzform', name: 'Stunde', start: 'Von', end: 'Bis' }
+        }
+      },
+      classes: {
+        slug: 'klassen', title: 'Klassen', singular: 'Klasse', key: 'name',
+        fields: [{ key: 'name', label: 'Bezeichnung', required: true }],
+        compare: (a, b) => compareText(a.name, b.name)
+      },
+      groups: {
+        slug: 'lerngruppen', title: 'Lerngruppen', singular: 'Lerngruppe', key: 'name',
+        fields: [
+          {
+            key: 'name', label: 'Bezeichnung', required: true,
+            hint: 'Bei klassenübergreifenden Kursen die LUSD-Bezeichnung samt Zweig, z. B. 01DEU12-ÜG.'
+          },
+          { key: 'title', label: 'Beschreibung' },
+          {
+            key: 'teachers', label: 'Lehrkräfte (Kürzel)',
+            hint: 'Mehrere Kürzel durch Komma trennen, z. B. MUS, BEIS.'
+          },
+          { key: 'classIds', label: 'Zugeordnete Klassen', type: 'classes' }
+        ],
+        compare: (a, b) => compareText(a.name, b.name),
+        csv: {
+          button: 'CSV importieren (Lerngruppen)', delimiter: ',',
+          columns: { name: 'LUSD-Name', classes: 'Klasse(n)', teachers: 'Lehrkraft' },
+          optionalColumns: { title: ['Name'] }
+        }
+      },
+      rooms: {
+        slug: 'raeume', title: 'Räume', singular: 'Raum', key: 'name',
+        // Dateien aus früheren Ständen der App enthalten noch keine Räume.
+        optional: true,
+        fields: [{ key: 'name', label: 'Bezeichnung', required: true }],
+        compare: (a, b) => compareText(a.name, b.name)
+      },
+      noteTemplates: {
+        slug: 'hinweisvorlagen', title: 'Hinweisvorlagen', singular: 'Vorlage', key: 'text',
+        optional: true,
+        fields: [{
+          key: 'text', label: 'Hinweistext', required: true,
+          hint: 'Erscheint im Eintragsformular als Vorschlag bei „Hinweis“ und „Hinweis 2“.'
+        }],
+        compare: (a, b) => compareText(a.text, b.text)
+      },
+      kindTemplates: {
+        slug: 'arten', title: 'Arten', singular: 'Art', key: 'text',
+        optional: true,
+        info: () => `Schon eingebaut und immer vorgeschlagen: ${ENTRY_KINDS.join(', ')}. Hier stehen zusätzliche eigene Arten.`,
+        fields: [{
+          key: 'text', label: 'Bezeichnung', required: true,
+          hint: 'Erscheint im Eintragsformular als Vorschlag bei „Art“.'
+        }],
+        compare: (a, b) => compareText(a.text, b.text)
+      },
+      absenceNotes: {
+        slug: 'bemerkungsvorlagen', title: 'Bemerkungsvorlagen', singular: 'Bemerkungsvorlage', key: 'text',
+        optional: true,
+        info: () => 'Vorschläge für das Feld „Bemerkung“ bei den Fehlzeiten, getrennt nach Lehrkraft, Klasse und Raum. Bitte keine Krankheitsangaben hinterlegen.',
+        fields: [
+          { key: 'text', label: 'Bemerkung', required: true },
+          { key: 'types', label: 'Gilt für (ohne Auswahl für alle)', type: 'absenceTypes' }
+        ],
+        compare: (a, b) => compareText(a.text, b.text)
+      }
+    };
+
+    /** Feldtypen, deren Wert eine Liste ist. */
+    const isMultiField = (field) => ['classes', 'absenceTypes'].includes(field.type);
+
+    /** Wandelt "7:40" oder "07:40:00" in "07:40" um; Ungültiges ergibt "". */
+    function normalizeTime(value) {
+      const match = /^(\d{1,2}):(\d{2})(:\d{2})?$/.exec(value.trim());
+      if (!match || Number(match[1]) > 23 || Number(match[2]) > 59) return '';
+      return `${match[1].padStart(2, '0')}:${match[2]}`;
+    }
+
+    /* ===== Beschreibung der Planeinträge (Reihenfolge = SPH-Spalten) ===== */
+    const ENTRY_FIELDS = [
+      { key: 'date', column: 'Tag', label: 'Datum' },
+      { key: 'teacher', column: 'Lehrer', label: 'Lehrer (abwesend)' },
+      { key: 'period', column: 'Stunde', label: 'Stunde' },
+      { key: 'class', column: 'Klasse', label: 'Klasse' },
+      { key: 'kind', column: 'Art', label: 'Art' },
+      { key: 'substitute', column: 'Vertreter', label: 'Vertreter' },
+      { key: 'subject', column: 'Fach', label: 'Fach' },
+      { key: 'room', column: 'Raum', label: 'Raum' },
+      { key: 'note', column: 'Hinweis', label: 'Hinweis' },
+      { key: 'roomOld', column: 'Raum_alt', label: 'Raum alt' },
+      { key: 'subjectOld', column: 'Fach_alt', label: 'Fach alt' },
+      { key: 'classOld', column: 'Klasse_alt', label: 'Klasse alt' },
+      { key: 'note2', column: 'Hinweis2', label: 'Hinweis 2' },
+      { key: 'group', column: 'Lerngruppe', label: 'Lerngruppe' }
+    ];
+
+    const ENTRY_KINDS = [
+      'Vertretung', 'verlegt (von)', 'Tausch', 'Betreuung', 'Sondereinsatz', 'Freisetzung',
+      'Teil-Vertretung', 'Raumvertretung', 'Pausenaufsichtsvertretung', 'Lehrertausch',
+      'Klausur/Arbeit', 'Aufsicht', 'Mitbetreuung', 'Entfall'
+    ];
+
+    const ENTRY_PRESETS = [
+      { label: 'Raumtausch', kind: 'Raumvertretung', note: 'Raumtausch' },
+      { label: 'Entfall (f.a.)', kind: 'Entfall', note: 'f.a.' },
+      { label: 'Selbstlernen', kind: 'Betreuung', note: 'Selbstlernen' },
+      { label: 'Stunde vorgezogen', kind: 'verlegt (von)', note: 'Stunde vorgezogen von ' }
+    ];
+
+    const toIsoDate = (date) => [
+      String(date.getFullYear()).padStart(4, '0'),
+      String(date.getMonth() + 1).padStart(2, '0'),
+      String(date.getDate()).padStart(2, '0')
+    ].join('-');
+
+    /** Freitag der laufenden Woche; am Wochenende der Freitag der kommenden Woche. */
+    function getSchoolWeekEnd(date) {
+      const daysUntilFriday = (5 - date.getDay() + 7) % 7;
+      return toIsoDate(new Date(date.getFullYear(), date.getMonth(), date.getDate() + daysUntilFriday));
+    }
+
+    /** Liest jjjj-mm-tt oder tt.mm.jjjj; ungültige Angaben ergeben null. */
+    function parseDate(value) {
+      const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+      const german = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(value);
+      if (!iso && !german) return null;
+      const [year, month, day] = (iso ? iso.slice(1) : german.slice(1).reverse()).map(Number);
+      const date = new Date(year, month - 1, day);
+      return date.getMonth() === month - 1 && date.getDate() === day ? date : null;
+    }
+
+    /** Vereinheitlicht gültige Daten; Ungültiges bleibt als Text sichtbar. */
+    function normalizeDate(value) {
+      const date = parseDate(value);
+      return date ? toIsoDate(date) : value;
+    }
+
+    /** Sortierwert: "2" vor "2/3" (Pause danach) vor "3"; "1-2" zählt ab 1. */
+    function periodOrder(value) {
+      const match = /^(\d+)\.?\s*(\/)?/.exec(value);
+      return match ? Number(match[1]) + (match[2] ? 0.5 : 0) : Infinity;
+    }
+
+    const PRESET_NOTES = ENTRY_PRESETS.map((preset) => preset.note.trim());
+
+    /**
+     * Eintragsfelder, deren unbekannte Werte sich per Klick in die Stammdaten übernehmen lassen.
+     * builtIn: fest eingebaute Werte, die nicht angeboten werden.
+     */
+    const ADOPTABLE_FIELDS = {
+      class: { list: 'classes', isList: true },
+      classOld: { list: 'classes', isList: true },
+      group: { list: 'groups', isList: true },
+      kind: { list: 'kindTemplates', builtIn: ENTRY_KINDS },
+      note: { list: 'noteTemplates', builtIn: PRESET_NOTES },
+      note2: { list: 'noteTemplates', builtIn: PRESET_NOTES },
+      teacher: { list: 'teachers', isList: true },
+      substitute: { list: 'teachers', isList: true },
+      subject: { list: 'subjects' },
+      subjectOld: { list: 'subjects' },
+      room: { list: 'rooms' },
+      roomOld: { list: 'rooms' }
+    };
+
+    /** "5a, 5b" wird zu ["5a", "5b"]. */
+    const splitList = (value) => value.split(',').map((part) => part.trim()).filter(Boolean);
+
+    /** Spaltenfilter: welche Werte eines Eintrags jeweils zählen. */
+    const ENTRY_FILTERS = {
+      class: { label: 'Klasse', values: (entry) => [...splitList(entry.class), ...splitList(entry.classOld)] },
+      group: { label: 'Lerngruppe', values: (entry) => splitList(entry.group) },
+      teacher: { label: 'Lehrer', values: (entry) => splitList(entry.teacher) },
+      substitute: { label: 'Vertreter', values: (entry) => splitList(entry.substitute) },
+      room: { label: 'Raum', values: (entry) => [entry.room, entry.roomOld].filter(Boolean) }
+    };
+
+    /* ===== Einstellungen der App ===== */
+    const ZOOM_LEVELS = [80, 90, 100, 110, 125, 150, 175];
+
+    /** Ergänzt fehlende und ersetzt ungültige Einstellungen durch Standardwerte. */
+    function normalizeSettings(settings) {
+      return {
+        zoom: ZOOM_LEVELS.includes(settings?.zoom) ? settings.zoom : 100,
+        emailNotifications: settings?.emailNotifications !== false
+      };
+    }
+
+    let idCounter = 0;
+    const createId = () =>
+      `${Date.now().toString(36)}-${(idCounter++).toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+
+    /* ===== CSV_Parser ===== */
+    class CSV_Parser {
+      /** Zerlegt CSV-Text in Zeilen aus Feldern; komplett leere Zeilen entfallen. */
+      static parse(text, delimiter) {
+        const source = text.replace(/^\uFEFF/, '');
+        const rows = [];
+        let row = [];
+        let field = '';
+        let quoted = false;
+
+        const endField = () => { row.push(field.trim()); field = ''; };
+        const endRow = () => {
+          endField();
+          if (row.some((value) => value !== '')) rows.push(row);
+          row = [];
+        };
+
+        for (let i = 0; i < source.length; i++) {
+          const char = source[i];
+          if (quoted) {
+            if (char !== '"') field += char;
+            else if (source[i + 1] === '"') { field += '"'; i++; }
+            else quoted = false;
+          } else if (char === '"' && field.trim() === '') {
+            field = '';
+            quoted = true;
+          } else if (char === delimiter) {
+            endField();
+          } else if (char === '\n' || char === '\r') {
+            if (char === '\r' && source[i + 1] === '\n') i++;
+            endRow();
+          } else {
+            field += char;
+          }
+        }
+        if (quoted) throw new Error('Ein Anführungszeichen in der CSV-Datei wird nicht geschlossen.');
+        endRow();
+        return rows;
+      }
+
+      /**
+       * Ordnet Spalten über die Kopfzeile zu. columns: { feld: 'Spaltenname' },
+       * optionalColumns: { feld: ['mögliche', 'Spaltennamen'] }
+       */
+      static parseColumns(text, delimiter, columns, optionalColumns = {}) {
+        const [header = [], ...rows] = CSV_Parser.parse(text, delimiter);
+        const names = header.map((name) => name.toLowerCase());
+        const positions = Object.entries(columns)
+          .map(([key, name]) => [key, names.indexOf(name.toLowerCase())]);
+        const missing = positions.filter(([, index]) => index < 0).map(([key]) => columns[key]);
+        if (missing.length) {
+          throw new Error(`In der CSV-Datei fehlen diese Spalten: ${missing.join(', ')}.`);
+        }
+        for (const [key, aliases] of Object.entries(optionalColumns)) {
+          positions.push([key, names.findIndex((name) =>
+            aliases.some((alias) => alias.toLowerCase() === name))]);
+        }
+        return rows.map((row) =>
+          Object.fromEntries(positions.map(([key, index]) => [key, row[index] ?? ''])));
+      }
+    }
+
+    /* ===== JSON_Handler ===== */
+    class JSON_Handler {
+      /** Version des Dateiformats, unabhängig von APP_VERSION. */
+      static VERSION = 1;
+
+      static serialize(data) {
+        return JSON.stringify({ app: 'vertretungsplan', version: JSON_Handler.VERSION, appVersion: APP_VERSION, ...data }, null, 2);
+      }
+
+      /**
+       * Prüft und bereinigt den Inhalt einer App-Datei; wirft bei unbrauchbaren Dateien.
+       * fallback liefert Listen und Einstellungen, die in älteren Dateien noch fehlen.
+       */
+      static parse(text, fallback = {}) {
+        let raw;
+        try {
+          raw = JSON.parse(text.replace(/^\uFEFF/, ''));
+        } catch {
+          throw new Error('Die Datei enthält kein gültiges JSON.');
+        }
+        const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+        const missing = Object.keys(LISTS).filter((name) =>
+          !LISTS[name].optional && !Array.isArray(raw?.[name]));
+        if (!isObject(raw?.school) || missing.length) {
+          throw new Error('Die Datei ist keine vollständige Datei dieser App.');
+        }
+        if (raw.version > JSON_Handler.VERSION) {
+          throw new Error('Die Datei stammt aus einer neueren Version dieser App.');
+        }
+
+        const toText = (value) =>
+          ['string', 'number'].includes(typeof value) ? String(value).trim() : '';
+        const data = Store.createEmptyData();
+        for (const key of Object.keys(data.school)) data.school[key] = toText(raw.school[key]);
+
+        for (const [name, list] of Object.entries(LISTS)) {
+          if (!Array.isArray(raw[name])) {
+            data[name] = fallback[name] ?? [];
+            continue;
+          }
+          const usedIds = new Set();
+          data[name] = raw[name].filter(isObject).map((source) => {
+            let id = toText(source.id);
+            if (!id || usedIds.has(id)) id = createId();
+            usedIds.add(id);
+            const item = { id };
+            for (const field of list.fields) {
+              if (isMultiField(field)) {
+                item[field.key] = Array.isArray(source[field.key]) ? source[field.key].map(toText) : [];
+              } else {
+                const value = toText(source[field.key]);
+                item[field.key] = field.type === 'time' ? normalizeTime(value) : value;
+              }
+            }
+            return item;
+          });
+        }
+        for (const item of data.absenceNotes) {
+          item.types = [...new Set(item.types)].filter((type) => Object.hasOwn(Absences.TYPES, type));
+        }
+        const classIds = new Set(data.classes.map((item) => item.id));
+        for (const group of data.groups) {
+          group.classIds = [...new Set(group.classIds)].filter((id) => classIds.has(id));
+        }
+
+        if (Array.isArray(raw.entries)) {
+          const usedIds = new Set();
+          data.entries = raw.entries.filter(isObject).map((source) => {
+            let id = toText(source.id);
+            if (!id || usedIds.has(id)) id = createId();
+            usedIds.add(id);
+            const entry = { id };
+            for (const { key } of ENTRY_FIELDS) entry[key] = toText(source[key]);
+            entry.date = normalizeDate(entry.date);
+            return entry;
+          });
+        }
+        if (Array.isArray(raw.absences)) {
+          const usedIds = new Set();
+          data.absences = raw.absences.filter((item) => isObject(item) && Object.hasOwn(Absences.TYPES, item.type))
+            .map((source) => {
+              let id = toText(source.id);
+              if (!id || usedIds.has(id)) id = createId();
+              usedIds.add(id);
+              const item = { id, type: source.type };
+              for (const key of ['name', 'from', 'to', 'periodFrom', 'periodTo', 'note']) item[key] = toText(source[key]);
+              item.from = normalizeDate(item.from);
+              item.to = normalizeDate(item.to) || item.from;
+              return item;
+            });
+        }
+        data.settings = normalizeSettings(raw.settings ?? fallback.settings);
+        if (Array.isArray(raw.notifications)) {
+          data.notifications = raw.notifications.filter(isObject).map((item) => ({
+            teacher: toText(item.teacher),
+            timestamp: toText(item.timestamp),
+            entries: (Array.isArray(item.entries) ? item.entries : []).filter(isObject).map((entry) => ({
+              id: toText(entry.id), date: toText(entry.date), text: toText(entry.text)
+            }))
+          }));
+        }
+        if (Array.isArray(raw.exportLog)) {
+          data.exportLog = raw.exportLog.filter(isObject).map((entry) => ({
+            timestamp: toText(entry.timestamp),
+            action: toText(entry.action),
+            target: toText(entry.target),
+            status: toText(entry.status)
+          }));
+        }
+        return data;
+      }
+    }
+
+    /* ===== Validator: weiche Prüfung der Planeinträge ===== */
+    class Validator {
+      static SWAP_KINDS = ['Tausch', 'Lehrertausch'];
+      static ROOM_FREE_KINDS = ['Entfall', 'Freisetzung'];
+      static MAX_PERIOD = 20;
+
+      /** Zerlegt "1", "1-2" oder "2/3" in belegte Zeiten; sonst null. */
+      static parsePeriod(value) {
+        const single = /^(\d+)\.?$/.exec(value);
+        const pair = /^(\d+)\.?\s*([-–/])\s*(\d+)\.?$/.exec(value);
+        if (single) return [String(Number(single[1]))];
+        if (!pair) return null;
+        const [first, last] = [Number(pair[1]), Number(pair[3])];
+        if (first >= last || last > Validator.MAX_PERIOD) return null;
+        if (pair[2] === '/') return [`${first}/${last}`];
+        return Array.from({ length: last - first + 1 }, (_, index) => String(first + index));
+      }
+
+      /** Vereinheitlicht für das SPH: "1. – 4." wird "1-4"; Unbekanntes bleibt unverändert. */
+      static formatPeriod(value, separator = '-') {
+        const slots = Validator.parsePeriod(value);
+        if (!slots) return value;
+        return slots.length > 1 ? `${slots[0]}${separator}${slots.at(-1)}` : slots[0];
+      }
+
+      /** Darstellung im Plan: "1 - 4". */
+      static displayPeriod(value) {
+        return Validator.formatPeriod(value, ' - ');
+      }
+
+      /** Zerlegt einen Bereich für die Felder "von" und "bis". */
+      static splitPeriod(value) {
+        const range = /^(\d+)\.?\s*[-–]\s*(\d+)\.?$/.exec(value);
+        return range ? [range[1], range[2]] : [value, ''];
+      }
+
+      static isReversed(value) {
+        const [from, to] = Validator.splitPeriod(value);
+        return Boolean(to) && Number(to) < Number(from);
+      }
+
+      static joinPeriod(from, to) {
+        const [first, last] = [from, to].map((part) => Validator.formatPeriod(part));
+        if (!first || !last || first === last) return first || last;
+        return `${first}-${last}`;
+      }
+
+      /** Ergebnis: Map von Eintrags-ID auf [{ field, level: 'error'|'warning', text }]. */
+      static check(entries, absences = [], today = toIsoDate(new Date())) {
+        const result = new Map(entries.map((entry) => [entry.id, Validator.checkFields(entry, today)]));
+        const add = (entry, field, text) => {
+          const issues = result.get(entry.id);
+          // Blöcke treffen sich in mehreren Stunden, gemeldet wird nur einmal.
+          if (!issues.some((issue) => issue.text === text)) issues.push({ field, level: 'warning', text });
+        };
+
+        const bySlot = new Map();
+        for (const entry of entries) {
+          if (!parseDate(entry.date)) continue;
+          for (const slot of Validator.parsePeriod(entry.period) ?? []) {
+            const key = `${entry.date}|${slot}`;
+            const others = bySlot.get(key) ?? [];
+            for (const other of others) {
+              Validator.comparePair(entry, other, add);
+              Validator.comparePair(other, entry, add);
+              Validator.compareRooms(entry, other, slot, add);
+            }
+            bySlot.set(key, [...others, entry]);
+          }
+          for (const absence of absences) {
+            const conflict = Absences.findConflict(absence, entry);
+            if (conflict) add(entry, conflict.field, conflict.text);
+          }
+        }
+        return result;
+      }
+
+      static checkFields(entry, today) {
+        const issues = [];
+        const add = (field, level, text) => issues.push({ field, level, text });
+        if (!entry.date) add('date', 'error', 'Das Datum fehlt. Ohne Datum scheitert der SPH-Upload.');
+        else if (!parseDate(entry.date)) add('date', 'error', `„${entry.date}“ ist kein gültiges Datum.`);
+        else if (entry.date < today) add('date', 'warning', 'Das Datum liegt in der Vergangenheit. Das SPH ignoriert den Eintrag.');
+
+        if (!entry.period) add('period', 'error', 'Die Stunde fehlt. Ohne Stunde scheitert der SPH-Upload.');
+        else if (Validator.isReversed(entry.period)) {
+          add('period', 'warning', `Die Stunde „bis“ liegt vor der Stunde „von“ (${entry.period}). Doppelbuchungen werden dafür nicht geprüft.`);
+        } else if (!Validator.parsePeriod(entry.period)) {
+          add('period', 'warning', `Die Stunde „${entry.period}“ hat kein SPH-Format wie „1“, „1-4“ oder „2/3“. Doppelbuchungen werden dafür nicht geprüft.`);
+        }
+        return issues;
+      }
+
+      /** Mitbetreuung und eine je Klasse erfasste Lerngruppe sind gewollte Überschneidungen. */
+      static isIntended(a, b) {
+        return a.kind === 'Mitbetreuung' || b.kind === 'Mitbetreuung'
+          || Boolean(a.group && a.group === b.group && a.class !== b.class);
+      }
+
+      static describe(entry) {
+        return `Stunde ${Validator.displayPeriod(entry.period)}${entry.class || entry.group ? `, ${entry.class || entry.group}` : ''}`;
+      }
+
+      /** Meldet Personenkonflikte beim ersten der beiden Einträge. */
+      static comparePair(entry, other, add) {
+        if (Validator.isIntended(entry, other)) return;
+        const where = Validator.describe(other);
+        const otherTeachers = splitList(other.teacher);
+        const otherSubstitutes = splitList(other.substitute);
+        const isSwap = [entry, other].some((item) => Validator.SWAP_KINDS.includes(item.kind));
+
+        for (const name of splitList(entry.substitute)) {
+          if (otherSubstitutes.includes(name)) {
+            add(entry, 'substitute', `Vertreter ${name} ist gleichzeitig eingeplant (${where}).`);
+          } else if (!isSwap && otherTeachers.includes(name)) {
+            add(entry, 'substitute', `Vertreter ${name} ist gleichzeitig selbst als Lehrer eingetragen (${where}).`);
+          }
+        }
+        for (const name of splitList(entry.teacher)) {
+          if (otherTeachers.includes(name)) {
+            add(entry, 'teacher', `Lehrer ${name} ist gleichzeitig noch einmal eingetragen (${where}).`);
+          } else if (!isSwap && otherSubstitutes.includes(name)) {
+            add(entry, 'teacher', `Lehrer ${name} ist gleichzeitig als Vertreter eingeplant (${where}).`);
+          }
+        }
+      }
+
+      static compareRooms(a, b, slot, add) {
+        // In Pausen beaufsichtigen oft mehrere Personen denselben Ort.
+        if (!a.room || slot.includes('/') || Validator.isIntended(a, b)) return;
+        if (a.room.toLowerCase() !== b.room.toLowerCase()) return;
+        if ([a, b].some((entry) => Validator.ROOM_FREE_KINDS.includes(entry.kind))) return;
+        for (const [entry, other] of [[a, b], [b, a]]) {
+          add(entry, 'room', `Raum ${entry.room} ist gleichzeitig belegt (${Validator.describe(other)}).`);
+        }
+      }
+    }
+
+    /* ===== SPH_Export: CSV im Format des Schulportals ===== */
+    class SPH_Export {
+      static DELIMITER = ';';
+
+      /** Einträge im Zeitraum; leere Grenzen sind offen. Undatierte gehören nie dazu. */
+      static inRange(entries, from, to) {
+        return entries.filter((entry) => parseDate(entry.date)
+          && (!from || entry.date >= from) && (!to || entry.date <= to));
+      }
+
+      /** Trennt exportierbare Einträge von solchen, an denen der Upload scheitert. */
+      static select(entries, from, to) {
+        const dated = SPH_Export.inRange(entries, from, to);
+        const included = dated.filter((entry) => entry.period);
+        const undated = entries.filter((entry) => !parseDate(entry.date)).length;
+        return { included, omitted: dated.length - included.length + undated };
+      }
+
+      static escape(value) {
+        const text = value.replace(/\s*[\r\n]+\s*/g, ' ');
+        return /[;"]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+      }
+
+      static toCsv(entries) {
+        const lines = entries.map((entry) => ENTRY_FIELDS.map(({ key }) =>
+          SPH_Export.escape(key === 'period' ? Validator.formatPeriod(entry.period) : entry[key])));
+        return [ENTRY_FIELDS.map((field) => field.column), ...lines]
+          .map((line) => `${line.join(SPH_Export.DELIMITER)}\r\n`).join('');
+      }
+    }
+
+    /* ===== SPH_API: Upload ins Schulportal (SPH-Knowledgebase Art. 702) ===== */
+    class SPH_API {
+      static URL = 'https://start.schulportal.hessen.de/vertretungsplan.php';
+      static TYPE = 'csv-Kuerzel';
+      static TIMEOUT_MS = 60000;
+      static UNLOCK_ATTEMPTS = 3;
+      static RETRY_DELAY_MS = 2000;
+
+      constructor(school) {
+        this.school = school;
+        // null: noch unbekannt, ob der Browser die Antworten des SPH lesen darf.
+        this.readable = null;
+      }
+
+      /**
+       * Sendet einen Schritt. Rückgabe: Antworttext oder null, wenn die Antwort nicht lesbar ist.
+       * Wirft, wenn das SPH nicht erreichbar ist.
+       */
+      async post(fields) {
+        const body = new FormData();
+        const all = { c: this.school.apiKey, i: this.school.number, a: SPH_API.TYPE, upload: '1', ...fields };
+        for (const [name, value] of Object.entries(all)) body.append(name, value);
+        const request = (mode) => fetch(SPH_API.URL, {
+          method: 'POST', body, mode, credentials: 'omit', signal: AbortSignal.timeout(SPH_API.TIMEOUT_MS)
+        });
+
+        if (this.readable !== false) {
+          try {
+            const text = (await (await request('cors')).text()).trim();
+            this.readable = true;
+            return text;
+          } catch (error) {
+            if (this.readable || error.name === 'TimeoutError') throw error;
+            // Ohne CORS-Freigabe kommt die Anfrage an, nur die Antwort bleibt verborgen.
+            // Sie wird deshalb nicht wiederholt.
+            this.readable = false;
+            return null;
+          }
+        }
+        await request('no-cors');
+        return null;
+      }
+
+      /** Prüft ohne Daten, ob das SPH erreichbar ist, bevor etwas gesperrt wird. */
+      async isReachable() {
+        try {
+          await fetch(SPH_API.URL, {
+            mode: 'no-cors', credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(SPH_API.TIMEOUT_MS)
+          });
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      /** Führt einen Schritt aus. Rückgabe: Fehlertext oder ''. */
+      async runStep(fields) {
+        try {
+          const answer = await this.post(fields);
+          if (answer === null || answer === '1') return '';
+          if (answer === '-2') return SPH_API.INVALID_KEY;
+          return `Antwort des Schulportals: „${answer.slice(0, 80) || 'leer'}“.`;
+        } catch {
+          return 'Das Schulportal war nicht erreichbar.';
+        }
+      }
+
+      static INVALID_KEY = 'Das Schulportal lehnt Schulnummer oder API-Key ab.';
+
+      async unlock() {
+        let problem = '';
+        for (let attempt = 1; attempt <= SPH_API.UNLOCK_ATTEMPTS; attempt++) {
+          problem = await this.runStep({ unlock: '1' });
+          if (!problem || problem === SPH_API.INVALID_KEY) break;
+          if (attempt < SPH_API.UNLOCK_ATTEMPTS) {
+            await new Promise((resolve) => setTimeout(resolve, SPH_API.RETRY_DELAY_MS));
+          }
+        }
+        return problem;
+      }
+
+      /**
+       * Sperren, übertragen, freigeben. Nach einem Fehler wird immer freigegeben.
+       * Ergebnis: { failedStep: ''|'connect'|'lock'|'data', problem, unlockProblem, verified }
+       */
+      async upload(csv, { onStep, onLock }) {
+        const result = (failedStep, problem, unlockProblem = '') =>
+          ({ failedStep, problem, unlockProblem, verified: this.readable === true });
+
+        onStep('Verbindung wird geprüft');
+        if (!await this.isReachable()) return result('connect', 'Das Schulportal ist nicht erreichbar.');
+
+        onStep('Schritt 1 von 3: Ansicht wird gesperrt');
+        onLock();
+        let problem = await this.runStep({ reset: '1' });
+        // Mit abgelehntem Key wurde nichts gesperrt, eine Freigabe würde ebenso abgelehnt.
+        if (problem === SPH_API.INVALID_KEY) return result('lock', problem);
+        let failedStep = problem ? 'lock' : '';
+
+        if (!problem) {
+          onStep('Schritt 2 von 3: Plan wird übertragen');
+          problem = await this.runStep({ d: new File([csv], 'vertretungsplan.csv', { type: 'text/csv' }) });
+          if (problem) failedStep = 'data';
+        }
+
+        onStep('Schritt 3 von 3: Ansicht wird freigegeben');
+        return result(failedStep, problem, await this.unlock());
+      }
+    }
+
+    /* ===== Mailer: Mailentwürfe für Vertretungslehrkräfte (Webmail) ===== */
+    class Mailer {
+      // Webserver weisen sehr lange Adressen ab; dann geht der Text über die Zwischenablage.
+      static MAX_URL_LENGTH = 2000;
+
+      static formatDay(date, weekday = false) {
+        return parseDate(date).toLocaleDateString('de-DE', {
+          day: '2-digit', month: '2-digit', year: 'numeric', ...(weekday ? { weekday: 'long' } : {})
+        });
+      }
+
+      /** Eine Zeile je Vertretung, bewusst ohne die abwesende Lehrkraft. */
+      static describe(entry) {
+        const withFormer = (label, value, former) => {
+          if (value) return `${label} ${value}${former ? ` (statt ${former})` : ''}`;
+          return former ? `${label} statt ${former}` : '';
+        };
+        const parts = [
+          withFormer('Klasse', entry.class, entry.classOld),
+          entry.group && `Lerngruppe ${entry.group}`,
+          withFormer('Fach', entry.subject, entry.subjectOld),
+          withFormer('Raum', entry.room, entry.roomOld),
+          entry.kind
+        ].filter(Boolean).join(', ');
+        const notes = [entry.note, entry.note2].filter(Boolean).join('; ');
+        return [
+          `${entry.period ? `Stunde ${Validator.displayPeriod(entry.period)}` : 'Stunde offen'}${parts ? `: ${parts}` : ''}`,
+          notes && `Hinweis: ${notes}`
+        ].filter(Boolean).join('. ');
+      }
+
+      /**
+       * Fasst die Vertretungen je Lehrkraft zusammen und vergleicht sie mit der letzten Mail.
+       * items: { id, date, text, change: ''|'new'|'changed'|'cancelled' }
+       */
+      static collect(entries, notifications, isInRange) {
+        const people = new Map();
+        const getPerson = (short) => {
+          const key = short.toLowerCase();
+          if (!people.has(key)) {
+            const sent = notifications.find((item) => item.teacher.toLowerCase() === key);
+            people.set(key, { short, sent, items: [] });
+          }
+          return people.get(key);
+        };
+
+        const assigned = new Set();
+        for (const entry of entries) {
+          if (!parseDate(entry.date)) continue;
+          for (const short of new Set(splitList(entry.substitute))) {
+            if (!/[\p{L}\p{N}]/u.test(short)) continue;
+            assigned.add(`${short.toLowerCase()}|${entry.id}`);
+            if (!isInRange(entry.date)) continue;
+            const person = getPerson(short);
+            const text = Mailer.describe(entry);
+            const before = person.sent?.entries.find((item) => item.id === entry.id);
+            let change = '';
+            if (!before) change = 'new';
+            else if (before.text !== text || before.date !== entry.date) change = 'changed';
+            person.items.push({ id: entry.id, date: entry.date, text, change });
+          }
+        }
+        // Angekündigte Vertretungen, die gelöscht oder jemand anderem zugeteilt wurden.
+        for (const { teacher, entries: sentEntries } of notifications) {
+          for (const item of sentEntries) {
+            if (assigned.has(`${teacher.toLowerCase()}|${item.id}`) || !isInRange(item.date)) continue;
+            getPerson(teacher).items.push({ ...item, change: 'cancelled' });
+          }
+        }
+        return [...people.values()];
+      }
+
+      static compose(person, teacher, schoolName) {
+        const active = person.items.filter((item) => item.change !== 'cancelled');
+        const cancelled = person.items.filter((item) => item.change === 'cancelled');
+        const dates = person.items.map((item) => item.date).sort();
+        const [first, last] = [dates[0], dates.at(-1)].map((date) => Mailer.formatDay(date));
+        const subject = `Vertretungsplan ${first === last ? first : `${first} bis ${last}`}`;
+
+        const listByDay = (items) => {
+          const lines = [];
+          let day = '';
+          for (const item of items) {
+            if (item.date !== day) {
+              day = item.date;
+              lines.push('', Mailer.formatDay(day, true));
+            }
+            // Beim ersten Anschreiben ist alles neu, eine Markierung wäre überflüssig.
+            const mark = person.sent ? { new: 'NEU: ', changed: 'GEÄNDERT: ' }[item.change] ?? '' : '';
+            lines.push(`- ${mark}${item.text}`);
+          }
+          return lines;
+        };
+        const name = teacher ? [teacher.firstName, teacher.lastName].filter(Boolean).join(' ') : '';
+        const lines = [`Guten Tag${name ? ` ${name}` : ''},`];
+        if (active.length) lines.push('', 'für Sie sind folgende Vertretungen eingetragen:', ...listByDay(active));
+        if (cancelled.length) lines.push('', 'Diese Vertretungen entfallen für Sie:', ...listByDay(cancelled));
+        lines.push('', 'Viele Grüße');
+        if (schoolName) lines.push(schoolName);
+        return { subject, body: lines.join('\n') };
+      }
+
+      /** Basisadresse aus den Stammdaten; auch eine aus dem Browser kopierte Adresse ist erlaubt. */
+      static getBaseUrl(setting) {
+        try {
+          const url = new URL(setting);
+          return url.protocol === 'https:' ? url.origin + url.pathname : null;
+        } catch {
+          return null;
+        }
+      }
+
+      /** Rückgabe: { url, hasBody }. Zu lange Texte bleiben außen vor. */
+      static createLink(baseUrl, to, { subject, body }) {
+        const start = `${baseUrl}?path=/mail/action/compose&to=${encodeURIComponent(to)}&subject=${encodeURIComponent(subject)}`;
+        const full = `${start}&body=${encodeURIComponent(body)}`;
+        return full.length <= Mailer.MAX_URL_LENGTH ? { url: full, hasBody: true } : { url: start, hasBody: false };
+      }
+    }
+
+    /* ===== Fehlzeiten: Abgleich mit dem Plan ===== */
+    /** Eine Fehlzeit läuft durchgehend von (Tag, Stunde) bis (Tag, Stunde); leere Stunden = ganztägig. */
+    class Absences {
+      // handled: Felder eines Eintrags, die zeigen, dass die Fehlzeit dort berücksichtigt ist.
+      static TYPES = {
+        teacher: { label: 'Lehrkraft', nameLabel: 'Kürzel', list: 'teachers', handled: ['teacher'], isList: true },
+        class: { label: 'Klasse', nameLabel: 'Klasse', list: 'classes', handled: ['class', 'classOld'], isList: true },
+        room: { label: 'Raum', nameLabel: 'Raum', list: 'rooms', handled: ['roomOld'] }
+      };
+      static MAX_DAYS = 400;
+
+      static getNames(type, text) {
+        const names = Absences.TYPES[type].isList ? splitList(text) : [text.trim()];
+        return names.filter(Boolean).map((name) => name.toLowerCase());
+      }
+
+      /** Gemeinsame Namen von Fehlzeit und Eintragsfeld. */
+      static hasName({ type, name }, text) {
+        const names = Absences.getNames(type, name);
+        return Absences.getNames(type, text).some((item) => names.includes(item));
+      }
+
+      static covers(absence, entry) {
+        if (!parseDate(entry.date) || entry.date < absence.from || entry.date > absence.to) return false;
+        const first = entry.date === absence.from && absence.periodFrom ? Number(absence.periodFrom) : 0;
+        const last = entry.date === absence.to && absence.periodTo ? Number(absence.periodTo) : Infinity;
+        const slots = Validator.parsePeriod(entry.period);
+        // Ohne lesbare Stunde zählt der ganze Tag.
+        return !slots || slots.some((slot) => periodOrder(slot) >= first && periodOrder(slot) <= last);
+      }
+
+      static isHandledBy(absence, entry) {
+        return Absences.covers(absence, entry)
+          && Absences.TYPES[absence.type].handled.some((field) => Absences.hasName(absence, entry[field]));
+      }
+
+      /** Eintrag, der jemanden oder etwas trotz Fehlzeit einplant. Rückgabe: { field, text } oder null. */
+      static findConflict(absence, entry) {
+        if (!Absences.covers(absence, entry)) return null;
+        const span = Absences.describeSpan(absence);
+        const isFree = Validator.ROOM_FREE_KINDS.includes(entry.kind);
+        if (absence.type === 'teacher' && Absences.hasName(absence, entry.substitute)) {
+          return { field: 'substitute', text: `Vertreter ${absence.name} fehlt laut Fehlzeiten (${span}).` };
+        }
+        if (absence.type === 'class' && !isFree && Absences.hasName(absence, entry.class)) {
+          return { field: 'class', text: `Klasse ${absence.name} ist laut Fehlzeiten abwesend (${span}).` };
+        }
+        if (absence.type === 'room' && !isFree && Absences.hasName(absence, entry.room)) {
+          return { field: 'room', text: `Raum ${absence.name} ist laut Fehlzeiten gesperrt (${span}).` };
+        }
+        return null;
+      }
+
+      /** Schultage ab heute (bei vergangenen Fehlzeiten alle); reine Wochenendtermine bleiben erhalten. */
+      static getDays({ from, to }, today) {
+        const start = parseDate(to >= today && from < today ? today : from);
+        if (!start || !parseDate(to)) return [];
+        const days = [];
+        for (let i = 0; i < Absences.MAX_DAYS; i++) {
+          const day = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+          if (toIsoDate(day) > to) break;
+          days.push(day);
+        }
+        const schoolDays = days.filter((day) => day.getDay() % 6 !== 0);
+        return (schoolDays.length ? schoolDays : days).map(toIsoDate);
+      }
+
+      static describeSpan({ from, to, periodFrom, periodTo }) {
+        const format = (value) => parseDate(value)?.toLocaleDateString('de-DE',
+          { day: '2-digit', month: '2-digit', year: 'numeric' }) ?? value;
+        if (from === to) {
+          if (periodFrom && periodTo) {
+            return `${format(from)}, Stunde ${Validator.displayPeriod(Validator.joinPeriod(periodFrom, periodTo))}`;
+          }
+          return [format(from), periodFrom && `ab Stunde ${periodFrom}`, periodTo && `bis Stunde ${periodTo}`]
+            .filter(Boolean).join(', ');
+        }
+        return `${format(from)}${periodFrom ? ` (ab Stunde ${periodFrom})` : ''} bis ${format(to)}${periodTo ? ` (bis Stunde ${periodTo})` : ''}`;
+      }
+
+      /** Vorbelegung für einen neuen Planeintrag an diesem Tag. */
+      static createDefaults(absence, date) {
+        const { type, name, from, to, periodFrom, periodTo } = absence;
+        const isFullDay = !(date === from && periodFrom) && !(date === to && periodTo);
+        const defaults = { date, [type === 'room' ? 'roomOld' : type]: name };
+        if (from === to && periodFrom && periodTo) defaults.period = Validator.joinPeriod(periodFrom, periodTo);
+        // Das SPH sieht "Entfall" nur vor, wenn die Klasse den ganzen Tag abwesend ist.
+        if (type === 'class' && isFullDay) defaults.kind = 'Entfall';
+        return defaults;
+      }
+    }
+
+    /* ===== Store: zentraler Zustand ===== */
+    class Store {
+      static KEY_PREFIX = 'vertretungsplan.';
+      static DATA_KEY = 'vertretungsplan.data';
+      static BACKUP_KEY = 'vertretungsplan.data.defekt';
+      static LOCK_KEY = 'vertretungsplan.sphGesperrt';
+      static THEME_KEY = 'vertretungsplan.theme';
+      static THEMES = ['system', 'light', 'dark'];
+
+      constructor() {
+        this.data = Store.createEmptyData();
+        this.theme = this.#loadTheme();
+        this.onStorageError = () => {};
+      }
+
+      /** Lädt den Zwischenstand. Rückgabe false: Der Stand war nicht lesbar. */
+      load() {
+        let saved = null;
+        try {
+          saved = localStorage.getItem(Store.DATA_KEY);
+          this.data = saved ? JSON_Handler.parse(saved) : Store.createEmptyData();
+          return true;
+        } catch {
+          if (saved) {
+            try { localStorage.setItem(Store.BACKUP_KEY, saved); } catch { /* kein Platz */ }
+          }
+          return false;
+        }
+      }
+
+      persist() {
+        try {
+          localStorage.setItem(Store.DATA_KEY, JSON_Handler.serialize(this.data));
+        } catch {
+          this.onStorageError();
+        }
+      }
+
+      /** Merkt sich, dass die Ansicht im SPH noch gesperrt sein kann (auch nach einem Absturz). */
+      get isSphLocked() {
+        try {
+          return localStorage.getItem(Store.LOCK_KEY) !== null;
+        } catch {
+          return false;
+        }
+      }
+
+      set isSphLocked(locked) {
+        try {
+          if (locked) localStorage.setItem(Store.LOCK_KEY, new Date().toISOString());
+          else localStorage.removeItem(Store.LOCK_KEY);
+        } catch { /* Speicher blockiert: Die Freigabe ist weiterhin von Hand möglich. */ }
+      }
+
+      hasMasterData() {
+        return Object.values(this.data.school).some(Boolean)
+          || Object.keys(LISTS).some((name) => this.data[name].length > 0);
+      }
+
+      hasData() {
+        return this.hasMasterData() || this.data.entries.length > 0
+          || this.data.absences.length > 0 || this.data.exportLog.length > 0;
+      }
+
+      sorted(name) {
+        return [...this.data[name]].sort(LISTS[name].compare);
+      }
+
+      find(name, id) {
+        return this.data[name].find((item) => item.id === id);
+      }
+
+      isKeyTaken(name, value, ownId) {
+        const { key } = LISTS[name];
+        return this.data[name].some((item) => item[key] === value && item.id !== ownId);
+      }
+
+      updateSetting(key, value) {
+        this.data.settings = normalizeSettings({ ...this.data.settings, [key]: value });
+        this.persist();
+      }
+
+      updateSchool(key, value) {
+        this.data.school[key] = value.trim();
+        this.persist();
+      }
+
+      saveItem(name, values, id) {
+        const existing = id && this.find(name, id);
+        const item = existing ? Object.assign(existing, values) : { id: createId(), ...values };
+        if (!existing) this.data[name].push(item);
+        this.persist();
+        return item;
+      }
+
+      /** Entfernt ein Element. Rückgabe: Funktion, die es an derselben Stelle wieder einfügt. */
+      #remove(name, id) {
+        const index = this.data[name].findIndex((item) => item.id === id);
+        if (index < 0) return () => {};
+        const [item] = this.data[name].splice(index, 1);
+        return () => this.data[name].splice(index, 0, item);
+      }
+
+      /** Rückgabe: Funktion zum Rückgängigmachen; sie liefert false, wenn der Schlüssel neu vergeben ist. */
+      deleteItem(name, id) {
+        const key = this.find(name, id)?.[LISTS[name].key];
+        const restore = this.#remove(name, id);
+        const groups = name === 'classes'
+          ? this.data.groups.filter((group) => group.classIds.includes(id)) : [];
+        for (const group of groups) {
+          group.classIds = group.classIds.filter((classId) => classId !== id);
+        }
+        this.persist();
+        return () => {
+          if (this.isKeyTaken(name, key, id)) return false;
+          restore();
+          for (const group of groups) group.classIds = [...group.classIds, id];
+          this.persist();
+          return true;
+        };
+      }
+
+      /** Planeinträge nach Datum, Stunde und Klasse; ohne gültiges Datum am Ende. */
+      sortedEntries() {
+        const dateOrder = (entry) => (parseDate(entry.date) ? entry.date : '9999-99-99');
+        const comparePeriod = (a, b) => {
+          const [first, second] = [periodOrder(a.period), periodOrder(b.period)];
+          return first === second ? 0 : first - second;
+        };
+        return [...this.data.entries].sort((a, b) => compareText(dateOrder(a), dateOrder(b))
+          || comparePeriod(a, b) || compareText(a.period, b.period) || compareText(a.class, b.class));
+      }
+
+      findEntry(id) {
+        return this.data.entries.find((entry) => entry.id === id);
+      }
+
+      saveEntry(values, id) {
+        const existing = id && this.findEntry(id);
+        const entry = existing ? Object.assign(existing, values) : { id: createId(), ...values };
+        if (!existing) this.data.entries.push(entry);
+        this.persist();
+        return entry;
+      }
+
+      /** Werte eines Eintragsfelds, die in den Stammdaten fehlen (Groß-/Kleinschreibung zählt nicht). */
+      getUnknownValues(field, text) {
+        const { list: name, isList, builtIn = [] } = ADOPTABLE_FIELDS[field];
+        const known = new Set([...builtIn, ...this.data[name].map((item) => item[LISTS[name].key])]
+          .map((value) => value.toLowerCase()));
+        return (isList ? splitList(text) : [text.trim()]).filter((value) => {
+          // Platzhalter wie "---" sind keine Stammdaten.
+          if (!/[\p{L}\p{N}]/u.test(value) || known.has(value.toLowerCase())) return false;
+          known.add(value.toLowerCase());
+          return true;
+        });
+      }
+
+      /** Übernimmt einen Wert aus dem Eintragsformular in die Stammdaten. */
+      adoptValue(field, value, details = {}) {
+        const { list: name } = ADOPTABLE_FIELDS[field];
+        const item = Object.fromEntries(LISTS[name].fields.map((field) =>
+          [field.key, isMultiField(field) ? [] : '']));
+        this.saveItem(name, { ...item, ...details, [LISTS[name].key]: value });
+      }
+
+      /** Bemerkungsvorlagen für Lehrkraft, Klasse oder Raum; ohne Zuordnung gelten sie für alle. */
+      getAbsenceNotes(type) {
+        return this.sorted('absenceNotes').filter(({ types }) => !types.length || types.includes(type))
+          .map((item) => item.text);
+      }
+
+      /** Gibt es den Text schon für andere Fehlzeiten, wird nur die Zuordnung ergänzt. */
+      adoptAbsenceNote(text, type) {
+        const existing = this.data.absenceNotes.find((item) => item.text.toLowerCase() === text.toLowerCase());
+        if (existing) existing.types = [...existing.types, type];
+        else this.data.absenceNotes.push({ id: createId(), text, types: [type] });
+        this.persist();
+      }
+
+      findTeacher(short) {
+        return this.data.teachers.find((item) => item.short.toLowerCase() === short.toLowerCase());
+      }
+
+      /** Merkt sich den Inhalt der letzten Mail, um spätere Änderungen zu erkennen. */
+      saveNotification(short, items) {
+        const today = toIsoDate(new Date());
+        const isSame = (item) => item.teacher.toLowerCase() === short.toLowerCase();
+        const handled = new Set(items.map((item) => item.id));
+        const others = this.data.notifications.find(isSame)?.entries
+          .filter((entry) => !handled.has(entry.id) && entry.date >= today) ?? [];
+        const sent = items.filter((item) => item.change !== 'cancelled')
+          .map(({ id, date, text }) => ({ id, date, text }));
+        this.data.notifications = this.data.notifications.filter((item) => !isSame(item));
+        this.data.notifications.push({
+          teacher: short, timestamp: new Date().toISOString(), entries: [...others, ...sent]
+        });
+        this.persist();
+      }
+
+      deleteEntry(id) {
+        return this.#deleteWithUndo('entries', id);
+      }
+
+      deleteAbsence(id) {
+        return this.#deleteWithUndo('absences', id);
+      }
+
+      /** Rückgabe: Funktion zum Rückgängigmachen. */
+      #deleteWithUndo(name, id) {
+        const restore = this.#remove(name, id);
+        this.persist();
+        return () => {
+          restore();
+          this.persist();
+        };
+      }
+
+      /** Ergänzt oder aktualisiert Einträge anhand des Kürzels; löscht nichts. */
+      importCsv(name, text) {
+        const list = LISTS[name];
+        const rows = CSV_Parser.parseColumns(text, list.csv.delimiter, list.csv.columns,
+          list.csv.optionalColumns);
+        const timeKeys = list.fields.filter((field) => field.type === 'time').map((field) => field.key);
+        const byKey = new Map(this.data[name].map((item) => [item[list.key], item]));
+        const added = new Set();
+        const updated = new Set();
+        let skipped = 0;
+        let badTimes = 0;
+
+        for (const row of rows) {
+          if (!row[list.key]) { skipped++; continue; }
+          for (const key of timeKeys) {
+            const time = normalizeTime(row[key]);
+            if (row[key] && !time) badTimes++;
+            row[key] = time;
+          }
+          const existing = byKey.get(row[list.key]);
+          if (existing) {
+            // Leere Felder der CSV-Datei überschreiben keine vorhandenen Angaben.
+            for (const [key, value] of Object.entries(row)) if (value) existing[key] = value;
+            if (!added.has(existing)) updated.add(existing);
+          } else {
+            const item = { id: createId(), ...row };
+            this.data[name].push(item);
+            byKey.set(item[list.key], item);
+            added.add(item);
+          }
+        }
+        this.persist();
+        return { added: added.size, updated: updated.size, skipped, badTimes };
+      }
+
+      /** Vergleicht eine Lerngruppen-CSV mit dem Bestand, ohne etwas zu ändern. */
+      planGroupImport(text) {
+        const { delimiter, columns, optionalColumns } = LISTS.groups.csv;
+        const items = new Map();
+        const unknownClasses = new Map();
+        const unknownTeachers = new Map();
+        const knownClasses = new Set(this.data.classes.map((item) => item.name.toLowerCase()));
+        let skipped = 0;
+        for (const row of CSV_Parser.parseColumns(text, delimiter, columns, optionalColumns)) {
+          if (!row.name) { skipped++; continue; }
+          const key = row.name.toLowerCase();
+          // Steht eine Lerngruppe mehrfach in der Datei, zählen alle ihre Klassen und Lehrkräfte.
+          const item = items.get(key) ?? { name: row.name, title: row.title, classNames: [], teachers: [] };
+          item.title ||= row.title;
+          item.classNames.push(...splitList(row.classes));
+          // Die Datei trennt mehrere Kürzel mit Leerzeichen: "MUS BEIS".
+          for (const short of row.teachers.split(/[\s,;]+/).filter(Boolean)) {
+            if (!item.teachers.includes(short)) item.teachers.push(short);
+            if (!this.findTeacher(short)) unknownTeachers.set(short.toLowerCase(), short);
+          }
+          items.set(key, item);
+          for (const name of splitList(row.classes)) {
+            const classKey = name.toLowerCase();
+            if (!knownClasses.has(classKey) && !unknownClasses.has(classKey)) unknownClasses.set(classKey, name);
+          }
+        }
+        // Sonst würde ein voller Import mit einer falschen Datei alles löschen.
+        if (!items.size) throw new Error('Die CSV-Datei enthält keine Lerngruppe mit LUSD-Name.');
+        const existing = new Set(this.data.groups.map((group) => group.name.toLowerCase()));
+        const updated = [...items.keys()].filter((key) => existing.has(key)).length;
+        return {
+          items: [...items.values()], added: items.size - updated, updated, skipped,
+          removed: this.sorted('groups').filter((group) => !items.has(group.name.toLowerCase()))
+            .map((group) => group.name),
+          unknownClasses: [...unknownClasses.values()],
+          unknownTeachers: [...unknownTeachers.values()]
+        };
+      }
+
+      /**
+       * Voller Import: Der Bestand entspricht danach genau der Datei. Teilimport: löscht nichts.
+       * Rückgabe: Funktion zum Rückgängigmachen; sie liefert false nach späteren Änderungen.
+       */
+      importGroups(plan, { isFull, addClasses }) {
+        const getState = () => JSON.stringify([this.data.groups, this.data.classes]);
+        const before = getState();
+        if (addClasses) {
+          this.data.classes.push(...plan.unknownClasses.map((name) => ({ id: createId(), name })));
+        }
+        const classIds = new Map(this.data.classes.map((item) => [item.name.toLowerCase(), item.id]));
+        const existing = new Map(this.data.groups.map((group) => [group.name.toLowerCase(), group]));
+        const imported = plan.items.map(({ name, title, classNames, teachers }) => {
+          const group = existing.get(name.toLowerCase())
+            ?? { id: createId(), title: '', teachers: '', classIds: [] };
+          const ids = [...new Set(classNames.map((item) => classIds.get(item.toLowerCase())).filter(Boolean))];
+          group.name = name;
+          // Beim Teilimport überschreiben leere Angaben nichts.
+          if (isFull || title) group.title = title;
+          if (isFull || teachers.length) group.teachers = teachers.join(', ');
+          if (isFull || ids.length) group.classIds = ids;
+          return group;
+        });
+        this.data.groups = isFull ? imported
+          : [...this.data.groups, ...imported.filter((group) => !this.data.groups.includes(group))];
+        this.persist();
+        const after = getState();
+        return () => {
+          if (getState() !== after) return false;
+          [this.data.groups, this.data.classes] = JSON.parse(before);
+          this.persist();
+          return true;
+        };
+      }
+
+      replaceAll(data) {
+        this.data = data;
+        this.persist();
+      }
+
+      /** Übernimmt nur Stammdaten; Planeinträge, Fehlzeiten, Export-Log und Einstellungen bleiben erhalten. */
+      replaceMasterData(data) {
+        const { entries, absences, notifications, exportLog, settings } = this.data;
+        this.data = { ...data, entries, absences, notifications, exportLog, settings };
+        this.persist();
+      }
+
+      clearLog() {
+        this.data.exportLog = [];
+        this.persist();
+      }
+
+      /**
+       * Entfernt alles, was die App im Browser abgelegt hat. Rückgabe: Erfolg.
+       * Nur eigene Schlüssel: Lokal geöffnete Dateien können sich den Speicher teilen.
+       */
+      wipe() {
+        const getKeys = () => Object.keys(localStorage).filter((key) => key.startsWith(Store.KEY_PREFIX));
+        try {
+          for (const key of getKeys()) localStorage.removeItem(key);
+          return getKeys().length === 0;
+        } catch {
+          return false;
+        }
+      }
+
+      addLog(action, target, status) {
+        this.data.exportLog.push({ timestamp: new Date().toISOString(), action, target, status });
+        this.persist();
+      }
+
+      static createEmptyData() {
+        return {
+          school: { name: '', number: '', apiKey: '', mailUrl: '' },
+          teachers: [],
+          subjects: [],
+          periods: [],
+          classes: [],
+          groups: [],
+          rooms: [],
+          noteTemplates: [],
+          kindTemplates: [],
+          absenceNotes: [],
+          entries: [],
+          absences: [],
+          notifications: [],
+          exportLog: [],
+          settings: normalizeSettings()
+        };
+      }
+
+      setTheme(theme) {
+        this.theme = Store.THEMES.includes(theme) ? theme : 'system';
+        try {
+          localStorage.setItem(Store.THEME_KEY, this.theme);
+        } catch {
+          // Speicher blockiert: Die Wahl gilt nur bis zum Neuladen.
+        }
+      }
+
+      #loadTheme() {
+        try {
+          const saved = localStorage.getItem(Store.THEME_KEY);
+          return Store.THEMES.includes(saved) ? saved : 'system';
+        } catch {
+          return 'system';
+        }
+      }
+    }
+
+    /** Erzeugt ein Element; Texte werden nie als HTML interpretiert. */
+    function el(tag, attributes = {}, ...children) {
+      const node = document.createElement(tag);
+      for (const [name, value] of Object.entries(attributes)) {
+        if (name === 'onclick' || name === 'oninput' || name === 'onchange') node[name] = value;
+        else if (value === true) node.setAttribute(name, '');
+        else if (value !== false && value != null) node.setAttribute(name, value);
+      }
+      node.append(...children);
+      return node;
+    }
+
+    function createIcon(name) {
+      const namespace = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(namespace, 'svg');
+      const use = document.createElementNS(namespace, 'use');
+      use.setAttribute('href', `#icon-${name}`);
+      svg.setAttribute('aria-hidden', 'true');
+      svg.append(use);
+      return svg;
+    }
+
+    /* ===== UI: Grundgerüst der Oberfläche ===== */
+    /**
+     * Die Ansichten und Dialoge stehen in eigenen Dateien und melden sich mit UI.addPart() an.
+     * Ihre Methoden gehören danach zur selben UI-Instanz.
+     */
+    class UI {
+      static DEFAULT_VIEW = 'plan';
+      static SCHOOL_SLUG = 'schule';
+      static parts = [];
+
+      /**
+       * hooks (alle optional, this = UI-Instanz):
+       *   view    Name der Ansicht (data-view und Hash)
+       *   setup   einmalig vor dem ersten Rendern: Elemente merken, Ereignisse verbinden
+       *   start   einmalig nach dem ersten Rendern, etwa für Meldungen beim Start
+       *   render  baut die Ansicht auf; erhält den Hash-Teil nach dem Schrägstrich
+       *   create  legt per Strg+N oder Alt+N einen neuen Datensatz dieser Ansicht an
+       */
+      static addPart(hooks, methods) {
+        for (const [name, descriptor] of Object.entries(Object.getOwnPropertyDescriptors(methods.prototype))) {
+          if (name === 'constructor') continue;
+          if (Object.hasOwn(UI.prototype, name)) throw new Error(`UI-Methode ${name} ist doppelt vergeben.`);
+          Object.defineProperty(UI.prototype, name, descriptor);
+        }
+        UI.parts.push(hooks);
+      }
+
+      constructor(store) {
+        this.store = store;
+        this.main = document.getElementById('main');
+        this.views = [...document.querySelectorAll('[data-view]')];
+        this.navLinks = [...document.querySelectorAll('.app-nav a')];
+        this.activeView = UI.DEFAULT_VIEW;
+        this.forms = [];
+        this.savedFormState = '';
+      }
+
+      init() {
+        this.callHooks('setup');
+        this.store.onStorageError = () => this.notify(
+          'Der Browser kann den Stand nicht zwischenspeichern. Bitte über „Als Datei speichern“ sichern.', 'error');
+        if (!this.store.load()) {
+          this.notify('Der zwischengespeicherte Stand ist nicht lesbar. Bitte die letzte gespeicherte Datei öffnen.', 'error');
+        }
+        this.render();
+
+        window.addEventListener('hashchange', () => this.render());
+        // Änderungen aus einem zweiten Tab übernehmen, statt sie zu überschreiben.
+        window.addEventListener('storage', (event) => {
+          if (event.key === Store.DATA_KEY && this.store.load()) this.render();
+        });
+        // Der Hash steuert die Ansicht, daher setzt der Skip-Link nur den Fokus.
+        document.getElementById('skip-link').addEventListener('click', (event) => {
+          event.preventDefault();
+          this.main.focus();
+        });
+        document.addEventListener('keydown', (event) => this.handleShortcut(event));
+        // Browser erlauben das Abfangen von "cancel" nicht jedes Mal, daher zusätzlich der Tastendruck.
+        document.addEventListener('keydown', (event) => {
+          if (event.key !== 'Escape' || event.isComposing) return;
+          // Gedrückt gehaltenes Esc soll die Rückfrage nicht gleich wieder schließen.
+          if (event.repeat) event.preventDefault();
+          else this.guardFormClose(event);
+        });
+        this.callHooks('start');
+      }
+
+      callHooks(name) {
+        for (const part of UI.parts) part[name]?.call(this);
+      }
+
+      /* ----- Ansichten ----- */
+
+      render() {
+        this.applySettings();
+        const [requested, area] = location.hash.slice(1).split('/');
+        const isKnown = this.views.some((view) => view.dataset.view === requested);
+        this.activeView = isKnown ? requested : UI.DEFAULT_VIEW;
+
+        for (const view of this.views) {
+          view.hidden = view.dataset.view !== this.activeView;
+        }
+        for (const link of this.navLinks) {
+          this.markCurrent(link, link.hash === `#${this.activeView}`);
+        }
+        this.findPart(this.activeView)?.render?.call(this, area);
+      }
+
+      findPart(view) {
+        return UI.parts.find((part) => part.view === view);
+      }
+
+      markCurrent(link, isCurrent) {
+        if (isCurrent) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      }
+
+      isViewActive(name) {
+        return !this.views.find((view) => view.dataset.view === name).hidden;
+      }
+
+      /** Beim Schließen kann noch ein Feld im geschlossenen Dialog als aktiv gelten. */
+      isFocusLost() {
+        const active = document.activeElement;
+        return !active || active === document.body || Boolean(active.closest('dialog:not([open])'));
+      }
+
+      handleShortcut(event) {
+        if (event.shiftKey) return;
+        const command = (event.ctrlKey || event.metaKey) && !event.altKey;
+        const alt = event.altKey && !event.ctrlKey && !event.metaKey;
+        const isSave = command && event.key.toLowerCase() === 's';
+        // Viele Browser reservieren Strg+N für ein neues Fenster, daher zusätzlich Alt+N.
+        const isNew = (command || alt) && event.code === 'KeyN';
+        if (!isSave && !isNew) return;
+
+        event.preventDefault();
+        const openForm = this.forms.find(({ dialog }) => dialog.open);
+        // Rückfragen und andere Dialoge haben Vorrang.
+        const isBlocked = [...document.querySelectorAll('dialog[open]')]
+          .some((dialog) => dialog !== openForm?.dialog);
+        if (event.repeat || isBlocked) return;
+        if (isSave) {
+          if (openForm) openForm.save();
+          else this.saveAppFile();
+        } else if (!openForm) {
+          const part = this.findPart(this.activeView);
+          if (part?.create) {
+            part.create.call(this);
+          } else {
+            location.hash = UI.DEFAULT_VIEW;
+            this.findPart(UI.DEFAULT_VIEW).create.call(this);
+          }
+        }
+      }
+
+      /* ----- Formulare in Dialogen ----- */
+
+      /**
+       * Meldet ein Formular an: Strg+S ruft save auf, Esc fragt bei geänderten Eingaben nach.
+       * Beim Öffnen this.savedFormState = this.getFormState(form) setzen.
+       */
+      registerForm(dialog, form, save) {
+        this.forms.push({ dialog, form, save });
+        dialog.addEventListener('cancel', (event) => this.guardFormClose(event));
+      }
+
+      /** Vergleichbarer Stand aller Felder, auch halb eingetippter Datumsangaben. */
+      getFormState(form) {
+        return JSON.stringify([...form.elements].filter((field) => field.type !== 'button').map((field) =>
+          [field.value, field.checked, field.validity.badInput]));
+      }
+
+      /** Schützt Eingaben vor versehentlichem Schließen, etwa mit Esc. */
+      guardFormClose(event) {
+        const { dialog, form } = this.forms.find((item) => item.dialog.open) ?? {};
+        if (!dialog || this.confirmDialog.open) return;
+        if (this.getFormState(form) === this.savedFormState) return;
+        event.preventDefault();
+        this.confirm('Eingaben verwerfen?', 'Die Eingaben in diesem Formular sind noch nicht gespeichert.',
+          'Verwerfen', 'Weiter bearbeiten').then((isDiscarded) => { if (isDiscarded) dialog.close(); });
+      }
+    }
+
+    /* ===== Bausteine für alle Ansichten: Tabellen, Zeilensymbole, Leerzustand. ===== */
+    UI.addPart({}, class {
+      /** rows: Tabellenzeilen oder bereits gruppierte tbody-Elemente. */
+      createTable(label, headings, rows) {
+        const bodies = rows[0]?.tagName === 'TBODY' ? rows : [el('tbody', {}, ...rows)];
+        return el('div', { class: 'table-wrap' },
+          el('table', { 'aria-label': label },
+            el('thead', {}, el('tr', {}, ...headings.map((heading) =>
+              el('th', { scope: 'col' }, ...[heading].flat())))),
+            ...bodies));
+      }
+
+      /** Zelle mit den Symbolen für Bearbeiten und Löschen; Screenreader hören den vollen Text. */
+      createRowActions(id, label, onEdit, onDelete) {
+        const createButton = (icon, action, attributes) => el('button', {
+          type: 'button', title: action, 'aria-label': `${label} ${action.toLowerCase()}`, ...attributes
+        }, createIcon(icon));
+        return el('td', { class: 'row-actions' },
+          createButton('edit', 'Bearbeiten', { class: 'btn btn-icon', 'data-edit': id, onclick: onEdit }),
+          createButton('delete', 'Löschen', { class: 'btn btn-icon btn-danger', 'data-delete': id, onclick: onDelete }));
+      }
+
+      createEmptyState(title, text) {
+        const box = el('div', { class: 'empty-state' }, el('p', {}, title));
+        if (text) box.append(el('p', {}, text));
+        return box;
+      }
+
+      formatDate(value) {
+        return parseDate(value)?.toLocaleDateString('de-DE',
+          { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' }) ?? (value || '–');
+      }
+    });
+
+    /* ===== Meldungen und Rückfragen. ===== */
+    UI.addPart({
+      setup() {
+        this.notices = document.getElementById('notices');
+        this.confirmDialog = document.getElementById('confirm-dialog');
+      }
+    }, class {
+      /** action: optionaler Button { label, run } in der Meldung. */
+      notify(text, type = 'info', action = null) {
+        const close = el('button', { class: 'btn', type: 'button', onclick: () => box.remove() }, 'Schließen');
+        const box = el('div', { class: `notice notice-${type}` }, el('span', {}, text));
+        if (action) box.append(el('button', { class: 'btn', type: 'button', onclick: action.run }, action.label));
+        box.append(close);
+        // Ein offenes Formular verdeckt die Seite, dann erscheint die Meldung darin.
+        (this.entryDialog.open ? this.entryNotices : this.notices).replaceChildren(box);
+      }
+
+      confirm(title, text, okLabel, cancelLabel = 'Abbrechen') {
+        const dialog = this.confirmDialog;
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-text').textContent = text;
+        document.getElementById('confirm-ok').textContent = okLabel;
+        document.getElementById('confirm-cancel').textContent = cancelLabel;
+        dialog.returnValue = '';
+        dialog.showModal();
+        return new Promise((resolve) => {
+          dialog.addEventListener('close', () => resolve(dialog.returnValue === 'ok'), { once: true });
+        });
+      }
+    });
+
+    /* ===== Dateien öffnen, speichern und einlesen. ===== */
+    UI.addPart({
+      setup() {
+        const byId = (id) => document.getElementById(id);
+        this.onFile = null;
+        this.fileInput = byId('file-input');
+        this.fileInput.addEventListener('change', () => this.handleFile());
+        byId('open-file').addEventListener('click', () =>
+          this.pickFile('.json,application/json', (file) => this.openAppFile(file)));
+        byId('save-file').addEventListener('click', () => this.saveAppFile());
+        byId('import-master').addEventListener('click', () =>
+          this.pickFile('.json,application/json', (file) => this.importMasterFile(file)));
+      }
+    }, class {
+      pickFile(accept, handler) {
+        this.onFile = handler;
+        this.fileInput.accept = accept;
+        this.fileInput.value = '';
+        this.fileInput.click();
+      }
+
+      async handleFile() {
+        const [file] = this.fileInput.files;
+        if (!file || !this.onFile) return;
+        try {
+          await this.onFile(file);
+        } catch (error) {
+          this.notify(`„${file.name}“ wurde nicht übernommen. ${error.message}`, 'error');
+        }
+      }
+
+      /** Liest UTF-8; ältere Windows-Dateien werden als Windows-1252 gelesen. */
+      async readText(file) {
+        const buffer = await file.arrayBuffer();
+        try {
+          return new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+        } catch {
+          return new TextDecoder('windows-1252').decode(buffer);
+        }
+      }
+
+      async openAppFile(file) {
+        const data = JSON_Handler.parse(await this.readText(file), { settings: this.store.data.settings });
+        if (this.store.hasData() && !await this.confirm('Datei öffnen?',
+          `„${file.name}“ ersetzt alle aktuellen Stammdaten, Planeinträge, Fehlzeiten, Einstellungen und das Export-Log.`, 'Ersetzen')) return;
+        this.store.replaceAll(data);
+        this.render();
+        this.notify(`„${file.name}“ wurde geöffnet.`);
+      }
+
+      async importMasterFile(file) {
+        const data = JSON_Handler.parse(await this.readText(file), this.store.data);
+        if (this.store.hasMasterData() && !await this.confirm('Stammdaten ersetzen?',
+          `Die Stammdaten aus „${file.name}“ ersetzen alle aktuellen Stammdaten einschließlich Schule und API-Key. Planeinträge bleiben erhalten.`,
+          'Ersetzen')) return;
+        this.store.replaceMasterData(data);
+        this.render();
+        this.notify(`Die Stammdaten aus „${file.name}“ wurden übernommen. Planeinträge sind unverändert.`);
+      }
+
+      downloadFile(fileName, text, type) {
+        const url = URL.createObjectURL(new Blob([text], { type }));
+        const link = el('a', { href: url, download: fileName });
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      }
+
+      saveAppFile() {
+        const now = new Date();
+        const pad = (number) => String(number).padStart(2, '0');
+        const fileName = `vertretungsplan_${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+          + `_${pad(now.getHours())}${pad(now.getMinutes())}.json`;
+        this.store.addLog('JSON-Datei gespeichert', fileName, 'Download gestartet');
+
+        this.downloadFile(fileName, JSON_Handler.serialize(this.store.data), 'application/json');
+        if (location.hash === '#export') this.renderLog();
+        this.notify(`„${fileName}“ wird heruntergeladen.`);
+      }
+    });
+
+    /* ===== Ansicht „Plan“: Tabelle mit Tagesgruppen, Filtern und Warnungen. ===== */
+    UI.addPart({
+      view: 'plan',
+
+      setup() {
+        const byId = (id) => document.getElementById(id);
+        this.filters = byId('filters');
+        this.planFrom = byId('plan-from');
+        this.planTo = byId('plan-to');
+        this.planCount = byId('plan-count');
+        this.planContent = byId('plan-content');
+        this.columnFilters = {};
+        this.defaultFrom = '';
+        this.defaultTo = '';
+        this.issues = new Map();
+        this.openIssues = new Set();
+        this.clearFilters();
+
+        byId('add-entry').addEventListener('click', () => this.openEntry());
+        this.filters.addEventListener('submit', (event) => event.preventDefault());
+        this.filters.addEventListener('change', () => this.renderPlan());
+        byId('reset-filters').addEventListener('click', () => {
+          this.clearFilters();
+          this.renderPlan();
+        });
+      },
+
+      render() {
+        this.renderPlan();
+      },
+
+      create() {
+        this.openEntry();
+      }
+    }, class {
+      /** Standard: heute bis Freitag, ohne Spaltenfilter. */
+      clearFilters() {
+        const today = new Date();
+        this.defaultFrom = toIsoDate(today);
+        this.defaultTo = getSchoolWeekEnd(today);
+        this.planFrom.value = this.defaultFrom;
+        this.planTo.value = this.defaultTo;
+        this.filters.elements.issues.checked = false;
+        this.columnFilters = Object.fromEntries(Object.keys(ENTRY_FILTERS).map((name) => [name, '']));
+      }
+
+      renderPlan() {
+        // Bleibt die App über Nacht offen, rücken unveränderte Standardwerte mit.
+        const today = new Date();
+        if (this.defaultFrom !== toIsoDate(today)) {
+          const [oldFrom, oldTo] = [this.defaultFrom, this.defaultTo];
+          this.defaultFrom = toIsoDate(today);
+          this.defaultTo = getSchoolWeekEnd(today);
+          if (this.planFrom.value === oldFrom) this.planFrom.value = this.defaultFrom;
+          if (this.planTo.value === oldTo) this.planTo.value = this.defaultTo;
+        }
+
+        const entries = this.store.sortedEntries();
+        this.issues = Validator.check(entries, this.store.data.absences);
+        const { visible, outside } = this.filterEntries(entries);
+        const flagged = visible.filter((entry) => this.issues.get(entry.id).length).length;
+        const [from, to] = [this.planFrom.value, this.planTo.value];
+        const isReversed = Boolean(from && to && to < from);
+        this.planCount.textContent = entries.length ? [
+          isReversed && 'Das Enddatum liegt vor dem Anfangsdatum.',
+          `${visible.length} von ${entries.length} Einträgen.`,
+          flagged && `Davon mit Warnungen: ${flagged}.`,
+          outside && `Außerhalb des Zeitraums: ${outside}.`
+        ].filter(Boolean).join(' ') : '';
+
+        if (!entries.length) {
+          this.planContent.replaceChildren(this.createEmptyState('Noch keine Einträge vorhanden.',
+            'Über „Eintrag hinzufügen“ wird die erste Vertretung angelegt.'));
+          return;
+        }
+        const emptyText = 'Keine Einträge für diese Auswahl. Zeitraum oder Spaltenfilter ändern oder zurücksetzen.';
+        // Der Neuaufbau ersetzt auch die Spaltenfilter; der Fokus soll dort bleiben.
+        const focused = this.planContent.contains(document.activeElement)
+          ? document.activeElement.dataset.filter : null;
+        this.planContent.replaceChildren(this.createPlanTable(visible, entries, emptyText));
+        if (focused) this.planContent.querySelector(`[data-filter="${focused}"]`).focus();
+      }
+
+      createColumnFilter(name, entries) {
+        const { label, values } = ENTRY_FILTERS[name];
+        const active = this.columnFilters[name];
+        const options = new Set(entries.flatMap(values));
+        // Eine aktive Auswahl bleibt sichtbar, auch wenn ihr letzter Eintrag entfällt.
+        if (active) options.add(active);
+        const select = el('select', {
+          'data-filter': name, 'aria-label': `Nach ${label} filtern`,
+          title: active ? `${label}: ${active}` : `Nach ${label} filtern`,
+          onchange: () => {
+            this.columnFilters[name] = select.value;
+            this.renderPlan();
+          }
+        }, el('option', { value: '' }, 'Alle'),
+        ...[...options].sort(compareText).map((text) => el('option', { value: text }, text)));
+        select.value = active;
+        return el('span', { class: `column-filter${active ? ' active' : ''}` },
+          el('span', {}, active ? `${label}: ${active}` : label),
+          el('span', { 'aria-hidden': 'true' }, '▾'), select);
+      }
+
+      isInPlanRange(date) {
+        const [from, to] = [this.planFrom.value, this.planTo.value];
+        return (!from || date >= from) && (!to || date <= to);
+      }
+
+      filterEntries(entries) {
+        const onlyIssues = this.filters.elements.issues.checked;
+        const matching = entries.filter((entry) =>
+          (!onlyIssues || this.issues.get(entry.id)?.length > 0)
+          && Object.entries(ENTRY_FILTERS).every(([name, { values }]) =>
+            !this.columnFilters[name] || values(entry).includes(this.columnFilters[name])));
+        // Einträge ohne gültiges Datum bleiben sichtbar, sonst fielen sie nie auf.
+        const visible = matching.filter((entry) =>
+          !parseDate(entry.date) || this.isInPlanRange(entry.date));
+        return { visible, outside: matching.length - visible.length };
+      }
+
+      createPlanTable(entries, allEntries, emptyText) {
+        const createCell = (issues, field, value, secondary = '', className = '') => {
+          const own = issues.filter((issue) => issue.field === field);
+          const level = own.some((issue) => issue.level === 'error') ? 'error' : 'warning';
+          const node = el('td', {
+            class: [className, own.length ? `cell-${level}` : ''].filter(Boolean).join(' ') || null,
+            title: own.map((issue) => issue.text).join('\n') || null
+          }, value || '–');
+          if (secondary) node.append(el('span', { class: 'secondary' }, secondary));
+          return node;
+        };
+        const former = (value) => (value ? `statt ${value}` : '');
+        const createRows = (entry) => {
+          const issues = this.issues.get(entry.id);
+          const cell = (...args) => createCell(issues, ...args);
+          const label = `Eintrag ${this.describeEntry(entry)}`;
+          const row = el('tr', {},
+            cell('period', Validator.displayPeriod(entry.period), '', 'date'),
+            cell('class', entry.class, [former(entry.classOld), entry.group].filter(Boolean).join(' · ')),
+            cell('teacher', entry.teacher),
+            cell('substitute', entry.substitute),
+            cell('subject', entry.subject, former(entry.subjectOld)),
+            cell('room', entry.room, former(entry.roomOld)),
+            cell('kind', entry.kind),
+            cell('note', entry.note, entry.note2, 'note'),
+            this.createRowActions(entry.id, label,
+              () => this.openEntry(entry.id), () => this.deleteEntry(entry.id)));
+          if (!issues.length) return [row];
+          const details = el('tr', { class: 'issue-row', id: `issues-${entry.id}` },
+            el('td', { colspan: row.cells.length }, this.createIssueList(issues)));
+          row.cells[0].append(this.createIssueToggle(entry.id, issues, row, details));
+          return [row, details];
+        };
+
+        const days = new Map();
+        for (const entry of entries) {
+          const day = parseDate(entry.date) ? entry.date : '';
+          days.set(day, [...(days.get(day) ?? []), entry]);
+        }
+        const filter = (name) => this.createColumnFilter(name, allEntries);
+        const headings = ['Stunde', [filter('class'), ' / ', filter('group')], filter('teacher'),
+          filter('substitute'), 'Fach', filter('room'), 'Art', 'Hinweis', 'Aktionen'];
+        const bodies = [...days].map(([day, dayEntries]) => el('tbody', {},
+          this.createDayRow(day, dayEntries.length, headings.length), ...dayEntries.flatMap(createRows)));
+        if (!bodies.length) {
+          bodies.push(el('tbody', {},
+            el('tr', { class: 'empty-row' }, el('td', { colspan: headings.length }, emptyText))));
+        }
+        const table = this.createTable('Vertretungsplan', headings, bodies);
+        table.classList.add('plan-table');
+        return table;
+      }
+
+      createDayRow(day, count, columnCount) {
+        const isToday = day === toIsoDate(new Date());
+        const label = day ? parseDate(day).toLocaleDateString('de-DE',
+          { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : 'Ohne gültiges Datum';
+        let className = 'day-row';
+        if (isToday) className += ' day-today';
+        if (!day) className += ' day-undated';
+        return el('tr', { class: className }, el('th', { colspan: columnCount, scope: 'rowgroup' },
+          el('span', {}, isToday ? `Heute, ${label}` : label,
+            el('small', {}, count === 1 ? '1 Eintrag' : `${count} Einträge`))));
+      }
+
+      /** Symbol mit Anzahl; klappt die Texte unter der Zeile auf und zu. */
+      createIssueToggle(id, issues, row, details) {
+        const hasError = issues.some((issue) => issue.level === 'error');
+        const count = issues.length === 1 ? '1 Warnung' : `${issues.length} Warnungen`;
+        const button = el('button', {
+          class: `issue-toggle${hasError ? ' has-error' : ''}`, type: 'button', 'aria-controls': details.id,
+          title: issues.map((issue) => issue.text).join('\n'),
+          onclick: () => {
+            if (!this.openIssues.delete(id)) this.openIssues.add(id);
+            update();
+          }
+        }, createIcon('warning'), String(issues.length));
+        const update = () => {
+          const isOpen = this.openIssues.has(id);
+          details.hidden = !isOpen;
+          row.classList.toggle('issues-open', isOpen);
+          button.setAttribute('aria-expanded', String(isOpen));
+          button.setAttribute('aria-label', `${count} ${isOpen ? 'ausblenden' : 'anzeigen'}`);
+        };
+        update();
+        return button;
+      }
+
+      createIssueList(issues) {
+        return el('ul', { class: 'issue-list' }, ...issues.map((issue) =>
+          el('li', { class: `issue-${issue.level}` },
+            el('strong', {}, issue.level === 'error' ? 'Fehler:' : 'Warnung:'), issue.text)));
+      }
+
+      describeEntry(entry) {
+        return [
+          this.formatDate(entry.date),
+          entry.period && `Stunde ${Validator.displayPeriod(entry.period)}`,
+          entry.class || entry.group,
+          entry.teacher
+        ].filter(Boolean).join(', ');
+      }
+
+      async deleteEntry(id) {
+        const entry = this.store.findEntry(id);
+        if (!entry) return;
+        if (!await this.confirm('Eintrag löschen?',
+          `Der Eintrag „${this.describeEntry(entry)}“ wird entfernt.`, 'Löschen')) return;
+        const undo = this.store.deleteEntry(id);
+        this.render();
+        this.restoreEntryFocus();
+        this.notify(`Der Eintrag „${this.describeEntry(entry)}“ ist gelöscht.`, 'info', {
+          label: 'Rückgängig',
+          run: () => {
+            undo();
+            this.render();
+            this.notify(`Der Eintrag „${this.describeEntry(entry)}“ ist wiederhergestellt.`);
+            this.restoreEntryFocus(id);
+          }
+        });
+      }
+
+      restoreEntryFocus(id) {
+        if (!this.isFocusLost()) return;
+        if (this.isViewActive('fehlzeiten')) {
+          document.getElementById('add-absence').focus();
+          return;
+        }
+        const button = id && this.planContent.querySelector(`[data-edit="${CSS.escape(id)}"]`);
+        (button || document.getElementById('add-entry')).focus();
+      }
+    });
+
+    /* ===== Formular für Planeinträge mit Vorschlägen, Warnungen und Übernahme in die Stammdaten. ===== */
+    UI.addPart({
+      setup() {
+        const byId = (id) => document.getElementById(id);
+        this.entryDialog = byId('entry-dialog');
+        this.entryForm = byId('entry-form');
+        this.entryFields = byId('entry-fields');
+        this.entryNotices = byId('entry-notices');
+        this.entryIssueBox = byId('entry-issues');
+        this.adoptStatus = byId('adopt-status');
+        this.entryEditing = null;
+        this.entryTouched = new Set();
+        this.lastEntryDate = '';
+        this.registerForm(this.entryDialog, this.entryForm, () => this.submitEntry(false));
+
+        this.entryForm.addEventListener('submit', (event) => {
+          event.preventDefault();
+          this.submitEntry(false);
+        });
+        this.entryForm.addEventListener('input', (event) => {
+          this.updateEntryIssues();
+          if (event.target.name === 'teacher') this.updateGroupSuggestions();
+          // Während der Eingabe gelten die Übernahme-Buttons nicht mehr.
+          if (ADOPTABLE_FIELDS[event.target.name]) this.clearAdoptButtons(event.target);
+        });
+        this.entryFields.addEventListener('focusout', (event) => {
+          this.entryTouched.add(event.target.name);
+          if (ADOPTABLE_FIELDS[event.target.name]) this.offerAdoption(event.target);
+          // Erst nach dem Klick aktualisieren, damit Buttons nicht unter dem Zeiger verrutschen.
+          setTimeout(() => { if (this.entryDialog.open) this.updateEntryIssues(); }, 200);
+        });
+        byId('entry-next').addEventListener('click', () => this.submitEntry(true));
+        byId('entry-cancel').addEventListener('click', () => this.entryDialog.close());
+        this.entryDialog.addEventListener('close', () => this.restoreEntryFocus(this.entryEditing?.lastId));
+      }
+    }, class {
+      openEntry(id = null, defaults = null) {
+        const entry = id ? this.store.findEntry(id) : null;
+        if (id && !entry) return;
+        const today = toIsoDate(new Date());
+        const values = entry ?? defaults ?? {
+          // Bevorzugt ein Datum, das im angezeigten Zeitraum liegt.
+          date: [this.lastEntryDate, today, this.planFrom.value]
+            .find((date) => date && this.isInPlanRange(date)) ?? today
+        };
+        this.entryEditing = { id, lastId: id };
+        document.getElementById('entry-title').textContent = `Eintrag ${id ? 'bearbeiten' : 'hinzufügen'}`;
+        document.getElementById('entry-next').hidden = Boolean(id);
+        this.entryNotices.replaceChildren();
+        this.adoptStatus.textContent = '';
+        this.renderEntryForm(values);
+        this.entryTouched = new Set(id ? ['date', 'period'] : []);
+        this.updateEntryIssues();
+        this.savedFormState = this.getFormState(this.entryForm);
+        if (!this.entryDialog.open) this.entryDialog.showModal();
+        this.entryDialog.scrollTop = 0;
+        document.getElementById(defaults ? 'entry-period' : 'entry-date').focus();
+      }
+
+      renderEntryForm(values) {
+        const suggestions = this.getSuggestions();
+        const [periodFrom, periodTo] = Validator.splitPeriod(values.period ?? '');
+        const formValues = { ...values, period: periodFrom, periodTo };
+        const field = (key, hint = '', label = undefined) =>
+          this.createEntryField(key, formValues[key] ?? '', suggestions[key], hint, label);
+        const formerKeys = ['classOld', 'subjectOld', 'roomOld', 'note2'];
+
+        const kindField = field('kind');
+        const kindInput = kindField.querySelector('input');
+        const kindHint = el('p', { class: 'hint', id: 'entry-kind-hint', role: 'status' });
+        const updateKindHint = () => {
+          kindHint.textContent = kindInput.value.trim() === 'Entfall'
+            ? 'Laut SPH nur verwenden, wenn die Klasse den ganzen Tag abwesend ist.' : '';
+        };
+        kindInput.addEventListener('input', updateKindHint);
+        kindInput.setAttribute('aria-describedby', kindHint.id);
+        kindField.append(kindHint);
+        updateKindHint();
+
+        const noteField = field('note');
+        const applyPreset = (preset) => {
+          const noteInput = noteField.querySelector('input');
+          kindInput.value = preset.kind;
+          noteInput.value = preset.note;
+          for (const input of [kindInput, noteInput]) this.clearAdoptButtons(input);
+          updateKindHint();
+          this.updateEntryIssues();
+          noteInput.focus();
+          noteInput.setSelectionRange(preset.note.length, preset.note.length);
+        };
+
+        const details = el('details', { open: formerKeys.some((key) => values[key]) },
+          el('summary', {}, 'Ursprüngliche Angaben und zweiter Hinweis'),
+          el('div', { class: 'entry-grid' }, ...formerKeys.map((key) => field(key))));
+
+        this.entryFields.replaceChildren(
+          el('div', { class: 'entry-grid entry-grid-when' }, field('date'),
+            field('period', 'Pause: „2/3“', 'Stunde von'),
+            field('periodTo', 'Leer = nur eine Stunde', 'Stunde bis'),
+            // Die Lehrkraft steht vor der Lerngruppe, weil sie deren Vorschläge eingrenzt.
+            field('teacher'), field('group')),
+          el('div', { class: 'entry-grid' },
+            field('class'), field('substitute'), field('subject'), field('room')),
+          el('fieldset', { class: 'presets' }, el('legend', {}, 'Schnellauswahl für Art und Hinweis'),
+            el('div', { class: 'actions', style: 'justify-content:flex-start;margin:0' },
+              ...ENTRY_PRESETS.map((preset) => el('button', {
+                class: 'btn', type: 'button', onclick: () => applyPreset(preset)
+              }, preset.label)))),
+          el('div', { class: 'entry-grid' }, kindField, noteField),
+          details);
+        document.getElementById('entry-group').parentElement.after(
+          el('p', { class: 'hint', id: 'entry-group-hint', role: 'status' }));
+        document.getElementById('entry-group').setAttribute('aria-describedby', 'entry-group-hint');
+        this.updateGroupSuggestions();
+      }
+
+      createEntryField(key, value, options, hint,
+        label = ENTRY_FIELDS.find((field) => field.key === key).label) {
+        const input = el('input', {
+          id: `entry-${key}`, name: key, type: key === 'date' ? 'date' : 'text',
+          list: options?.length ? `entry-${key}-list` : null,
+          'aria-describedby': hint ? `entry-${key}-hint` : null
+        });
+        input.value = value;
+        const box = el('div', { class: 'field' }, el('label', { for: input.id }, label),
+          ADOPTABLE_FIELDS[key] ? el('div', { class: 'adopt-row' }, input) : input);
+        if (options?.length) {
+          box.append(el('datalist', { id: `entry-${key}-list` },
+            ...options.map(([option, text]) => el('option', { value: option, label: text || null }))));
+        }
+        if (hint) box.append(el('p', { class: 'hint', id: `entry-${key}-hint` }, hint));
+        return box;
+      }
+
+      readEntryForm() {
+        const { id } = this.entryEditing;
+        const form = new FormData(this.entryForm);
+        const values = Object.fromEntries(ENTRY_FIELDS.map(({ key }) => [key, (form.get(key) ?? '').trim()]));
+        values.period = Validator.joinPeriod(values.period, form.get('periodTo').trim());
+        const previous = id && this.store.findEntry(id)?.date;
+        // Ein ungültiges Datum aus einer Datei kann das Datumsfeld nicht anzeigen.
+        if (!values.date && previous && !parseDate(previous)) values.date = previous;
+        return values;
+      }
+
+      /** Zeigt Warnungen während der Eingabe; das Speichern bleibt immer möglich. */
+      updateEntryIssues() {
+        const candidate = { ...this.readEntryForm(), id: this.entryEditing.id ?? 'neu' };
+        // Doppelbuchungen gibt es nur am selben Tag; das hält die Eingabe flüssig.
+        const others = this.store.data.entries.filter((entry) =>
+          entry.id !== candidate.id && entry.date === candidate.date);
+        const issues = Validator.check([...others, candidate], this.store.data.absences).get(candidate.id)
+          // Leere Pflichtfelder erst melden, wenn sie schon besucht wurden.
+          .filter(({ field }) => candidate[field] || this.entryTouched.has(field));
+
+        for (const { key } of ENTRY_FIELDS) {
+          const own = issues.filter((issue) => issue.field === key);
+          const hasError = own.some((issue) => issue.level === 'error');
+          const input = document.getElementById(`entry-${key}`);
+          // Ein fehlender Wert betrifft nur "von", ein unpassender Bereich beide Felder.
+          if (key === 'period') {
+            const last = document.getElementById('entry-periodTo');
+            last.classList.toggle('input-warning', Boolean(last.value) && own.length > 0);
+          }
+          input.classList.toggle('input-error', hasError);
+          input.classList.toggle('input-warning', own.length > 0 && !hasError);
+        }
+        // Nur bei Änderungen neu aufbauen, sonst lesen Screenreader ständig vor.
+        const summary = JSON.stringify(issues);
+        if (this.entryIssueBox.dataset.summary === summary) return;
+        this.entryIssueBox.dataset.summary = summary;
+        this.entryIssueBox.classList.toggle('has-error', issues.some((issue) => issue.level === 'error'));
+        this.entryIssueBox.replaceChildren(...(issues.length ? [this.createIssueList(issues)] : []));
+      }
+
+      submitEntry(addNext) {
+        const { id } = this.entryEditing;
+        const values = this.readEntryForm();
+        const saved = this.store.saveEntry(values, id);
+        if (parseDate(saved.date)) this.lastEntryDate = saved.date;
+        this.render();
+        const isHidden = !this.filterEntries([saved]).visible.length;
+
+        if (addNext) this.openEntry(null, { date: saved.date, teacher: saved.teacher });
+        this.entryEditing.lastId = saved.id;
+        if (!addNext) this.entryDialog.close();
+        // Aus den Fehlzeiten heraus zeigt der Abgleich den neuen Eintrag.
+        if (isHidden && !this.isViewActive('fehlzeiten')) {
+          this.notify('Der Eintrag ist gespeichert, liegt aber außerhalb des gewählten Zeitraums oder der Filter.', 'warning');
+        }
+      }
+
+      clearAdoptButtons(input) {
+        for (const item of input.parentElement.querySelectorAll('.btn, .adopt-done')) item.remove();
+      }
+
+      /** Bietet nach dem Verlassen eines Felds an, unbekannte Werte in die Stammdaten zu übernehmen. */
+      offerAdoption(input) {
+        // Vorhandene Buttons nicht ersetzen, sonst ginge der Klick auf sie verloren.
+        if (input.parentElement.querySelector('.btn')) return;
+        this.clearAdoptButtons(input);
+        const values = this.store.getUnknownValues(input.name, input.value);
+        if (!values.length) return;
+        const { singular } = LISTS[ADOPTABLE_FIELDS[input.name].list];
+        input.parentElement.append(...values.map((value) => {
+          const text = `${singular} „${value}“ in die Stammdaten übernehmen`;
+          // Bei mehreren Werten zeigt der Button, welcher gemeint ist.
+          return el('button', {
+            class: `btn btn-icon${values.length > 1 ? ' has-text' : ''}`, type: 'button', title: text, 'aria-label': text,
+            onclick: () => this.adoptValue(input, value)
+          }, createIcon('adopt'), values.length > 1 ? value : '');
+        }));
+        this.adoptStatus.textContent = `Nicht in den Stammdaten: ${values.join(', ')}.`;
+      }
+
+      adoptValue(input, value) {
+        // Mit ihrer Lehrkraft erscheint die neue Lerngruppe künftig in deren Auswahl.
+        this.store.adoptValue(input.name, value, input.name === 'group'
+          ? { teachers: splitList(document.getElementById('entry-teacher').value).join(', ') } : {});
+        this.render();
+        this.updateGroupSuggestions();
+        // Derselbe Wert kann auch in einem anderen Feld angeboten werden.
+        for (const other of this.entryFields.querySelectorAll('.adopt-row input')) {
+          if (!other.parentElement.querySelector('.btn')) continue;
+          this.clearAdoptButtons(other);
+          this.offerAdoption(other);
+        }
+        const text = `${LISTS[ADOPTABLE_FIELDS[input.name].list].singular} „${value}“ ist in den Stammdaten.`;
+        if (!input.parentElement.querySelector('.btn')) {
+          input.parentElement.append(el('span', { class: 'adopt-done', title: text }, createIcon('done')));
+        }
+        this.adoptStatus.textContent = text;
+        input.focus();
+      }
+
+      /** Vorschläge aus den Stammdaten; freie Eingaben bleiben immer möglich. */
+      getSuggestions() {
+        const withName = (value, name) => [value, name ? `${value} – ${name}` : ''];
+        const teachers = this.store.sorted('teachers').map((item) =>
+          withName(item.short, [item.lastName, item.firstName].filter(Boolean).join(', ')));
+        const subjects = this.store.sorted('subjects').map((item) => withName(item.short, item.name));
+        const classes = this.store.sorted('classes').map((item) => [item.name]);
+        // Auch bisher frei eingetragene Räume werden weiter vorgeschlagen.
+        const rooms = [...new Set([
+          ...this.store.data.rooms.map((item) => item.name),
+          ...this.store.data.entries.flatMap(ENTRY_FILTERS.room.values)
+        ])].sort(compareText).map((room) => [room]);
+        const templates = this.store.sorted('noteTemplates').map((item) => [item.text]);
+        // Die Stundentafel führt "1.", das SPH erwartet "1".
+        const periods = this.store.sorted('periods').map((item) => withName(item.short.replace(/\.$/, ''),
+          [item.start, item.end].filter(Boolean).join('–')));
+        return {
+          period: periods,
+          // Ein Bereich endet mit einer Stunde, nicht mit einer Pause.
+          periodTo: periods.filter(([value]) => /^\d+$/.test(value)),
+          class: classes,
+          classOld: classes,
+          group: this.getGroupSuggestions().options,
+          teacher: teachers,
+          substitute: teachers,
+          subject: subjects,
+          subjectOld: subjects,
+          room: rooms,
+          roomOld: rooms,
+          note: templates,
+          note2: templates,
+          kind: [...new Set([...ENTRY_KINDS,
+            ...this.store.sorted('kindTemplates').map((item) => item.text)])].map((kind) => [kind])
+        };
+      }
+
+      /**
+       * Lerngruppen der abwesenden Lehrkraft. Sind für sie keine hinterlegt, werden alle vorgeschlagen.
+       * Rückgabe: { options, hint }
+       */
+      getGroupSuggestions(teacherText = '') {
+        const teachers = new Set(splitList(teacherText).map((short) => short.toLowerCase()));
+        const all = this.store.sorted('groups');
+        const own = all.filter((group) =>
+          splitList(group.teachers ?? '').some((short) => teachers.has(short.toLowerCase())));
+        let hint = '';
+        if (own.length) hint = `Nur Lerngruppen von ${teacherText.trim()}`;
+        else if (all.length && splitList(teacherText).some((short) => this.store.findTeacher(short))) {
+          hint = 'Keine eigenen hinterlegt, alle zur Auswahl';
+        }
+        return {
+          options: (own.length ? own : all).map((group) =>
+            [group.name, group.title ? `${group.name} – ${group.title}` : '']),
+          hint
+        };
+      }
+
+      updateGroupSuggestions() {
+        const { options, hint } = this.getGroupSuggestions(document.getElementById('entry-teacher').value);
+        document.getElementById('entry-group-list')?.replaceChildren(
+          ...options.map(([value, text]) => el('option', { value, label: text || null })));
+        document.getElementById('entry-group-hint').textContent = hint;
+      }
+    });
+
+    /* ===== Ansicht „Fehlzeiten“: Erfassung und Abgleich mit dem Plan. ===== */
+    UI.addPart({
+      view: 'fehlzeiten',
+
+      setup() {
+        const byId = (id) => document.getElementById(id);
+        this.absencesContent = byId('absences-content');
+        this.absencePast = byId('absences-past');
+        this.absenceDialog = byId('absence-dialog');
+        this.absenceForm = byId('absence-form');
+        this.absenceId = null;
+        this.registerForm(this.absenceDialog, this.absenceForm, () => this.submitAbsence());
+
+        byId('add-absence').addEventListener('click', () => this.openAbsence());
+        this.absencePast.addEventListener('change', () => this.renderAbsences());
+        byId('absence-type').append(...Object.entries(Absences.TYPES).map(([value, { label }]) =>
+          el('option', { value }, label)));
+        byId('absence-cancel').addEventListener('click', () => this.absenceDialog.close());
+        this.absenceForm.addEventListener('submit', (event) => {
+          event.preventDefault();
+          this.submitAbsence();
+        });
+        this.absenceForm.addEventListener('input', (event) => {
+          this.updateAbsenceForm();
+          const { note, type } = this.absenceForm.elements;
+          if ([note, type].includes(event.target)) this.clearAdoptButtons(note);
+          if (event.target === type) this.offerAbsenceNote();
+        });
+        byId('absence-note').addEventListener('focusout', () => this.offerAbsenceNote());
+      },
+
+      render() {
+        this.renderAbsences();
+      },
+
+      create() {
+        this.openAbsence();
+      }
+    }, class {
+      renderAbsences() {
+        const today = toIsoDate(new Date());
+        const all = [...this.store.data.absences].sort((a, b) => compareText(a.from, b.from)
+          || compareText(a.to, b.to) || compareText(a.name, b.name));
+        const current = all.filter((absence) => absence.to >= today);
+        const showPast = this.absencePast.querySelector('input').checked;
+        this.absencePast.hidden = current.length === all.length;
+        const absences = showPast ? all : current;
+        if (!absences.length) {
+          this.absencesContent.replaceChildren(this.createEmptyState(
+            all.length ? 'Keine aktuellen Fehlzeiten.' : 'Noch keine Fehlzeiten vorhanden.',
+            'Über „Fehlzeit hinzufügen“ lassen sich Lehrkräfte, Klassen und Räume erfassen.'));
+          return;
+        }
+        const rows = absences.map((absence) => {
+          const type = Absences.TYPES[absence.type].label;
+          return el('tr', {},
+            el('td', {}, `${type} `, el('strong', {}, absence.name || '–')),
+            el('td', {}, Absences.describeSpan(absence)),
+            el('td', {}, absence.note || '–'),
+            this.createAbsenceCheck(absence, today),
+            this.createRowActions(absence.id, `Fehlzeit ${type} ${absence.name}`,
+              () => this.openAbsence(absence.id), () => this.deleteAbsence(absence.id)));
+        });
+        this.absencesContent.replaceChildren(this.createTable('Fehlzeiten',
+          ['Wer oder was', 'Zeitraum', 'Bemerkung', 'Abgleich mit dem Plan', 'Aktionen'], rows));
+      }
+
+      createAbsenceCheck(absence, today) {
+        const MAX_CHIPS = 10;
+        const { entries } = this.store.data;
+        const handled = entries.filter((entry) => Absences.isHandledBy(absence, entry));
+        const days = Absences.getDays(absence, today).map((date) =>
+          ({ date, count: handled.filter((entry) => entry.date === date).length }));
+        const open = days.filter((day) => !day.count).length;
+        const conflicts = entries.filter((entry) => Absences.findConflict(absence, entry)).length;
+        const cell = el('td', {}, open ? `Tage ohne Eintrag: ${open} von ${days.length}` : 'Für jeden Tag gibt es Einträge.');
+        if (conflicts) {
+          cell.append(el('span', { class: 'warning-text' },
+            `Trotzdem eingeplant: ${conflicts === 1 ? '1 Eintrag' : `${conflicts} Einträge`}. Siehe Warnungen im Plan.`));
+        }
+        cell.append(el('div', { class: 'day-chips' }, ...days.slice(0, MAX_CHIPS).map(({ date, count }) => {
+          const label = parseDate(date).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' });
+          const state = count === 0 ? 'kein Eintrag' : count === 1 ? '1 Eintrag' : `${count} Einträge`;
+          return el('button', {
+            class: `btn${count ? '' : ' day-open'}`, type: 'button', 'data-day': date,
+            title: `${state}, neuen Eintrag anlegen`, 'aria-label': `${label}: ${state}, neuen Eintrag anlegen`,
+            onclick: () => this.openEntry(null, Absences.createDefaults(absence, date))
+          }, `${label} ${count ? `(${count})` : 'offen'}`);
+        })));
+        if (days.length > MAX_CHIPS) {
+          cell.append(el('p', { class: 'hint' }, `und ${days.length - MAX_CHIPS} weitere Schultage`));
+        }
+        return cell;
+      }
+
+      openAbsence(id = null) {
+        const absence = id ? this.store.find('absences', id) : null;
+        if (id && !absence) return;
+        this.absenceId = id;
+        document.getElementById('absence-title').textContent = `Fehlzeit ${id ? 'bearbeiten' : 'hinzufügen'}`;
+        const values = absence ?? { type: 'teacher', from: toIsoDate(new Date()) };
+        for (const key of ['type', 'name', 'from', 'to', 'periodFrom', 'periodTo', 'note']) {
+          this.absenceForm.elements[key].value = values[key] ?? '';
+        }
+        this.clearAdoptButtons(this.absenceForm.elements.note);
+        document.getElementById('absence-note-status').textContent = '';
+        this.updateAbsenceForm();
+        this.savedFormState = this.getFormState(this.absenceForm);
+        this.absenceDialog.showModal();
+        document.getElementById(id ? 'absence-name' : 'absence-type').focus();
+      }
+
+      /** Passt Beschriftung, Vorschläge und Hinweis an; hebt frühere Eingabefehler auf. */
+      updateAbsenceForm() {
+        const { type, name, to, periodTo } = this.absenceForm.elements;
+        const { nameLabel, list, isList, label } = Absences.TYPES[type.value];
+        for (const input of [to, periodTo]) input.setCustomValidity('');
+        document.getElementById('absence-name-label').textContent = `${nameLabel} (Pflichtfeld)`;
+        const { key } = LISTS[list];
+        const items = this.store.sorted(list);
+        document.getElementById('absence-names').replaceChildren(...items.map((item) => {
+          const fullName = [item.lastName, item.firstName].filter(Boolean).join(', ');
+          return el('option', { value: item[key], label: fullName ? `${item[key]} – ${fullName}` : null });
+        }));
+        document.getElementById('absence-notes').replaceChildren(
+          ...this.store.getAbsenceNotes(type.value).map((value) => el('option', { value })));
+        const known = new Set(items.map((item) => item[key].toLowerCase()));
+        const unknown = (isList ? splitList(name.value) : [name.value.trim()])
+          .filter((value) => value && !known.has(value.toLowerCase()));
+        const hint = unknown.length ? `Nicht in den Stammdaten: ${unknown.join(', ')}`
+          : isList ? 'Mehrere durch Komma trennen' : `${label} wie im Plan schreiben`;
+        document.getElementById('absence-name-hint').textContent = hint;
+      }
+
+      /** Bietet eine neue Bemerkung als Vorlage für Lehrkraft, Klasse oder Raum an. */
+      offerAbsenceNote() {
+        const { note, type } = this.absenceForm.elements;
+        const row = note.parentElement;
+        // Vorhandenen Button nicht ersetzen, sonst ginge der Klick darauf verloren.
+        if (row.querySelector('.btn')) return;
+        this.clearAdoptButtons(note);
+        const text = note.value.trim();
+        const isKnown = this.store.getAbsenceNotes(type.value)
+          .some((value) => value.toLowerCase() === text.toLowerCase());
+        if (!text || isKnown) return;
+        const status = document.getElementById('absence-note-status');
+        const { label } = Absences.TYPES[type.value];
+        const title = `„${text}“ als Bemerkungsvorlage für ${label} übernehmen`;
+        row.append(el('button', {
+          class: 'btn btn-icon', type: 'button', title, 'aria-label': title,
+          onclick: () => {
+            this.store.adoptAbsenceNote(text, type.value);
+            this.clearAdoptButtons(note);
+            this.updateAbsenceForm();
+            const done = `„${text}“ ist eine Bemerkungsvorlage für ${label}.`;
+            row.append(el('span', { class: 'adopt-done', title: done }, createIcon('done')));
+            status.textContent = done;
+            note.focus();
+          }
+        }, createIcon('adopt')));
+        status.textContent = 'Noch keine Bemerkungsvorlage.';
+      }
+
+      submitAbsence() {
+        const { elements } = this.absenceForm;
+        const values = Object.fromEntries(['type', 'name', 'from', 'to', 'periodFrom', 'periodTo', 'note']
+          .map((key) => [key, elements[key].value.trim()]));
+        if (!values.to && !elements.to.validity.badInput) values.to = values.from;
+        elements.to.setCustomValidity(values.to && values.to < values.from ? 'Das Ende liegt vor dem Beginn.' : '');
+        const isReversed = values.from === values.to && values.periodFrom && values.periodTo
+          && Number(values.periodTo) < Number(values.periodFrom);
+        elements.periodTo.setCustomValidity(isReversed ? 'Die Stunde liegt vor dem Beginn.' : '');
+        elements.name.setCustomValidity('');
+        if (!values.name) elements.name.value = '';
+        if (!this.absenceForm.reportValidity()) return;
+        const saved = this.store.saveItem('absences', values, this.absenceId);
+        this.absenceDialog.close();
+        this.render();
+        this.focusAbsence(saved.id);
+      }
+
+      focusAbsence(id) {
+        (this.absencesContent.querySelector(`[data-edit="${CSS.escape(id)}"]`)
+          || document.getElementById('add-absence')).focus();
+      }
+
+      async deleteAbsence(id) {
+        const absence = this.store.find('absences', id);
+        if (!absence) return;
+        const label = `${Absences.TYPES[absence.type].label} ${absence.name}, ${Absences.describeSpan(absence)}`;
+        if (!await this.confirm('Fehlzeit löschen?',
+          `„${label}“ wird entfernt. Planeinträge bleiben erhalten.`, 'Löschen')) return;
+        const undo = this.store.deleteAbsence(id);
+        this.render();
+        document.getElementById('add-absence').focus();
+        this.notify(`Die Fehlzeit „${label}“ ist gelöscht.`, 'info', {
+          label: 'Rückgängig',
+          run: () => {
+            undo();
+            this.render();
+            this.notify(`Die Fehlzeit „${label}“ ist wiederhergestellt.`);
+            this.focusAbsence(id);
+          }
+        });
+      }
+    });
+
+    /* ===== Ansicht „Stammdaten“: Listen anzeigen, bearbeiten, löschen und aus CSV einlesen. ===== */
+    UI.addPart({
+      view: 'stammdaten',
+
+      setup() {
+        const byId = (id) => document.getElementById(id);
+        this.masterNav = byId('master-nav');
+        this.masterContent = byId('master-content');
+        this.editDialog = byId('edit-dialog');
+        this.editForm = byId('edit-form');
+        this.editFields = byId('edit-fields');
+        this.editing = null;
+        this.registerForm(this.editDialog, this.editForm, () => this.submitEdit(false));
+
+        this.editForm.addEventListener('submit', (event) => {
+          event.preventDefault();
+          this.submitEdit(false);
+        });
+        byId('edit-next').addEventListener('click', () => this.submitEdit(true));
+        byId('edit-cancel').addEventListener('click', () => this.editDialog.close());
+        this.editDialog.addEventListener('close', () => this.restoreFocus(this.editing?.lastId));
+      },
+
+      render(area) {
+        this.renderMaster(area);
+      }
+    }, class {
+      renderMaster(area) {
+        const activeName = Object.keys(LISTS).find((name) => LISTS[name].slug === area);
+        const createLink = (slug, title, isCurrent, count) => {
+          const link = el('a', { href: `#stammdaten/${slug}` }, title);
+          if (count !== undefined) link.append(el('span', { class: 'count' }, `(${count})`));
+          this.markCurrent(link, isCurrent);
+          return el('li', {}, link);
+        };
+        // Der Fokus soll beim Neuaufbau der Bereichsnavigation nicht verloren gehen.
+        const focusedHref = this.masterNav.contains(document.activeElement)
+          ? document.activeElement.getAttribute('href') : null;
+        this.masterNav.replaceChildren(
+          createLink(UI.SCHOOL_SLUG, 'Schule', !activeName),
+          ...Object.entries(LISTS).map(([name, list]) =>
+            createLink(list.slug, list.title, name === activeName, this.store.data[name].length))
+        );
+        if (focusedHref) this.masterNav.querySelector(`[href="${focusedHref}"]`)?.focus();
+
+        if (activeName) this.renderList(activeName);
+        else this.renderSchool();
+      }
+
+      renderSchool() {
+        const { school } = this.store.data;
+        const createField = (key, label, attributes = {}) => {
+          const input = el('input', {
+            id: `school-${key}`, type: 'text', autocomplete: 'off', ...attributes,
+            oninput: () => this.store.updateSchool(key, input.value)
+          });
+          input.value = school[key];
+          return el('div', { class: 'field' }, el('label', { for: input.id }, label), input);
+        };
+        const keyField = createField('apiKey', 'SPH-API-Key', {
+          type: 'password', autocomplete: 'new-password', 'aria-describedby': 'api-key-hint'
+        });
+        const keyInput = keyField.querySelector('input');
+        const showKey = el('input', {
+          type: 'checkbox',
+          onchange: () => { keyInput.type = showKey.checked ? 'text' : 'password'; }
+        });
+        keyField.append(
+          el('label', { class: 'check' }, showKey, 'API-Key anzeigen'),
+          el('p', { class: 'hint', id: 'api-key-hint' },
+            'Der Key steht unverschlüsselt in diesem Browser und in jeder gespeicherten Datei. Dateien nur an Berechtigte weitergeben.')
+        );
+        const mailField = createField('mailUrl', 'Adresse des Webmail-Postfachs', {
+          type: 'url', placeholder: 'https://…/owa/', 'aria-describedby': 'mail-url-hint'
+        });
+        mailField.append(el('p', { class: 'hint', id: 'mail-url-hint' },
+          'Adresse aus der Browserzeile des geöffneten Postfachs, beginnend mit https://. Ohne Angabe lassen sich die Texte nur kopieren.'));
+        this.masterContent.replaceChildren(
+          el('h3', { style: 'margin:0' }, 'Schule'),
+          el('div', { class: 'panel form-fields' },
+            createField('name', 'Name'),
+            createField('number', 'Schulnummer', { inputmode: 'numeric' }),
+            keyField,
+            mailField)
+        );
+      }
+
+      renderList(name) {
+        const list = LISTS[name];
+        const items = this.store.sorted(name);
+        const actions = el('div', { class: 'actions' });
+        if (list.csv) {
+          actions.append(el('button', {
+            class: 'btn', type: 'button', id: 'import-csv',
+            onclick: () => this.pickFile('.csv,text/csv', (file) =>
+              (name === 'groups' ? this.importGroupsFile(file) : this.importCsvFile(name, file)))
+          }, list.csv.button));
+        }
+        actions.append(el('button', {
+          class: 'btn btn-primary', type: 'button', id: 'add-item',
+          onclick: () => this.openEdit(name)
+        }, `${list.singular} hinzufügen`));
+
+        this.masterContent.replaceChildren(
+          el('div', { class: 'section-head' }, el('h3', {}, list.title), actions),
+          ...(list.info ? [el('p', { class: 'hint' }, list.info())] : []),
+          items.length ? this.createListTable(name, items) : this.createEmptyState(
+            `Noch keine ${name === 'kindTemplates' ? 'eigenen ' : ''}${list.title === 'Stundentafel' ? 'Stunden' : list.title} vorhanden.`,
+            list.csv ? 'Einträge lassen sich einzeln hinzufügen oder aus einer CSV-Datei importieren.' : '')
+        );
+      }
+
+      createListTable(name, items) {
+        const list = LISTS[name];
+        const rows = items.map((item) => {
+          const cells = list.fields.map((field) => el('td', {}, this.formatValue(item, field)));
+          const warning = list.warning?.(item);
+          if (warning) cells.at(-1).append(el('span', { class: 'warning-text' }, warning));
+          const label = item[list.key] || 'ohne Bezeichnung';
+          return el('tr', {}, ...cells, this.createRowActions(item.id, label,
+            () => this.openEdit(name, item.id), () => this.deleteItem(name, item.id)));
+        });
+        return this.createTable(list.title, [...list.fields.map((field) => field.label), 'Aktionen'], rows);
+      }
+
+      formatValue(item, field) {
+        if (field.type === 'absenceTypes') {
+          return item.types.length ? Object.entries(Absences.TYPES)
+            .filter(([type]) => item.types.includes(type)).map(([, { label }]) => label).join(', ') : 'Alle';
+        }
+        if (field.type !== 'classes') return item[field.key] || '–';
+        const names = this.store.sorted('classes')
+          .filter((entry) => item.classIds.includes(entry.id)).map((entry) => entry.name);
+        return names.join(', ') || '–';
+      }
+
+      openEdit(name, id = null) {
+        const list = LISTS[name];
+        const item = id ? this.store.find(name, id) : null;
+        this.editing = { name, id, lastId: id };
+        document.getElementById('edit-title').textContent =
+          `${list.singular} ${id ? 'bearbeiten' : 'hinzufügen'}`;
+        document.getElementById('edit-next').hidden = Boolean(id);
+        this.editFields.replaceChildren(...list.fields.map((field) => this.createEditField(field, item)));
+        this.savedFormState = this.getFormState(this.editForm);
+        if (!this.editDialog.open) this.editDialog.showModal();
+        this.editFields.querySelector('input')?.focus();
+      }
+
+      createEditField(field, item) {
+        if (field.type === 'classes') {
+          const classes = this.store.sorted('classes');
+          const boxes = classes.map((entry) => el('label', { class: 'check' },
+            el('input', {
+              type: 'checkbox', name: field.key, value: entry.id,
+              checked: item?.classIds.includes(entry.id) ?? false
+            }), entry.name));
+          return el('fieldset', { class: 'checks' }, el('legend', {}, field.label),
+            classes.length ? el('div', { class: 'check-list' }, ...boxes)
+              : el('p', { class: 'hint' }, 'Noch keine Klassen vorhanden. Sie lassen sich später zuordnen.'));
+        }
+        if (field.type === 'absenceTypes') {
+          return el('fieldset', { class: 'checks' }, el('legend', {}, field.label),
+            el('div', { class: 'check-list' }, ...Object.entries(Absences.TYPES).map(([value, { label }]) =>
+              el('label', { class: 'check' }, el('input', {
+                type: 'checkbox', name: field.key, value, checked: item?.types.includes(value) ?? false
+              }), label))));
+        }
+        const input = el('input', {
+          id: `edit-${field.key}`, name: field.key, type: field.type ?? 'text',
+          required: Boolean(field.required),
+          'aria-describedby': field.hint ? `edit-${field.key}-hint` : null,
+          oninput: () => input.setCustomValidity('')
+        });
+        input.value = item?.[field.key] ?? '';
+        const box = el('div', { class: 'field' },
+          el('label', { for: input.id }, field.label + (field.required ? ' (Pflichtfeld)' : '')), input);
+        if (field.hint) box.append(el('p', { class: 'hint', id: `${input.id}-hint` }, field.hint));
+        return box;
+      }
+
+      submitEdit(addNext) {
+        const { name, id } = this.editing;
+        const list = LISTS[name];
+        const form = new FormData(this.editForm);
+        const values = Object.fromEntries(list.fields.map((field) => [
+          field.key,
+          isMultiField(field) ? form.getAll(field.key) : (form.get(field.key) ?? '').trim()
+        ]));
+
+        const keyInput = document.getElementById(`edit-${list.key}`);
+        const keyLabel = list.fields.find((field) => field.key === list.key).label;
+        let problem = '';
+        if (!values[list.key]) problem = `Bitte ${keyLabel} angeben.`;
+        else if (this.store.isKeyTaken(name, values[list.key], id)) {
+          problem = `„${values[list.key]}“ ist bereits vorhanden.`;
+        }
+        keyInput.setCustomValidity(problem);
+        if (!this.editForm.reportValidity()) return;
+
+        const saved = this.store.saveItem(name, values, id);
+        this.render();
+        if (addNext) this.openEdit(name);
+        this.editing.lastId = saved.id;
+        if (!addNext) this.editDialog.close();
+      }
+
+      /** Setzt den Fokus, wenn das auslösende Element neu aufgebaut wurde. */
+      restoreFocus(id) {
+        if (!this.isFocusLost()) return;
+        const button = id && this.masterContent.querySelector(`[data-edit="${CSS.escape(id)}"]`);
+        (button || document.getElementById('add-item') || this.main).focus();
+      }
+
+      async deleteItem(name, id) {
+        const list = LISTS[name];
+        const item = this.store.find(name, id);
+        if (!item) return;
+        const label = item[list.key] || 'ohne Bezeichnung';
+        let text = `„${label}“ wird aus den Stammdaten entfernt.`;
+        if (name === 'classes') {
+          const groups = this.store.sorted('groups').filter((group) => group.classIds.includes(id));
+          if (groups.length) {
+            text += ` Die Zuordnung in diesen Lerngruppen entfällt: ${groups.map((group) => group.name).join(', ')}.`;
+          }
+        }
+        if (!await this.confirm(`${list.singular} löschen?`, text, 'Löschen')) return;
+        const undo = this.store.deleteItem(name, id);
+        this.render();
+        this.restoreFocus();
+        this.notify(`${list.singular} „${label}“ ist gelöscht.`, 'info', {
+          label: 'Rückgängig',
+          run: () => {
+            const isRestored = undo();
+            this.render();
+            if (isRestored) this.notify(`${list.singular} „${label}“ ist wiederhergestellt.`);
+            else this.notify(`„${label}“ wurde inzwischen neu angelegt und deshalb nicht wiederhergestellt.`, 'warning');
+            this.restoreFocus(id);
+          }
+        });
+      }
+
+      async importCsvFile(name, file) {
+        const result = this.store.importCsv(name, await this.readText(file));
+        this.render();
+        const parts = [`${result.added} neu`, `${result.updated} abgeglichen`];
+        if (result.skipped) parts.push(`übersprungene Zeilen ohne Kürzel: ${result.skipped}`);
+        if (result.badTimes) parts.push(`nicht übernommene ungültige Uhrzeiten: ${result.badTimes}`);
+        const isEmpty = !result.added && !result.updated;
+        this.notify(`${LISTS[name].title} aus „${file.name}“: ${parts.join(', ')}.`,
+          isEmpty || result.skipped || result.badTimes ? 'warning' : 'info');
+      }
+    });
+
+    /* ===== CSV-Import der Lerngruppen als Teilimport oder voller Import. ===== */
+    UI.addPart({
+      setup() {
+        this.importDialog = document.getElementById('import-dialog');
+        this.importForm = document.getElementById('import-form');
+      }
+    }, class {
+      async importGroupsFile(file) {
+        const plan = this.store.planGroupImport(await this.readText(file));
+        const options = await this.askGroupImport(file.name, plan);
+        if (!options) return;
+        const undo = this.store.importGroups(plan, options);
+        this.render();
+        const parts = [`${plan.added} neu`, `${plan.updated} aktualisiert`];
+        if (options.isFull) parts.push(`${plan.removed.length} gelöscht`);
+        if (options.addClasses) parts.push(`${plan.unknownClasses.length} Klassen angelegt`);
+        if (plan.skipped) parts.push(`übersprungene Zeilen ohne LUSD-Name: ${plan.skipped}`);
+        const isIncomplete = plan.unknownClasses.length > 0 && !options.addClasses;
+        const hint = isIncomplete ? ` Nicht zugeordnet, weil unbekannt: ${plan.unknownClasses.join(', ')}.` : '';
+        this.notify(`Lerngruppen aus „${file.name}“: ${parts.join(', ')}.${hint}`,
+          plan.skipped || isIncomplete ? 'warning' : 'info', {
+            label: 'Rückgängig',
+            run: () => {
+              const isRestored = undo();
+              this.render();
+              if (isRestored) this.notify('Der Import der Lerngruppen ist rückgängig gemacht.');
+              else this.notify('Lerngruppen oder Klassen wurden inzwischen geändert. Der Import lässt sich nicht mehr rückgängig machen.', 'warning');
+              this.restoreFocus();
+            }
+          });
+      }
+
+      /** Fragt Art und Umfang des Imports ab. Rückgabe: { isFull, addClasses } oder null. */
+      askGroupImport(fileName, plan) {
+        const { mode, addClasses } = this.importForm.elements;
+        const okButton = document.getElementById('import-ok');
+        const classBox = document.getElementById('import-classes');
+        document.getElementById('import-file').textContent =
+          `„${fileName}“ enthält ${plan.items.length} Lerngruppen.`;
+        mode.value = 'partial';
+        addClasses.checked = false;
+        classBox.hidden = !plan.unknownClasses.length;
+        classBox.querySelector('span').textContent =
+          `Fehlende Klassen in den Stammdaten anlegen: ${plan.unknownClasses.join(', ')}`;
+        const update = () => {
+          const isFull = mode.value === 'full';
+          const count = plan.removed.length;
+          document.getElementById('import-preview').replaceChildren(
+            el('p', {}, `Neu: ${plan.added}, aktualisiert: ${plan.updated}, gelöscht: ${isFull ? count : 0}.`),
+            ...(isFull && count
+              ? [el('p', { class: 'warning-text' }, `Wird gelöscht: ${plan.removed.join(', ')}`)] : []),
+            ...(plan.unknownTeachers.length ? [el('p', { class: 'hint' },
+              `Noch nicht unter „Lehrkräfte“: ${plan.unknownTeachers.join(', ')}. Die Kürzel werden trotzdem bei den Lerngruppen gespeichert.`)] : []));
+          okButton.textContent = isFull ? 'Alle ersetzen' : 'Importieren';
+        };
+        update();
+        this.importForm.onchange = update;
+        const dialog = this.importDialog;
+        dialog.returnValue = '';
+        dialog.showModal();
+        return new Promise((resolve) => {
+          dialog.addEventListener('close', () => resolve(dialog.returnValue === 'ok'
+            ? { isFull: mode.value === 'full', addClasses: addClasses.checked } : null), { once: true });
+        });
+      }
+    });
+
+    /* ===== Benachrichtigung der Vertretungslehrkräfte über Mailentwürfe. ===== */
+    UI.addPart({
+      setup() {
+        const byId = (id) => document.getElementById(id);
+        this.notifyDialog = byId('notify-dialog');
+        this.notifyContent = byId('notify-content');
+        this.notifyStatus = byId('notify-status');
+        byId('open-notify').addEventListener('click', () => this.openNotify());
+        byId('notify-close').addEventListener('click', () => this.notifyDialog.close());
+      }
+    }, class {
+      openNotify() {
+        this.renderNotify();
+        this.notifyDialog.showModal();
+        this.notifyDialog.scrollTop = 0;
+      }
+
+      renderNotify() {
+        const today = toIsoDate(new Date());
+        const [from, to] = [this.planFrom.value > today ? this.planFrom.value : today, this.planTo.value];
+        document.getElementById('notify-range').textContent =
+          `Zeitraum: ${this.describeRange(from, to)}. Er richtet sich nach der Auswahl über der Tabelle, Spaltenfilter zählen nicht.`;
+        this.notifyStatus.textContent = '';
+
+        const people = Mailer.collect(this.store.sortedEntries(), this.store.data.notifications,
+          (date) => date >= from && (!to || date <= to));
+        if (!people.length) {
+          this.notifyContent.replaceChildren(
+            this.createEmptyState('Keine Vertretungen in diesem Zeitraum.', 'Der Zeitraum lässt sich über der Tabelle ändern.'));
+          return;
+        }
+        const baseUrl = Mailer.getBaseUrl(this.store.data.school.mailUrl);
+        if (!baseUrl) {
+          this.notifyStatus.textContent = this.store.data.school.mailUrl
+            ? 'Die Webmail-Adresse unter „Stammdaten“, Bereich „Schule“ ist ungültig. Sie muss mit https:// beginnen. „Text kopieren“ funktioniert trotzdem.'
+            : 'Für „Mail öffnen“ bitte zuerst die Webmail-Adresse unter „Stammdaten“, Bereich „Schule“ eintragen. „Text kopieren“ funktioniert schon jetzt.';
+        }
+        const getName = (person) => {
+          const teacher = this.store.findTeacher(person.short);
+          return teacher ? [teacher.lastName, teacher.firstName].filter(Boolean).join(', ') : '';
+        };
+        people.sort((a, b) => compareText(getName(a) || a.short, getName(b) || b.short));
+        this.notifyContent.replaceChildren(this.createTable('Vertretungslehrkräfte',
+          ['Lehrkraft', 'Vertretungen', 'Status', 'Mail'],
+          people.map((person) => this.createNotifyRow(person, getName(person), baseUrl))));
+      }
+
+      createNotifyRow(person, name, baseUrl) {
+        const teacher = this.store.findTeacher(person.short);
+        const mail = Mailer.compose(person, teacher, this.store.data.school.name);
+        const status = el('td', {}, this.describeNotifyStatus(person));
+        const markSent = () => {
+          this.store.saveNotification(person.short, person.items);
+          this.store.addLog('E-Mail an Lehrkraft', `${person.short}, Vertretungen: ${person.items.length}`,
+            'Mail geöffnet, Versand nicht prüfbar');
+          // Der Entwurf bleibt bis zum Schließen gleich, falls er noch einmal gebraucht wird.
+          status.textContent = 'Mail gerade geöffnet';
+        };
+
+        const actions = el('div', { class: 'actions' });
+        if (!teacher?.email) actions.append(...this.createEmailInput(person.short));
+        else if (baseUrl) {
+          const { url, hasBody } = Mailer.createLink(baseUrl, teacher.email, mail);
+          actions.append(el('a', {
+            class: 'btn btn-primary', href: url, target: '_blank', rel: 'noopener noreferrer',
+            'aria-label': `Mail an ${person.short} öffnen`,
+            onclick: () => {
+              markSent();
+              if (hasBody) this.notifyStatus.textContent = '';
+              else this.copyMail(mail.body, 'Der Text ist zu lang für den Link und liegt in der Zwischenablage. Bitte in die Mail einfügen.');
+            }
+          }, 'Mail öffnen'));
+        }
+        actions.append(el('button', {
+          class: 'btn', type: 'button', 'aria-label': `Text für ${person.short} kopieren`,
+          onclick: () => this.copyMail(`${mail.subject}\n\n${mail.body}`, `Betreff und Text für ${person.short} sind kopiert.`)
+        }, 'Text kopieren'));
+
+        const personCell = el('td', {}, person.short);
+        if (name) personCell.append(el('span', { class: 'secondary' }, name));
+        if (teacher?.email) personCell.append(el('span', { class: 'secondary' }, teacher.email));
+        const labels = { new: 'neu', changed: 'geändert', cancelled: 'entfällt' };
+        const list = el('ul', { class: 'issue-list' }, ...person.items.map((item) => {
+          const mark = person.sent && item.change ? ` (${labels[item.change]})` : '';
+          return el('li', { style: 'color:inherit' }, `${Mailer.formatDay(item.date)}, ${item.text}${mark}`);
+        }));
+        return el('tr', { 'data-teacher': person.short }, personCell, el('td', {}, list), status, el('td', {}, actions));
+      }
+
+      describeNotifyStatus({ sent, items }) {
+        if (!sent) return 'Noch keine Mail';
+        const time = new Date(sent.timestamp).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' });
+        return items.some((item) => item.change)
+          ? `Geändert seit der Mail vom ${time}` : `Mail geöffnet am ${time}`;
+      }
+
+      /** Fehlende Adressen lassen sich direkt in der Liste ergänzen. */
+      createEmailInput(short) {
+        const input = el('input', {
+          type: 'email', required: true, placeholder: 'E-Mail fehlt', 'aria-label': `E-Mail für ${short}`
+        });
+        const save = () => {
+          input.value = input.value.trim();
+          if (!input.reportValidity()) return;
+          const teacher = this.store.findTeacher(short);
+          this.store.saveItem('teachers', teacher ? { email: input.value }
+            : { short, lastName: '', firstName: '', email: input.value }, teacher?.id);
+          this.renderNotify();
+          this.notifyContent.querySelector(`[data-teacher="${CSS.escape(short)}"] a`)?.focus();
+        };
+        input.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter') save();
+        });
+        return [el('div', { class: 'field' }, input),
+          el('button', { class: 'btn', type: 'button', onclick: save }, 'Übernehmen')];
+      }
+
+      /**
+       * Kopiert sofort im Klick: Der neue Mail-Tab nimmt der App den Fokus,
+       * danach lehnen Browser den asynchronen Zugriff auf die Zwischenablage ab.
+       */
+      copyNow(text) {
+        const focused = document.activeElement;
+        // Im offenen Dialog sind nur Elemente innerhalb des Dialogs auswählbar.
+        const area = el('textarea', { readonly: true, style: 'position:fixed;opacity:0', 'aria-hidden': 'true' });
+        area.value = text;
+        this.notifyDialog.append(area);
+        area.select();
+        const isCopied = document.execCommand('copy');
+        area.remove();
+        focused?.focus();
+        return isCopied;
+      }
+
+      async copyMail(text, message) {
+        try {
+          if (!this.copyNow(text)) await navigator.clipboard.writeText(text);
+          this.notifyStatus.textContent = message;
+        } catch {
+          this.notifyStatus.textContent = 'Der Browser erlaubt das Kopieren nicht. Bitte den Text von Hand übertragen.';
+        }
+      }
+    });
+
+    /* ===== Upload ins Schulportal und Freigabe der Ansicht. ===== */
+    UI.addPart({
+      setup() {
+        this.uploadSummary = document.getElementById('upload-summary');
+        this.uploadButtons = [...document.querySelectorAll('[data-upload]')];
+        this.unlockButton = document.getElementById('unlock-sph');
+        this.isUploading = false;
+        for (const button of this.uploadButtons) button.addEventListener('click', () => this.uploadToSph());
+        this.unlockButton.addEventListener('click', () => this.unlockSph());
+        window.addEventListener('beforeunload', (event) => {
+          if (this.isUploading) event.preventDefault();
+        });
+      },
+
+      start() {
+        if (this.store.isSphLocked) {
+          this.notify('Der letzte Upload wurde nicht sauber beendet. Die Ansicht im Schulportal kann noch gesperrt sein. Unter „Export & Log“ lässt sie sich freigeben.', 'warning');
+        }
+      }
+    }, class {
+      renderUploadSummary() {
+        const { included, omitted } = this.selectUploadEntries();
+        this.uploadSummary.textContent = `Einträge für den Upload: ${included.length}.`
+          + (omitted ? ` Ausgelassen, weil Datum oder Stunde fehlt oder ungültig ist: ${omitted}.` : '');
+      }
+
+      /** Das SPH nimmt nur vollständige Pläne an, daher gilt hier kein wählbarer Zeitraum. */
+      selectUploadEntries() {
+        return SPH_Export.select(this.store.sortedEntries(), toIsoDate(new Date()), '');
+      }
+
+      setUploading(isUploading) {
+        this.isUploading = isUploading;
+        for (const button of [...this.uploadButtons, this.unlockButton]) button.disabled = isUploading;
+      }
+
+      hasSphAccess() {
+        const { number, apiKey } = this.store.data.school;
+        if (number && apiKey) return true;
+        this.notify('Für den Upload fehlen Schulnummer oder SPH-API-Key. Beides steht unter „Stammdaten“, Bereich „Schule“.', 'error');
+        return false;
+      }
+
+      async uploadToSph() {
+        if (this.isUploading || !this.hasSphAccess()) return;
+        const { included, omitted } = this.selectUploadEntries();
+        // Das Sperren setzt den Plan im SPH zurück; ein leerer Upload würde ihn nur löschen.
+        if (!included.length) {
+          this.notify('Es gibt keine Einträge ab heute. Der Plan im Schulportal bleibt unverändert.', 'warning');
+          return;
+        }
+
+        this.setUploading(true);
+        let result;
+        try {
+          result = await new SPH_API({ ...this.store.data.school }).upload(SPH_Export.toCsv(included), {
+            onStep: (text) => this.notify(`Upload läuft. ${text} …`),
+            onLock: () => { this.store.isSphLocked = true; }
+          });
+        } finally {
+          this.setUploading(false);
+        }
+        if (!result.unlockProblem) this.store.isSphLocked = false;
+
+        const { text, status, type } = this.describeUpload(result, included.length, omitted);
+        this.store.addLog('Upload ins Schulportal', `Alle Einträge ab heute: ${included.length}`, status);
+        this.renderLog();
+        this.notify(text, type);
+      }
+
+      describeUpload({ failedStep, problem, unlockProblem, verified }, count, omitted) {
+        const parts = [];
+        let status = 'Erfolgreich';
+        let type = 'info';
+        if (failedStep) {
+          status = `Fehlgeschlagen: ${problem}`;
+          type = 'error';
+          parts.push(`Der Upload ist fehlgeschlagen. ${problem}`);
+          if (failedStep === 'connect' || problem === SPH_API.INVALID_KEY) {
+            parts.push('Der Plan im Schulportal ist unverändert.');
+          } else {
+            parts.push('Der Plan im Schulportal kann jetzt leer oder unvollständig sein. Bitte den Upload wiederholen.');
+          }
+        } else if (verified) {
+          parts.push(`Der Upload war erfolgreich. Übertragene Einträge: ${count}.`);
+        } else {
+          status = 'Gesendet, Ergebnis nicht prüfbar';
+          type = 'warning';
+          parts.push(`Der Plan wurde an das Schulportal gesendet. Einträge: ${count}.`,
+            'Der Browser darf die Antwort des Schulportals nicht lesen. Bitte im Portal prüfen, ob der Plan angekommen ist.');
+        }
+
+        if (unlockProblem) {
+          status += '; Ansicht nicht freigegeben';
+          type = 'error';
+          parts.push(`Die Ansicht konnte nicht freigegeben werden. ${unlockProblem} Bitte unter „Export & Log“ freigeben.`);
+        } else if (failedStep && failedStep !== 'connect' && problem !== SPH_API.INVALID_KEY) {
+          parts.push(verified ? 'Die Ansicht ist wieder freigegeben.' : 'Die Freigabe der Ansicht wurde gesendet.');
+        }
+        if (omitted) {
+          parts.push(`Ausgelassene Einträge ohne gültiges Datum oder ohne Stunde: ${omitted}.`);
+          if (type === 'info') type = 'warning';
+        }
+        return { text: parts.join(' '), status, type };
+      }
+
+      async unlockSph() {
+        if (this.isUploading || !this.hasSphAccess()) return;
+        this.setUploading(true);
+        this.notify('Die Ansicht im Schulportal wird freigegeben …');
+        const api = new SPH_API({ ...this.store.data.school });
+        let problem;
+        try {
+          problem = await api.isReachable() ? await api.unlock() : 'Das Schulportal ist nicht erreichbar.';
+        } finally {
+          this.setUploading(false);
+        }
+        if (!problem) this.store.isSphLocked = false;
+
+        let status = 'Erfolgreich';
+        if (problem) status = `Fehlgeschlagen: ${problem}`;
+        else if (!api.readable) status = 'Gesendet, Ergebnis nicht prüfbar';
+        this.store.addLog('Freigabe im Schulportal', '–', status);
+        this.renderLog();
+        if (problem) this.notify(`Die Ansicht konnte nicht freigegeben werden. ${problem}`, 'error');
+        else if (api.readable) this.notify('Die Ansicht im Schulportal ist freigegeben.');
+        else this.notify('Die Freigabe wurde gesendet. Bitte im Portal prüfen, ob der Plan sichtbar ist.', 'warning');
+      }
+    });
+
+    /* ===== Ansicht „Export & Log“: CSV-Export und Protokoll. ===== */
+    UI.addPart({
+      view: 'export',
+
+      setup() {
+        const byId = (id) => document.getElementById(id);
+        this.exportFrom = byId('export-from');
+        this.exportTo = byId('export-to');
+        this.exportSummary = byId('export-summary');
+        this.logContent = byId('log-content');
+        this.clearLogButton = byId('clear-log');
+        this.exportFrom.value = toIsoDate(new Date());
+
+        byId('export-form').addEventListener('submit', (event) => {
+          event.preventDefault();
+          this.exportCsv();
+        });
+        byId('export-form').addEventListener('input', () => this.renderExportSummary());
+        this.clearLogButton.addEventListener('click', () => this.clearLog());
+      },
+
+      render() {
+        this.renderUploadSummary();
+        this.renderExportSummary();
+        this.renderLog();
+      }
+    }, class {
+      renderExportSummary() {
+        const [from, to] = [this.exportFrom.value, this.exportTo.value];
+        if (from && to && to < from) {
+          this.exportSummary.replaceChildren(
+            el('p', { class: 'warning-text', style: 'margin:0' }, '„Bis“ liegt vor „Von“.'));
+          return;
+        }
+        const entries = this.store.sortedEntries();
+        const { included, omitted } = SPH_Export.select(entries, from, to);
+        const issues = Validator.check(entries, this.store.data.absences);
+        const flagged = included.filter((entry) => issues.get(entry.id).length).length;
+        const lines = [el('p', {}, `Einträge in der CSV-Datei: ${included.length}`)];
+        if (flagged) {
+          lines.push(el('p', { class: 'hint' }, `Davon mit Warnungen: ${flagged}. Sie werden trotzdem exportiert.`));
+        }
+        if (omitted) {
+          lines.push(el('p', { class: 'warning-text', style: 'margin:0' },
+            `Nicht in der CSV-Datei, weil Datum oder Stunde fehlt oder das Datum ungültig ist: ${omitted}`));
+        }
+        this.exportSummary.replaceChildren(...lines);
+      }
+
+      describeRange(from, to) {
+        const format = (value) => parseDate(value).toLocaleDateString('de-DE',
+          { day: '2-digit', month: '2-digit', year: 'numeric' });
+        if (from && from === to) return format(from);
+        if (from && to) return `${format(from)} bis ${format(to)}`;
+        if (from) return `ab ${format(from)}`;
+        return to ? `bis ${format(to)}` : 'alle Tage';
+      }
+
+      exportCsv() {
+        const [from, to] = [this.exportFrom.value, this.exportTo.value];
+        const { included, omitted } = SPH_Export.select(this.store.sortedEntries(), from, to);
+        if (!included.length) {
+          this.notify('Im gewählten Zeitraum gibt es keine Einträge für den Export.', 'warning');
+          return;
+        }
+        const range = [from && `ab_${from}`, to && `bis_${to}`].filter(Boolean).join('_') || 'alle';
+        const fileName = `vertretungsplan_sph_${range}.csv`;
+        this.downloadFile(fileName, SPH_Export.toCsv(included), 'text/csv;charset=utf-8');
+        this.store.addLog('CSV-Export (SPH)',
+          `${fileName}, ${this.describeRange(from, to)}, Einträge: ${included.length}`, 'Download gestartet');
+        this.renderLog();
+        this.notify(`„${fileName}“ wird heruntergeladen. Einträge: ${included.length}${omitted ? `, ausgelassen: ${omitted}` : ''}.`,
+          omitted ? 'warning' : 'info');
+      }
+
+      renderLog() {
+        this.clearLogButton.hidden = this.store.data.exportLog.length === 0;
+        const log = [...this.store.data.exportLog].reverse();
+        const formatTime = (timestamp) => {
+          const date = new Date(timestamp);
+          return Number.isNaN(date.getTime()) ? timestamp
+            : date.toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+        };
+        this.logContent.replaceChildren(log.length
+          ? this.createTable('Export-Log', ['Zeitpunkt', 'Aktion', 'Datei / Zeitraum', 'Status'],
+            log.map((entry) => el('tr', {},
+              ...[formatTime(entry.timestamp), entry.action, entry.target, entry.status]
+                .map((text) => el('td', {}, text)))))
+          : this.createEmptyState('Noch keine Exporte protokolliert.',
+            'Hier werden Exporte und Uploads mit Zeitpunkt und Status aufgeführt.'));
+      }
+
+      async clearLog() {
+        const count = this.store.data.exportLog.length;
+        if (!await this.confirm('Export-Log löschen?',
+          `Alle Protokolleinträge werden entfernt. Anzahl: ${count}. Planeinträge und Stammdaten bleiben erhalten.`,
+          'Löschen')) return;
+        this.store.clearLog();
+        this.renderLog();
+        this.notify('Das Export-Log ist gelöscht. Bereits gespeicherte JSON-Dateien enthalten es weiterhin.');
+        this.main.focus();
+      }
+    });
+
+    /* ===== Druckansicht des Plans. ===== */
+    UI.addPart({
+      setup() {
+        const byId = (id) => document.getElementById(id);
+        this.printArea = byId('print-area');
+        byId('print-range').addEventListener('click', () => this.print());
+        byId('print-plan').addEventListener('click', () => this.print());
+        // Greift auch, wenn der Druck über Strg+P oder das Browsermenü startet.
+        window.addEventListener('beforeprint', () => this.preparePrint());
+        window.addEventListener('afterprint', () => { document.title = APP_NAME; });
+      }
+    }, class {
+      /** Planansicht: gefilterte Auswahl. Export-Ansicht: gewählter Zeitraum. Sonst null. */
+      getPrintJob() {
+        const active = this.views.find((view) => !view.hidden).dataset.view;
+        const entries = this.store.sortedEntries();
+        if (active === 'plan') {
+          const parts = Object.entries(this.columnFilters).filter(([, value]) => value)
+            .map(([name, value]) => `${ENTRY_FILTERS[name].label} ${value}`);
+          if (this.filters.elements.issues.checked) parts.push('nur mit Warnungen');
+          const range = this.describeRange(this.planFrom.value, this.planTo.value);
+          // Undatierte Einträge stehen nur am Bildschirm, nicht auf dem Aushang.
+          const visible = this.filterEntries(entries).visible.filter((entry) => parseDate(entry.date));
+          return { entries: visible, title: [range, ...parts].join(', ') };
+        }
+        if (active === 'export') {
+          const [from, to] = [this.exportFrom.value, this.exportTo.value];
+          return { entries: SPH_Export.inRange(entries, from, to), title: this.describeRange(from, to) };
+        }
+        return null;
+      }
+
+      print() {
+        if (this.getPrintJob()?.entries.length) window.print();
+        else this.notify('Für diese Auswahl gibt es keine Einträge zum Drucken.', 'warning');
+      }
+
+      preparePrint() {
+        const job = this.getPrintJob();
+        document.body.classList.toggle('print-plan', Boolean(job));
+        if (!job) return;
+        // Der Seitentitel wird zum vorgeschlagenen Namen der PDF-Datei.
+        document.title = 'Vertretungsplan';
+
+        const days = new Map();
+        for (const entry of job.entries) {
+          const day = parseDate(entry.date).toLocaleDateString('de-DE',
+            { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+          days.set(day, [...(days.get(day) ?? []), entry]);
+        }
+        const printedAt = new Date().toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+        this.printArea.replaceChildren(
+          el('h1', {}, ['Vertretungsplan', this.store.data.school.name].filter(Boolean).join(' – ')),
+          el('p', {}, `${job.title} · Stand: ${printedAt}`),
+          ...[...days].flatMap(([day, entries]) => [el('h2', {}, day), this.createPrintTable(day, entries)]));
+        if (!job.entries.length) this.printArea.append(el('p', {}, 'Keine Einträge.'));
+        else {
+          this.store.addLog('Druck / PDF', `${job.title}, Einträge: ${job.entries.length}`, 'Druckdialog geöffnet');
+          this.renderLog();
+        }
+      }
+
+      createPrintTable(label, entries) {
+        const columns = [['Stunde', 7], ['Klasse / Lerngruppe', 14], ['Lehrer', 8], ['Vertreter', 9],
+          ['Fach', 8], ['Raum', 13], ['Art', 18], ['Hinweis', 23]];
+        const cell = (value, secondary) => {
+          const node = el('td', {}, value || '–');
+          if (secondary) node.append(el('span', { class: 'secondary' }, secondary));
+          return node;
+        };
+        const former = (value) => (value ? `statt ${value}` : '');
+        const rows = entries.map((entry) => el('tr', {},
+          cell(Validator.displayPeriod(entry.period)),
+          cell(entry.class, [former(entry.classOld), entry.group].filter(Boolean).join(' · ')),
+          cell(entry.teacher),
+          cell(entry.substitute),
+          cell(entry.subject, former(entry.subjectOld)),
+          cell(entry.room, former(entry.roomOld)),
+          cell(entry.kind),
+          cell(entry.note, entry.note2)));
+        return el('table', { 'aria-label': label },
+          el('thead', {}, el('tr', {}, ...columns.map(([text, width]) =>
+            el('th', { scope: 'col', style: `width:${width}%` }, text)))),
+          el('tbody', {}, ...rows));
+      }
+    });
+
+    /* ===== Ansicht „Einstellungen“, Hell/Dunkel und Löschen aller Daten. ===== */
+    UI.addPart({
+      view: 'einstellungen',
+
+      setup() {
+        const byId = (id) => document.getElementById(id);
+        this.themeSelect = byId('theme-select');
+        this.darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+        this.zoomSelect = byId('setting-zoom');
+        this.emailCheckbox = byId('setting-email');
+
+        this.themeSelect.value = this.store.theme;
+        this.applyTheme();
+        this.themeSelect.addEventListener('change', () => {
+          this.store.setTheme(this.themeSelect.value);
+          this.applyTheme();
+        });
+        this.darkQuery.addEventListener('change', () => this.applyTheme());
+
+        this.zoomSelect.append(...ZOOM_LEVELS.map((zoom) =>
+          el('option', { value: zoom }, `${zoom} %${zoom === 100 ? ' (Standard)' : ''}`)));
+        this.zoomSelect.addEventListener('change', () => {
+          this.store.updateSetting('zoom', Number(this.zoomSelect.value));
+          this.applySettings();
+        });
+        this.emailCheckbox.addEventListener('change', () => {
+          this.store.updateSetting('emailNotifications', this.emailCheckbox.checked);
+          this.applySettings();
+        });
+        byId('app-version').textContent = `${APP_NAME}, Version ${APP_VERSION}`;
+        byId('wipe-data').addEventListener('click', () => this.wipeData());
+      },
+
+      start() {
+        if (history.state?.isWiped) {
+          history.replaceState(null, '');
+          this.notify('Alle Daten der App wurden aus diesem Browser gelöscht.');
+        }
+      }
+    }, class {
+      applySettings() {
+        const { zoom, emailNotifications } = this.store.data.settings;
+        document.documentElement.style.setProperty('--zoom', zoom / 100);
+        document.getElementById('open-notify').hidden = !emailNotifications;
+        this.zoomSelect.value = zoom;
+        this.emailCheckbox.checked = emailNotifications;
+      }
+
+      applyTheme() {
+        const systemTheme = this.darkQuery.matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme =
+          this.store.theme === 'system' ? systemTheme : this.store.theme;
+      }
+
+      async wipeData() {
+        if (this.isUploading) return;
+        const lockHint = this.store.isSphLocked
+          ? ' Achtung: Die Ansicht im Schulportal kann noch gesperrt sein. Bitte vorher unter „Export & Log“ freigeben.' : '';
+        if (!await this.confirm('Alle Daten aus dem Browser löschen?',
+          `Plan, Fehlzeiten, Stammdaten, API-Key, Export-Log und Einstellungen werden aus diesem Browser entfernt. Was nicht über „Als Datei speichern“ gesichert ist, geht endgültig verloren.${lockHint}`,
+          'Endgültig löschen')) return;
+        if (!this.store.wipe()) {
+          this.notify('Der Browser hat das Löschen nicht vollständig zugelassen. Bitte die Websitedaten in den Browsereinstellungen löschen.', 'error');
+          return;
+        }
+        // Neu laden entfernt auch die Daten im Arbeitsspeicher und in ausgeblendeten Ansichten.
+        history.replaceState({ isWiped: true }, '');
+        location.reload();
+      }
+    });
+
+    const app = new UI(new Store());
+    app.init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+import {start} from './lib.mjs';
+const T=await start('undo'),{ev,eq,has,go,click,key,type,w,s,shot,notice,file}=T;
+const esc=()=>key('Escape',27),open=()=>ev('[app.entryDialog.open,app.editDialog.open,app.confirmDialog.open]');
+const undo=async()=>{const p=await ev("(()=>{const r=[...document.querySelectorAll('#notices button')].find(b=>b.textContent==='Rückgängig').getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()");for(const type of['mousePressed','mouseReleased'])await s('Input.dispatchMouseEvent',{type,x:p[0],y:p[1],button:'left',clickCount:1});await w()};
+const stored=()=>ev("JSON.parse(localStorage.getItem('vertretungsplan.data')).entries");
+await ev("for(const c of['5a','5b','5c'])app.store.saveEntry({...Object.fromEntries(ENTRY_FIELDS.map(f=>[f.key,''])),date:'2099-01-12',period:'1',class:c,teacher:'T'+c});app.render()");
+const before=await stored(),id=before[1].id,del=`#plan-content [data-delete="${id}"]`;
+await click(del);await click('#confirm-ok');eq('geloescht',(await stored()).length,2);has('Meldung',await notice(),'5b, T5b“ ist gelöscht');await shot('undo');
+await undo();eq('unveraendert zurueck, gespeichert',await stored(),before);has('Meldung zurueck',await notice(),'wiederhergestellt');eq('kein zweites Rueckgaengig',await ev("document.querySelectorAll('#notices button').length"),1);eq('Fokus auf Eintrag',await ev('document.activeElement.dataset.edit'),id);
+await click(del);await click('#confirm-dialog [value=cancel]');eq('Abbruch',(await stored()).length,3);
+await click(del);await click('#confirm-ok');const J=await ev('JSON_Handler.serialize(app.store.data)');await file('#open-file','a.json',J);await click('#confirm-ok');eq('nach Dateioeffnen kein Rueckgaengig',await ev("document.querySelector('#notices').textContent.includes('Rückgängig')"),false);
+await ev("(()=>{const a=app.store.saveItem('classes',{name:'5a'}),b=app.store.saveItem('classes',{name:'5b'});app.store.saveItem('groups',{name:'G',classIds:[a.id,b.id]});app.render()})()");
+await go('stammdaten/klassen');const cid=await ev("app.store.data.classes[0].id"),G=()=>ev('app.store.data.groups[0].classIds.length');
+await click(`#master-content [data-delete="${cid}"]`);await click('#confirm-ok');eq('Klasse weg',[await ev('app.store.data.classes.length'),await G()],[1,1]);await undo();eq('Klasse samt Zuordnung zurueck',[await ev('app.store.data.classes.map(c=>c.name)'),await G()],[['5a','5b'],2]);
+await click(`#master-content [data-delete="${cid}"]`);await click('#confirm-ok');await ev("app.store.saveItem('classes',{name:'5a'});1");await undo();eq('kein Doppel',await ev("app.store.data.classes.filter(c=>c.name==='5a').length"),1);has('erklaert',await notice(),'neu angelegt');
+// Esc
+await go('plan');await click('#add-entry');await esc();eq('unveraendert: Esc schliesst',await open(),[false,false,false]);
+await click('#add-entry');await ev("document.getElementById('entry-class').focus()");await type('7c');await esc();eq('geaendert: Rueckfrage',await open(),[true,false,true]);await shot('esc');
+eq('Buttons',await ev("[...document.querySelectorAll('#confirm-dialog button')].map(b=>b.textContent)"),['Weiter bearbeiten','Verwerfen']);
+for(let i=0;i<4;i++){await esc();eq('Esc '+i,await open(),[true,false,i%2===1])}
+await click('#confirm-cancel');eq('Eingabe und Fokus erhalten',await ev("[document.getElementById('entry-class').value,document.activeElement.id]"),['7c','entry-class']);
+await s('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});for(let i=0;i<5;i++)await s('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27,autoRepeat:true});await w();eq('Esc gehalten',await open(),[true,false,true]);
+await click('#confirm-ok');eq('Verwerfen',await open(),[false,false,false]);eq('nichts gespeichert',(await stored()).length,2);
+await click('#add-entry');await ev("document.querySelector('.presets button').click()");await esc();eq('Schnellauswahl zaehlt',(await open())[2],true);await click('#confirm-ok');
+await click('#add-entry');await ev("document.getElementById('entry-class').focus()");await type('8a');await click('#entry-next');await esc();eq('nach Speichern und weiter: ohne Rueckfrage',await open(),[false,false,false]);
+await click('#add-entry');await ev("document.getElementById('entry-class').focus()");await type('8b');await click('#entry-cancel');eq('Abbrechen-Button direkt',await open(),[false,false,false]);
+await go('stammdaten/klassen');await click('#add-item');await type('9x');await esc();eq('Stammdaten geschuetzt',await open(),[false,true,true]);await click('#confirm-cancel');await key('Enter',13);eq('danach speicherbar',await ev("app.store.data.classes.some(c=>c.name==='9x')"),true);
+await click('#add-item');await esc();eq('Stammdaten leer',await open(),[false,false,false]);
+await ev("app.store.saveItem('classes',{name:'zz'});app.render()");await click('#master-content [data-delete]');eq('Standardtext wieder Abbrechen',await ev("document.getElementById('confirm-cancel').textContent"),'Abbrechen');await click('#confirm-ok');
+await s('Emulation.setDeviceMetricsOverride',{width:375,height:800,deviceScaleFactor:1,mobile:false});await w();eq('375 ohne Ueberlauf',await ev('document.documentElement.scrollWidth>innerWidth'),false);
+await T.end();

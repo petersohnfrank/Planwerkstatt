@@ -1,0 +1,35 @@
+/* ===== Druck ===== */
+#print-area { display: none; }
+
+@page { size: A4 landscape; margin: 12mm; }
+
+@media print {
+  :root, :root[data-theme="dark"] {
+    color-scheme: light;
+    --bg-color: #ffffff;
+    --surface-color: #ffffff;
+    --text-color: #000000;
+    --muted-color: #333333;
+    --border-color: #888888;
+  }
+  /* Der Ausdruck behält seine Größe, unabhängig von der Bildschirmskalierung. */
+  html { font-size: 100%; }
+  body { display: block; font-size: 10pt; }
+  .app-header, .app-nav, .sub-nav, .skip-link, #notices, .btn, .row-actions { display: none !important; }
+  body.print-plan > :not(#print-area) { display: none !important; }
+  body.print-plan #print-area { display: block; }
+
+  #print-area h1 { font-size: 16pt; }
+  #print-area h2 { margin: 5mm 0 1.5mm; font-size: 12pt; break-after: avoid; }
+  #print-area th, #print-area td {
+    padding: 1mm 2mm;
+    border: 1px solid var(--border-color);
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  #print-area table { table-layout: fixed; }
+  #print-area th { color: var(--text-color); }
+  #print-area thead { display: table-header-group; }
+  #print-area tr { break-inside: avoid; }
+  #print-area .secondary { font-size: 9pt; }
+}

@@ -1,0 +1,33 @@
+import {start} from './lib.mjs';
+const T=await start('learn'),{ev,eq,has,go,click,type,key,w,s,shot,notice,file}=T;
+const set=(k,v)=>ev(`(()=>{const i=document.getElementById('entry-${k}');i.value=${JSON.stringify(v)};i.dispatchEvent(new Event('input',{bubbles:true}))})()`);
+const L=(n,k)=>ev(`app.store.data.${n}.map(x=>x.${k})`);
+const add=async x=>{await click('#add-entry');await set('date','2099-01-12');for(const k in x)await set(k,x[k]);await key('Enter',13)};
+await ev("app.store.saveItem('teachers',{short:'Pa',lastName:'Paul',firstName:'A'});1");
+const leave=k=>ev(`(()=>{document.getElementById('entry-${k}').focus();document.getElementById('entry-class').focus()})()`);
+const btns=k=>ev(`[...document.getElementById('entry-${k}').parentElement.querySelectorAll('.btn')].map(b=>b.title+'|'+b.textContent)`);
+const real=async(k,n=0)=>{const p=await ev(`(()=>{const r=document.getElementById('entry-${k}').parentElement.querySelectorAll('.btn')[${n}].getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()`);for(const type of['mousePressed','mouseReleased'])await s('Input.dispatchMouseEvent',{type,x:p[0],y:p[1],button:'left',clickCount:1});await w()};
+const counts=()=>ev('[app.store.data.teachers.length,app.store.data.subjects.length,app.store.data.rooms.length]');
+await add({period:'1',teacher:'pa',substitute:'Li, Mü',subject:'Deu',subjectOld:'Ma',room:'R1',roomOld:'Nr. 28 (Bauteil C)'});
+eq('Speichern uebernimmt nichts',await counts(),[1,0,0]);eq('Eintrag trotzdem da',await L('entries','room'),['R1']);eq('keine Meldung',await ev("document.querySelectorAll('.notice').length"),0);
+await click('#add-entry');await set('period','2');await set('date','2099-01-12');await ev("document.getElementById('entry-room').focus()");await type('R9');eq('waehrend Eingabe kein Button',await btns('room'),[]);await key('Tab',9);await leave('room');
+eq('nach Verlassen',await btns('room'),['Raum „R9“ in die Stammdaten übernehmen|']);await set('teacher','PA');await leave('teacher');eq('bekannt ohne Button',await btns('teacher'),[]);await set('subject','---');await leave('subject');eq('Platzhalter ohne Button',await btns('subject'),[]);
+await set('substitute','Li, Mü, li, Pa');await leave('substitute');eq('je Wert ein Button',await btns('substitute'),['Lehrkraft „Li“ in die Stammdaten übernehmen|Li','Lehrkraft „Mü“ in die Stammdaten übernehmen|Mü']);await shot('adopt');eq('noch nichts uebernommen',await counts(),[1,0,0]);
+await ev("document.getElementById('entry-room').focus()");await real('room');eq('echter Klick aus dem Feld heraus',await L('rooms','name'),['R9']);eq('Haken und Fokus',await ev("[document.querySelectorAll('.adopt-done').length,document.activeElement.id]"),[1,'entry-room']);
+await real('substitute',1);eq('nur Mü',await L('teachers','short'),['Pa','Mü']);eq('Li bleibt angeboten',(await btns('substitute')).length,1);eq('vollstaendiger Datensatz',await ev("(({id,...x})=>x)(app.store.data.teachers[1])"),{short:'Mü',lastName:'',firstName:'',email:''});await shot('adopt2');
+await set('teacher','Li');await leave('teacher');await real('teacher');eq('in beiden Feldern erledigt',[await btns('teacher'),await btns('substitute')],[[],[]]);eq('nicht doppelt',await L('teachers','short'),['Pa','Mü','Li']);
+await set('subjectOld','Ma');await ev("document.querySelector('#entry-fields details').open=true");await leave('subjectOld');eq('auch urspruengliches Fach',(await btns('subjectOld')).length,1);await set('subjectOld','Mat');eq('Aendern entfernt Button',await btns('subjectOld'),[]);
+await key('Enter',13);eq('gespeichert, Rest nicht uebernommen',[await ev('app.store.data.entries.length'),...await counts()],[2,3,0,1]);
+const id=await ev('app.store.data.entries[0].id');await click(`[data-edit="${id}"]`);await leave('room');eq('Bearbeiten bietet an',(await btns('room')).length,1);await key('Escape',27);eq('nur angesehen: Esc ohne Rueckfrage',await ev('[app.entryDialog.open,app.confirmDialog.open]'),[false,false]);
+for(const W of[375,768,1440]){await s('Emulation.setDeviceMetricsOverride',{width:W,height:900,deviceScaleFactor:1,mobile:false});await click('#add-entry');await set('substitute','Abc, Defg, Hijkl');await leave('substitute');eq(W+' Formular ohne Ueberlauf',await ev('app.entryDialog.scrollWidth>app.entryDialog.clientWidth'),false);await click('#entry-cancel')}
+await add({date:'2020-01-01',period:'1',room:'Aula'});eq('Hinweis Zeitraum',await notice(),'Der Eintrag ist gespeichert, liegt aber außerhalb des gewählten Zeitraums oder der Filter.');
+await go('stammdaten/lehrkraefte');await file('#import-csv','l.csv','Nachname;Vorname;Lehrer_Kuerzel\nLind;Bea;Li\n');eq('CSV ergaenzt Namen',await ev("app.store.data.teachers.filter(t=>t.short==='Li').map(t=>t.lastName)"),['Lind']);
+await go('stammdaten/hinweisvorlagen');has('leer',await ev('app.masterContent.textContent'),'Noch keine Hinweisvorlagen');await click('#add-item');await type('Aufgaben liegen im Schulportal');await click('#edit-next');await type('Bitte Material mitbringen');await key('Enter',13);await shot('vorl');
+await go('plan');await click('#add-entry');for(const k of['note','note2'])eq('Vorschlag '+k,await ev(`[...document.querySelectorAll('#entry-${k}-list option')].map(o=>o.value)`),['Aufgaben liegen im Schulportal','Bitte Material mitbringen']);
+await set('note','Frei getippt');await key('Enter',13);eq('freie Hinweise werden keine Vorlage',(await L('noteTemplates','text')).length,2);
+const full=await ev('JSON_Handler.serialize(app.store.data)');const o=JSON.parse(full);delete o.noteTemplates;
+await file('#import-master','alt.json',JSON.stringify(o));await click('#confirm-ok');eq('alte Datei laesst Vorlagen stehen',(await L('noteTemplates','text')).length,2);
+await ev(`localStorage.setItem('vertretungsplan.data',${JSON.stringify(JSON.stringify(o))})`);await s('Page.reload');await w(500);eq('alter Zwischenstand lesbar',await ev('[app.store.data.entries.length,app.store.data.noteTemplates.length]'),[4,0]);
+await file('#open-file','voll.json',full);await click('#confirm-ok');eq('neue Datei',(await L('noteTemplates','text')).length,2);
+for(const W of[375,768]){await s('Emulation.setDeviceMetricsOverride',{width:W,height:900,deviceScaleFactor:1,mobile:false});await go('stammdaten/hinweisvorlagen');eq(W+' Ueberlauf',await ev('document.documentElement.scrollWidth>innerWidth'),false)}
+await T.end();

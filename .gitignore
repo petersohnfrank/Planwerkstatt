@@ -1,0 +1,29 @@
+# Pläne, Importe und Exporte enthalten Personendaten und den API-Key.
+*.json
+!/package.json
+*.csv
+*.pdf
+*.xls
+*.xlsx
+*.zip
+.env*
+
+# Entwicklungsumgebungen
+.idea/
+*.iml
+.vscode/
+*.code-workspace
+.history/
+.claude/
+
+# Node.js
+node_modules/
+*.log
+
+# Temporäres und Betriebssystem
+*.tmp
+*.bak
+*~
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,28 @@
+<section class="view" data-view="einstellungen" aria-labelledby="settings-title" hidden>
+  <h2 id="settings-title">Einstellungen</h2>
+  <div class="panel form-fields">
+    <div class="field">
+      <label for="setting-zoom">Schriftgröße und Zoom</label>
+      <select id="setting-zoom" aria-describedby="setting-zoom-hint"></select>
+      <p class="hint" id="setting-zoom-hint">Vergrößert Schrift, Felder und Buttons gemeinsam. Der Ausdruck bleibt unverändert.</p>
+    </div>
+    <div class="field">
+      <label class="check"><input type="checkbox" id="setting-email" aria-describedby="setting-email-hint">E-Mail-Benachrichtigung</label>
+      <p class="hint" id="setting-email-hint">Zeigt in der Planansicht den Button „Lehrkräfte benachrichtigen“.</p>
+    </div>
+  </div>
+  <p class="hint">Änderungen gelten sofort. Mit „Als Datei speichern“ werden sie in der JSON-Datei mitgespeichert und beim Öffnen der Datei übernommen.</p>
+  <div class="panel form-fields">
+    <h3 style="margin:0">Daten in diesem Browser</h3>
+    <p>Die App speichert Plan, Fehlzeiten, Stammdaten, API-Key, Export-Log und Einstellungen in diesem Browser zwischen. Hier lässt sich alles restlos entfernen, zum Beispiel an einem gemeinsam genutzten Rechner.</p>
+    <p class="hint">Gespeicherte Dateien im Download-Ordner und der Browserverlauf bleiben erhalten. Der Verlauf kann Adressen und Texte geöffneter Mails enthalten.</p>
+    <div class="actions">
+      <button class="btn btn-danger" type="button" id="wipe-data">Alle Daten aus dem Browser löschen</button>
+    </div>
+  </div>
+  <div class="panel form-fields">
+    <h3 style="margin:0">Über die App</h3>
+    <p id="app-version"></p>
+    <p class="hint">Freie Software unter der GNU General Public License, Version 3 (GPL-3.0), ohne jede Gewährleistung. Der Lizenztext liegt als Datei „LICENSE“ bei.</p>
+  </div>
+</section>

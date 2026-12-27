@@ -1,0 +1,253 @@
+/* ===== Ansicht „Stammdaten“: Listen anzeigen, bearbeiten, löschen und aus CSV einlesen. ===== */
+UI.addPart({
+  view: 'stammdaten',
+
+  setup() {
+    const byId = (id) => document.getElementById(id);
+    this.masterNav = byId('master-nav');
+    this.masterContent = byId('master-content');
+    this.editDialog = byId('edit-dialog');
+    this.editForm = byId('edit-form');
+    this.editFields = byId('edit-fields');
+    this.editing = null;
+    this.registerForm(this.editDialog, this.editForm, () => this.submitEdit(false));
+
+    this.editForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      this.submitEdit(false);
+    });
+    byId('edit-next').addEventListener('click', () => this.submitEdit(true));
+    byId('edit-cancel').addEventListener('click', () => this.editDialog.close());
+    this.editDialog.addEventListener('close', () => this.restoreFocus(this.editing?.lastId));
+  },
+
+  render(area) {
+    this.renderMaster(area);
+  }
+}, class {
+  renderMaster(area) {
+    const activeName = Object.keys(LISTS).find((name) => LISTS[name].slug === area);
+    const createLink = (slug, title, isCurrent, count) => {
+      const link = el('a', { href: `#stammdaten/${slug}` }, title);
+      if (count !== undefined) link.append(el('span', { class: 'count' }, `(${count})`));
+      this.markCurrent(link, isCurrent);
+      return el('li', {}, link);
+    };
+    // Der Fokus soll beim Neuaufbau der Bereichsnavigation nicht verloren gehen.
+    const focusedHref = this.masterNav.contains(document.activeElement)
+      ? document.activeElement.getAttribute('href') : null;
+    this.masterNav.replaceChildren(
+      createLink(UI.SCHOOL_SLUG, 'Schule', !activeName),
+      ...Object.entries(LISTS).map(([name, list]) =>
+        createLink(list.slug, list.title, name === activeName, this.store.data[name].length))
+    );
+    if (focusedHref) this.masterNav.querySelector(`[href="${focusedHref}"]`)?.focus();
+
+    if (activeName) this.renderList(activeName);
+    else this.renderSchool();
+  }
+
+  renderSchool() {
+    const { school } = this.store.data;
+    const createField = (key, label, attributes = {}) => {
+      const input = el('input', {
+        id: `school-${key}`, type: 'text', autocomplete: 'off', ...attributes,
+        oninput: () => this.store.updateSchool(key, input.value)
+      });
+      input.value = school[key];
+      return el('div', { class: 'field' }, el('label', { for: input.id }, label), input);
+    };
+    const keyField = createField('apiKey', 'SPH-API-Key', {
+      type: 'password', autocomplete: 'new-password', 'aria-describedby': 'api-key-hint'
+    });
+    const keyInput = keyField.querySelector('input');
+    const showKey = el('input', {
+      type: 'checkbox',
+      onchange: () => { keyInput.type = showKey.checked ? 'text' : 'password'; }
+    });
+    keyField.append(
+      el('label', { class: 'check' }, showKey, 'API-Key anzeigen'),
+      el('p', { class: 'hint', id: 'api-key-hint' },
+        'Der Key steht unverschlüsselt in diesem Browser und in jeder gespeicherten Datei. Dateien nur an Berechtigte weitergeben.')
+    );
+    const mailField = createField('mailUrl', 'Adresse des Webmail-Postfachs', {
+      type: 'url', placeholder: 'https://…/owa/', 'aria-describedby': 'mail-url-hint'
+    });
+    mailField.append(el('p', { class: 'hint', id: 'mail-url-hint' },
+      'Adresse aus der Browserzeile des geöffneten Postfachs, beginnend mit https://. Ohne Angabe lassen sich die Texte nur kopieren.'));
+    this.masterContent.replaceChildren(
+      el('h3', { style: 'margin:0' }, 'Schule'),
+      el('div', { class: 'panel form-fields' },
+        createField('name', 'Name'),
+        createField('number', 'Schulnummer', { inputmode: 'numeric' }),
+        keyField,
+        mailField)
+    );
+  }
+
+  renderList(name) {
+    const list = LISTS[name];
+    const items = this.store.sorted(name);
+    const actions = el('div', { class: 'actions' });
+    if (list.csv) {
+      actions.append(el('button', {
+        class: 'btn', type: 'button', id: 'import-csv',
+        onclick: () => this.pickFile('.csv,text/csv', (file) =>
+          (name === 'groups' ? this.importGroupsFile(file) : this.importCsvFile(name, file)))
+      }, list.csv.button));
+    }
+    actions.append(el('button', {
+      class: 'btn btn-primary', type: 'button', id: 'add-item',
+      onclick: () => this.openEdit(name)
+    }, `${list.singular} hinzufügen`));
+
+    this.masterContent.replaceChildren(
+      el('div', { class: 'section-head' }, el('h3', {}, list.title), actions),
+      ...(list.info ? [el('p', { class: 'hint' }, list.info())] : []),
+      items.length ? this.createListTable(name, items) : this.createEmptyState(
+        `Noch keine ${name === 'kindTemplates' ? 'eigenen ' : ''}${list.title === 'Stundentafel' ? 'Stunden' : list.title} vorhanden.`,
+        list.csv ? 'Einträge lassen sich einzeln hinzufügen oder aus einer CSV-Datei importieren.' : '')
+    );
+  }
+
+  createListTable(name, items) {
+    const list = LISTS[name];
+    const rows = items.map((item) => {
+      const cells = list.fields.map((field) => el('td', {}, this.formatValue(item, field)));
+      const warning = list.warning?.(item);
+      if (warning) cells.at(-1).append(el('span', { class: 'warning-text' }, warning));
+      const label = item[list.key] || 'ohne Bezeichnung';
+      return el('tr', {}, ...cells, this.createRowActions(item.id, label,
+        () => this.openEdit(name, item.id), () => this.deleteItem(name, item.id)));
+    });
+    return this.createTable(list.title, [...list.fields.map((field) => field.label), 'Aktionen'], rows);
+  }
+
+  formatValue(item, field) {
+    if (field.type === 'absenceTypes') {
+      return item.types.length ? Object.entries(Absences.TYPES)
+        .filter(([type]) => item.types.includes(type)).map(([, { label }]) => label).join(', ') : 'Alle';
+    }
+    if (field.type !== 'classes') return item[field.key] || '–';
+    const names = this.store.sorted('classes')
+      .filter((entry) => item.classIds.includes(entry.id)).map((entry) => entry.name);
+    return names.join(', ') || '–';
+  }
+
+  openEdit(name, id = null) {
+    const list = LISTS[name];
+    const item = id ? this.store.find(name, id) : null;
+    this.editing = { name, id, lastId: id };
+    document.getElementById('edit-title').textContent =
+      `${list.singular} ${id ? 'bearbeiten' : 'hinzufügen'}`;
+    document.getElementById('edit-next').hidden = Boolean(id);
+    this.editFields.replaceChildren(...list.fields.map((field) => this.createEditField(field, item)));
+    this.savedFormState = this.getFormState(this.editForm);
+    if (!this.editDialog.open) this.editDialog.showModal();
+    this.editFields.querySelector('input')?.focus();
+  }
+
+  createEditField(field, item) {
+    if (field.type === 'classes') {
+      const classes = this.store.sorted('classes');
+      const boxes = classes.map((entry) => el('label', { class: 'check' },
+        el('input', {
+          type: 'checkbox', name: field.key, value: entry.id,
+          checked: item?.classIds.includes(entry.id) ?? false
+        }), entry.name));
+      return el('fieldset', { class: 'checks' }, el('legend', {}, field.label),
+        classes.length ? el('div', { class: 'check-list' }, ...boxes)
+          : el('p', { class: 'hint' }, 'Noch keine Klassen vorhanden. Sie lassen sich später zuordnen.'));
+    }
+    if (field.type === 'absenceTypes') {
+      return el('fieldset', { class: 'checks' }, el('legend', {}, field.label),
+        el('div', { class: 'check-list' }, ...Object.entries(Absences.TYPES).map(([value, { label }]) =>
+          el('label', { class: 'check' }, el('input', {
+            type: 'checkbox', name: field.key, value, checked: item?.types.includes(value) ?? false
+          }), label))));
+    }
+    const input = el('input', {
+      id: `edit-${field.key}`, name: field.key, type: field.type ?? 'text',
+      required: Boolean(field.required),
+      'aria-describedby': field.hint ? `edit-${field.key}-hint` : null,
+      oninput: () => input.setCustomValidity('')
+    });
+    input.value = item?.[field.key] ?? '';
+    const box = el('div', { class: 'field' },
+      el('label', { for: input.id }, field.label + (field.required ? ' (Pflichtfeld)' : '')), input);
+    if (field.hint) box.append(el('p', { class: 'hint', id: `${input.id}-hint` }, field.hint));
+    return box;
+  }
+
+  submitEdit(addNext) {
+    const { name, id } = this.editing;
+    const list = LISTS[name];
+    const form = new FormData(this.editForm);
+    const values = Object.fromEntries(list.fields.map((field) => [
+      field.key,
+      isMultiField(field) ? form.getAll(field.key) : (form.get(field.key) ?? '').trim()
+    ]));
+
+    const keyInput = document.getElementById(`edit-${list.key}`);
+    const keyLabel = list.fields.find((field) => field.key === list.key).label;
+    let problem = '';
+    if (!values[list.key]) problem = `Bitte ${keyLabel} angeben.`;
+    else if (this.store.isKeyTaken(name, values[list.key], id)) {
+      problem = `„${values[list.key]}“ ist bereits vorhanden.`;
+    }
+    keyInput.setCustomValidity(problem);
+    if (!this.editForm.reportValidity()) return;
+
+    const saved = this.store.saveItem(name, values, id);
+    this.render();
+    if (addNext) this.openEdit(name);
+    this.editing.lastId = saved.id;
+    if (!addNext) this.editDialog.close();
+  }
+
+  /** Setzt den Fokus, wenn das auslösende Element neu aufgebaut wurde. */
+  restoreFocus(id) {
+    if (!this.isFocusLost()) return;
+    const button = id && this.masterContent.querySelector(`[data-edit="${CSS.escape(id)}"]`);
+    (button || document.getElementById('add-item') || this.main).focus();
+  }
+
+  async deleteItem(name, id) {
+    const list = LISTS[name];
+    const item = this.store.find(name, id);
+    if (!item) return;
+    const label = item[list.key] || 'ohne Bezeichnung';
+    let text = `„${label}“ wird aus den Stammdaten entfernt.`;
+    if (name === 'classes') {
+      const groups = this.store.sorted('groups').filter((group) => group.classIds.includes(id));
+      if (groups.length) {
+        text += ` Die Zuordnung in diesen Lerngruppen entfällt: ${groups.map((group) => group.name).join(', ')}.`;
+      }
+    }
+    if (!await this.confirm(`${list.singular} löschen?`, text, 'Löschen')) return;
+    const undo = this.store.deleteItem(name, id);
+    this.render();
+    this.restoreFocus();
+    this.notify(`${list.singular} „${label}“ ist gelöscht.`, 'info', {
+      label: 'Rückgängig',
+      run: () => {
+        const isRestored = undo();
+        this.render();
+        if (isRestored) this.notify(`${list.singular} „${label}“ ist wiederhergestellt.`);
+        else this.notify(`„${label}“ wurde inzwischen neu angelegt und deshalb nicht wiederhergestellt.`, 'warning');
+        this.restoreFocus(id);
+      }
+    });
+  }
+
+  async importCsvFile(name, file) {
+    const result = this.store.importCsv(name, await this.readText(file));
+    this.render();
+    const parts = [`${result.added} neu`, `${result.updated} abgeglichen`];
+    if (result.skipped) parts.push(`übersprungene Zeilen ohne Kürzel: ${result.skipped}`);
+    if (result.badTimes) parts.push(`nicht übernommene ungültige Uhrzeiten: ${result.badTimes}`);
+    const isEmpty = !result.added && !result.updated;
+    this.notify(`${LISTS[name].title} aus „${file.name}“: ${parts.join(', ')}.`,
+      isEmpty || result.skipped || result.badTimes ? 'warning' : 'info');
+  }
+});

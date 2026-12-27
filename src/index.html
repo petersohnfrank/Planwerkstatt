@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<!-- Erzeugt mit build.mjs aus dem Ordner src/. Änderungen bitte dort vornehmen. -->
+<!--
+  Planwerkstatt: Vertretungspläne für kleine Schulen
+  Copyright (C) 2026 Frank Petersohn
+  SPDX-License-Identifier: GPL-3.0-only
+  Freie Software unter der GNU General Public License, Version 3, ohne jede Gewährleistung.
+  Lizenztext: Datei LICENSE oder https://www.gnu.org/licenses/gpl-3.0.html
+-->
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planwerkstatt</title>
+  <link rel="icon" href="data:,">
+  <style>
+    /* @include css/tokens.css */
+
+    /* @include css/base.css */
+
+    /* @include css/header.css */
+
+    /* @include css/navigation.css */
+
+    /* @include css/content.css */
+
+    /* @include css/controls.css */
+
+    /* @include css/tables.css */
+
+    /* @include css/forms.css */
+
+    /* @include css/plan.css */
+
+    /* @include css/notices.css */
+
+    /* @include css/print.css */
+  </style>
+</head>
+<body>
+  <!-- @include html/icons.html -->
+
+  <a class="skip-link" href="#main" id="skip-link">Zum Inhalt springen</a>
+
+  <header class="app-header">
+    <h1 class="app-title">Planwerkstatt</h1>
+    <nav class="app-nav" aria-label="Hauptnavigation">
+      <ul>
+        <li><a href="#plan">Plan</a></li>
+        <li><a href="#fehlzeiten">Fehlzeiten</a></li>
+        <li><a href="#stammdaten">Stammdaten</a></li>
+        <li><a href="#export">Export &amp; Log</a></li>
+        <li><a href="#einstellungen">Einstellungen</a></li>
+      </ul>
+    </nav>
+    <div class="actions">
+      <button class="btn" type="button" id="open-file">Datei öffnen</button>
+      <button class="btn btn-primary" type="button" id="save-file" title="Strg+S">Als Datei speichern</button>
+      <div class="theme-control">
+        <label for="theme-select">Darstellung</label>
+        <select id="theme-select">
+          <option value="system">System</option>
+          <option value="light">Hell</option>
+          <option value="dark">Dunkel</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main" id="main" tabindex="-1">
+    <div id="notices" aria-live="polite"></div>
+
+    <!-- @include html/plan.html -->
+
+    <!-- @include html/absences.html -->
+
+    <!-- @include html/master-data.html -->
+
+    <!-- @include html/export.html -->
+
+    <!-- @include html/settings.html -->
+  </main>
+
+  <input type="file" id="file-input" aria-label="Datei auswählen" hidden>
+
+  <!-- @include html/dialogs/edit.html -->
+
+  <!-- @include html/dialogs/entry.html -->
+
+  <!-- @include html/dialogs/absence.html -->
+
+  <!-- @include html/dialogs/notifications.html -->
+
+  <!-- @include html/dialogs/group-import.html -->
+
+  <!-- @include html/dialogs/confirm.html -->
+
+  <div id="print-area"></div>
+
+  <script>
+    'use strict';
+
+    /* @include js/data/version.js */
+
+    /* @include js/data/master-lists.js */
+
+    /* @include js/data/entry-fields.js */
+
+    /* @include js/data/settings.js */
+
+    /* @include js/data/ids.js */
+
+    /* @include js/core/csv-parser.js */
+
+    /* @include js/core/json-handler.js */
+
+    /* @include js/core/validator.js */
+
+    /* @include js/core/sph-export.js */
+
+    /* @include js/core/sph-api.js */
+
+    /* @include js/core/mailer.js */
+
+    /* @include js/core/absences.js */
+
+    /* @include js/core/store.js */
+
+    /* @include js/ui/dom.js */
+
+    /* @include js/ui/ui.js */
+
+    /* @include js/ui/components.js */
+
+    /* @include js/ui/dialogs.js */
+
+    /* @include js/ui/files.js */
+
+    /* @include js/ui/plan.js */
+
+    /* @include js/ui/entry-form.js */
+
+    /* @include js/ui/absences.js */
+
+    /* @include js/ui/master-data.js */
+
+    /* @include js/ui/group-import.js */
+
+    /* @include js/ui/notifications.js */
+
+    /* @include js/ui/upload.js */
+
+    /* @include js/ui/export.js */
+
+    /* @include js/ui/print.js */
+
+    /* @include js/ui/settings.js */
+
+    /* @include js/main.js */
+  </script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+/* ===== Beschreibung der Stammdaten-Listen ===== */
+const compareText = (a, b) => a.localeCompare(b, 'de', { numeric: true });
+
+const LISTS = {
+  teachers: {
+    slug: 'lehrkraefte', title: 'Lehrkräfte', singular: 'Lehrkraft', key: 'short',
+    fields: [
+      { key: 'short', label: 'Kürzel', required: true },
+      { key: 'lastName', label: 'Nachname' },
+      { key: 'firstName', label: 'Vorname' },
+      { key: 'email', label: 'E-Mail', type: 'email' }
+    ],
+    compare: (a, b) => compareText(a.lastName, b.lastName)
+      || compareText(a.firstName, b.firstName) || compareText(a.short, b.short),
+    csv: {
+      button: 'CSV importieren (Schulportal)', delimiter: ';',
+      columns: { short: 'Lehrer_Kuerzel', lastName: 'Nachname', firstName: 'Vorname' },
+      optionalColumns: { email: ['E-Mail', 'Email', 'E-Mail-Adresse', 'Mail', 'Dienstmail'] }
+    }
+  },
+  subjects: {
+    slug: 'faecher', title: 'Fächer', singular: 'Fach', key: 'short',
+    fields: [
+      { key: 'short', label: 'Kürzel', required: true },
+      { key: 'name', label: 'Fachbezeichnung' }
+    ],
+    compare: (a, b) => compareText(a.name || a.short, b.name || b.short)
+  },
+  periods: {
+    slug: 'stundentafel', title: 'Stundentafel', singular: 'Stunde', key: 'short',
+    fields: [
+      { key: 'short', label: 'Kurzbezeichnung', required: true },
+      { key: 'name', label: 'Bezeichnung' },
+      { key: 'start', label: 'Beginn', type: 'time' },
+      { key: 'end', label: 'Ende', type: 'time' }
+    ],
+    compare: (a, b) => compareText(a.start || '99', b.start || '99')
+      || compareText(a.short, b.short),
+    warning: (item) => item.start && item.end && item.end <= item.start
+      ? 'Ende liegt nicht nach dem Beginn' : '',
+    csv: {
+      button: 'CSV importieren (tableExport)', delimiter: ',',
+      columns: { short: 'Kurzform', name: 'Stunde', start: 'Von', end: 'Bis' }
+    }
+  },
+  classes: {
+    slug: 'klassen', title: 'Klassen', singular: 'Klasse', key: 'name',
+    fields: [{ key: 'name', label: 'Bezeichnung', required: true }],
+    compare: (a, b) => compareText(a.name, b.name)
+  },
+  groups: {
+    slug: 'lerngruppen', title: 'Lerngruppen', singular: 'Lerngruppe', key: 'name',
+    fields: [
+      {
+        key: 'name', label: 'Bezeichnung', required: true,
+        hint: 'Bei klassenübergreifenden Kursen die LUSD-Bezeichnung samt Zweig, z. B. 01DEU12-ÜG.'
+      },
+      { key: 'title', label: 'Beschreibung' },
+      {
+        key: 'teachers', label: 'Lehrkräfte (Kürzel)',
+        hint: 'Mehrere Kürzel durch Komma trennen, z. B. MUS, BEIS.'
+      },
+      { key: 'classIds', label: 'Zugeordnete Klassen', type: 'classes' }
+    ],
+    compare: (a, b) => compareText(a.name, b.name),
+    csv: {
+      button: 'CSV importieren (Lerngruppen)', delimiter: ',',
+      columns: { name: 'LUSD-Name', classes: 'Klasse(n)', teachers: 'Lehrkraft' },
+      optionalColumns: { title: ['Name'] }
+    }
+  },
+  rooms: {
+    slug: 'raeume', title: 'Räume', singular: 'Raum', key: 'name',
+    // Dateien aus früheren Ständen der App enthalten noch keine Räume.
+    optional: true,
+    fields: [{ key: 'name', label: 'Bezeichnung', required: true }],
+    compare: (a, b) => compareText(a.name, b.name)
+  },
+  noteTemplates: {
+    slug: 'hinweisvorlagen', title: 'Hinweisvorlagen', singular: 'Vorlage', key: 'text',
+    optional: true,
+    fields: [{
+      key: 'text', label: 'Hinweistext', required: true,
+      hint: 'Erscheint im Eintragsformular als Vorschlag bei „Hinweis“ und „Hinweis 2“.'
+    }],
+    compare: (a, b) => compareText(a.text, b.text)
+  },
+  kindTemplates: {
+    slug: 'arten', title: 'Arten', singular: 'Art', key: 'text',
+    optional: true,
+    info: () => `Schon eingebaut und immer vorgeschlagen: ${ENTRY_KINDS.join(', ')}. Hier stehen zusätzliche eigene Arten.`,
+    fields: [{
+      key: 'text', label: 'Bezeichnung', required: true,
+      hint: 'Erscheint im Eintragsformular als Vorschlag bei „Art“.'
+    }],
+    compare: (a, b) => compareText(a.text, b.text)
+  },
+  absenceNotes: {
+    slug: 'bemerkungsvorlagen', title: 'Bemerkungsvorlagen', singular: 'Bemerkungsvorlage', key: 'text',
+    optional: true,
+    info: () => 'Vorschläge für das Feld „Bemerkung“ bei den Fehlzeiten, getrennt nach Lehrkraft, Klasse und Raum. Bitte keine Krankheitsangaben hinterlegen.',
+    fields: [
+      { key: 'text', label: 'Bemerkung', required: true },
+      { key: 'types', label: 'Gilt für (ohne Auswahl für alle)', type: 'absenceTypes' }
+    ],
+    compare: (a, b) => compareText(a.text, b.text)
+  }
+};
+
+/** Feldtypen, deren Wert eine Liste ist. */
+const isMultiField = (field) => ['classes', 'absenceTypes'].includes(field.type);
+
+/** Wandelt "7:40" oder "07:40:00" in "07:40" um; Ungültiges ergibt "". */
+function normalizeTime(value) {
+  const match = /^(\d{1,2}):(\d{2})(:\d{2})?$/.exec(value.trim());
+  if (!match || Number(match[1]) > 23 || Number(match[2]) > 59) return '';
+  return `${match[1].padStart(2, '0')}:${match[2]}`;
+}

@@ -1,0 +1,77 @@
+/* ===== Bedienelemente ===== */
+.btn {
+  min-height: 2.75rem;
+  padding: 0 var(--space-3);
+  font: inherit;
+  color: var(--text-color);
+  background: var(--surface-color);
+  border: 1px solid var(--control-border-color);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.btn:hover { background: var(--accent-soft-color); }
+.btn-primary {
+  color: var(--surface-color);
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+  font-weight: 600;
+}
+.btn-primary:hover { background: var(--accent-color); filter: brightness(1.12); }
+.btn:disabled { opacity: 0.55; cursor: default; }
+.btn-danger { color: var(--error-color); }
+.btn-danger:hover { background: var(--error-soft-color); }
+
+a.btn { display: inline-flex; align-items: center; text-decoration: none; }
+#notify-dialog { width: min(72rem, calc(100vw - 2rem)); }
+#notify-dialog .table-wrap { margin-top: var(--space-3); }
+#notify-dialog td { vertical-align: top; }
+#notify-dialog td .actions { justify-content: flex-start; margin: 0; white-space: nowrap; }
+#notify-dialog td:nth-child(2) { min-width: 20rem; }
+#notify-dialog td input { min-width: 13rem; }
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  padding: 0;
+  vertical-align: middle;
+}
+.btn-icon svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+.section-head h3 { margin: 0; font-size: 1.2rem; }
+
+.sub-nav { border-bottom: 1px solid var(--border-color); }
+.sub-nav ul { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
+.sub-nav a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding: 0 var(--space-3);
+  color: var(--muted-color);
+  text-decoration: none;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.sub-nav a:hover { color: var(--text-color); }
+.sub-nav a[aria-current="page"] {
+  color: var(--accent-color);
+  background: var(--accent-soft-color);
+  font-weight: 600;
+}
+.count { font-size: 0.875rem; font-weight: 400; }

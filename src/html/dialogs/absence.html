@@ -1,0 +1,35 @@
+<dialog id="absence-dialog" aria-labelledby="absence-title">
+  <h2 id="absence-title"></h2>
+  <form id="absence-form" method="dialog" autocomplete="off">
+    <div class="form-fields">
+      <div class="entry-grid">
+        <div class="field"><label for="absence-type">Was fällt aus?</label><select id="absence-type" name="type"></select></div>
+        <div class="field">
+          <label for="absence-name" id="absence-name-label"></label>
+          <input type="text" id="absence-name" name="name" list="absence-names" required aria-describedby="absence-name-hint">
+          <datalist id="absence-names"></datalist>
+          <p class="hint" id="absence-name-hint" role="status"></p>
+        </div>
+      </div>
+      <div class="entry-grid">
+        <div class="field"><label for="absence-from">Von</label><input type="date" id="absence-from" name="from" required></div>
+        <div class="field"><label for="absence-periodFrom">ab Stunde</label><input type="number" id="absence-periodFrom" name="periodFrom" min="1" max="20" placeholder="ganztägig"></div>
+      </div>
+      <div class="entry-grid">
+        <div class="field"><label for="absence-to">Bis (leer = nur ein Tag)</label><input type="date" id="absence-to" name="to"></div>
+        <div class="field"><label for="absence-periodTo">bis Stunde</label><input type="number" id="absence-periodTo" name="periodTo" min="1" max="20" placeholder="ganztägig"></div>
+      </div>
+      <div class="field">
+        <label for="absence-note">Bemerkung</label>
+        <div class="adopt-row"><input type="text" id="absence-note" name="note" list="absence-notes" aria-describedby="absence-note-hint"></div>
+        <datalist id="absence-notes"></datalist>
+        <p class="visually-hidden" id="absence-note-status" role="status"></p>
+        <p class="hint" id="absence-note-hint">Zum Beispiel „Klassenfahrt“ oder „Wasserschaden“. Bitte keine Krankheitsangaben eintragen.</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" type="button" id="absence-cancel">Abbrechen</button>
+      <button class="btn btn-primary" type="submit">Speichern</button>
+    </div>
+  </form>
+</dialog>

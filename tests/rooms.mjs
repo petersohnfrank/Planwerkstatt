@@ -1,0 +1,18 @@
+import {start} from './lib.mjs';
+const T=await start('rooms'),{ev,eq,has,go,click,type,key,w,file,notice,s,shot}=T;const R=()=>ev("app.store.data.rooms.map(r=>r.name)");
+await go('stammdaten/raeume');has('Leerzustand',await ev('app.masterContent.textContent'),'Noch keine Räume vorhanden');
+await click('#add-item');await type('R10');await click('#edit-next');await type('R2');await key('Enter',13);eq('Anlegen+Sortierung',await ev("app.store.sorted('rooms').map(r=>r.name)"),['R2','R10']);
+await click('#add-item');await type('R2');await key('Enter',13);eq('Doppelt abgewiesen',(await R()).length,2);await click('#edit-cancel');
+await click('#master-content [data-edit]');await ev("document.getElementById('edit-name').value='Nr. 28 (Bauteil C)'");await key('Enter',13);eq('Bearbeiten',await R(),['R10','Nr. 28 (Bauteil C)']);
+await ev("app.store.saveEntry({...Object.fromEntries(ENTRY_FIELDS.map(f=>[f.key,''])),date:'2099-01-12',period:'1',room:'Aula',roomOld:'R10'});1");
+await go('plan');await click('#add-entry');for(const k of['room','roomOld'])eq('Vorschlaege '+k,await ev(`[...document.querySelectorAll('#entry-${k}-list option')].map(o=>o.value)`),['Aula','Nr. 28 (Bauteil C)','R10']);await click('#entry-cancel');
+const full=await ev('JSON_Handler.serialize(app.store.data)');has('in Datei',full,'"rooms"');
+const old=JSON.parse(full);delete old.rooms;old.classes=[{id:'c',name:'5a'}];const oldT=JSON.stringify(old);
+await file('#import-master','alt.json',oldT);await click('#confirm-ok');eq('alte Stammdaten-Datei laesst Raeume stehen',[await R(),await ev('app.store.data.classes.length')],[['R10','Nr. 28 (Bauteil C)'],1]);
+await file('#open-file','alt.json',oldT);await click('#confirm-ok');has('alte Datei lesbar',await notice(),'wurde geöffnet');eq('ohne Raeume',await R(),[]);
+await file('#open-file','neu.json',full);await click('#confirm-ok');eq('neue Datei',(await R()).length,2);
+await ev(`localStorage.setItem('vertretungsplan.data',${JSON.stringify(oldT)})`);await s('Page.reload');await w(500);eq('alter Zwischenstand lesbar',await ev("[app.store.data.classes.length,app.store.data.entries.length,app.store.data.rooms.length,document.querySelectorAll('.notice').length]"),[1,1,0,0]);
+await ev("app.store.saveItem('rooms',{name:'R1'});1");await go('stammdaten/raeume');await click('#master-content [data-delete]');await click('#confirm-ok');eq('Loeschen',await R(),[]);
+await ev("app.store.saveItem('rooms',{name:'Nr. 28 (Bauteil C)'});app.render()");
+for(const W of[375,768]){await s('Emulation.setDeviceMetricsOverride',{width:W,height:700,deviceScaleFactor:1,mobile:false});await w();eq(W+' Ueberlauf',await ev('document.documentElement.scrollWidth>innerWidth'),false)}await shot('rooms');
+await T.end();

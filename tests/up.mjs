@@ -1,0 +1,34 @@
+import http from 'node:http';import {start} from './lib.mjs';
+let got=[],cfg={};
+const step=b=>/name="reset"/.test(b)?'reset':/name="unlock"/.test(b)?'unlock':/name="d"/.test(b)?'data':'?';
+const srv=http.createServer((q,r)=>{let b='';q.setEncoding('utf8');q.on('data',d=>b+=d);q.on('end',()=>{if(cfg.cors)r.setHeader('Access-Control-Allow-Origin','*');if(q.method==='GET'){got.push('GET');r.end('x');return}
+const k=step(b);got.push(k);if(k==='data')cfg.body=b;let a=cfg[k]??'1';if(Array.isArray(a))a=a.length>1?a.shift():a[0];if(a==='DROP'){q.socket.destroy();return}setTimeout(()=>r.end(a+'\n'),cfg.delay??0)})});
+await new Promise(r=>srv.listen(0,'127.0.0.1',r));const port=srv.address().port;
+const T=await start('up'),{ev,eq,has,go,click,w,s,shot,notice}=T;
+const point=()=>ev(`SPH_API.URL='http://127.0.0.1:${port}/';SPH_API.RETRY_DELAY_MS=50;1`);await point();
+const log=()=>ev('app.store.data.exportLog.at(-1)?.status'),lock=()=>ev('app.store.isSphLocked');
+const type=()=>ev("document.querySelector('.notice').className.replace('notice notice-','')");
+const run=async(c,q='#export-title')=>{got=[];cfg=c;await ev('app.uploadToSph()');await w(30)};
+await go('export');await run({cors:1});has('ohne Zugangsdaten',await notice(),'fehlen');eq('nichts gesendet',got,[]);
+await ev("app.store.updateSchool('number','0000');app.store.updateSchool('apiKey','TESTKEY');1");
+await run({cors:1});has('leerer Plan',await notice(),'keine Einträge ab heute');eq('leer: nichts gesendet',got,[]);
+await ev(`(()=>{const a=x=>app.store.saveEntry({...Object.fromEntries(ENTRY_FIELDS.map(f=>[f.key,''])),...x});a({date:'2099-01-12',period:'1',class:'5a',teacher:'Mü'});a({date:'2099-06-01',period:'2'});a({date:'2020-01-01',period:'1'});app.exportTo.value='2099-02-01';app.render()})()`);
+await run({cors:1});eq('Reihenfolge',got,['GET','reset','data','unlock']);has('Erfolg',await notice(),'Upload war erfolgreich. Übertragene Einträge: 2');eq('Typ/Log/Sperre',[await type(),await log(),await lock()],['info','Erfolgreich',false]);
+has('Datei vollstaendig trotz Bis-Datum',cfg.body,'2099-01-12;Mü;1;5a');has('zweiter Tag',cfg.body,'2099-06-01');eq('Vergangenes fehlt',cfg.body.includes('2020-01-01'),false);for(const x of['name="c"\r\n\r\nTESTKEY','name="i"\r\n\r\n0000','name="a"\r\n\r\ncsv-Kuerzel','name="upload"\r\n\r\n1'])has('Feld '+x.slice(5,9),cfg.body,x);
+await run({cors:1,reset:'-2'});eq('Key falsch: Abbruch',got,['GET','reset']);has('Meldung Key',await notice(),'lehnt Schulnummer oder API-Key ab. Der Plan im Schulportal ist unverändert');eq('nicht gesperrt',await lock(),false);
+await run({cors:1,reset:'0'});eq('Sperrfehler: keine Daten, aber Freigabe',got,['GET','reset','unlock']);has('Meldung',await notice(),'wieder freigegeben');eq('Fehler',await type(),'error');
+await run({cors:1,data:'0'});eq('Datenfehler: Freigabe',got,['GET','reset','data','unlock']);has('Meldung Daten',await notice(),'Upload ist fehlgeschlagen. Antwort des Schulportals: „0“');
+await run({cors:1,data:'DROP'});eq('Abbruch bei Daten: Freigabe folgt',[got.includes('unlock'),await type()],[true,'error']);
+await run({cors:1,unlock:['0','1']});eq('Freigabe wiederholt',got.slice(-2),['unlock','unlock']);has('danach Erfolg',await notice(),'erfolgreich');
+await run({cors:1,unlock:'0'});eq('Freigabe scheitert 3x',got.filter(x=>x==='unlock').length,3);eq('gemerkt',await lock(),true);has('Meldung Freigabe',await notice(),'konnte nicht freigegeben werden');
+await s('Page.reload');await w(500);has('Erinnerung nach Neuladen',await notice(),'nicht sauber beendet');await point();
+got=[];cfg={cors:1};await click('#unlock-sph');await w(200);eq('Freigabe von Hand',[got,await lock()],[['GET','unlock'],false]);has('Meldung',await notice(),'ist freigegeben');
+await run({});eq('ohne CORS: je einmal',got,['GET','reset','data','unlock']);has('ohne CORS ehrlich',await notice(),'Bitte im Portal prüfen');eq('Warnung+Log',[await type(),await log()],['warning','Gesendet, Ergebnis nicht prüfbar']);await shot('up');
+await run({data:'DROP'});eq('ohne CORS Verbindungsabbruch erkannt',[await type(),got.includes('unlock')],['error',true]);
+await ev("app.store.saveEntry({...app.store.data.entries[0],id:undefined,period:''});1");await run({cors:1});has('Ausgelassene',await notice(),'ohne Stunde: 1');
+got=[];cfg={cors:1,delay:300};await ev('app.uploadToSph();app.uploadToSph();1');await w(150);eq('Knoepfe gesperrt',await ev("[...document.querySelectorAll('[data-upload]')].every(b=>b.disabled)"),true);has('Fortschritt',await notice(),'Upload läuft');await w(1400);eq('kein Doppelstart',got.filter(x=>x==='reset').length,1);eq('Knoepfe frei',await ev("document.querySelector('[data-upload]').disabled"),false);
+srv.closeAllConnections();await new Promise(r=>srv.close(r));got=[];await ev('app.uploadToSph()');has('offline',await notice(),'nicht erreichbar. Der Plan im Schulportal ist unverändert');eq('offline nicht gesperrt',await lock(),false);
+for(const W of[375,768,1440]){await s('Emulation.setDeviceMetricsOverride',{width:W,height:900,deviceScaleFactor:1,mobile:false});for(const v of['plan','export']){await go(v);eq(W+' '+v+' Ueberlauf',await ev('document.documentElement.scrollWidth>innerWidth'),false)}}await shot('up1440');
+eq('Key nie in Log/Meldung',await ev("JSON.stringify(app.store.data.exportLog).includes('TESTKEY')||document.body.innerText.includes('TESTKEY')"),false);
+// Verbindungsabbrüche und fehlende CORS-Freigabe simuliert dieser Test absichtlich.
+await T.end(/net::ERR_(EMPTY_RESPONSE|FAILED|CONNECTION_REFUSED)|http:\/\/127\.0\.0\.1:\d+\/' from origin 'null' has been blocked by CORS policy/);

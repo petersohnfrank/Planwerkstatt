@@ -1,0 +1,33 @@
+import {start,S} from './lib.mjs';import fs from 'node:fs';
+const T=await start('exp'),{ev,eq,has,go,click,w,s,shot,notice}=T;
+const add=l=>ev(`(()=>{for(const x of ${JSON.stringify(l)})app.store.saveEntry({...Object.fromEntries(ENTRY_FIELDS.map(f=>[f.key,''])),...x});app.render()})()`);
+const set=(k,v)=>ev(`(()=>{const i=document.getElementById('export-${k}');i.value='${v}';i.dispatchEvent(new Event('input',{bubbles:true}))})()`);
+const dlwait=async()=>{const n=csvs().length,t=Date.now();await click('#export-csv');while(csvs().length===n&&Date.now()-t<8000)await w(50);await w(50)};
+const csvs=()=>fs.readdirSync(T.dl).filter(f=>f.endsWith('.csv'));
+await go('export');const today=await ev('toIsoDate(new Date())');eq('Von = heute',await ev('app.exportFrom.value'),today);
+await click('#export-csv');has('leer',await notice(),'keine Einträge');eq('kein Log bei leer',await ev('app.store.data.exportLog.length'),0);
+await add([{date:'2015-02-06',teacher:'Pa',period:'2',class:'1b',kind:'Vertretung',substitute:'Li',subject:'Deu',room:'Nr. 28 (Bauteil C)',note:'Stunde vorgezogen von Freitag 9. Stunde',subjectOld:'Deu',classOld:'1b',group:'01DEU12-ÜG'},
+{date:'2099-01-12',period:'1. – 2.',class:'5a',note:'a;b "c"',note2:'x\ny'},{date:'2099-01-12',period:'2/3',room:'Hof'},{date:'2099-01-13',period:'3.'},{date:'2099-01-14',period:''},{date:'',period:'1'},{date:'31.02.2099',period:'1'}]);
+await set('from','2015-02-06');await set('to','2015-02-06');await dlwait();
+const H='Tag;Lehrer;Stunde;Klasse;Art;Vertreter;Fach;Raum;Hinweis;Raum_alt;Fach_alt;Klasse_alt;Hinweis2;Lerngruppe\r\n';
+eq('Beispielzeile AGENTS.md exakt, UTF-8 ohne BOM',fs.readFileSync(`${T.dl}/${csvs()[0]}`).toString('utf8'),H+'2015-02-06;Pa;2;1b;Vertretung;Li;Deu;Nr. 28 (Bauteil C);Stunde vorgezogen von Freitag 9. Stunde;;Deu;1b;;01DEU12-ÜG\r\n');
+await set('from',today);await set('to','');has('Zusammenfassung',await ev('app.exportSummary.textContent'),'CSV-Datei: 3');has('Ausgelassen',await ev('app.exportSummary.textContent'),'ungültig ist: 3');
+await dlwait();const f=csvs().find(n=>n==='vertretungsplan_sph_ab_'+today+'.csv');eq('Dateiname',!!f,true);
+const text=fs.readFileSync(`${T.dl}/${f}`,'utf8');eq('Inhalt',text,H+'2099-01-12;;1-2;5a;;;;;"a;b ""c""";;;;x y;\r\n2099-01-12;;2/3;;;;;Hof;;;;;;\r\n2099-01-13;;3;;;;;;;;;;;\r\n');
+eq('14 Spalten beim Ruecklesen',await ev(`CSV_Parser.parse(${JSON.stringify(text)},';').map(r=>r.length)`),[14,14,14,14]);has('Meldung',await notice(),'ausgelassen: 3');
+has('Log',await ev('app.logContent.textContent'),'CSV-Export (SPH)');
+await set('to','2099-01-12');has('Bis inklusive',await ev('app.exportSummary.textContent'),'CSV-Datei: 2');await set('to','2010-01-01');has('Bis vor Von',await ev('app.exportSummary.textContent'),'liegt vor');await set('to','');
+await shot('export');
+// Druck
+await ev(`window.print=()=>{window.P=(window.P||0)+1}`);await ev("app.store.updateSchool('name','Testschule')");
+await add(Array.from({length:45},(_,i)=>({date:'2099-02-0'+(2+i%3),period:''+(1+i%9),class:'5a',teacher:'Pa',substitute:'Li',subject:'Deu',room:'Nr. 28 (Bauteil C)',roomOld:'Nr. 12',kind:'Pausenaufsichtsvertretung',note:'Stunde vorgezogen von Freitag 9. Stunde',group:'01DEU12-ÜG'})));
+await click('#print-range');eq('Druck ausgeloest',await ev('window.P'),1);
+await ev("app.store.setTheme('dark');app.applyTheme()");
+const pdf=async n=>{const r=await s('Page.printToPDF',{preferCSSPageSize:true,printBackground:true});fs.writeFileSync(`${S}/${n}.pdf`,Buffer.from(r.data,'base64'))};
+const L=await ev('app.store.data.exportLog.length');await pdf('range');await s('Emulation.setDeviceMetricsOverride',{width:1032,height:700,deviceScaleFactor:1,mobile:false});await s('Emulation.setEmulatedMedia',{media:'print'});await w();await shot('print');await s('Emulation.setEmulatedMedia',{media:''});eq('Log je Druck',await ev('app.store.data.exportLog.length')-L,1);has('Log-Text',await ev('app.store.data.exportLog.at(-1).target'),'Einträge: 49');
+await go('plan');await ev("(()=>{app.planTo.value='2099-02-03';const f=app.planFrom;f.value='2099-02-03';f.dispatchEvent(new Event('change',{bubbles:true}))})()");await pdf('plan');eq('Auswahl gedruckt',await ev("app.printArea.querySelectorAll('tbody tr').length"),15);
+await ev("(()=>{app.planTo.value='2090-02-03';const f=app.planFrom;f.value='2090-02-03';f.dispatchEvent(new Event('change',{bubbles:true}))})()");await click('#print-plan');has('nichts zu drucken',await notice(),'keine Einträge zum Drucken');eq('kein Dialog',await ev('window.P'),1);
+await go('stammdaten');await pdf('stamm');eq('Stammdaten ohne Planausdruck',await ev("document.body.classList.contains('print-plan')"),false);
+await ev("app.store.saveEntry({...app.store.data.entries[0],id:undefined});1");
+for(const W of[375,768]){await go('export');await s('Emulation.setDeviceMetricsOverride',{width:W,height:1000,deviceScaleFactor:1,mobile:false});await w();eq(W+' Ueberlauf',await ev('document.documentElement.scrollWidth>innerWidth'),false)}await shot('export768');
+await T.end();

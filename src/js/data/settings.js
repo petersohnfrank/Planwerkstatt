@@ -1,0 +1,10 @@
+/* ===== Einstellungen der App ===== */
+const ZOOM_LEVELS = [80, 90, 100, 110, 125, 150, 175];
+
+/** Ergänzt fehlende und ersetzt ungültige Einstellungen durch Standardwerte. */
+function normalizeSettings(settings) {
+  return {
+    zoom: ZOOM_LEVELS.includes(settings?.zoom) ? settings.zoom : 100,
+    emailNotifications: settings?.emailNotifications !== false
+  };
+}

@@ -1,0 +1,6 @@
+import {start} from './lib.mjs';import fs from 'node:fs';
+const T=await start('lay'),{ev,eq,has,go,click,key,type,w,shot,s,file,notice}=T;const D=()=>ev('app.store.data.entries');
+await ev(`(()=>{const b=['Vertretung','Raumvertretung','verlegt (von)'];for(let i=1;i<7;i++)app.store.saveEntry({...Object.fromEntries(ENTRY_FIELDS.map(f=>[f.key,''])),date:'2099-01-1'+(2+i%2),period:''+i,class:'5a',teacher:'Pa',substitute:'Li',subject:'Deu',room:'Nr. 28 (Bauteil C)',roomOld:'Nr. 12',kind:b[i%3],note:'Stunde vorgezogen von Freitag 9. Stunde',group:'01DEU12-ÜG'});app.notices.replaceChildren();app.render()})()`);
+for(const[W,H]of[[1440,900],[768,1024],[375,700]])for(const th of['light','dark']){await s('Emulation.setDeviceMetricsOverride',{width:W,height:H,deviceScaleFactor:1,mobile:false});await ev(`app.store.setTheme('${th}');app.applyTheme()`);await w();eq(`${W} ${th} Ueberlauf`,await ev('document.documentElement.scrollWidth>innerWidth'),false);console.log('Tabelle scrollt:',await ev("(()=>{const t=document.querySelector('#plan-content .table-wrap');return t.scrollWidth+'/'+t.clientWidth})()"));await shot(`p${W}-${th}`)}
+await s('Emulation.setDeviceMetricsOverride',{width:768,height:1024,deviceScaleFactor:1,mobile:false});await click('#add-entry');await shot('entry768');
+await T.end();

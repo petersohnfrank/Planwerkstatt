@@ -1,0 +1,65 @@
+/* ===== Formulare und Dialoge ===== */
+.panel {
+  max-width: 40rem;
+  padding: var(--space-4);
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+}
+.form-fields { display: grid; gap: var(--space-3); }
+.field { display: grid; align-content: start; gap: var(--space-1); }
+.field label, .checks legend { font-weight: 600; }
+.field input, .field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0 var(--space-2);
+  font: inherit;
+  color: var(--text-color);
+  background: var(--surface-color);
+  border: 1px solid var(--control-border-color);
+  border-radius: var(--radius);
+}
+.hint { color: var(--muted-color); font-size: 0.9rem; }
+.adopt-row { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.adopt-row input { flex: 1 1 4rem; width: 4rem; }
+.adopt-row .btn-icon { flex: none; gap: var(--space-1); color: var(--accent-color); border-color: currentColor; }
+.adopt-row .has-text { width: auto; max-width: 100%; padding: 0 var(--space-2); }
+.adopt-done { display: inline-flex; align-items: center; color: var(--accent-color); }
+.adopt-done svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.checks { margin: 0; padding: 0; border: 0; }
+.check-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  max-height: 14rem;
+  overflow-y: auto;
+}
+.check { display: flex; align-items: center; gap: var(--space-2); min-height: 2.5rem; }
+.check input { width: 1.2rem; height: 1.2rem; accent-color: var(--accent-color); }
+
+dialog {
+  width: min(32rem, calc(100vw - 2rem));
+  padding: var(--space-4);
+  color: var(--text-color);
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+}
+.day-chips { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-1); }
+.day-chips .btn { min-height: 2.25rem; padding: 0 var(--space-2); font-weight: 400; }
+.day-chips .day-open { color: var(--warning-color); background: var(--warning-soft-color); border-color: currentColor; font-weight: 600; }
+#import-dialog { width: min(40rem, calc(100vw - 2rem)); }
+#import-dialog .check input { flex: none; }
+#import-preview p + p { margin-top: var(--space-2); }
+#import-preview .warning-text { display: block; max-height: 9rem; overflow-y: auto; overflow-wrap: anywhere; }
+dialog::backdrop { background: rgb(0 0 0 / 0.5); }
+dialog h2 { margin-bottom: var(--space-3); font-size: 1.25rem; }
+dialog .actions { justify-content: flex-end; margin-top: var(--space-4); }

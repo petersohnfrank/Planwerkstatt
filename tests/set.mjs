@@ -1,0 +1,22 @@
+import {start} from './lib.mjs';import fs from 'node:fs';
+const T=await start('set'),{ev,eq,has,go,click,key,w,s,shot,file}=T;
+const size=()=>ev("getComputedStyle(document.body).fontSize"),btn=()=>ev("document.getElementById('open-notify').offsetParent!==null");
+const zoom=async v=>{await ev(`(()=>{const z=app.zoomSelect;z.value='${v}';z.dispatchEvent(new Event('change',{bubbles:true}))})()`);await w()};
+eq('Standard',[await size(),await btn(),await ev('app.zoomSelect.value')],['12px',true,'100']);
+await click('.app-nav [href="#einstellungen"]');eq('Reiter',await ev("[...document.querySelectorAll('[data-view]')].filter(v=>!v.hidden).map(v=>v.dataset.view)"),['einstellungen']);
+await zoom(125);eq('Zoom Schrift und Button',[await size(),await ev("document.getElementById('save-file').offsetHeight")],['15px',41]);await shot('set');
+await click('#setting-email');await go('plan');eq('Benachrichtigung aus',await btn(),false);
+await s('Page.reload');await w(700);eq('nach Neuladen',[await size(),await btn()],['15px',false]);
+await key('s',83,2);let f;for(let i=0;i<100&&!(f=fs.readdirSync(T.dl).find(n=>/^vertretungsplan_.*\.json$/.test(n)));i++)await w(50);await w(100);
+const saved=fs.readFileSync(`${T.dl}/${f}`,'utf8'),J=JSON.parse(saved);eq('Version angezeigt und in JSON',[await ev("document.getElementById('app-version').textContent"),J.appVersion,J.version],await ev("['Planwerkstatt, Version '+APP_VERSION,APP_VERSION,1]"));
+await ev("dispatchEvent(new Event('beforeprint'));1");const printing=await ev('document.title');await ev("dispatchEvent(new Event('afterprint'));1");eq('Titel beim Drucken',[printing,await ev('document.title')],['Vertretungsplan','Planwerkstatt']);
+eq('in JSON',J.settings,{zoom:125,emailNotifications:false});
+await go('einstellungen');await zoom(100);await click('#setting-email');
+await file('#import-master','m.json',saved);await ev("app.confirmDialog.open&&document.getElementById('confirm-ok').click()");await w(200);eq('Stammdaten-Import laesst Einstellungen',await ev('app.store.data.settings'),{zoom:100,emailNotifications:true});
+await file('#open-file','v.json',saved);await click('#confirm-ok');eq('Oeffnen uebernimmt',[await size(),await ev('app.emailCheckbox.checked')],['15px',false]);
+const alt={...J};delete alt.settings;await file('#open-file','alt.json',JSON.stringify(alt));await click('#confirm-ok');eq('alte Datei behaelt aktuelle',await ev('app.store.data.settings.zoom'),125);
+await file('#open-file','bad.json',JSON.stringify({...J,settings:{zoom:'9999;x',emailNotifications:'ja'}}));await click('#confirm-ok');eq('ungueltig wird Standard',await ev('app.store.data.settings'),{zoom:100,emailNotifications:true});
+await ev("app.store.saveEntry({...Object.fromEntries(ENTRY_FIELDS.map(f=>[f.key,''])),date:'2099-01-12',period:'1-2',class:'5a',teacher:'Pa',substitute:'Li',room:'Nr. 28',kind:'Raumvertretung',note:'Aufgaben im Schulportal'});1");
+for(const z of[80,175])for(const W of[375,768,1440]){await zoom(z);await s('Emulation.setDeviceMetricsOverride',{width:W,height:900,deviceScaleFactor:1,mobile:false});for(const v of['plan','stammdaten','export','einstellungen']){await go(v);eq(`${z}% ${W} ${v}`,await ev('document.documentElement.scrollWidth>innerWidth'),false)}if(z===175&&W===1440){await go('plan');await shot('z175');await click('#add-entry');eq('Formular 175%',await ev('app.entryDialog.scrollWidth>app.entryDialog.clientWidth'),false);await click('#entry-cancel')}}
+await s('Emulation.setEmulatedMedia',{media:'print'});eq('Druck unveraendert',await ev("getComputedStyle(document.documentElement).fontSize"),'16px');
+await T.end();

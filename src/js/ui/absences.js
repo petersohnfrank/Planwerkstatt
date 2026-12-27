@@ -1,0 +1,206 @@
+/* ===== Ansicht „Fehlzeiten“: Erfassung und Abgleich mit dem Plan. ===== */
+UI.addPart({
+  view: 'fehlzeiten',
+
+  setup() {
+    const byId = (id) => document.getElementById(id);
+    this.absencesContent = byId('absences-content');
+    this.absencePast = byId('absences-past');
+    this.absenceDialog = byId('absence-dialog');
+    this.absenceForm = byId('absence-form');
+    this.absenceId = null;
+    this.registerForm(this.absenceDialog, this.absenceForm, () => this.submitAbsence());
+
+    byId('add-absence').addEventListener('click', () => this.openAbsence());
+    this.absencePast.addEventListener('change', () => this.renderAbsences());
+    byId('absence-type').append(...Object.entries(Absences.TYPES).map(([value, { label }]) =>
+      el('option', { value }, label)));
+    byId('absence-cancel').addEventListener('click', () => this.absenceDialog.close());
+    this.absenceForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      this.submitAbsence();
+    });
+    this.absenceForm.addEventListener('input', (event) => {
+      this.updateAbsenceForm();
+      const { note, type } = this.absenceForm.elements;
+      if ([note, type].includes(event.target)) this.clearAdoptButtons(note);
+      if (event.target === type) this.offerAbsenceNote();
+    });
+    byId('absence-note').addEventListener('focusout', () => this.offerAbsenceNote());
+  },
+
+  render() {
+    this.renderAbsences();
+  },
+
+  create() {
+    this.openAbsence();
+  }
+}, class {
+  renderAbsences() {
+    const today = toIsoDate(new Date());
+    const all = [...this.store.data.absences].sort((a, b) => compareText(a.from, b.from)
+      || compareText(a.to, b.to) || compareText(a.name, b.name));
+    const current = all.filter((absence) => absence.to >= today);
+    const showPast = this.absencePast.querySelector('input').checked;
+    this.absencePast.hidden = current.length === all.length;
+    const absences = showPast ? all : current;
+    if (!absences.length) {
+      this.absencesContent.replaceChildren(this.createEmptyState(
+        all.length ? 'Keine aktuellen Fehlzeiten.' : 'Noch keine Fehlzeiten vorhanden.',
+        'Über „Fehlzeit hinzufügen“ lassen sich Lehrkräfte, Klassen und Räume erfassen.'));
+      return;
+    }
+    const rows = absences.map((absence) => {
+      const type = Absences.TYPES[absence.type].label;
+      return el('tr', {},
+        el('td', {}, `${type} `, el('strong', {}, absence.name || '–')),
+        el('td', {}, Absences.describeSpan(absence)),
+        el('td', {}, absence.note || '–'),
+        this.createAbsenceCheck(absence, today),
+        this.createRowActions(absence.id, `Fehlzeit ${type} ${absence.name}`,
+          () => this.openAbsence(absence.id), () => this.deleteAbsence(absence.id)));
+    });
+    this.absencesContent.replaceChildren(this.createTable('Fehlzeiten',
+      ['Wer oder was', 'Zeitraum', 'Bemerkung', 'Abgleich mit dem Plan', 'Aktionen'], rows));
+  }
+
+  createAbsenceCheck(absence, today) {
+    const MAX_CHIPS = 10;
+    const { entries } = this.store.data;
+    const handled = entries.filter((entry) => Absences.isHandledBy(absence, entry));
+    const days = Absences.getDays(absence, today).map((date) =>
+      ({ date, count: handled.filter((entry) => entry.date === date).length }));
+    const open = days.filter((day) => !day.count).length;
+    const conflicts = entries.filter((entry) => Absences.findConflict(absence, entry)).length;
+    const cell = el('td', {}, open ? `Tage ohne Eintrag: ${open} von ${days.length}` : 'Für jeden Tag gibt es Einträge.');
+    if (conflicts) {
+      cell.append(el('span', { class: 'warning-text' },
+        `Trotzdem eingeplant: ${conflicts === 1 ? '1 Eintrag' : `${conflicts} Einträge`}. Siehe Warnungen im Plan.`));
+    }
+    cell.append(el('div', { class: 'day-chips' }, ...days.slice(0, MAX_CHIPS).map(({ date, count }) => {
+      const label = parseDate(date).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' });
+      const state = count === 0 ? 'kein Eintrag' : count === 1 ? '1 Eintrag' : `${count} Einträge`;
+      return el('button', {
+        class: `btn${count ? '' : ' day-open'}`, type: 'button', 'data-day': date,
+        title: `${state}, neuen Eintrag anlegen`, 'aria-label': `${label}: ${state}, neuen Eintrag anlegen`,
+        onclick: () => this.openEntry(null, Absences.createDefaults(absence, date))
+      }, `${label} ${count ? `(${count})` : 'offen'}`);
+    })));
+    if (days.length > MAX_CHIPS) {
+      cell.append(el('p', { class: 'hint' }, `und ${days.length - MAX_CHIPS} weitere Schultage`));
+    }
+    return cell;
+  }
+
+  openAbsence(id = null) {
+    const absence = id ? this.store.find('absences', id) : null;
+    if (id && !absence) return;
+    this.absenceId = id;
+    document.getElementById('absence-title').textContent = `Fehlzeit ${id ? 'bearbeiten' : 'hinzufügen'}`;
+    const values = absence ?? { type: 'teacher', from: toIsoDate(new Date()) };
+    for (const key of ['type', 'name', 'from', 'to', 'periodFrom', 'periodTo', 'note']) {
+      this.absenceForm.elements[key].value = values[key] ?? '';
+    }
+    this.clearAdoptButtons(this.absenceForm.elements.note);
+    document.getElementById('absence-note-status').textContent = '';
+    this.updateAbsenceForm();
+    this.savedFormState = this.getFormState(this.absenceForm);
+    this.absenceDialog.showModal();
+    document.getElementById(id ? 'absence-name' : 'absence-type').focus();
+  }
+
+  /** Passt Beschriftung, Vorschläge und Hinweis an; hebt frühere Eingabefehler auf. */
+  updateAbsenceForm() {
+    const { type, name, to, periodTo } = this.absenceForm.elements;
+    const { nameLabel, list, isList, label } = Absences.TYPES[type.value];
+    for (const input of [to, periodTo]) input.setCustomValidity('');
+    document.getElementById('absence-name-label').textContent = `${nameLabel} (Pflichtfeld)`;
+    const { key } = LISTS[list];
+    const items = this.store.sorted(list);
+    document.getElementById('absence-names').replaceChildren(...items.map((item) => {
+      const fullName = [item.lastName, item.firstName].filter(Boolean).join(', ');
+      return el('option', { value: item[key], label: fullName ? `${item[key]} – ${fullName}` : null });
+    }));
+    document.getElementById('absence-notes').replaceChildren(
+      ...this.store.getAbsenceNotes(type.value).map((value) => el('option', { value })));
+    const known = new Set(items.map((item) => item[key].toLowerCase()));
+    const unknown = (isList ? splitList(name.value) : [name.value.trim()])
+      .filter((value) => value && !known.has(value.toLowerCase()));
+    const hint = unknown.length ? `Nicht in den Stammdaten: ${unknown.join(', ')}`
+      : isList ? 'Mehrere durch Komma trennen' : `${label} wie im Plan schreiben`;
+    document.getElementById('absence-name-hint').textContent = hint;
+  }
+
+  /** Bietet eine neue Bemerkung als Vorlage für Lehrkraft, Klasse oder Raum an. */
+  offerAbsenceNote() {
+    const { note, type } = this.absenceForm.elements;
+    const row = note.parentElement;
+    // Vorhandenen Button nicht ersetzen, sonst ginge der Klick darauf verloren.
+    if (row.querySelector('.btn')) return;
+    this.clearAdoptButtons(note);
+    const text = note.value.trim();
+    const isKnown = this.store.getAbsenceNotes(type.value)
+      .some((value) => value.toLowerCase() === text.toLowerCase());
+    if (!text || isKnown) return;
+    const status = document.getElementById('absence-note-status');
+    const { label } = Absences.TYPES[type.value];
+    const title = `„${text}“ als Bemerkungsvorlage für ${label} übernehmen`;
+    row.append(el('button', {
+      class: 'btn btn-icon', type: 'button', title, 'aria-label': title,
+      onclick: () => {
+        this.store.adoptAbsenceNote(text, type.value);
+        this.clearAdoptButtons(note);
+        this.updateAbsenceForm();
+        const done = `„${text}“ ist eine Bemerkungsvorlage für ${label}.`;
+        row.append(el('span', { class: 'adopt-done', title: done }, createIcon('done')));
+        status.textContent = done;
+        note.focus();
+      }
+    }, createIcon('adopt')));
+    status.textContent = 'Noch keine Bemerkungsvorlage.';
+  }
+
+  submitAbsence() {
+    const { elements } = this.absenceForm;
+    const values = Object.fromEntries(['type', 'name', 'from', 'to', 'periodFrom', 'periodTo', 'note']
+      .map((key) => [key, elements[key].value.trim()]));
+    if (!values.to && !elements.to.validity.badInput) values.to = values.from;
+    elements.to.setCustomValidity(values.to && values.to < values.from ? 'Das Ende liegt vor dem Beginn.' : '');
+    const isReversed = values.from === values.to && values.periodFrom && values.periodTo
+      && Number(values.periodTo) < Number(values.periodFrom);
+    elements.periodTo.setCustomValidity(isReversed ? 'Die Stunde liegt vor dem Beginn.' : '');
+    elements.name.setCustomValidity('');
+    if (!values.name) elements.name.value = '';
+    if (!this.absenceForm.reportValidity()) return;
+    const saved = this.store.saveItem('absences', values, this.absenceId);
+    this.absenceDialog.close();
+    this.render();
+    this.focusAbsence(saved.id);
+  }
+
+  focusAbsence(id) {
+    (this.absencesContent.querySelector(`[data-edit="${CSS.escape(id)}"]`)
+      || document.getElementById('add-absence')).focus();
+  }
+
+  async deleteAbsence(id) {
+    const absence = this.store.find('absences', id);
+    if (!absence) return;
+    const label = `${Absences.TYPES[absence.type].label} ${absence.name}, ${Absences.describeSpan(absence)}`;
+    if (!await this.confirm('Fehlzeit löschen?',
+      `„${label}“ wird entfernt. Planeinträge bleiben erhalten.`, 'Löschen')) return;
+    const undo = this.store.deleteAbsence(id);
+    this.render();
+    document.getElementById('add-absence').focus();
+    this.notify(`Die Fehlzeit „${label}“ ist gelöscht.`, 'info', {
+      label: 'Rückgängig',
+      run: () => {
+        undo();
+        this.render();
+        this.notify(`Die Fehlzeit „${label}“ ist wiederhergestellt.`);
+        this.focusAbsence(id);
+      }
+    });
+  }
+});

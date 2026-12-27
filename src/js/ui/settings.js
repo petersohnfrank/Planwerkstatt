@@ -1,0 +1,70 @@
+/* ===== Ansicht „Einstellungen“, Hell/Dunkel und Löschen aller Daten. ===== */
+UI.addPart({
+  view: 'einstellungen',
+
+  setup() {
+    const byId = (id) => document.getElementById(id);
+    this.themeSelect = byId('theme-select');
+    this.darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    this.zoomSelect = byId('setting-zoom');
+    this.emailCheckbox = byId('setting-email');
+
+    this.themeSelect.value = this.store.theme;
+    this.applyTheme();
+    this.themeSelect.addEventListener('change', () => {
+      this.store.setTheme(this.themeSelect.value);
+      this.applyTheme();
+    });
+    this.darkQuery.addEventListener('change', () => this.applyTheme());
+
+    this.zoomSelect.append(...ZOOM_LEVELS.map((zoom) =>
+      el('option', { value: zoom }, `${zoom} %${zoom === 100 ? ' (Standard)' : ''}`)));
+    this.zoomSelect.addEventListener('change', () => {
+      this.store.updateSetting('zoom', Number(this.zoomSelect.value));
+      this.applySettings();
+    });
+    this.emailCheckbox.addEventListener('change', () => {
+      this.store.updateSetting('emailNotifications', this.emailCheckbox.checked);
+      this.applySettings();
+    });
+    byId('app-version').textContent = `${APP_NAME}, Version ${APP_VERSION}`;
+    byId('wipe-data').addEventListener('click', () => this.wipeData());
+  },
+
+  start() {
+    if (history.state?.isWiped) {
+      history.replaceState(null, '');
+      this.notify('Alle Daten der App wurden aus diesem Browser gelöscht.');
+    }
+  }
+}, class {
+  applySettings() {
+    const { zoom, emailNotifications } = this.store.data.settings;
+    document.documentElement.style.setProperty('--zoom', zoom / 100);
+    document.getElementById('open-notify').hidden = !emailNotifications;
+    this.zoomSelect.value = zoom;
+    this.emailCheckbox.checked = emailNotifications;
+  }
+
+  applyTheme() {
+    const systemTheme = this.darkQuery.matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme =
+      this.store.theme === 'system' ? systemTheme : this.store.theme;
+  }
+
+  async wipeData() {
+    if (this.isUploading) return;
+    const lockHint = this.store.isSphLocked
+      ? ' Achtung: Die Ansicht im Schulportal kann noch gesperrt sein. Bitte vorher unter „Export & Log“ freigeben.' : '';
+    if (!await this.confirm('Alle Daten aus dem Browser löschen?',
+      `Plan, Fehlzeiten, Stammdaten, API-Key, Export-Log und Einstellungen werden aus diesem Browser entfernt. Was nicht über „Als Datei speichern“ gesichert ist, geht endgültig verloren.${lockHint}`,
+      'Endgültig löschen')) return;
+    if (!this.store.wipe()) {
+      this.notify('Der Browser hat das Löschen nicht vollständig zugelassen. Bitte die Websitedaten in den Browsereinstellungen löschen.', 'error');
+      return;
+    }
+    // Neu laden entfernt auch die Daten im Arbeitsspeicher und in ausgeblendeten Ansichten.
+    history.replaceState({ isWiped: true }, '');
+    location.reload();
+  }
+});
