@@ -8,18 +8,35 @@ class Store {
     this.data = Store.createEmptyData();
     this.theme = this.#loadTheme();
     this.storage = new BrowserStorage(() => JSON_Handler.serialize(this.data));
+    // NewerVersionError, wenn die gespeicherten Daten neuer sind als diese App.
+    this.newerVersion = null;
+    // { isBackedUp } nach der Umstellung auf ein neues Datenformat, bis es gemeldet ist.
+    this.upgrade = null;
   }
 
   /** Lädt den Zwischenstand. Rückgabe false: Der Stand war nicht lesbar. Verschlüsselte Stände öffnet unlock(). */
   load() {
     try {
       const { text, isBroken } = this.storage.read();
-      this.data = text ? JSON_Handler.parse(text) : Store.createEmptyData();
+      this.data = text ? this.#parseSaved(text) : Store.createEmptyData();
       return !isBroken;
-    } catch {
+    } catch (error) {
+      if (error instanceof NewerVersionError) {
+        this.data = Store.createEmptyData();
+        this.newerVersion = error;
+        this.storage.isLocked = true;
+        return true;
+      }
       this.storage.backUpPlain();
       return false;
     }
+  }
+
+  /** Sichert den gespeicherten Stand, bevor er auf ein neues Format umgestellt wird. */
+  #parseSaved(text) {
+    return JSON_Handler.parse(text, {}, () => {
+      this.upgrade = { isBackedUp: this.storage.backUpForUpgrade() };
+    });
   }
 
   persist() {
@@ -36,7 +53,7 @@ class Store {
 
   /** Öffnet den gesperrten Zwischenstand; text ist sein entschlüsselter Inhalt. */
   unlock(vault, text) {
-    this.data = JSON_Handler.parse(text);
+    this.data = this.#parseSaved(text);
     this.storage.vault = vault;
     this.storage.isLocked = false;
   }
@@ -50,7 +67,8 @@ class Store {
       const vault = new Vault(envelope.keyId, key, envelope.access);
       this.unlock(vault, await vault.openDocument(envelope));
       return true;
-    } catch {
+    } catch (error) {
+      if (error instanceof NewerVersionError) this.newerVersion = error;
       return false;
     }
   }
@@ -310,7 +328,10 @@ class Store {
   replaceMasterData(data) {
     this.#keepApiKey(data);
     const { entries, absences, notifications, exportLog, settings } = this.data;
-    this.data = { ...data, entries, absences, notifications, exportLog, settings };
+    // Unbekannte Bereiche können Planeinträge neuerer Versionen sein, daher gelten hier die vorhandenen.
+    const known = Object.keys(Store.createEmptyData());
+    const masterData = Object.fromEntries(known.map((key) => [key, data[key]]));
+    this.data = { ...Migrations.getUnknown(this.data, known), ...masterData, entries, absences, notifications, exportLog, settings };
     this.persist();
   }
 

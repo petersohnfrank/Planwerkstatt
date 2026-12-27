@@ -1,0 +1,136 @@
+{
+  "app": "vertretungsplan",
+  "version": 1,
+  "appVersion": "0.9.0",
+  "school": {
+    "name": "Beispielschule",
+    "number": "0000",
+    "apiKey": "BEISPIEL-KEY",
+    "mailUrl": "https://mail.example.org/owa/"
+  },
+  "teachers": [
+    {
+      "id": "beispiel-1",
+      "short": "Mü",
+      "lastName": "Müller",
+      "firstName": "Änne",
+      "email": "mue@example.org"
+    }
+  ],
+  "subjects": [
+    {
+      "id": "beispiel-2",
+      "short": "Deu",
+      "name": "Deutsch"
+    }
+  ],
+  "periods": [
+    {
+      "id": "beispiel-3",
+      "short": "2/3",
+      "name": "2/3 Pause",
+      "start": "09:10",
+      "end": "09:30"
+    }
+  ],
+  "classes": [
+    {
+      "id": "beispiel-4",
+      "name": "5a"
+    }
+  ],
+  "groups": [
+    {
+      "id": "beispiel-5",
+      "name": "01DEU12-ÜG",
+      "title": "Deutsch",
+      "teachers": "Mü",
+      "classIds": [
+        "beispiel-4"
+      ]
+    }
+  ],
+  "rooms": [
+    {
+      "id": "beispiel-6",
+      "name": "Nr. 28 (Bauteil C)"
+    }
+  ],
+  "noteTemplates": [
+    {
+      "id": "beispiel-7",
+      "text": "Aufgaben im Schulportal"
+    }
+  ],
+  "kindTemplates": [
+    {
+      "id": "beispiel-8",
+      "text": "Projekttag"
+    }
+  ],
+  "absenceNotes": [
+    {
+      "id": "beispiel-9",
+      "text": "Fortbildung",
+      "types": [
+        "teacher"
+      ]
+    }
+  ],
+  "entries": [
+    {
+      "id": "beispiel-10",
+      "date": "2099-01-12",
+      "teacher": "Mü",
+      "period": "1-2",
+      "class": "5a",
+      "kind": "Vertretung",
+      "substitute": "Li",
+      "subject": "Deu",
+      "room": "Nr. 28 (Bauteil C)",
+      "note": "Stunde; \"vorgezogen\"",
+      "roomOld": "",
+      "subjectOld": "",
+      "classOld": "",
+      "note2": "",
+      "group": "01DEU12-ÜG"
+    }
+  ],
+  "absences": [
+    {
+      "id": "beispiel-11",
+      "type": "teacher",
+      "name": "Mü",
+      "from": "2099-01-12",
+      "to": "2099-01-13",
+      "periodFrom": "2",
+      "periodTo": "",
+      "note": "Fortbildung"
+    }
+  ],
+  "notifications": [
+    {
+      "teacher": "Li",
+      "timestamp": "2099-01-01T08:00:00.000Z",
+      "entries": [
+        {
+          "id": "beispiel-10",
+          "date": "2099-01-12",
+          "text": "Stunde 1 - 2"
+        }
+      ]
+    }
+  ],
+  "exportLog": [
+    {
+      "timestamp": "2099-01-01T08:00:00.000Z",
+      "action": "Test",
+      "target": "Beispiel",
+      "status": "Erfolgreich"
+    }
+  ],
+  "settings": {
+    "zoom": 125,
+    "emailNotifications": false
+  }
+}

@@ -57,7 +57,9 @@ UI.addPart({
   async openAppFile(file) {
     const content = await this.readAppFile(file, true);
     if (!content) return;
-    const data = JSON_Handler.parse(content.text, { settings: this.store.data.settings });
+    let oldVersion = null;
+    const data = JSON_Handler.parse(content.text, { settings: this.store.data.settings },
+      (appVersion) => { oldVersion = appVersion; });
     if (this.store.hasData() && !await this.confirm('Datei öffnen?',
       `„${file.name}“ ersetzt alle aktuellen Stammdaten, Planeinträge, Fehlzeiten, Einstellungen und das Export-Log.`, 'Ersetzen')) return;
     const isSaved = await this.store.replaceAll(data, content.vault);
@@ -67,7 +69,8 @@ UI.addPart({
     }
     this.render();
     if (!isSaved) return;
-    this.notify(`„${file.name}“ wurde geöffnet.${content.vault ? ' In diesem Browser gilt jetzt das Passwort der Datei.' : ''}`);
+    this.notify(`„${file.name}“ wurde geöffnet.${content.vault ? ' In diesem Browser gilt jetzt das Passwort der Datei.' : ''}`
+      + (oldVersion === null ? '' : ` Ihr Inhalt${oldVersion ? ` aus Version ${oldVersion}` : ''} wurde auf das aktuelle Format umgestellt, die Datei selbst ist unverändert.`));
   }
 
   async importMasterFile(file) {

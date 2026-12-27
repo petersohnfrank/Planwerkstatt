@@ -22,6 +22,8 @@ Zum Arbeiten genügt die Datei `index.html`. Alle anderen Dateien und Ordner die
 2. Neue ZIP-Datei entpacken und die neue `index.html` öffnen.
 3. Falls die Daten fehlen: „Datei öffnen“ und die gespeicherte JSON-Datei wählen.
 
+Versionen dürfen übersprungen werden. Dateien älterer Versionen bleiben lesbar. Umgekehrt sollten alle Beteiligten dieselbe Version nutzen; ab 0.11.0 weist eine zu alte App darauf hin, statt neuere Daten zu überschreiben.
+
 **Mails an Lehrkräfte:** Die App versendet nichts selbst, sie öffnet fertige Entwürfe im eigenen Webmail-Postfach. Dafür unter „Stammdaten“, Bereich „Schule“ die Webmail-Adresse eintragen. Das Postfach muss Links der Form `?path=/mail/action/compose&to=…` verstehen.
 
 ## Rechtliche Hinweise
@@ -63,7 +65,7 @@ Benötigt werden Node.js 22 oder neuer und für die Tests ein Chromium-basierter
 ### Eine Version veröffentlichen
 
 1. `APP_VERSION` in `src/js/data/version.js` erhöhen und die Neuerungen in `CHANGELOG.md` als obersten Eintrag `## x.y.z` ergänzen.
-2. `node build.mjs` und `node tests/run.mjs` ausführen. Ein Test prüft, ob beide Nummern übereinstimmen.
+2. `node build.mjs`, `node tests/files/create.mjs` (Beispieldateien dieser Version) und `node tests/run.mjs` ausführen. Ein Test prüft, ob beide Nummern übereinstimmen und die Beispieldatei vorhanden ist.
 3. Committen und mit `git tag vx.y.z` kennzeichnen.
 
 ### Eine neue Ansicht ergänzen

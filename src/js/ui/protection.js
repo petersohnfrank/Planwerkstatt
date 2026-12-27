@@ -61,12 +61,15 @@ UI.addPart({
   },
 
   start() {
-    if (this.store.isLocked) this.unlockApp();
+    if (this.store.newerVersion) this.showOutdated();
+    else if (this.store.isLocked) this.unlockApp();
+    else this.notifyUpgrade();
   }
 }, class {
   renderProtection() {
     const { isLocked, isProtected } = this.store;
     this.main.hidden = isLocked;
+    this.renderBackup();
     this.protectionHint.hidden = isLocked || isProtected || this.isHintDismissed || !this.store.hasData();
     document.getElementById('protection-status').textContent = isProtected
       ? 'Eingeschaltet. Die Daten in diesem Browser und in neu gespeicherten Dateien sind verschlüsselt.'
@@ -86,6 +89,10 @@ UI.addPart({
       this.finishAppUnlock();
       return;
     }
+    if (this.store.newerVersion) {
+      this.showOutdated();
+      return;
+    }
     const result = await this.askSecret({
       title: 'Planwerkstatt ist gesperrt', text: 'Die Daten in diesem Browser sind verschlüsselt.', isStart: true,
       // Erst beim Entsperren lesen: Ein anderer Tab kann inzwischen gespeichert haben.
@@ -99,6 +106,7 @@ UI.addPart({
   finishAppUnlock(type) {
     this.render();
     this.main.focus();
+    this.notifyUpgrade();
     if (type === 'recovery') {
       this.notify('Mit dem Wiederherstellungscode entsperrt. Bitte jetzt ein neues Passwort einrichten.', 'warning',
         { label: 'Passwort ändern', run: () => this.openProtection() });

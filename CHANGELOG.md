@@ -5,6 +5,12 @@ Die Nummern folgen dem Muster `Haupt.Neben.Fehler`:
 - **Neben:** neue Funktionen
 - **Fehler:** nur Korrekturen
 
+## Unveröffentlicht
+
+- Dateien älterer Versionen werden beim Laden schrittweise auf das aktuelle Format umgestellt, auch wenn Versionen übersprungen wurden. Der vorherige Stand im Browser wird vorher gesichert.
+- Trifft die App auf Daten einer neueren Version, bittet sie um ein Update und überschreibt nichts.
+- Angaben, die erst eine neuere Version kennt, gehen beim Speichern nicht mehr verloren.
+
 ## 0.10.0
 
 - Verschlüsselung mit Passwort und Wiederherstellungscode, für die Daten im Browser und in gespeicherten Dateien. Einzurichten unter „Einstellungen“.
