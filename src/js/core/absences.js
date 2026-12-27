@@ -21,7 +21,8 @@ class Absences {
   }
 
   static covers(absence, entry) {
-    if (!parseDate(entry.date) || entry.date < absence.from || entry.date > absence.to) return false;
+    // Der schnelle Vergleich zuerst: Jeder Eintrag wird mit jeder Fehlzeit verglichen.
+    if (entry.date < absence.from || entry.date > absence.to || !parseDate(entry.date)) return false;
     const first = entry.date === absence.from && absence.periodFrom ? Number(absence.periodFrom) : 0;
     const last = entry.date === absence.to && absence.periodTo ? Number(absence.periodTo) : Infinity;
     const slots = Validator.parsePeriod(entry.period);
@@ -37,16 +38,17 @@ class Absences {
   /** Eintrag, der jemanden oder etwas trotz Fehlzeit einplant. Rückgabe: { field, text } oder null. */
   static findConflict(absence, entry) {
     if (!Absences.covers(absence, entry)) return null;
-    const span = Absences.describeSpan(absence);
     const isFree = Validator.ROOM_FREE_KINDS.includes(entry.kind);
+    // Den Zeitraum erst bei einem Konflikt als Text aufbereiten, das dauert vergleichsweise lange.
+    const span = () => Absences.describeSpan(absence);
     if (absence.type === 'teacher' && Absences.hasName(absence, entry.substitute)) {
-      return { field: 'substitute', text: `Vertreter ${absence.name} fehlt laut Fehlzeiten (${span}).` };
+      return { field: 'substitute', text: `Vertreter ${absence.name} fehlt laut Fehlzeiten (${span()}).` };
     }
     if (absence.type === 'class' && !isFree && Absences.hasName(absence, entry.class)) {
-      return { field: 'class', text: `Klasse ${absence.name} ist laut Fehlzeiten abwesend (${span}).` };
+      return { field: 'class', text: `Klasse ${absence.name} ist laut Fehlzeiten abwesend (${span()}).` };
     }
     if (absence.type === 'room' && !isFree && Absences.hasName(absence, entry.room)) {
-      return { field: 'room', text: `Raum ${absence.name} ist laut Fehlzeiten gesperrt (${span}).` };
+      return { field: 'room', text: `Raum ${absence.name} ist laut Fehlzeiten gesperrt (${span()}).` };
     }
     return null;
   }

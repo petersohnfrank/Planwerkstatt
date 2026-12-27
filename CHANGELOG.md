@@ -5,6 +5,10 @@ Die Nummern folgen dem Muster `Haupt.Neben.Fehler`:
 - **Neben:** neue Funktionen
 - **Fehler:** nur Korrekturen
 
+## 0.11.1
+
+- Der Plan wird bei vielen Einträgen und Fehlzeiten deutlich schneller angezeigt.
+
 ## 0.11.0
 
 - Suche nach Updates unter „Einstellungen“, auf Wunsch einmal pro Woche von selbst. „Daten sichern und Update laden“ lädt die neue App zusammen mit einer Sicherung.
