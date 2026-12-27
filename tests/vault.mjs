@@ -23,7 +23,7 @@ eq('Hinweis mit Daten',await shown('#protection-hint'),true);await shot('vault-h
 await click('#protection-hint-later');eq('Später',await shown('#protection-hint'),false);
 // Einrichten
 await go('einstellungen');eq('Buttons ohne Schutz',[await shown('#setup-password'),await shown('#lock-app'),await shown('#remove-password'),await shown('#remember-row')],[true,false,false,false]);
-await click('#setup-password');await set('protect-password','kurz');await set('protect-repeat','kurz');await click('#protect-submit');has('zu kurz',await ev("document.getElementById('protect-password').validationMessage"),'mindestens 12');
+await click('#setup-password');await set('protect-password','neunzeich');await set('protect-repeat','neunzeich');await click('#protect-submit');has('zu kurz',await ev("document.getElementById('protect-password').validationMessage"),'mindestens 10');
 await set('protect-password',PW);await set('protect-repeat',PW+'x');await click('#protect-submit');has('ungleich',await ev("document.getElementById('protect-repeat').validationMessage"),'nicht überein');
 await set('protect-repeat',PW);await click('#protect-submit');await until('Code','!!app.pendingVault');await shot('vault-code');
 await click('#protect-submit');eq('Code muss notiert sein',[await ev('app.protectDialog.open'),await ev('app.store.isProtected')],[true,false]);
@@ -45,7 +45,7 @@ await unlock(PW);eq('entsperrt',[await ev('app.unlockDialog.open'),(await names(
 await set('setting-remember',true);await ev("app.rememberCheckbox.dispatchEvent(new Event('change'))");await until('gemerkt','app.isDeviceRemembered');eq('gemerkt: kein Sperren-Button',await shown('#lock-app'),false);
 await reload();eq('ohne Passwort offen',[await ev('app.unlockDialog.open'),(await names()).length],[false,21]);
 // Passwort ändern
-const old=await ev("localStorage.getItem('vertretungsplan.tresor')");await go('einstellungen');await click('#setup-password');const code2=await setup('ein ganz neues Passwort');
+const old=await ev("localStorage.getItem('vertretungsplan.tresor')");await go('einstellungen');await click('#setup-password');const code2=await setup('zehnzeiche');
 eq('neuer Schlüssel und Code',[code===code2,await ev(`Vault.parseDocument(${JSON.stringify(old)}).keyId===app.store.storage.vault.keyId`)],[false,false]);
 await reload();eq('Gerät bleibt gemerkt',(await names()).length,21);await go('einstellungen');
 await ev("app.setRemembered(false)");await reload();await unlock(PW);eq('altes Passwort gilt nicht',await ev('app.store.isLocked'),true);await unlock(code);eq('alter Code gilt nicht',await ev('app.store.isLocked'),true);

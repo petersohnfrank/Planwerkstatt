@@ -11,7 +11,7 @@ class Vault {
   static ITERATIONS = 600000;
   // Schützt vor manipulierten Dateien, die den Browser endlos rechnen lassen.
   static MAX_ITERATIONS = 10000000;
-  static MIN_PASSWORD_LENGTH = 12;
+  static MIN_PASSWORD_LENGTH = 10;
   static DOCUMENT = 'document';
   // Ohne I, L, O und U, damit sich der Code sicher abschreiben lässt.
   static CODE_CHARS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
