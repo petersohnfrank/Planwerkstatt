@@ -70,12 +70,14 @@ const PRESET_NOTES = ENTRY_PRESETS.map((preset) => preset.note.trim());
 /**
  * Eintragsfelder, deren unbekannte Werte sich per Klick in die Stammdaten übernehmen lassen.
  * isList: Mehrere Werte sind möglich, durch Komma getrennt.
+ * hasPicker: false = ohne Auswahlliste für mehrere Werte.
  * builtIn: fest eingebaute Werte, die nicht angeboten werden.
  */
 const ADOPTABLE_FIELDS = {
   class: { list: 'classes', isList: true },
   classOld: { list: 'classes', isList: true },
-  group: { list: 'groups', isList: true },
+  // Das SPH übernimmt nur eine Lerngruppe je Eintrag. Mehrere werden erkannt, damit davor gewarnt wird.
+  group: { list: 'groups', isList: true, hasPicker: false },
   kind: { list: 'kindTemplates', builtIn: ENTRY_KINDS },
   note: { list: 'noteTemplates', builtIn: PRESET_NOTES },
   note2: { list: 'noteTemplates', builtIn: PRESET_NOTES },

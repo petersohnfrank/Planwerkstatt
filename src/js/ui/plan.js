@@ -123,7 +123,8 @@ UI.addPart({
 
   createPlanTable(entries, allEntries, emptyText) {
     const createCell = (issues, field, value, secondary = '', className = '') => {
-      const own = issues.filter((issue) => issue.field === field);
+      // Die Lerngruppe steht mit in der Zelle der Klasse.
+      const own = issues.filter((issue) => issue.field === field || (field === 'class' && issue.field === 'group'));
       const level = own.some((issue) => issue.level === 'error') ? 'error' : 'warning';
       const node = el('td', {
         class: [className, own.length ? `cell-${level}` : ''].filter(Boolean).join(' ') || null,

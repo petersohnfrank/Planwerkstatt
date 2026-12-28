@@ -88,6 +88,9 @@ class Validator {
     } else if (!Validator.parsePeriod(entry.period)) {
       add('period', 'warning', `Die Stunde „${entry.period}“ hat kein SPH-Format wie „1“, „1-4“ oder „2/3“. Doppelbuchungen werden dafür nicht geprüft.`);
     }
+    if (splitList(entry.group ?? '').length > 1) {
+      add('group', 'warning', 'Das SPH übernimmt nur eine Lerngruppe je Eintrag. Bitte für jede Lerngruppe einen eigenen Eintrag anlegen.');
+    }
     return issues;
   }
 

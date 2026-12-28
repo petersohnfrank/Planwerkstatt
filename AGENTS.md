@@ -79,7 +79,7 @@ Der Aufbau eines Vertretungsplan-Eintrags orientiert sich zwingend an der SPH-CS
 - **Pflichtfelder:** `Tag` und `Stunde` müssen zwingend ausgefüllt sein, sonst scheitert der Upload.
 - **Datumsformat:** `tt.mm.jjjj` oder `jjjj-mm-tt`. (Hinweis: SPH ignoriert Datumsangaben in der Vergangenheit).
 - **Stunden:** Einzeln ("1") oder gebündelt ("1-2"). Pausenaufsichten als Bereich ("2/3" für Pause zwischen 2. und 3. Stunde).
-- **Lerngruppe:** Bei klassenübergreifenden Kursen zwingend die LUSD-Bezeichnung samt Zweig (z.B. "01DEU12-ÜG"). Bei reinen Klassenkursen kann das Feld leer bleiben.
+- **Lerngruppe:** Bei klassenübergreifenden Kursen zwingend die LUSD-Bezeichnung samt Zweig (z.B. "01DEU12-ÜG"). Bei reinen Klassenkursen kann das Feld leer bleiben. **Nur eine Lerngruppe je Eintrag:** Mit zwei Lerngruppen übernimmt das SPH den Eintrag nicht (vom User geprüft). Die App warnt davor und bietet hier keine Mehrfachauswahl an.
 - **Art (Besonderheit):** "Entfall" nur nutzen, wenn die Klasse den ganzen Tag abwesend ist (Praktikum, Klassenfahrt). Weitere gebräuchliche Werte: "verlegt (von)", "Tausch", "Betreuung", "Sondereinsatz", "Freisetzung", "Teil-Vertretung", "Raumvertretung", "Pausenaufsichtsvertretung", "Lehrertausch", "Klausur/Arbeit", "Aufsicht", "Mitbetreuung".
 - Komplett leere Zeilen werden vom SPH übersprungen.
 
@@ -93,7 +93,7 @@ Der Aufbau eines Vertretungsplan-Eintrags orientiert sich zwingend an der SPH-CS
 - **Datumswahl:** Nutzung eines nativen Datepickers (`<input type="date">`) für die Datumsauswahl.
 - **Standard-Vertretungen:** Schnellauswahl-Buttons für häufige Fälle ("Vertretung" als häufigster zuerst, dazu z.B. "Raumtausch", "Entfall (f.a.)", "Selbstlernen", "Stunde vorgezogen"), die die Felder `Art` und `Hinweis` automatisch vorbelegen.
 - **Lerngruppen der Lehrkraft:** Im Eintragsformular schlägt `Lerngruppe` nur die Lerngruppen der abwesenden Lehrkraft vor. Sind für sie keine hinterlegt, erscheinen alle. Freie Eingaben bleiben möglich.
-- **Mehrere Werte:** Lehrer, Vertreter, Klasse, Raum, Lerngruppe sowie Klasse alt und Raum alt nehmen mehrere Werte auf, durch Komma getrennt (`isList` in `ADOPTABLE_FIELDS`). Neben dem Feld öffnet ein Button eine Liste zum Ankreuzen. Immer mit `splitList()` auswerten. Namen in den Stammdaten dürfen deshalb kein Komma enthalten.
+- **Mehrere Werte:** Lehrer, Vertreter, Klasse, Raum sowie Klasse alt und Raum alt nehmen mehrere Werte auf, durch Komma getrennt (`isList` in `ADOPTABLE_FIELDS`). Neben dem Feld öffnet ein Button eine Liste zum Ankreuzen. Immer mit `splitList()` auswerten. Namen in den Stammdaten dürfen deshalb kein Komma enthalten.
 - **Mehrere Einträge nacheinander:** „Speichern und schließen“ oder „Speichern und offen lassen“ (alle Angaben bleiben stehen; unverändert wird nicht doppelt gespeichert). „Kopieren“ in der Planzeile öffnet das Formular mit den Angaben des Eintrags, das Speichern legt einen neuen an.
 - **Einträge markieren:** Kästchen je Eintrag, je Tag und für alle angezeigten. Die Leiste am unteren Rand löscht die markierten Einträge (mit Rückfrage und „Rückgängig“) oder kopiert sie auf einen anderen Tag, wenn alle vom selben Tag sind. Markiert sind nur angezeigte Einträge; Filter und Zeitraum heben die Markierung ausgeblendeter auf.
 - **Schutz vor Datenverlust:** Nach dem Löschen von Planeinträgen und Stammdaten bietet die Meldung „Rückgängig“ an. `Esc` verwirft geänderte Formulare erst nach Rückfrage.

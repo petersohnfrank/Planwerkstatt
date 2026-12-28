@@ -147,7 +147,8 @@ UI.addPart({
     if (options?.length) {
       box.append(el('datalist', { id: `entry-${key}-list` },
         ...options.map(([option, text]) => el('option', { value: option, label: text || null }))));
-      if (ADOPTABLE_FIELDS[key]?.isList) this.addPicker(row, input, label);
+      const { isList = false, hasPicker = isList } = ADOPTABLE_FIELDS[key] ?? {};
+      if (hasPicker) this.addPicker(row, input, label);
     }
     if (hint) box.append(el('p', { class: 'hint', id: `entry-${key}-hint` }, hint));
     return box;

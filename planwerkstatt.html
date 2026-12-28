@@ -1289,12 +1289,14 @@
     /**
      * Eintragsfelder, deren unbekannte Werte sich per Klick in die Stammdaten übernehmen lassen.
      * isList: Mehrere Werte sind möglich, durch Komma getrennt.
+     * hasPicker: false = ohne Auswahlliste für mehrere Werte.
      * builtIn: fest eingebaute Werte, die nicht angeboten werden.
      */
     const ADOPTABLE_FIELDS = {
       class: { list: 'classes', isList: true },
       classOld: { list: 'classes', isList: true },
-      group: { list: 'groups', isList: true },
+      // Das SPH übernimmt nur eine Lerngruppe je Eintrag. Mehrere werden erkannt, damit davor gewarnt wird.
+      group: { list: 'groups', isList: true, hasPicker: false },
       kind: { list: 'kindTemplates', builtIn: ENTRY_KINDS },
       note: { list: 'noteTemplates', builtIn: PRESET_NOTES },
       note2: { list: 'noteTemplates', builtIn: PRESET_NOTES },
@@ -1645,6 +1647,9 @@
           add('period', 'warning', `Die Stunde „bis“ liegt vor der Stunde „von“ (${entry.period}). Doppelbuchungen werden dafür nicht geprüft.`);
         } else if (!Validator.parsePeriod(entry.period)) {
           add('period', 'warning', `Die Stunde „${entry.period}“ hat kein SPH-Format wie „1“, „1-4“ oder „2/3“. Doppelbuchungen werden dafür nicht geprüft.`);
+        }
+        if (splitList(entry.group ?? '').length > 1) {
+          add('group', 'warning', 'Das SPH übernimmt nur eine Lerngruppe je Eintrag. Bitte für jede Lerngruppe einen eigenen Eintrag anlegen.');
         }
         return issues;
       }
@@ -3579,7 +3584,8 @@
 
       createPlanTable(entries, allEntries, emptyText) {
         const createCell = (issues, field, value, secondary = '', className = '') => {
-          const own = issues.filter((issue) => issue.field === field);
+          // Die Lerngruppe steht mit in der Zelle der Klasse.
+          const own = issues.filter((issue) => issue.field === field || (field === 'class' && issue.field === 'group'));
           const level = own.some((issue) => issue.level === 'error') ? 'error' : 'warning';
           const node = el('td', {
             class: [className, own.length ? `cell-${level}` : ''].filter(Boolean).join(' ') || null,
@@ -4006,7 +4012,8 @@
         if (options?.length) {
           box.append(el('datalist', { id: `entry-${key}-list` },
             ...options.map(([option, text]) => el('option', { value: option, label: text || null }))));
-          if (ADOPTABLE_FIELDS[key]?.isList) this.addPicker(row, input, label);
+          const { isList = false, hasPicker = isList } = ADOPTABLE_FIELDS[key] ?? {};
+          if (hasPicker) this.addPicker(row, input, label);
         }
         if (hint) box.append(el('p', { class: 'hint', id: `entry-${key}-hint` }, hint));
         return box;
