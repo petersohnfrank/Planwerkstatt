@@ -1,7 +1,7 @@
 import {spawn} from 'node:child_process';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
 // Gemeinsame Testhilfe: steuert Chrome oder Edge ohne Fenster und ohne Zusatzpakete.
 export const S=(process.argv[2]??fs.mkdtempSync(path.join(os.tmpdir(),'vertretungsplan-test-'))).replaceAll('\\','/');
-const PAGE=new URL('../index.html',import.meta.url).href;
+const PAGE=new URL('../planwerkstatt.html',import.meta.url).href;
 const {ProgramFiles='',LOCALAPPDATA=''}=process.env,x86=process.env['ProgramFiles(x86)']??'';
 const BROWSER=[process.env.CHROME_PATH,...[ProgramFiles,x86,LOCALAPPDATA].map(d=>d+'/Google/Chrome/Application/chrome.exe'),...[x86,ProgramFiles].map(d=>d+'/Microsoft/Edge/Application/msedge.exe')].find(p=>p&&fs.existsSync(p));
 if(!BROWSER)throw Error('Chrome oder Edge nicht gefunden. Pfad über die Umgebungsvariable CHROME_PATH angeben.');

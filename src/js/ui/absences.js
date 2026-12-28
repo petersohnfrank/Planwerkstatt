@@ -21,6 +21,7 @@ UI.addPart({
       this.submitAbsence();
     });
     this.absenceForm.addEventListener('input', (event) => {
+      if (event.target.name === 'from') this.followAbsenceStart();
       this.updateAbsenceForm();
       const { note, type } = this.absenceForm.elements;
       if ([note, type].includes(event.target)) this.clearAdoptButtons(note);
@@ -98,10 +99,11 @@ UI.addPart({
     if (id && !absence) return;
     this.absenceId = id;
     document.getElementById('absence-title').textContent = `Fehlzeit ${id ? 'bearbeiten' : 'hinzufügen'}`;
-    const values = absence ?? { type: 'teacher', from: toIsoDate(new Date()) };
+    const values = absence ?? { type: 'teacher', from: toIsoDate(new Date()), to: toIsoDate(new Date()) };
     for (const key of ['type', 'name', 'from', 'to', 'periodFrom', 'periodTo', 'note']) {
       this.absenceForm.elements[key].value = values[key] ?? '';
     }
+    this.absenceStart = values.from;
     this.clearAdoptButtons(this.absenceForm.elements.note);
     document.getElementById('absence-note-status').textContent = '';
     this.updateAbsenceForm();
@@ -110,10 +112,19 @@ UI.addPart({
     document.getElementById(id ? 'absence-name' : 'absence-type').focus();
   }
 
+  /** Solange beide Tage gleich sind, wandert „Bis“ mit „Von“ mit. */
+  followAbsenceStart() {
+    const { from, to } = this.absenceForm.elements;
+    // Halb eingetippte Daten sind leer.
+    if (!from.value) return;
+    if (to.value === this.absenceStart) to.value = from.value;
+    this.absenceStart = from.value;
+  }
+
   /** Passt Beschriftung, Vorschläge und Hinweis an; hebt frühere Eingabefehler auf. */
   updateAbsenceForm() {
     const { type, name, to, periodTo } = this.absenceForm.elements;
-    const { nameLabel, list, isList, label } = Absences.TYPES[type.value];
+    const { nameLabel, list } = Absences.TYPES[type.value];
     for (const input of [to, periodTo]) input.setCustomValidity('');
     document.getElementById('absence-name-label').textContent = `${nameLabel} (Pflichtfeld)`;
     const { key } = LISTS[list];
@@ -125,10 +136,9 @@ UI.addPart({
     document.getElementById('absence-notes').replaceChildren(
       ...this.store.getAbsenceNotes(type.value).map((value) => el('option', { value })));
     const known = new Set(items.map((item) => item[key].toLowerCase()));
-    const unknown = (isList ? splitList(name.value) : [name.value.trim()])
-      .filter((value) => value && !known.has(value.toLowerCase()));
+    const unknown = splitList(name.value).filter((value) => !known.has(value.toLowerCase()));
     const hint = unknown.length ? `Nicht in den Stammdaten: ${unknown.join(', ')}`
-      : isList ? 'Mehrere durch Komma trennen' : `${label} wie im Plan schreiben`;
+      : 'Mehrere durch Komma trennen';
     document.getElementById('absence-name-hint').textContent = hint;
   }
 

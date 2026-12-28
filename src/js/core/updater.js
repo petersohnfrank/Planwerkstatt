@@ -3,7 +3,7 @@
 class Updater {
   static API_URL = 'https://api.github.com/repos/petersohnfrank/Planwerkstatt/releases/latest';
   static KEY = 'vertretungsplan.updates';
-  static FILE = 'index.html';
+  static FILE = 'planwerkstatt.html';
   static INTERVAL_MS = 7 * 24 * 60 * 60 * 1000;
   static TIMEOUT_MS = 10000;
   static MAX_NOTES = 4000;

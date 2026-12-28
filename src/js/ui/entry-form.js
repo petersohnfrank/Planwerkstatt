@@ -25,7 +25,9 @@ UI.addPart({
     });
     this.entryFields.addEventListener('focusout', (event) => {
       this.entryTouched.add(event.target.name);
-      if (ADOPTABLE_FIELDS[event.target.name]) this.offerAdoption(event.target);
+      // Beim Wechsel zur Mehrfachauswahl desselben Felds noch nichts einblenden, sonst verrutscht deren Button.
+      const isLeft = !event.target.closest('.field')?.querySelector('.picker-toggle')?.contains(event.relatedTarget);
+      if (ADOPTABLE_FIELDS[event.target.name] && isLeft) this.offerAdoption(event.target);
       // Erst nach dem Klick aktualisieren, damit Buttons nicht unter dem Zeiger verrutschen.
       setTimeout(() => { if (this.entryDialog.open) this.updateEntryIssues(); }, 200);
     });
@@ -34,7 +36,11 @@ UI.addPart({
     this.entryDialog.addEventListener('close', () => this.restoreEntryFocus(this.entryEditing?.lastId));
   }
 }, class {
-  openEntry(id = null, defaults = null) {
+  /**
+   * lastId: Eintrag, der nach dem Schließen den Fokus erhält.
+   * isKept: Das Formular zeigt noch die Angaben des eben gespeicherten Eintrags lastId.
+   */
+  openEntry(id = null, defaults = null, { action = id ? 'bearbeiten' : 'hinzufügen', lastId = id, isKept = false } = {}) {
     const entry = id ? this.store.findEntry(id) : null;
     if (id && !entry) return;
     const today = toIsoDate(new Date());
@@ -43,18 +49,32 @@ UI.addPart({
       date: [this.lastEntryDate, today, this.planFrom.value]
         .find((date) => date && this.isInPlanRange(date)) ?? today
     };
-    this.entryEditing = { id, lastId: id };
-    document.getElementById('entry-title').textContent = `Eintrag ${id ? 'bearbeiten' : 'hinzufügen'}`;
+    this.entryEditing = { id, lastId, isKept };
+    document.getElementById('entry-title').textContent = `Eintrag ${action}`;
     document.getElementById('entry-next').hidden = Boolean(id);
     this.entryNotices.replaceChildren();
     this.adoptStatus.textContent = '';
     this.renderEntryForm(values);
     this.entryTouched = new Set(id ? ['date', 'period'] : []);
-    this.updateEntryIssues();
     this.savedFormState = this.getFormState(this.entryForm);
+    this.updateEntryIssues();
     if (!this.entryDialog.open) this.entryDialog.showModal();
     this.entryDialog.scrollTop = 0;
-    document.getElementById(defaults ? 'entry-period' : 'entry-date').focus();
+    const first = document.getElementById(defaults ? 'entry-period' : 'entry-date');
+    first.focus();
+    // Eine vorbelegte Stunde lässt sich direkt überschreiben.
+    if (defaults) first.select();
+  }
+
+  /** Öffnet das Formular mit den Angaben des Eintrags; erst das Speichern legt einen neuen an. */
+  copyEntry(id) {
+    const entry = this.store.findEntry(id);
+    if (entry) this.openEntry(null, entry, { action: 'kopieren', lastId: id });
+  }
+
+  /** Nach „Speichern und offen lassen“ wurde noch nichts geändert. */
+  isEntryUnchanged() {
+    return this.entryEditing.isKept && this.getFormState(this.entryForm) === this.savedFormState;
   }
 
   renderEntryForm(values) {
@@ -81,12 +101,12 @@ UI.addPart({
     const applyPreset = (preset) => {
       const noteInput = noteField.querySelector('input');
       kindInput.value = preset.kind;
-      noteInput.value = preset.note;
+      if (preset.note || PRESET_NOTES.includes(noteInput.value.trim())) noteInput.value = preset.note;
       for (const input of [kindInput, noteInput]) this.clearAdoptButtons(input);
       updateKindHint();
       this.updateEntryIssues();
       noteInput.focus();
-      noteInput.setSelectionRange(preset.note.length, preset.note.length);
+      noteInput.setSelectionRange(noteInput.value.length, noteInput.value.length);
     };
 
     const details = el('details', { open: formerKeys.some((key) => values[key]) },
@@ -122,11 +142,13 @@ UI.addPart({
       'aria-describedby': hint ? `entry-${key}-hint` : null
     });
     input.value = value;
-    const box = el('div', { class: 'field' }, el('label', { for: input.id }, label),
-      ADOPTABLE_FIELDS[key] ? el('div', { class: 'adopt-row' }, input) : input);
+    const row = ADOPTABLE_FIELDS[key] ? el('div', { class: 'adopt-row' }, input) : input;
+    const box = el('div', { class: 'field' }, el('label', { for: input.id }, label), row);
     if (options?.length) {
       box.append(el('datalist', { id: `entry-${key}-list` },
         ...options.map(([option, text]) => el('option', { value: option, label: text || null }))));
+      const { isList = false, hasPicker = isList } = ADOPTABLE_FIELDS[key] ?? {};
+      if (hasPicker) this.addPicker(row, input, label);
     }
     if (hint) box.append(el('p', { class: 'hint', id: `entry-${key}-hint` }, hint));
     return box;
@@ -147,8 +169,10 @@ UI.addPart({
   updateEntryIssues() {
     const candidate = { ...this.readEntryForm(), id: this.entryEditing.id ?? 'neu' };
     // Doppelbuchungen gibt es nur am selben Tag; das hält die Eingabe flüssig.
+    // Unveränderte Angaben sollen nicht vor dem eben gespeicherten Eintrag warnen.
+    const savedId = this.isEntryUnchanged() ? this.entryEditing.lastId : null;
     const others = this.store.data.entries.filter((entry) =>
-      entry.id !== candidate.id && entry.date === candidate.date);
+      entry.id !== candidate.id && entry.id !== savedId && entry.date === candidate.date);
     const issues = Validator.check([...others, candidate], this.store.data.absences).get(candidate.id)
       // Leere Pflichtfelder erst melden, wenn sie schon besucht wurden.
       .filter(({ field }) => candidate[field] || this.entryTouched.has(field));
@@ -173,17 +197,28 @@ UI.addPart({
     this.entryIssueBox.replaceChildren(...(issues.length ? [this.createIssueList(issues)] : []));
   }
 
-  submitEntry(addNext) {
+  /** keepOpen: Das Formular bleibt mit allen Angaben für den nächsten Eintrag offen. */
+  submitEntry(keepOpen) {
     const { id } = this.entryEditing;
+    // Sonst entstünde derselbe Eintrag beim Schließen ein zweites Mal.
+    if (this.isEntryUnchanged()) {
+      if (keepOpen) this.notify('Dieser Eintrag ist schon gespeichert. Für einen weiteren bitte zuerst etwas ändern.', 'warning');
+      else this.entryDialog.close();
+      return;
+    }
     const values = this.readEntryForm();
     const saved = this.store.saveEntry(values, id);
     if (parseDate(saved.date)) this.lastEntryDate = saved.date;
     this.render();
     const isHidden = !this.filterEntries([saved]).visible.length;
 
-    if (addNext) this.openEntry(null, { date: saved.date, teacher: saved.teacher });
-    this.entryEditing.lastId = saved.id;
-    if (!addNext) this.entryDialog.close();
+    if (keepOpen) {
+      this.openEntry(null, saved, { lastId: saved.id, isKept: true });
+      this.notify(`Der Eintrag „${this.describeEntry(saved)}“ ist gespeichert. Für den nächsten nur ändern, was abweicht.`);
+    } else {
+      this.entryEditing.lastId = saved.id;
+      this.entryDialog.close();
+    }
     // Aus den Fehlzeiten heraus zeigt der Abgleich den neuen Eintrag.
     if (isHidden && !this.isViewActive('fehlzeiten')) {
       this.notify('Der Eintrag ist gespeichert, liegt aber außerhalb des gewählten Zeitraums oder der Filter.', 'warning');
@@ -220,7 +255,7 @@ UI.addPart({
     this.render();
     this.updateGroupSuggestions();
     // Derselbe Wert kann auch in einem anderen Feld angeboten werden.
-    for (const other of this.entryFields.querySelectorAll('.adopt-row input')) {
+    for (const other of this.entryFields.querySelectorAll('.adopt-row > input')) {
       if (!other.parentElement.querySelector('.btn')) continue;
       this.clearAdoptButtons(other);
       this.offerAdoption(other);

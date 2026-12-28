@@ -22,7 +22,9 @@ const ENTRY_KINDS = [
   'Klausur/Arbeit', 'Aufsicht', 'Mitbetreuung', 'Entfall'
 ];
 
+/** Der häufigste Fall zuerst. Ohne Hinweis bleibt ein selbst eingetippter stehen. */
 const ENTRY_PRESETS = [
+  { label: 'Vertretung', kind: 'Vertretung', note: '' },
   { label: 'Raumtausch', kind: 'Raumvertretung', note: 'Raumtausch' },
   { label: 'Entfall (f.a.)', kind: 'Entfall', note: 'f.a.' },
   { label: 'Selbstlernen', kind: 'Betreuung', note: 'Selbstlernen' },
@@ -67,12 +69,15 @@ const PRESET_NOTES = ENTRY_PRESETS.map((preset) => preset.note.trim());
 
 /**
  * Eintragsfelder, deren unbekannte Werte sich per Klick in die Stammdaten übernehmen lassen.
+ * isList: Mehrere Werte sind möglich, durch Komma getrennt.
+ * hasPicker: false = ohne Auswahlliste für mehrere Werte.
  * builtIn: fest eingebaute Werte, die nicht angeboten werden.
  */
 const ADOPTABLE_FIELDS = {
   class: { list: 'classes', isList: true },
   classOld: { list: 'classes', isList: true },
-  group: { list: 'groups', isList: true },
+  // Das SPH übernimmt nur eine Lerngruppe je Eintrag. Mehrere werden erkannt, damit davor gewarnt wird.
+  group: { list: 'groups', isList: true, hasPicker: false },
   kind: { list: 'kindTemplates', builtIn: ENTRY_KINDS },
   note: { list: 'noteTemplates', builtIn: PRESET_NOTES },
   note2: { list: 'noteTemplates', builtIn: PRESET_NOTES },
@@ -80,8 +85,8 @@ const ADOPTABLE_FIELDS = {
   substitute: { list: 'teachers', isList: true },
   subject: { list: 'subjects' },
   subjectOld: { list: 'subjects' },
-  room: { list: 'rooms' },
-  roomOld: { list: 'rooms' }
+  room: { list: 'rooms', isList: true },
+  roomOld: { list: 'rooms', isList: true }
 };
 
 /** "5a, 5b" wird zu ["5a", "5b"]. */
@@ -93,5 +98,5 @@ const ENTRY_FILTERS = {
   group: { label: 'Lerngruppe', values: (entry) => splitList(entry.group) },
   teacher: { label: 'Lehrer', values: (entry) => splitList(entry.teacher) },
   substitute: { label: 'Vertreter', values: (entry) => splitList(entry.substitute) },
-  room: { label: 'Raum', values: (entry) => [entry.room, entry.roomOld].filter(Boolean) }
+  room: { label: 'Raum', values: (entry) => [...splitList(entry.room), ...splitList(entry.roomOld)] }
 };

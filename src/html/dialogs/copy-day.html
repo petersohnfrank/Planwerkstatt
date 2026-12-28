@@ -1,0 +1,16 @@
+<dialog id="copy-dialog" aria-labelledby="copy-title">
+  <h2 id="copy-title"></h2>
+  <form id="copy-form" method="dialog" autocomplete="off">
+    <div class="form-fields">
+      <div class="field">
+        <label for="copy-date">Neuer Tag</label>
+        <input type="date" id="copy-date" name="date" required aria-describedby="copy-hint">
+        <p class="hint" id="copy-hint" role="status"></p>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" type="button" id="copy-cancel">Abbrechen</button>
+      <button class="btn btn-primary" type="submit">Kopieren</button>
+    </div>
+  </form>
+</dialog>

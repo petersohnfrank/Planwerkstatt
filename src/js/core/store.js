@@ -260,19 +260,35 @@ class Store {
   }
 
   deleteEntry(id) {
-    return this.#deleteWithUndo('entries', id);
+    return this.deleteEntries([id]);
+  }
+
+  deleteEntries(ids) {
+    return this.#deleteWithUndo('entries', ids);
+  }
+
+  /** Legt die Einträge an einem anderen Tag noch einmal an. Rückgabe: die neuen Einträge. */
+  copyEntries(ids, date) {
+    const copies = ids.map((id) => {
+      const entry = this.findEntry(id);
+      return { id: createId(), ...Object.fromEntries(ENTRY_FIELDS.map(({ key }) => [key, entry[key]])), date };
+    });
+    this.data.entries.push(...copies);
+    this.persist();
+    return copies;
   }
 
   deleteAbsence(id) {
-    return this.#deleteWithUndo('absences', id);
+    return this.#deleteWithUndo('absences', [id]);
   }
 
   /** Rückgabe: Funktion zum Rückgängigmachen. */
-  #deleteWithUndo(name, id) {
-    const restore = this.#remove(name, id);
+  #deleteWithUndo(name, ids) {
+    // Rückwärts wiederherstellen, damit jede gemerkte Stelle stimmt.
+    const restores = ids.map((id) => this.#remove(name, id)).reverse();
     this.persist();
     return () => {
-      restore();
+      for (const restore of restores) restore();
       this.persist();
     };
   }

@@ -4,17 +4,18 @@ const act=()=>ev("document.activeElement.id||document.activeElement.dataset.edit
 const open=()=>ev("document.getElementById('entry-dialog').open");
 const set=(k,v)=>ev(`document.getElementById('entry-${k}').value=${JSON.stringify(v)}`);
 const flt=async(k,v)=>{if(k==='date'){await flt('from',v);await flt('to',v);return}await ev(`(()=>{const f=document.querySelector('#plan-${k},[data-filter="${k}"]');f.value=${JSON.stringify(v)};f.dispatchEvent(new Event('change',{bubbles:true}))})()`)};
-const rows=()=>ev("[...document.querySelectorAll('#plan-content tbody tr:not(.issue-row):not(.empty-row):not(.day-row)')].map(r=>r.cells[0].firstChild.data+'|'+r.cells[1].firstChild.data)");
+const rows=()=>ev("[...document.querySelectorAll('#plan-content tbody tr:not(.issue-row):not(.empty-row):not(.day-row)')].map(r=>r.cells[1].firstChild.data+'|'+r.cells[2].firstChild.data)");
 await ev(`(()=>{const S=app.store;S.saveItem('teachers',{short:'Pa',lastName:'Paul',firstName:'A'});S.saveItem('teachers',{short:'Li',lastName:'Lind',firstName:'B'});S.saveItem('subjects',{short:'Deu',name:'Deutsch'});S.saveItem('classes',{name:'5a'});S.saveItem('periods',{short:'1.',name:'1.',start:'07:40',end:'08:25'});S.saveItem('groups',{name:'01DEU12-ÜG',classIds:[]})})()`);
 const today=await ev('toIsoDate(new Date())');
 await go('stammdaten/klassen');await key('n',78,1);eq('Alt+N aus Stammdaten',[await open(),await ev('location.hash'),await act()],[true,'#plan','entry-date']);
 eq('Datum heute',await ev("document.getElementById('entry-date').value"),today);
 eq('Stundenvorschlag ohne Punkt',await ev("[...document.querySelectorAll('#entry-period-list option')].map(o=>[o.value,o.label])"),[['1','1 – 07:40–08:25']]);
 await set('date','2099-01-12');await set('period','2/3');await set('class','5a, 5b');await set('teacher','Pa');await set('substitute','Li');await set('group','01DEU12-ÜG');await set('room','R1');await set('roomOld','R0');
-await ev("[...document.querySelectorAll('.presets button')][3].click()");eq('Schnellauswahl',await ev("[document.getElementById('entry-kind').value,document.getElementById('entry-note').value]"),['verlegt (von)','Stunde vorgezogen von ']);
-await type('Freitag');await shot('entry');await click('#entry-next');
-eq('Weiter uebernimmt',[await open(),await act(),await ev("['date','teacher','class'].map(k=>document.getElementById('entry-'+k).value)")],[true,'entry-period',['2099-01-12','Pa','']]);
-await type('10');await set('class','10b');await ev("[...document.querySelectorAll('.presets button')][1].click()");has('Entfall-Hinweis',await ev("document.getElementById('entry-kind-hint').textContent"),'ganzen Tag');await key('Enter',13);
+await ev("[...document.querySelectorAll('.presets button')][4].click()");eq('Schnellauswahl',await ev("[document.getElementById('entry-kind').value,document.getElementById('entry-note').value]"),['verlegt (von)','Stunde vorgezogen von ']);
+const pre=async(n,v)=>{await set('note',v);await ev(`[...document.querySelectorAll('.presets button')][${n}].click()`);return ev("[document.getElementById('entry-kind').value,document.getElementById('entry-note').value]")};
+eq('Vertretung zuerst',await ev("document.querySelector('.presets button').textContent"),'Vertretung');eq('eigener Hinweis bleibt',await pre(0,'Buch S. 5'),['Vertretung','Buch S. 5']);eq('Hinweis der Schnellauswahl entfällt',await pre(0,'Selbstlernen'),['Vertretung','']);await pre(4,'');await type('Freitag');await shot('entry');await click('#entry-next');
+eq('Weiter uebernimmt',[await open(),await act(),await ev("['date','teacher','class'].map(k=>document.getElementById('entry-'+k).value)")],[true,'entry-period',['2099-01-12','Pa','5a, 5b']]);
+await type('10');await set('class','10b');for(const k of['substitute','room','roomOld','group'])await set(k,'');await ev("[...document.querySelectorAll('.presets button')][2].click()");has('Entfall-Hinweis',await ev("document.getElementById('entry-kind-hint').textContent"),'ganzen Tag');await key('Enter',13);
 eq('Enter speichert',await open(),false);eq('Fokus auf Zeile',await act(),(await D())[1].id);
 for(const[d,p,c]of[['2099-01-12','2','6a'],['2099-01-12','3','6a'],['2099-01-12','1-2','6b'],['2099-01-11','9','7a'],['','','']]){await click('#add-entry');await set('date',d);await set('period',p);await set('class',c);await key('s',83,2)}
 eq('Sortierung',await rows(),['9|7a','1 - 2|6b','2|6a','2/3|5a, 5b','3|6a','10|10b','–|–']);

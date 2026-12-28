@@ -1,4 +1,4 @@
-# Legt zu jeder hochgeladenen Kennzeichnung wie v0.11.0 ein Release mit der index.html als Anhang an.
+# Legt zu jeder hochgeladenen Kennzeichnung wie v0.11.0 ein Release mit der planwerkstatt.html als Anhang an.
 name: Release
 
 on:
@@ -20,14 +20,14 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - name: Version, index.html und Beispieldateien prüfen
+      - name: Version, planwerkstatt.html und Beispieldateien prüfen
         run: node tests/run.mjs html
       - name: Beschreibung aus dem Changelog lesen
         run: node .github/release-notes.mjs "$TAG" > "$RUNNER_TEMP/notes.md"
-      - name: Release mit index.html anlegen
+      - name: Release mit planwerkstatt.html anlegen
         run: |
           if gh release view "$TAG" > /dev/null 2>&1; then
-            gh release upload "$TAG" index.html --clobber
+            gh release upload "$TAG" planwerkstatt.html --clobber
           else
-            gh release create "$TAG" index.html --verify-tag --title "Planwerkstatt ${TAG#v}" --notes-file "$RUNNER_TEMP/notes.md"
+            gh release create "$TAG" planwerkstatt.html --verify-tag --title "Planwerkstatt ${TAG#v}" --notes-file "$RUNNER_TEMP/notes.md"
           fi

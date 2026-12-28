@@ -1,7 +1,7 @@
-// Prüft index.html ohne Browser: passt zu src/, Syntax, geschlossene Tags, keine externen Dateien.
+// Prüft planwerkstatt.html ohne Browser: passt zu src/, Syntax, geschlossene Tags, keine externen Dateien.
 import fs from 'node:fs';
 import {build} from '../build.mjs';
-const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'),problems=[];
+const html=fs.readFileSync(new URL('../planwerkstatt.html',import.meta.url),'utf8'),problems=[];
 const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
 if(scripts.length!==1)problems.push('Es muss genau ein Inline-Script geben.');
 for(const [,code] of scripts)try{new Function(code)}catch(error){problems.push('JavaScript: '+error.message)}
@@ -12,7 +12,7 @@ for(const [,end,tag] of markup.matchAll(/<(\/?)([a-z][a-z0-9]*)[^>]*>/g)){
 }
 if(open.length)problems.push('Nicht geschlossen: '+open.join(', '));
 if(/<script[^>]+src=|<link[^>]+href="(?!data:)|@import|url\(\s*["']?https?:/i.test(html))problems.push('Externe Datei eingebunden.');
-if(build()!==html.replace(/\r\n/g,'\n'))problems.push('index.html passt nicht zu src/. Bitte "node build.mjs" ausführen.');
+if(build()!==html.replace(/\r\n/g,'\n'))problems.push('planwerkstatt.html passt nicht zu src/. Bitte "node build.mjs" ausführen.');
 const version=html.match(/const APP_VERSION = '([^']*)'/)?.[1],latest=fs.readFileSync(new URL('../CHANGELOG.md',import.meta.url),'utf8').match(/^## (\d.*)$/m)?.[1].trim();
 if(!/^\d+\.\d+\.\d+$/.test(version??''))problems.push('APP_VERSION ist ungültig: '+version);
 if(version!==latest)problems.push(`APP_VERSION ${version} passt nicht zum neuesten Eintrag ${latest} in CHANGELOG.md.`);

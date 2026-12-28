@@ -73,7 +73,10 @@ const LISTS = {
     slug: 'raeume', title: 'Räume', singular: 'Raum', key: 'name',
     // Dateien aus früheren Ständen der App enthalten noch keine Räume.
     optional: true,
-    fields: [{ key: 'name', label: 'Bezeichnung', required: true }],
+    fields: [{
+      key: 'name', label: 'Bezeichnung', required: true,
+      hint: 'Bitte ohne Komma. Im Plan trennt es mehrere Räume.'
+    }],
     compare: (a, b) => compareText(a.name, b.name)
   },
   noteTemplates: {

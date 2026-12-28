@@ -4,7 +4,7 @@
 Entwicklung einer rein clientseitigen Webanwendung zur Erstellung, Verwaltung und zum Export von Vertretungsplänen für Schulen. Die Anwendung ermöglicht den direkten Upload der generierten Daten in das Schulportal Hessen (SPH).
 
 ## Strenge Technologie-Regeln (Constraints)
-1. **Single-File-Auslieferung:** Ausgeliefert wird **exakt eine HTML-Datei** (`index.html`) mit eingebettetem HTML, CSS und JavaScript. Der Quellcode liegt aufgeteilt in `src/` und wird mit `node build.mjs` zusammengesetzt. **`index.html` nie von Hand ändern.**
+1. **Single-File-Auslieferung:** Ausgeliefert wird **exakt eine HTML-Datei** (`planwerkstatt.html`) mit eingebettetem HTML, CSS und JavaScript. Der Quellcode liegt aufgeteilt in `src/` und wird mit `node build.mjs` zusammengesetzt. **`planwerkstatt.html` nie von Hand ändern.**
 2. **Keine externen Abhängigkeiten:** Es dürfen KEINE externen CDNs genutzt werden. Alles muss mit nativem HTML5, Vanilla JS (ES6+) und modernem CSS3 (Custom Properties, Grid, Flexbox) umgesetzt werden.
 3. **Datensouveränität & Privacy:** Die App verarbeitet alle Daten ausschließlich lokal im Browser. Es gibt keine Telemetrie, keine externen Tracking-Scripts und keine Backend-Server. Einzige Abfrage nach außen neben dem SPH-Upload ist die Suche nach Updates bei GitHub, nur auf Knopfdruck oder nach Zustimmung und ohne Schuldaten.
 4. **Speicherung:** Persistenz erfolgt ausschließlich über den Download/Upload einer lokalen JSON-Datei oder via `localStorage` / `IndexedDB` (für Zwischenspeicherung). Die Daten lassen sich mit einem gemeinsamen Passwort **verschlüsseln** (freiwillig, siehe „Verschlüsselung“). Nur mit der im Browser eingebauten Web Crypto API, keine eigenen oder fremden Verfahren. Keine Benutzerverwaltung.
@@ -79,7 +79,7 @@ Der Aufbau eines Vertretungsplan-Eintrags orientiert sich zwingend an der SPH-CS
 - **Pflichtfelder:** `Tag` und `Stunde` müssen zwingend ausgefüllt sein, sonst scheitert der Upload.
 - **Datumsformat:** `tt.mm.jjjj` oder `jjjj-mm-tt`. (Hinweis: SPH ignoriert Datumsangaben in der Vergangenheit).
 - **Stunden:** Einzeln ("1") oder gebündelt ("1-2"). Pausenaufsichten als Bereich ("2/3" für Pause zwischen 2. und 3. Stunde).
-- **Lerngruppe:** Bei klassenübergreifenden Kursen zwingend die LUSD-Bezeichnung samt Zweig (z.B. "01DEU12-ÜG"). Bei reinen Klassenkursen kann das Feld leer bleiben.
+- **Lerngruppe:** Bei klassenübergreifenden Kursen zwingend die LUSD-Bezeichnung samt Zweig (z.B. "01DEU12-ÜG"). Bei reinen Klassenkursen kann das Feld leer bleiben. **Nur eine Lerngruppe je Eintrag:** Mit zwei Lerngruppen übernimmt das SPH den Eintrag nicht (vom User geprüft). Die App warnt davor und bietet hier keine Mehrfachauswahl an. Mehrere Lehrkräfte, Klassen und Räume, durch Komma getrennt, übernimmt es (ebenfalls geprüft).
 - **Art (Besonderheit):** "Entfall" nur nutzen, wenn die Klasse den ganzen Tag abwesend ist (Praktikum, Klassenfahrt). Weitere gebräuchliche Werte: "verlegt (von)", "Tausch", "Betreuung", "Sondereinsatz", "Freisetzung", "Teil-Vertretung", "Raumvertretung", "Pausenaufsichtsvertretung", "Lehrertausch", "Klausur/Arbeit", "Aufsicht", "Mitbetreuung".
 - Komplett leere Zeilen werden vom SPH übersprungen.
 
@@ -91,20 +91,23 @@ Der Aufbau eines Vertretungsplan-Eintrags orientiert sich zwingend an der SPH-CS
 - **Responsiv:** Muss auf Desktop (Hauptarbeitsplatz Sekretariat) und Tablet (Lehrerzimmer) gut bedienbar sein.
 - **Tastatur-Shortcuts:** Unterstützung für `Tab`, `Enter`, `Strg+S` (Speichern), `Strg+N` (Neuer Eintrag).
 - **Datumswahl:** Nutzung eines nativen Datepickers (`<input type="date">`) für die Datumsauswahl.
-- **Standard-Vertretungen:** Schnellauswahl-Buttons für häufige Fälle (z.B. "Raumtausch", "Entfall (f.a.)", "Selbstlernen", "Stunde vorgezogen"), die die Felder `Art` und `Hinweis` automatisch vorbelegen.
+- **Standard-Vertretungen:** Schnellauswahl-Buttons für häufige Fälle ("Vertretung" als häufigster zuerst, dazu z.B. "Raumtausch", "Entfall (f.a.)", "Selbstlernen", "Stunde vorgezogen"), die die Felder `Art` und `Hinweis` automatisch vorbelegen.
 - **Lerngruppen der Lehrkraft:** Im Eintragsformular schlägt `Lerngruppe` nur die Lerngruppen der abwesenden Lehrkraft vor. Sind für sie keine hinterlegt, erscheinen alle. Freie Eingaben bleiben möglich.
+- **Mehrere Werte:** Lehrer, Vertreter, Klasse, Raum sowie Klasse alt und Raum alt nehmen mehrere Werte auf, durch Komma getrennt (`isList` in `ADOPTABLE_FIELDS`). Neben dem Feld öffnet ein Button eine Liste zum Ankreuzen. Immer mit `splitList()` auswerten. Namen in den Stammdaten dürfen deshalb kein Komma enthalten.
+- **Mehrere Einträge nacheinander:** „Speichern und schließen“ oder „Speichern und offen lassen“ (alle Angaben bleiben stehen; unverändert wird nicht doppelt gespeichert). „Kopieren“ in der Planzeile öffnet das Formular mit den Angaben des Eintrags, das Speichern legt einen neuen an.
+- **Einträge markieren:** Kästchen je Eintrag, je Tag und für alle angezeigten. Die Leiste am unteren Rand löscht die markierten Einträge (mit Rückfrage und „Rückgängig“) oder kopiert sie auf einen anderen Tag, wenn alle vom selben Tag sind. Markiert sind nur angezeigte Einträge; Filter und Zeitraum heben die Markierung ausgeblendeter auf.
 - **Schutz vor Datenverlust:** Nach dem Löschen von Planeinträgen und Stammdaten bietet die Meldung „Rückgängig“ an. `Esc` verwirft geänderte Formulare erst nach Rückfrage.
 
 ## Validierung (Nur als Warnung)
 - **Keine harten Blocks:** Validierungsfehler dürfen das Speichern oder Erstellen nicht verhindern, sondern müssen als **visuelle Warnungen** (z.B. gelbe/rote Markierungen, Tooltip-Hinweise) dargestellt werden.
 - **Prüfungen:** 
   - Fehlende Pflichtfelder (`Tag`, `Stunde`).
-  - Doppelbuchungen (gleicher Lehrer oder gleicher Raum zur gleichen Zeit).
+  - Doppelbuchungen (gleicher Lehrer oder gleicher Raum zur gleichen Zeit). Auch bei verschiedenen Lerngruppen derselben Lehrkraft wird gewarnt (vom User so gewünscht).
   - Ungültige Datumsformate oder Datumsangaben in der Vergangenheit.
 
 ## Fehlzeiten
 - Eigener Reiter „Fehlzeiten“ für abwesende Lehrkräfte, abwesende Klassen und gesperrte Räume. Gespeichert als `absences` in der JSON-Datei: `{ id, type: teacher|class|room, name, from, to, periodFrom, periodTo, note }`.
-- Eine Fehlzeit läuft durchgehend von (Tag, Stunde) bis (Tag, Stunde). Leere Stunden bedeuten ganztägig.
+- Eine Fehlzeit läuft durchgehend von (Tag, Stunde) bis (Tag, Stunde). Leere Stunden bedeuten ganztägig. Das Bis-Datum ist mit dem Von-Datum vorbelegt und wandert mit, solange beide gleich sind.
 - **Abgleich:** Je Schultag wird gezählt, wie viele Planeinträge die Fehlzeit berücksichtigen (`Lehrer`, `Klasse`/`Klasse_alt`, `Raum_alt`). Ein Klick auf den Tag legt einen vorbelegten Eintrag an.
 - **Warnungen im Plan:** fehlende Lehrkraft als Vertreter, abwesende Klasse (außer bei „Entfall“ und „Freisetzung“), gesperrter Raum.
 - Die App kennt keinen Stundenplan und kann deshalb nicht prüfen, ob jede betroffene Stunde vertreten ist.
@@ -144,8 +147,8 @@ Der Aufbau eines Vertretungsplan-Eintrags orientiert sich zwingend an der SPH-CS
 - Button „Nach Updates suchen“ unter „Einstellungen“. Dazu eine automatische Prüfung einmal pro Woche, die beim ersten Start angeboten wird und **nur nach Zustimmung** läuft. Zustimmung und letztes Ergebnis gelten je Browser (`vertretungsplan.updates`) und stehen nicht in der App-Datei.
 - Es erscheint höchstens eine Hinweisleiste: verfügbares Update, dann fehlender Passwortschutz, dann die Frage nach der Zustimmung.
 - Abfrage: `https://api.github.com/repos/petersohnfrank/Planwerkstatt/releases/latest` (aus der lokal geöffneten Datei möglich, geprüft in Chrome und Firefox; höchstens 60 Abfragen je Stunde und IP-Adresse). Übertragen werden keine Schuldaten. Ohne Internet bleibt die App ohne Fehlermeldung nutzbar.
-- „Daten sichern und Update laden“ speichert die Daten als Datei und lädt die neue `index.html`, die jedem Release als Anhang beiliegt. Das Ersetzen der alten Datei bleibt Handarbeit und wird erklärt.
-- **Release:** `.github/workflows/release.yml` legt zu jeder hochgeladenen Kennzeichnung `vx.y.z` das Release an, mit `index.html` als Anhang und dem Abschnitt aus `CHANGELOG.md`. Dieser Text erscheint in der App und richtet sich an Schulen.
+- „Daten sichern und Update laden“ speichert die Daten als Datei und lädt die neue `planwerkstatt.html`, die jedem Release als Anhang beiliegt. Das Ersetzen der alten Datei bleibt Handarbeit und wird erklärt.
+- **Release:** `.github/workflows/release.yml` legt zu jeder hochgeladenen Kennzeichnung `vx.y.z` das Release an, mit `planwerkstatt.html` als Anhang und dem Abschnitt aus `CHANGELOG.md`. Dieser Text erscheint in der App und richtet sich an Schulen.
 - Fehlt der Anhang, führt der Dialog nur zur Projektseite.
 - Nach dem Wechsel bestätigt die App beim ersten Start die neue Version. Die vorherige steht als `appVersion` im gespeicherten Stand.
 - **Sicherheit:** Die App lädt nie Programmcode nach und führt keinen aus. Antworten nur als Text anzeigen, Links fest auf das eigene GitHub-Projekt setzen.
@@ -189,7 +192,7 @@ Wichtige Klassen:
 - `Migrations.VERSION` ist die Version des Datenformats, siehe „Updatekonzept“.
 
 ## Versionsverwaltung und Tests
-- Ausgeliefert wird nur `index.html`. Sie bleibt trotz Erzeugung im Repository, damit auch die ZIP-Datei direkt nutzbar ist. Anwendern wird nur die einzelne `index.html` aus dem Release empfohlen. Nach jeder Änderung in `src/` neu erzeugen und mit committen; der Test `html` prüft das.
+- Ausgeliefert wird nur `planwerkstatt.html`. Sie bleibt trotz Erzeugung im Repository, damit auch die ZIP-Datei direkt nutzbar ist. Anwendern wird nur die einzelne `planwerkstatt.html` aus dem Release empfohlen. Nach jeder Änderung in `src/` neu erzeugen und mit committen; der Test `html` prüft das.
 - Vor jedem Commit `node tests/run.mjs` ausführen (braucht Node.js 22 oder neuer und einen Chromium-basierten Browser, keine Zusatzpakete). Einzelne Tests: `node tests/run.mjs plan mail`.
 - Tests laufen nur gegen lokale Nachbildungen, nie gegen das echte Schulportal oder die echte Dienstmail.
 - **Öffentliches Repository:** Keine echten Namen, Kürzel, Schulnummern, API-Keys, Postfach- oder Serveradressen einzelner Schulen und keine Namen fremder Produkte aufnehmen, soweit sie nicht technisch nötig sind.
@@ -257,7 +260,7 @@ Die KI muss die Entwicklung strikt in diesen Schritten vorantreiben und nach jed
 
 ## Anweisungen für die KI
 - Halte dich strikt an den Schritt-für-Schritt-Plan. Beginne mit Schritt 1 und frage nach Bestätigung, bevor du mit Schritt 2 fortfährst.
-- Achte penibel darauf, dass der Code in `src/` und die erzeugte `index.html` nicht durch fehlende schließende Tags oder Syntaxfehler zerstört wird.
+- Achte penibel darauf, dass der Code in `src/` und die erzeugte `planwerkstatt.html` nicht durch fehlende schließende Tags oder Syntaxfehler zerstört wird.
 - Nutze für Tabellen (`<table>`) sauberes, barrierefreies HTML.
 - Wenn du Bibliotheken für PDF/Excel-Export vorschlägst, müssen diese als **minified Inline-Script** in die HTML-Datei kopiert werden können. (Alternativ: Nutze native Browser-Print-Funktionen für PDF und reine String-Manipulation für CSV/Excel).
 - Antworte auf Deutsch.

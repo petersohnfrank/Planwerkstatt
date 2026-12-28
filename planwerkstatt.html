@@ -318,6 +318,52 @@
       stroke-linecap: round;
       stroke-linejoin: round;
     }
+    /* Mehrfachauswahl neben einem Eintragsfeld */
+    .adopt-row { position: relative; }
+    .picker-toggle {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2rem;
+      padding: 0;
+      color: var(--text-color);
+      background: var(--surface-color);
+      border: 1px solid var(--control-border-color);
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+    .picker-toggle:hover, .picker-toggle[aria-expanded="true"] { background: var(--accent-soft-color); }
+    .picker-toggle svg {
+      width: 1.25rem;
+      height: 1.25rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .picker {
+      position: absolute;
+      z-index: 1;
+      top: calc(100% + 0.25rem);
+      left: 0;
+      width: max-content;
+      min-width: 100%;
+      max-width: 16rem;
+      padding: var(--space-2);
+      background: var(--surface-color);
+      border: 1px solid var(--control-border-color);
+      border-radius: var(--radius);
+      box-shadow: 0 4px 16px rgb(0 0 0 / 0.3);
+    }
+    .picker.align-right { right: 0; left: auto; }
+    .picker input[type="search"] { width: 100%; }
+    .picker-list { max-height: 14rem; overflow-y: auto; }
+    .picker .check { font-weight: 400; overflow-wrap: anywhere; }
+    .picker .check[hidden] { display: none; }
+    .picker .check input { flex: none; width: 1.2rem; min-height: 0; }
+
     .checks { margin: 0; padding: 0; border: 0; }
     .check-list {
       display: grid;
@@ -432,6 +478,30 @@
       box-shadow: inset 4px 0 0 var(--accent-color);
     }
     .plan-table .day-undated th { color: var(--error-color); background: var(--error-soft-color); }
+    /* Markieren von Einträgen */
+    .select-box { display: inline-flex; align-items: center; justify-content: center; min-width: 1.75rem; min-height: 2rem; vertical-align: middle; cursor: pointer; }
+    .select-box input { width: 1.2rem; height: 1.2rem; margin: 0; accent-color: var(--accent-color); cursor: inherit; }
+    .plan-table .select-cell, .plan-table thead th:first-child { width: 1%; padding-right: 0; }
+    .plan-table .day-row .select-box { margin-right: var(--space-2); }
+    .plan-table .selected .select-cell { box-shadow: inset 4px 0 0 var(--accent-color); }
+    /* Ohne eigenes Gewicht, damit Warnfarben sichtbar bleiben. */
+    :where(.plan-table .selected td) { background: var(--accent-soft-color); }
+    .selection-bar {
+      position: sticky;
+      z-index: 2;
+      bottom: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2) var(--space-3);
+      padding: var(--space-2) var(--space-3);
+      background: var(--surface-color);
+      border: 2px solid var(--accent-color);
+      border-radius: var(--radius);
+    }
+    .selection-bar[hidden] { display: none; }
+    .selection-bar p { margin: 0; }
     .issue-toggle {
       display: inline-flex;
       align-items: center;
@@ -582,7 +652,7 @@
       /* Der Ausdruck behält seine Größe, unabhängig von der Bildschirmskalierung. */
       html { font-size: 100%; }
       body { display: block; font-size: 10pt; }
-      .app-header, .app-nav, .sub-nav, .skip-link, #notices, .hint-bar, .btn, .row-actions { display: none !important; }
+      .app-header, .app-nav, .sub-nav, .skip-link, #notices, .hint-bar, .btn, .row-actions, .selection-bar, .select-box { display: none !important; }
       body.print-plan > :not(#print-area) { display: none !important; }
       body.print-plan #print-area { display: block; }
 
@@ -607,6 +677,10 @@
     <symbol id="icon-edit" viewBox="0 0 24 24">
       <path d="M4 20h4L19 9a2.83 2.83 0 0 0-4-4L4 16v4z"></path><path d="M13.5 6.5l4 4"></path>
     </symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24">
+      <path d="M9 9h11v11H9z"></path><path d="M5 15H4V4h11v1"></path>
+    </symbol>
+    <symbol id="icon-select" viewBox="0 0 24 24"><path d="M4 7l2 2 3-4"></path><path d="M13 7h7"></path><path d="M4 16l2 2 3-4"></path><path d="M13 16h7"></path></symbol>
     <symbol id="icon-adopt" viewBox="0 0 24 24">
       <path d="M4 6h16"></path><path d="M4 12h9"></path><path d="M4 18h7"></path><path d="M18 12v8"></path><path d="M14 16h8"></path>
     </symbol>
@@ -688,6 +762,14 @@
         </div>
       </form>
       <div id="plan-content"></div>
+      <div class="selection-bar" id="selection-bar" role="group" aria-label="Markierte Einträge" hidden>
+        <p id="selection-status" role="status"></p>
+        <div class="actions">
+          <button class="btn" type="button" id="selection-clear">Markierung aufheben</button>
+          <button class="btn" type="button" id="selection-copy">Auf anderen Tag kopieren</button>
+          <button class="btn btn-danger" type="button" id="selection-delete">Markierte löschen</button>
+        </div>
+      </div>
     </section>
 
     <section class="view" data-view="fehlzeiten" aria-labelledby="absences-title" hidden>
@@ -821,8 +903,25 @@
       <div id="entry-issues" role="status"></div>
       <div class="actions">
         <button class="btn" type="button" id="entry-cancel">Abbrechen</button>
-        <button class="btn" type="button" id="entry-next">Speichern und weiter</button>
-        <button class="btn btn-primary" type="submit">Speichern</button>
+        <button class="btn" type="button" id="entry-next">Speichern und offen lassen</button>
+        <button class="btn btn-primary" type="submit">Speichern und schließen</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="copy-dialog" aria-labelledby="copy-title">
+    <h2 id="copy-title"></h2>
+    <form id="copy-form" method="dialog" autocomplete="off">
+      <div class="form-fields">
+        <div class="field">
+          <label for="copy-date">Neuer Tag</label>
+          <input type="date" id="copy-date" name="date" required aria-describedby="copy-hint">
+          <p class="hint" id="copy-hint" role="status"></p>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn" type="button" id="copy-cancel">Abbrechen</button>
+        <button class="btn btn-primary" type="submit">Kopieren</button>
       </div>
     </form>
   </dialog>
@@ -952,7 +1051,7 @@
     <h2 id="outdated-title">Bitte die App aktualisieren</h2>
     <div class="form-fields">
       <p id="outdated-text"></p>
-      <p>Die Daten sind unverändert. Bitte die neuere <strong>index.html</strong> öffnen oder die aktuelle Version herunterladen.</p>
+      <p>Die Daten sind unverändert. Bitte die neuere <strong>planwerkstatt.html</strong> öffnen oder die aktuelle Version herunterladen.</p>
     </div>
     <div class="actions">
       <a class="btn btn-primary" id="outdated-link" target="_blank" rel="noopener noreferrer">Aktuelle Version bei GitHub öffnen</a>
@@ -964,9 +1063,9 @@
     <div class="form-fields">
       <p class="update-notes" id="update-notes" tabindex="0" role="region" aria-label="Neuerungen"></p>
       <ol class="steps" id="update-steps">
-        <li><strong>Daten sichern und Update laden</strong> wählen. Es werden zwei Dateien heruntergeladen: die Sicherung der Daten und die neue <strong>index.html</strong>.</li>
-        <li>Diese App schließen und die alte index.html durch die neue ersetzen. Heißt die neue Datei „index (1).html“, bitte in „index.html“ umbenennen. In einem entpackten ZIP-Ordner die Datei direkt im Ordner ersetzen, nicht die in „src“.</li>
-        <li>Die neue index.html doppelklicken. Fehlen die Daten, die Sicherung mit „Datei öffnen“ laden.</li>
+        <li><strong>Daten sichern und Update laden</strong> wählen. Es werden zwei Dateien heruntergeladen: die Sicherung der Daten und die neue <strong>planwerkstatt.html</strong>.</li>
+        <li>Diese App schließen und die alte planwerkstatt.html durch die neue ersetzen. Heißt die neue Datei „planwerkstatt (1).html“, bitte in „planwerkstatt.html“ umbenennen.</li>
+        <li>Die neue planwerkstatt.html doppelklicken. Fehlen die Daten, die Sicherung mit „Datei öffnen“ laden.</li>
       </ol>
       <p id="update-no-file">Diese Version steht auf der Projektseite als ZIP-Datei bereit. Bitte vor dem Wechsel „Als Datei speichern“.</p>
     </div>
@@ -994,7 +1093,7 @@
     const APP_NAME = 'Planwerkstatt';
     const PROJECT_URL = 'https://github.com/petersohnfrank/Planwerkstatt';
     /** Bei jeder Veröffentlichung zusammen mit CHANGELOG.md erhöhen. */
-    const APP_VERSION = '0.11.1';
+    const APP_VERSION = '0.11.2';
 
     /* ===== Beschreibung der Stammdaten-Listen ===== */
     const compareText = (a, b) => a.localeCompare(b, 'de', { numeric: true });
@@ -1071,7 +1170,10 @@
         slug: 'raeume', title: 'Räume', singular: 'Raum', key: 'name',
         // Dateien aus früheren Ständen der App enthalten noch keine Räume.
         optional: true,
-        fields: [{ key: 'name', label: 'Bezeichnung', required: true }],
+        fields: [{
+          key: 'name', label: 'Bezeichnung', required: true,
+          hint: 'Bitte ohne Komma. Im Plan trennt es mehrere Räume.'
+        }],
         compare: (a, b) => compareText(a.name, b.name)
       },
       noteTemplates: {
@@ -1139,7 +1241,9 @@
       'Klausur/Arbeit', 'Aufsicht', 'Mitbetreuung', 'Entfall'
     ];
 
+    /** Der häufigste Fall zuerst. Ohne Hinweis bleibt ein selbst eingetippter stehen. */
     const ENTRY_PRESETS = [
+      { label: 'Vertretung', kind: 'Vertretung', note: '' },
       { label: 'Raumtausch', kind: 'Raumvertretung', note: 'Raumtausch' },
       { label: 'Entfall (f.a.)', kind: 'Entfall', note: 'f.a.' },
       { label: 'Selbstlernen', kind: 'Betreuung', note: 'Selbstlernen' },
@@ -1184,12 +1288,15 @@
 
     /**
      * Eintragsfelder, deren unbekannte Werte sich per Klick in die Stammdaten übernehmen lassen.
+     * isList: Mehrere Werte sind möglich, durch Komma getrennt.
+     * hasPicker: false = ohne Auswahlliste für mehrere Werte.
      * builtIn: fest eingebaute Werte, die nicht angeboten werden.
      */
     const ADOPTABLE_FIELDS = {
       class: { list: 'classes', isList: true },
       classOld: { list: 'classes', isList: true },
-      group: { list: 'groups', isList: true },
+      // Das SPH übernimmt nur eine Lerngruppe je Eintrag. Mehrere werden erkannt, damit davor gewarnt wird.
+      group: { list: 'groups', isList: true, hasPicker: false },
       kind: { list: 'kindTemplates', builtIn: ENTRY_KINDS },
       note: { list: 'noteTemplates', builtIn: PRESET_NOTES },
       note2: { list: 'noteTemplates', builtIn: PRESET_NOTES },
@@ -1197,8 +1304,8 @@
       substitute: { list: 'teachers', isList: true },
       subject: { list: 'subjects' },
       subjectOld: { list: 'subjects' },
-      room: { list: 'rooms' },
-      roomOld: { list: 'rooms' }
+      room: { list: 'rooms', isList: true },
+      roomOld: { list: 'rooms', isList: true }
     };
 
     /** "5a, 5b" wird zu ["5a", "5b"]. */
@@ -1210,7 +1317,7 @@
       group: { label: 'Lerngruppe', values: (entry) => splitList(entry.group) },
       teacher: { label: 'Lehrer', values: (entry) => splitList(entry.teacher) },
       substitute: { label: 'Vertreter', values: (entry) => splitList(entry.substitute) },
-      room: { label: 'Raum', values: (entry) => [entry.room, entry.roomOld].filter(Boolean) }
+      room: { label: 'Raum', values: (entry) => [...splitList(entry.room), ...splitList(entry.roomOld)] }
     };
 
     /* ===== Einstellungen der App ===== */
@@ -1541,6 +1648,9 @@
         } else if (!Validator.parsePeriod(entry.period)) {
           add('period', 'warning', `Die Stunde „${entry.period}“ hat kein SPH-Format wie „1“, „1-4“ oder „2/3“. Doppelbuchungen werden dafür nicht geprüft.`);
         }
+        if (splitList(entry.group ?? '').length > 1) {
+          add('group', 'warning', 'Das SPH übernimmt nur eine Lerngruppe je Eintrag. Bitte für jede Lerngruppe einen eigenen Eintrag anlegen.');
+        }
         return issues;
       }
 
@@ -1581,10 +1691,13 @@
       static compareRooms(a, b, slot, add) {
         // In Pausen beaufsichtigen oft mehrere Personen denselben Ort.
         if (!a.room || slot.includes('/') || Validator.isIntended(a, b)) return;
-        if (a.room.toLowerCase() !== b.room.toLowerCase()) return;
         if ([a, b].some((entry) => Validator.ROOM_FREE_KINDS.includes(entry.kind))) return;
         for (const [entry, other] of [[a, b], [b, a]]) {
-          add(entry, 'room', `Raum ${entry.room} ist gleichzeitig belegt (${Validator.describe(other)}).`);
+          const occupied = splitList(other.room.toLowerCase());
+          for (const room of splitList(entry.room)) {
+            if (!occupied.includes(room.toLowerCase())) continue;
+            add(entry, 'room', `Raum ${room} ist gleichzeitig belegt (${Validator.describe(other)}).`);
+          }
         }
       }
     }
@@ -1855,21 +1968,16 @@
     class Absences {
       // handled: Felder eines Eintrags, die zeigen, dass die Fehlzeit dort berücksichtigt ist.
       static TYPES = {
-        teacher: { label: 'Lehrkraft', nameLabel: 'Kürzel', list: 'teachers', handled: ['teacher'], isList: true },
-        class: { label: 'Klasse', nameLabel: 'Klasse', list: 'classes', handled: ['class', 'classOld'], isList: true },
+        teacher: { label: 'Lehrkraft', nameLabel: 'Kürzel', list: 'teachers', handled: ['teacher'] },
+        class: { label: 'Klasse', nameLabel: 'Klasse', list: 'classes', handled: ['class', 'classOld'] },
         room: { label: 'Raum', nameLabel: 'Raum', list: 'rooms', handled: ['roomOld'] }
       };
       static MAX_DAYS = 400;
 
-      static getNames(type, text) {
-        const names = Absences.TYPES[type].isList ? splitList(text) : [text.trim()];
-        return names.filter(Boolean).map((name) => name.toLowerCase());
-      }
-
       /** Gemeinsame Namen von Fehlzeit und Eintragsfeld. */
-      static hasName({ type, name }, text) {
-        const names = Absences.getNames(type, name);
-        return Absences.getNames(type, text).some((item) => names.includes(item));
+      static hasName({ name }, text) {
+        const names = splitList(name.toLowerCase());
+        return splitList(text.toLowerCase()).some((item) => names.includes(item));
       }
 
       static covers(absence, entry) {
@@ -2401,7 +2509,7 @@
     class Updater {
       static API_URL = 'https://api.github.com/repos/petersohnfrank/Planwerkstatt/releases/latest';
       static KEY = 'vertretungsplan.updates';
-      static FILE = 'index.html';
+      static FILE = 'planwerkstatt.html';
       static INTERVAL_MS = 7 * 24 * 60 * 60 * 1000;
       static TIMEOUT_MS = 10000;
       static MAX_NOTES = 4000;
@@ -2749,19 +2857,35 @@
       }
 
       deleteEntry(id) {
-        return this.#deleteWithUndo('entries', id);
+        return this.deleteEntries([id]);
+      }
+
+      deleteEntries(ids) {
+        return this.#deleteWithUndo('entries', ids);
+      }
+
+      /** Legt die Einträge an einem anderen Tag noch einmal an. Rückgabe: die neuen Einträge. */
+      copyEntries(ids, date) {
+        const copies = ids.map((id) => {
+          const entry = this.findEntry(id);
+          return { id: createId(), ...Object.fromEntries(ENTRY_FIELDS.map(({ key }) => [key, entry[key]])), date };
+        });
+        this.data.entries.push(...copies);
+        this.persist();
+        return copies;
       }
 
       deleteAbsence(id) {
-        return this.#deleteWithUndo('absences', id);
+        return this.#deleteWithUndo('absences', [id]);
       }
 
       /** Rückgabe: Funktion zum Rückgängigmachen. */
-      #deleteWithUndo(name, id) {
-        const restore = this.#remove(name, id);
+      #deleteWithUndo(name, ids) {
+        // Rückwärts wiederherstellen, damit jede gemerkte Stelle stimmt.
+        const restores = ids.map((id) => this.#remove(name, id)).reverse();
         this.persist();
         return () => {
-          restore();
+          for (const restore of restores) restore();
           this.persist();
         };
       }
@@ -3170,13 +3294,14 @@
             ...bodies));
       }
 
-      /** Zelle mit den Symbolen für Bearbeiten und Löschen; Screenreader hören den vollen Text. */
-      createRowActions(id, label, onEdit, onDelete) {
+      /** Zelle mit den Symbolen für Bearbeiten, Löschen und auf Wunsch Kopieren; Screenreader hören den vollen Text. */
+      createRowActions(id, label, onEdit, onDelete, onCopy = null) {
         const createButton = (icon, action, attributes) => el('button', {
           type: 'button', title: action, 'aria-label': `${label} ${action.toLowerCase()}`, ...attributes
         }, createIcon(icon));
         return el('td', { class: 'row-actions' },
           createButton('edit', 'Bearbeiten', { class: 'btn btn-icon', 'data-edit': id, onclick: onEdit }),
+          ...(onCopy ? [createButton('copy', 'Kopieren', { class: 'btn btn-icon', 'data-copy': id, onclick: onCopy })] : []),
           createButton('delete', 'Löschen', { class: 'btn btn-icon btn-danger', 'data-delete': id, onclick: onDelete }));
       }
 
@@ -3407,6 +3532,7 @@
         if (!entries.length) {
           this.planContent.replaceChildren(this.createEmptyState('Noch keine Einträge vorhanden.',
             'Über „Eintrag hinzufügen“ wird die erste Vertretung angelegt.'));
+          this.showSelection([]);
           return;
         }
         const emptyText = 'Keine Einträge für diese Auswahl. Zeitraum oder Spaltenfilter ändern oder zurücksetzen.';
@@ -3414,6 +3540,7 @@
         const focused = this.planContent.contains(document.activeElement)
           ? document.activeElement.dataset.filter : null;
         this.planContent.replaceChildren(this.createPlanTable(visible, entries, emptyText));
+        this.showSelection(visible);
         if (focused) this.planContent.querySelector(`[data-filter="${focused}"]`).focus();
       }
 
@@ -3457,7 +3584,8 @@
 
       createPlanTable(entries, allEntries, emptyText) {
         const createCell = (issues, field, value, secondary = '', className = '') => {
-          const own = issues.filter((issue) => issue.field === field);
+          // Die Lerngruppe steht mit in der Zelle der Klasse.
+          const own = issues.filter((issue) => issue.field === field || (field === 'class' && issue.field === 'group'));
           const level = own.some((issue) => issue.level === 'error') ? 'error' : 'warning';
           const node = el('td', {
             class: [className, own.length ? `cell-${level}` : ''].filter(Boolean).join(' ') || null,
@@ -3472,6 +3600,7 @@
           const cell = (...args) => createCell(issues, ...args);
           const label = `Eintrag ${this.describeEntry(entry)}`;
           const row = el('tr', {},
+            el('td', { class: 'select-cell' }, this.createSelectBox([entry.id], `${label} markieren`)),
             cell('period', Validator.displayPeriod(entry.period), '', 'date'),
             cell('class', entry.class, [former(entry.classOld), entry.group].filter(Boolean).join(' · ')),
             cell('teacher', entry.teacher),
@@ -3481,11 +3610,11 @@
             cell('kind', entry.kind),
             cell('note', entry.note, entry.note2, 'note'),
             this.createRowActions(entry.id, label,
-              () => this.openEntry(entry.id), () => this.deleteEntry(entry.id)));
+              () => this.openEntry(entry.id), () => this.deleteEntry(entry.id), () => this.copyEntry(entry.id)));
           if (!issues.length) return [row];
           const details = el('tr', { class: 'issue-row', id: `issues-${entry.id}` },
             el('td', { colspan: row.cells.length }, this.createIssueList(issues)));
-          row.cells[0].append(this.createIssueToggle(entry.id, issues, row, details));
+          row.cells[1].append(this.createIssueToggle(entry.id, issues, row, details));
           return [row, details];
         };
 
@@ -3495,10 +3624,10 @@
           days.set(day, [...(days.get(day) ?? []), entry]);
         }
         const filter = (name) => this.createColumnFilter(name, allEntries);
-        const headings = ['Stunde', [filter('class'), ' / ', filter('group')], filter('teacher'),
+        const headings = [this.createSelectBox(entries.map((entry) => entry.id), 'Alle angezeigten Einträge markieren'), 'Stunde', [filter('class'), ' / ', filter('group')], filter('teacher'),
           filter('substitute'), 'Fach', filter('room'), 'Art', 'Hinweis', 'Aktionen'];
         const bodies = [...days].map(([day, dayEntries]) => el('tbody', {},
-          this.createDayRow(day, dayEntries.length, headings.length), ...dayEntries.flatMap(createRows)));
+          this.createDayRow(day, dayEntries, headings.length), ...dayEntries.flatMap(createRows)));
         if (!bodies.length) {
           bodies.push(el('tbody', {},
             el('tr', { class: 'empty-row' }, el('td', { colspan: headings.length }, emptyText))));
@@ -3508,7 +3637,8 @@
         return table;
       }
 
-      createDayRow(day, count, columnCount) {
+      createDayRow(day, entries, columnCount) {
+        const count = entries.length;
         const isToday = day === toIsoDate(new Date());
         const label = day ? parseDate(day).toLocaleDateString('de-DE',
           { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : 'Ohne gültiges Datum';
@@ -3516,7 +3646,7 @@
         if (isToday) className += ' day-today';
         if (!day) className += ' day-undated';
         return el('tr', { class: className }, el('th', { colspan: columnCount, scope: 'rowgroup' },
-          el('span', {}, isToday ? `Heute, ${label}` : label,
+          el('span', {}, this.createSelectBox(entries.map((entry) => entry.id), `Alle Einträge markieren: ${label}`), isToday ? `Heute, ${label}` : label,
             el('small', {}, count === 1 ? '1 Eintrag' : `${count} Einträge`))));
       }
 
@@ -3587,6 +3717,151 @@
         (button || document.getElementById('add-entry')).focus();
       }
     });
+    /* ===== Markieren von Einträgen im Plan: gemeinsam löschen oder auf einen anderen Tag kopieren. ===== */
+    UI.addPart({
+      setup() {
+        const byId = (id) => document.getElementById(id);
+        this.selectedIds = new Set();
+        this.shownEntries = [];
+        this.selectionBar = byId('selection-bar');
+        this.copyDialog = byId('copy-dialog');
+        this.copyForm = byId('copy-form');
+        this.copyDate = byId('copy-date');
+        this.planContent.addEventListener('change', ({ target }) => {
+          if (target.dataset.select) this.selectEntries(target.dataset.select.split(' '), target.checked);
+        });
+        byId('selection-clear').addEventListener('click', () => {
+          this.selectEntries([...this.selectedIds], false);
+          this.restoreEntryFocus();
+        });
+        byId('selection-delete').addEventListener('click', () => this.deleteSelected());
+        byId('selection-copy').addEventListener('click', () => this.openCopyDay());
+        byId('copy-cancel').addEventListener('click', () => this.copyDialog.close());
+        this.copyDate.addEventListener('input', () => this.updateCopyHint());
+        this.registerForm(this.copyDialog, this.copyForm, () => this.submitCopyDay());
+        this.copyForm.addEventListener('submit', (event) => {
+          event.preventDefault();
+          this.submitCopyDay();
+        });
+      }
+    }, class {
+      /** Kästchen für einen Eintrag, einen Tag oder alle angezeigten Einträge. */
+      createSelectBox(ids, label) {
+        return el('label', { class: 'select-box', title: label }, el('input', {
+          type: 'checkbox', 'aria-label': label, 'data-select': ids.join(' '), disabled: !ids.length
+        }));
+      }
+
+      /** Ausgeblendete Einträge verlieren ihre Markierung, damit nichts Unsichtbares gelöscht wird. */
+      showSelection(entries) {
+        this.shownEntries = entries;
+        this.selectedIds = new Set(entries.map((entry) => entry.id).filter((id) => this.selectedIds.has(id)));
+        this.updateSelection();
+      }
+
+      selectEntries(ids, isSelected) {
+        for (const id of ids) {
+          if (isSelected) this.selectedIds.add(id);
+          else this.selectedIds.delete(id);
+        }
+        this.updateSelection();
+      }
+
+      /** Aktualisiert Kästchen und Leiste, ohne die Tabelle neu aufzubauen. */
+      updateSelection() {
+        for (const box of this.planContent.querySelectorAll('[data-select]')) {
+          const ids = box.dataset.select.split(' ');
+          const count = ids.filter((id) => this.selectedIds.has(id)).length;
+          box.checked = count === ids.length;
+          box.indeterminate = count > 0 && count < ids.length;
+          box.closest('.select-cell')?.parentElement.classList.toggle('selected', box.checked);
+        }
+        const count = this.selectedIds.size;
+        this.selectionBar.hidden = !count;
+        const canCopy = Boolean(this.getSelectedDay());
+        document.getElementById('selection-copy').disabled = !canCopy;
+        document.getElementById('selection-status').textContent = !count ? ''
+          : `${this.countEntries(count)} markiert.${canCopy ? '' : ' Kopieren geht nur mit Einträgen eines Tages.'}`;
+      }
+
+      countEntries(count) {
+        return count === 1 ? '1 Eintrag' : `${count} Einträge`;
+      }
+
+      getSelectedEntries() {
+        return this.shownEntries.filter((entry) => this.selectedIds.has(entry.id));
+      }
+
+      /** Gemeinsamer gültiger Tag der markierten Einträge, sonst ein leerer Text. */
+      getSelectedDay() {
+        const days = new Set(this.getSelectedEntries().map((entry) => entry.date));
+        const [day] = days;
+        return days.size === 1 && parseDate(day) ? day : '';
+      }
+
+      async deleteSelected() {
+        const entries = this.getSelectedEntries();
+        if (!entries.length) return;
+        const days = Map.groupBy(entries, (entry) => (parseDate(entry.date) ? this.formatDate(entry.date) : 'ohne gültiges Datum'));
+        const summary = [...days].map(([day, items]) => `${day} (${items.length})`).join('; ');
+        const label = this.countEntries(entries.length);
+        if (!await this.confirm(`${label} löschen?`, `Entfernt werden die markierten Einträge: ${summary}.`, 'Löschen')) return;
+        const undo = this.store.deleteEntries(entries.map((entry) => entry.id));
+        this.render();
+        this.restoreEntryFocus();
+        this.notify(`${label} gelöscht.`, 'info', {
+          label: 'Rückgängig',
+          run: () => {
+            undo();
+            this.render();
+            this.notify(`${label} wiederhergestellt.`);
+            this.restoreEntryFocus(entries[0].id);
+          }
+        });
+      }
+
+      openCopyDay() {
+        const day = parseDate(this.getSelectedDay());
+        if (!day) return;
+        // Vorschlag: der nächste Schultag.
+        const next = new Date(day);
+        do next.setDate(next.getDate() + 1); while (next.getDay() % 6 === 0);
+        document.getElementById('copy-title').textContent = `${this.countEntries(this.selectedIds.size)} kopieren`;
+        this.copyDate.value = toIsoDate(next);
+        this.updateCopyHint();
+        this.savedFormState = this.getFormState(this.copyForm);
+        this.copyDialog.showModal();
+        this.copyDate.focus();
+      }
+
+      updateCopyHint() {
+        const { value } = this.copyDate;
+        const day = this.getSelectedDay();
+        const date = parseDate(value);
+        this.copyDate.setCustomValidity(value === day ? 'Bitte einen anderen Tag als den der markierten Einträge wählen.' : '');
+        const existing = this.store.data.entries.filter((entry) => entry.date === value).length;
+        document.getElementById('copy-hint').textContent = !date ? '' : [
+          `Von ${this.formatDate(day)} auf ${this.formatDate(value)}.`,
+          date.getDay() % 6 === 0 && 'Das ist ein Wochenende.',
+          value < toIsoDate(new Date()) && 'Der Tag liegt in der Vergangenheit.',
+          existing && value !== day && `Dort gibt es schon ${this.countEntries(existing)}.`
+        ].filter(Boolean).join(' ');
+      }
+
+      submitCopyDay() {
+        if (!this.copyForm.reportValidity()) return;
+        const date = this.copyDate.value;
+        const copies = this.store.copyEntries(this.getSelectedEntries().map((entry) => entry.id), date);
+        this.copyDialog.close();
+        // Die Vorlagen bleiben markiert und lassen sich gleich auf weitere Tage kopieren.
+        this.render();
+        const hidden = copies.length - this.filterEntries(copies).visible.length;
+        this.notify([
+          `${this.countEntries(copies.length)} auf ${this.formatDate(date)} kopiert.`,
+          hidden && `Wegen Zeitraum oder Filter nicht angezeigt: ${hidden}.`
+        ].filter(Boolean).join(' '), hidden ? 'warning' : 'info');
+      }
+    });
 
     /* ===== Formular für Planeinträge mit Vorschlägen, Warnungen und Übernahme in die Stammdaten. ===== */
     UI.addPart({
@@ -3615,7 +3890,9 @@
         });
         this.entryFields.addEventListener('focusout', (event) => {
           this.entryTouched.add(event.target.name);
-          if (ADOPTABLE_FIELDS[event.target.name]) this.offerAdoption(event.target);
+          // Beim Wechsel zur Mehrfachauswahl desselben Felds noch nichts einblenden, sonst verrutscht deren Button.
+          const isLeft = !event.target.closest('.field')?.querySelector('.picker-toggle')?.contains(event.relatedTarget);
+          if (ADOPTABLE_FIELDS[event.target.name] && isLeft) this.offerAdoption(event.target);
           // Erst nach dem Klick aktualisieren, damit Buttons nicht unter dem Zeiger verrutschen.
           setTimeout(() => { if (this.entryDialog.open) this.updateEntryIssues(); }, 200);
         });
@@ -3624,7 +3901,11 @@
         this.entryDialog.addEventListener('close', () => this.restoreEntryFocus(this.entryEditing?.lastId));
       }
     }, class {
-      openEntry(id = null, defaults = null) {
+      /**
+       * lastId: Eintrag, der nach dem Schließen den Fokus erhält.
+       * isKept: Das Formular zeigt noch die Angaben des eben gespeicherten Eintrags lastId.
+       */
+      openEntry(id = null, defaults = null, { action = id ? 'bearbeiten' : 'hinzufügen', lastId = id, isKept = false } = {}) {
         const entry = id ? this.store.findEntry(id) : null;
         if (id && !entry) return;
         const today = toIsoDate(new Date());
@@ -3633,18 +3914,32 @@
           date: [this.lastEntryDate, today, this.planFrom.value]
             .find((date) => date && this.isInPlanRange(date)) ?? today
         };
-        this.entryEditing = { id, lastId: id };
-        document.getElementById('entry-title').textContent = `Eintrag ${id ? 'bearbeiten' : 'hinzufügen'}`;
+        this.entryEditing = { id, lastId, isKept };
+        document.getElementById('entry-title').textContent = `Eintrag ${action}`;
         document.getElementById('entry-next').hidden = Boolean(id);
         this.entryNotices.replaceChildren();
         this.adoptStatus.textContent = '';
         this.renderEntryForm(values);
         this.entryTouched = new Set(id ? ['date', 'period'] : []);
-        this.updateEntryIssues();
         this.savedFormState = this.getFormState(this.entryForm);
+        this.updateEntryIssues();
         if (!this.entryDialog.open) this.entryDialog.showModal();
         this.entryDialog.scrollTop = 0;
-        document.getElementById(defaults ? 'entry-period' : 'entry-date').focus();
+        const first = document.getElementById(defaults ? 'entry-period' : 'entry-date');
+        first.focus();
+        // Eine vorbelegte Stunde lässt sich direkt überschreiben.
+        if (defaults) first.select();
+      }
+
+      /** Öffnet das Formular mit den Angaben des Eintrags; erst das Speichern legt einen neuen an. */
+      copyEntry(id) {
+        const entry = this.store.findEntry(id);
+        if (entry) this.openEntry(null, entry, { action: 'kopieren', lastId: id });
+      }
+
+      /** Nach „Speichern und offen lassen“ wurde noch nichts geändert. */
+      isEntryUnchanged() {
+        return this.entryEditing.isKept && this.getFormState(this.entryForm) === this.savedFormState;
       }
 
       renderEntryForm(values) {
@@ -3671,12 +3966,12 @@
         const applyPreset = (preset) => {
           const noteInput = noteField.querySelector('input');
           kindInput.value = preset.kind;
-          noteInput.value = preset.note;
+          if (preset.note || PRESET_NOTES.includes(noteInput.value.trim())) noteInput.value = preset.note;
           for (const input of [kindInput, noteInput]) this.clearAdoptButtons(input);
           updateKindHint();
           this.updateEntryIssues();
           noteInput.focus();
-          noteInput.setSelectionRange(preset.note.length, preset.note.length);
+          noteInput.setSelectionRange(noteInput.value.length, noteInput.value.length);
         };
 
         const details = el('details', { open: formerKeys.some((key) => values[key]) },
@@ -3712,11 +4007,13 @@
           'aria-describedby': hint ? `entry-${key}-hint` : null
         });
         input.value = value;
-        const box = el('div', { class: 'field' }, el('label', { for: input.id }, label),
-          ADOPTABLE_FIELDS[key] ? el('div', { class: 'adopt-row' }, input) : input);
+        const row = ADOPTABLE_FIELDS[key] ? el('div', { class: 'adopt-row' }, input) : input;
+        const box = el('div', { class: 'field' }, el('label', { for: input.id }, label), row);
         if (options?.length) {
           box.append(el('datalist', { id: `entry-${key}-list` },
             ...options.map(([option, text]) => el('option', { value: option, label: text || null }))));
+          const { isList = false, hasPicker = isList } = ADOPTABLE_FIELDS[key] ?? {};
+          if (hasPicker) this.addPicker(row, input, label);
         }
         if (hint) box.append(el('p', { class: 'hint', id: `entry-${key}-hint` }, hint));
         return box;
@@ -3737,8 +4034,10 @@
       updateEntryIssues() {
         const candidate = { ...this.readEntryForm(), id: this.entryEditing.id ?? 'neu' };
         // Doppelbuchungen gibt es nur am selben Tag; das hält die Eingabe flüssig.
+        // Unveränderte Angaben sollen nicht vor dem eben gespeicherten Eintrag warnen.
+        const savedId = this.isEntryUnchanged() ? this.entryEditing.lastId : null;
         const others = this.store.data.entries.filter((entry) =>
-          entry.id !== candidate.id && entry.date === candidate.date);
+          entry.id !== candidate.id && entry.id !== savedId && entry.date === candidate.date);
         const issues = Validator.check([...others, candidate], this.store.data.absences).get(candidate.id)
           // Leere Pflichtfelder erst melden, wenn sie schon besucht wurden.
           .filter(({ field }) => candidate[field] || this.entryTouched.has(field));
@@ -3763,17 +4062,28 @@
         this.entryIssueBox.replaceChildren(...(issues.length ? [this.createIssueList(issues)] : []));
       }
 
-      submitEntry(addNext) {
+      /** keepOpen: Das Formular bleibt mit allen Angaben für den nächsten Eintrag offen. */
+      submitEntry(keepOpen) {
         const { id } = this.entryEditing;
+        // Sonst entstünde derselbe Eintrag beim Schließen ein zweites Mal.
+        if (this.isEntryUnchanged()) {
+          if (keepOpen) this.notify('Dieser Eintrag ist schon gespeichert. Für einen weiteren bitte zuerst etwas ändern.', 'warning');
+          else this.entryDialog.close();
+          return;
+        }
         const values = this.readEntryForm();
         const saved = this.store.saveEntry(values, id);
         if (parseDate(saved.date)) this.lastEntryDate = saved.date;
         this.render();
         const isHidden = !this.filterEntries([saved]).visible.length;
 
-        if (addNext) this.openEntry(null, { date: saved.date, teacher: saved.teacher });
-        this.entryEditing.lastId = saved.id;
-        if (!addNext) this.entryDialog.close();
+        if (keepOpen) {
+          this.openEntry(null, saved, { lastId: saved.id, isKept: true });
+          this.notify(`Der Eintrag „${this.describeEntry(saved)}“ ist gespeichert. Für den nächsten nur ändern, was abweicht.`);
+        } else {
+          this.entryEditing.lastId = saved.id;
+          this.entryDialog.close();
+        }
         // Aus den Fehlzeiten heraus zeigt der Abgleich den neuen Eintrag.
         if (isHidden && !this.isViewActive('fehlzeiten')) {
           this.notify('Der Eintrag ist gespeichert, liegt aber außerhalb des gewählten Zeitraums oder der Filter.', 'warning');
@@ -3810,7 +4120,7 @@
         this.render();
         this.updateGroupSuggestions();
         // Derselbe Wert kann auch in einem anderen Feld angeboten werden.
-        for (const other of this.entryFields.querySelectorAll('.adopt-row input')) {
+        for (const other of this.entryFields.querySelectorAll('.adopt-row > input')) {
           if (!other.parentElement.querySelector('.btn')) continue;
           this.clearAdoptButtons(other);
           this.offerAdoption(other);
@@ -3887,6 +4197,84 @@
         document.getElementById('entry-group-hint').textContent = hint;
       }
     });
+    /* ===== Mehrfachauswahl für Felder mit mehreren Werten, etwa Klassen oder Räume. ===== */
+    UI.addPart({}, class {
+      /** Der Button liegt nicht in der Tab-Reihenfolge: Über die Tastatur geht es mit Komma im Feld schneller. */
+      addPicker(row, input, label) {
+        const title = `${label}: mehrere auswählen oder durch Komma getrennt eintippen`;
+        const toggle = el('button', {
+          class: 'picker-toggle', type: 'button', tabindex: -1, title, 'aria-label': title, 'aria-expanded': 'false'
+        }, createIcon('select'));
+        let panel = null;
+        const close = () => {
+          panel?.remove();
+          panel = null;
+          toggle.setAttribute('aria-expanded', 'false');
+        };
+        toggle.addEventListener('click', () => {
+          if (panel) {
+            close();
+            input.focus();
+            return;
+          }
+          panel = this.createPickerPanel(input, label);
+          row.append(panel);
+          toggle.setAttribute('aria-expanded', 'true');
+          const { right } = this.entryFields.getBoundingClientRect();
+          panel.classList.toggle('align-right', panel.getBoundingClientRect().right > right);
+          panel.scrollIntoView({ block: 'nearest' });
+          (panel.querySelector('input') ?? panel).focus();
+        });
+        // Wer wieder tippt, braucht die Liste nicht mehr.
+        input.addEventListener('focus', close);
+        row.addEventListener('focusout', ({ target, relatedTarget }) => {
+          if (target === input || row.contains(relatedTarget)) return;
+          close();
+          this.offerAdoption(input);
+        });
+        row.addEventListener('keydown', (event) => {
+          if (event.key !== 'Escape' || !panel) return;
+          // Esc schließt nur die Liste, nicht das Formular.
+          event.preventDefault();
+          event.stopPropagation();
+          input.focus();
+        });
+        input.after(toggle);
+      }
+
+      /** form="" hält Suche und Kästchen aus dem Formular heraus: Sie zählen nicht als Eingabe. */
+      createPickerPanel(input, label) {
+        const SEARCH_FROM = 9;
+        const selected = splitList(input.value);
+        const options = [...input.list.options].map(({ value, label: text }) => [value, text || value]);
+        const known = new Set(options.map(([value]) => value.toLowerCase()));
+        // Frei eingetippte Werte lassen sich hier ebenfalls abwählen.
+        options.unshift(...selected.filter((value) => !known.has(value.toLowerCase())).map((value) => [value, value]));
+        const isSelected = new Set(selected.map((value) => value.toLowerCase()));
+
+        const rows = options.map(([value, text]) => {
+          const box = el('input', {
+            type: 'checkbox', form: '', value, checked: isSelected.has(value.toLowerCase()),
+            onchange: () => {
+              const others = splitList(input.value).filter((item) => item.toLowerCase() !== value.toLowerCase());
+              input.value = [...others, ...(box.checked ? [value] : [])].join(', ');
+              // Warnungen und Vorschläge reagieren wie auf eine getippte Eingabe.
+              input.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+          });
+          return el('label', { class: 'check' }, box, el('span', {}, text));
+        });
+        const search = el('input', {
+          type: 'search', form: '', placeholder: 'Suchen', 'aria-label': `${label} suchen`,
+          oninput: () => {
+            const text = search.value.trim().toLowerCase();
+            for (const row of rows) row.hidden = !row.textContent.toLowerCase().includes(text);
+          }
+        });
+        return el('div', { class: 'picker', role: 'group', 'aria-label': `${label} auswählen`, tabindex: -1 },
+          ...(rows.length >= SEARCH_FROM ? [search] : []), el('div', { class: 'picker-list' }, ...rows));
+      }
+    });
 
     /* ===== Ansicht „Fehlzeiten“: Erfassung und Abgleich mit dem Plan. ===== */
     UI.addPart({
@@ -3911,6 +4299,7 @@
           this.submitAbsence();
         });
         this.absenceForm.addEventListener('input', (event) => {
+          if (event.target.name === 'from') this.followAbsenceStart();
           this.updateAbsenceForm();
           const { note, type } = this.absenceForm.elements;
           if ([note, type].includes(event.target)) this.clearAdoptButtons(note);
@@ -3988,10 +4377,11 @@
         if (id && !absence) return;
         this.absenceId = id;
         document.getElementById('absence-title').textContent = `Fehlzeit ${id ? 'bearbeiten' : 'hinzufügen'}`;
-        const values = absence ?? { type: 'teacher', from: toIsoDate(new Date()) };
+        const values = absence ?? { type: 'teacher', from: toIsoDate(new Date()), to: toIsoDate(new Date()) };
         for (const key of ['type', 'name', 'from', 'to', 'periodFrom', 'periodTo', 'note']) {
           this.absenceForm.elements[key].value = values[key] ?? '';
         }
+        this.absenceStart = values.from;
         this.clearAdoptButtons(this.absenceForm.elements.note);
         document.getElementById('absence-note-status').textContent = '';
         this.updateAbsenceForm();
@@ -4000,10 +4390,19 @@
         document.getElementById(id ? 'absence-name' : 'absence-type').focus();
       }
 
+      /** Solange beide Tage gleich sind, wandert „Bis“ mit „Von“ mit. */
+      followAbsenceStart() {
+        const { from, to } = this.absenceForm.elements;
+        // Halb eingetippte Daten sind leer.
+        if (!from.value) return;
+        if (to.value === this.absenceStart) to.value = from.value;
+        this.absenceStart = from.value;
+      }
+
       /** Passt Beschriftung, Vorschläge und Hinweis an; hebt frühere Eingabefehler auf. */
       updateAbsenceForm() {
         const { type, name, to, periodTo } = this.absenceForm.elements;
-        const { nameLabel, list, isList, label } = Absences.TYPES[type.value];
+        const { nameLabel, list } = Absences.TYPES[type.value];
         for (const input of [to, periodTo]) input.setCustomValidity('');
         document.getElementById('absence-name-label').textContent = `${nameLabel} (Pflichtfeld)`;
         const { key } = LISTS[list];
@@ -4015,10 +4414,9 @@
         document.getElementById('absence-notes').replaceChildren(
           ...this.store.getAbsenceNotes(type.value).map((value) => el('option', { value })));
         const known = new Set(items.map((item) => item[key].toLowerCase()));
-        const unknown = (isList ? splitList(name.value) : [name.value.trim()])
-          .filter((value) => value && !known.has(value.toLowerCase()));
+        const unknown = splitList(name.value).filter((value) => !known.has(value.toLowerCase()));
         const hint = unknown.length ? `Nicht in den Stammdaten: ${unknown.join(', ')}`
-          : isList ? 'Mehrere durch Komma trennen' : `${label} wie im Plan schreiben`;
+          : 'Mehrere durch Komma trennen';
         document.getElementById('absence-name-hint').textContent = hint;
       }
 
