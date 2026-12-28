@@ -22,7 +22,9 @@ const ENTRY_KINDS = [
   'Klausur/Arbeit', 'Aufsicht', 'Mitbetreuung', 'Entfall'
 ];
 
+/** Der häufigste Fall zuerst. Ohne Hinweis bleibt ein selbst eingetippter stehen. */
 const ENTRY_PRESETS = [
+  { label: 'Vertretung', kind: 'Vertretung', note: '' },
   { label: 'Raumtausch', kind: 'Raumvertretung', note: 'Raumtausch' },
   { label: 'Entfall (f.a.)', kind: 'Entfall', note: 'f.a.' },
   { label: 'Selbstlernen', kind: 'Betreuung', note: 'Selbstlernen' },

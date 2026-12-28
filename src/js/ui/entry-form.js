@@ -101,12 +101,12 @@ UI.addPart({
     const applyPreset = (preset) => {
       const noteInput = noteField.querySelector('input');
       kindInput.value = preset.kind;
-      noteInput.value = preset.note;
+      if (preset.note || PRESET_NOTES.includes(noteInput.value.trim())) noteInput.value = preset.note;
       for (const input of [kindInput, noteInput]) this.clearAdoptButtons(input);
       updateKindHint();
       this.updateEntryIssues();
       noteInput.focus();
-      noteInput.setSelectionRange(preset.note.length, preset.note.length);
+      noteInput.setSelectionRange(noteInput.value.length, noteInput.value.length);
     };
 
     const details = el('details', { open: formerKeys.some((key) => values[key]) },

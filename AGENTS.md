@@ -91,7 +91,7 @@ Der Aufbau eines Vertretungsplan-Eintrags orientiert sich zwingend an der SPH-CS
 - **Responsiv:** Muss auf Desktop (Hauptarbeitsplatz Sekretariat) und Tablet (Lehrerzimmer) gut bedienbar sein.
 - **Tastatur-Shortcuts:** Unterstützung für `Tab`, `Enter`, `Strg+S` (Speichern), `Strg+N` (Neuer Eintrag).
 - **Datumswahl:** Nutzung eines nativen Datepickers (`<input type="date">`) für die Datumsauswahl.
-- **Standard-Vertretungen:** Schnellauswahl-Buttons für häufige Fälle (z.B. "Raumtausch", "Entfall (f.a.)", "Selbstlernen", "Stunde vorgezogen"), die die Felder `Art` und `Hinweis` automatisch vorbelegen.
+- **Standard-Vertretungen:** Schnellauswahl-Buttons für häufige Fälle ("Vertretung" als häufigster zuerst, dazu z.B. "Raumtausch", "Entfall (f.a.)", "Selbstlernen", "Stunde vorgezogen"), die die Felder `Art` und `Hinweis` automatisch vorbelegen.
 - **Lerngruppen der Lehrkraft:** Im Eintragsformular schlägt `Lerngruppe` nur die Lerngruppen der abwesenden Lehrkraft vor. Sind für sie keine hinterlegt, erscheinen alle. Freie Eingaben bleiben möglich.
 - **Mehrere Werte:** Lehrer, Vertreter, Klasse, Raum, Lerngruppe sowie Klasse alt und Raum alt nehmen mehrere Werte auf, durch Komma getrennt (`isList` in `ADOPTABLE_FIELDS`). Neben dem Feld öffnet ein Button eine Liste zum Ankreuzen. Immer mit `splitList()` auswerten. Namen in den Stammdaten dürfen deshalb kein Komma enthalten.
 - **Mehrere Einträge nacheinander:** „Speichern und schließen“ oder „Speichern und offen lassen“ (alle Angaben bleiben stehen; unverändert wird nicht doppelt gespeichert). „Kopieren“ in der Planzeile öffnet das Formular mit den Angaben des Eintrags, das Speichern legt einen neuen an.
@@ -107,7 +107,7 @@ Der Aufbau eines Vertretungsplan-Eintrags orientiert sich zwingend an der SPH-CS
 
 ## Fehlzeiten
 - Eigener Reiter „Fehlzeiten“ für abwesende Lehrkräfte, abwesende Klassen und gesperrte Räume. Gespeichert als `absences` in der JSON-Datei: `{ id, type: teacher|class|room, name, from, to, periodFrom, periodTo, note }`.
-- Eine Fehlzeit läuft durchgehend von (Tag, Stunde) bis (Tag, Stunde). Leere Stunden bedeuten ganztägig.
+- Eine Fehlzeit läuft durchgehend von (Tag, Stunde) bis (Tag, Stunde). Leere Stunden bedeuten ganztägig. Das Bis-Datum ist mit dem Von-Datum vorbelegt und wandert mit, solange beide gleich sind.
 - **Abgleich:** Je Schultag wird gezählt, wie viele Planeinträge die Fehlzeit berücksichtigen (`Lehrer`, `Klasse`/`Klasse_alt`, `Raum_alt`). Ein Klick auf den Tag legt einen vorbelegten Eintrag an.
 - **Warnungen im Plan:** fehlende Lehrkraft als Vertreter, abwesende Klasse (außer bei „Entfall“ und „Freisetzung“), gesperrter Raum.
 - Die App kennt keinen Stundenplan und kann deshalb nicht prüfen, ob jede betroffene Stunde vertreten ist.

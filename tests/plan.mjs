@@ -11,10 +11,11 @@ await go('stammdaten/klassen');await key('n',78,1);eq('Alt+N aus Stammdaten',[aw
 eq('Datum heute',await ev("document.getElementById('entry-date').value"),today);
 eq('Stundenvorschlag ohne Punkt',await ev("[...document.querySelectorAll('#entry-period-list option')].map(o=>[o.value,o.label])"),[['1','1 – 07:40–08:25']]);
 await set('date','2099-01-12');await set('period','2/3');await set('class','5a, 5b');await set('teacher','Pa');await set('substitute','Li');await set('group','01DEU12-ÜG');await set('room','R1');await set('roomOld','R0');
-await ev("[...document.querySelectorAll('.presets button')][3].click()");eq('Schnellauswahl',await ev("[document.getElementById('entry-kind').value,document.getElementById('entry-note').value]"),['verlegt (von)','Stunde vorgezogen von ']);
-await type('Freitag');await shot('entry');await click('#entry-next');
+await ev("[...document.querySelectorAll('.presets button')][4].click()");eq('Schnellauswahl',await ev("[document.getElementById('entry-kind').value,document.getElementById('entry-note').value]"),['verlegt (von)','Stunde vorgezogen von ']);
+const pre=async(n,v)=>{await set('note',v);await ev(`[...document.querySelectorAll('.presets button')][${n}].click()`);return ev("[document.getElementById('entry-kind').value,document.getElementById('entry-note').value]")};
+eq('Vertretung zuerst',await ev("document.querySelector('.presets button').textContent"),'Vertretung');eq('eigener Hinweis bleibt',await pre(0,'Buch S. 5'),['Vertretung','Buch S. 5']);eq('Hinweis der Schnellauswahl entfällt',await pre(0,'Selbstlernen'),['Vertretung','']);await pre(4,'');await type('Freitag');await shot('entry');await click('#entry-next');
 eq('Weiter uebernimmt',[await open(),await act(),await ev("['date','teacher','class'].map(k=>document.getElementById('entry-'+k).value)")],[true,'entry-period',['2099-01-12','Pa','5a, 5b']]);
-await type('10');await set('class','10b');for(const k of['substitute','room','roomOld','group'])await set(k,'');await ev("[...document.querySelectorAll('.presets button')][1].click()");has('Entfall-Hinweis',await ev("document.getElementById('entry-kind-hint').textContent"),'ganzen Tag');await key('Enter',13);
+await type('10');await set('class','10b');for(const k of['substitute','room','roomOld','group'])await set(k,'');await ev("[...document.querySelectorAll('.presets button')][2].click()");has('Entfall-Hinweis',await ev("document.getElementById('entry-kind-hint').textContent"),'ganzen Tag');await key('Enter',13);
 eq('Enter speichert',await open(),false);eq('Fokus auf Zeile',await act(),(await D())[1].id);
 for(const[d,p,c]of[['2099-01-12','2','6a'],['2099-01-12','3','6a'],['2099-01-12','1-2','6b'],['2099-01-11','9','7a'],['','','']]){await click('#add-entry');await set('date',d);await set('period',p);await set('class',c);await key('s',83,2)}
 eq('Sortierung',await rows(),['9|7a','1 - 2|6b','2|6a','2/3|5a, 5b','3|6a','10|10b','–|–']);

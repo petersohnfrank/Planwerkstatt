@@ -21,6 +21,7 @@ UI.addPart({
       this.submitAbsence();
     });
     this.absenceForm.addEventListener('input', (event) => {
+      if (event.target.name === 'from') this.followAbsenceStart();
       this.updateAbsenceForm();
       const { note, type } = this.absenceForm.elements;
       if ([note, type].includes(event.target)) this.clearAdoptButtons(note);
@@ -98,16 +99,26 @@ UI.addPart({
     if (id && !absence) return;
     this.absenceId = id;
     document.getElementById('absence-title').textContent = `Fehlzeit ${id ? 'bearbeiten' : 'hinzufügen'}`;
-    const values = absence ?? { type: 'teacher', from: toIsoDate(new Date()) };
+    const values = absence ?? { type: 'teacher', from: toIsoDate(new Date()), to: toIsoDate(new Date()) };
     for (const key of ['type', 'name', 'from', 'to', 'periodFrom', 'periodTo', 'note']) {
       this.absenceForm.elements[key].value = values[key] ?? '';
     }
+    this.absenceStart = values.from;
     this.clearAdoptButtons(this.absenceForm.elements.note);
     document.getElementById('absence-note-status').textContent = '';
     this.updateAbsenceForm();
     this.savedFormState = this.getFormState(this.absenceForm);
     this.absenceDialog.showModal();
     document.getElementById(id ? 'absence-name' : 'absence-type').focus();
+  }
+
+  /** Solange beide Tage gleich sind, wandert „Bis“ mit „Von“ mit. */
+  followAbsenceStart() {
+    const { from, to } = this.absenceForm.elements;
+    // Halb eingetippte Daten sind leer.
+    if (!from.value) return;
+    if (to.value === this.absenceStart) to.value = from.value;
+    this.absenceStart = from.value;
   }
 
   /** Passt Beschriftung, Vorschläge und Hinweis an; hebt frühere Eingabefehler auf. */
