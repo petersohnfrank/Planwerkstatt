@@ -5,6 +5,14 @@ Die Nummern folgen dem Muster `Haupt.Neben.Fehler`:
 - **Neben:** neue Funktionen
 - **Fehler:** nur Korrekturen
 
+## Unveröffentlicht
+
+- Die App-Datei heißt jetzt `planwerkstatt.html` statt `index.html`. Vor dem Wechsel „Als Datei speichern“, danach die alte `index.html` löschen. Fehlen in der neuen App die Daten, die gespeicherte Datei mit „Datei öffnen“ laden.
+- Ein Eintrag kann für mehrere Lehrkräfte, Klassen, Räume und Lerngruppen gelten. Sie lassen sich neben dem Feld aus einer Liste auswählen oder durch Komma getrennt eintippen. Räume mit Komma im Namen bitte umbenennen.
+- Doppelbuchungen und gesperrte Räume werden auch bei mehreren Räumen in einem Eintrag erkannt.
+- Neue Einträge lassen sich „Speichern und schließen“ oder „Speichern und offen lassen“. Beim Offenlassen bleiben alle Angaben für den nächsten Eintrag stehen.
+- Einträge im Plan lassen sich kopieren. Das Symbol steht neben „Bearbeiten“.
+
 ## 0.11.1
 
 - Der Plan wird bei vielen Einträgen und Fehlzeiten deutlich schneller angezeigt.

@@ -318,6 +318,52 @@
       stroke-linecap: round;
       stroke-linejoin: round;
     }
+    /* Mehrfachauswahl neben einem Eintragsfeld */
+    .adopt-row { position: relative; }
+    .picker-toggle {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2rem;
+      padding: 0;
+      color: var(--text-color);
+      background: var(--surface-color);
+      border: 1px solid var(--control-border-color);
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+    .picker-toggle:hover, .picker-toggle[aria-expanded="true"] { background: var(--accent-soft-color); }
+    .picker-toggle svg {
+      width: 1.25rem;
+      height: 1.25rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .picker {
+      position: absolute;
+      z-index: 1;
+      top: calc(100% + 0.25rem);
+      left: 0;
+      width: max-content;
+      min-width: 100%;
+      max-width: 16rem;
+      padding: var(--space-2);
+      background: var(--surface-color);
+      border: 1px solid var(--control-border-color);
+      border-radius: var(--radius);
+      box-shadow: 0 4px 16px rgb(0 0 0 / 0.3);
+    }
+    .picker.align-right { right: 0; left: auto; }
+    .picker input[type="search"] { width: 100%; }
+    .picker-list { max-height: 14rem; overflow-y: auto; }
+    .picker .check { font-weight: 400; overflow-wrap: anywhere; }
+    .picker .check[hidden] { display: none; }
+    .picker .check input { flex: none; width: 1.2rem; min-height: 0; }
+
     .checks { margin: 0; padding: 0; border: 0; }
     .check-list {
       display: grid;
@@ -607,6 +653,10 @@
     <symbol id="icon-edit" viewBox="0 0 24 24">
       <path d="M4 20h4L19 9a2.83 2.83 0 0 0-4-4L4 16v4z"></path><path d="M13.5 6.5l4 4"></path>
     </symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24">
+      <path d="M9 9h11v11H9z"></path><path d="M5 15H4V4h11v1"></path>
+    </symbol>
+    <symbol id="icon-select" viewBox="0 0 24 24"><path d="M4 7l2 2 3-4"></path><path d="M13 7h7"></path><path d="M4 16l2 2 3-4"></path><path d="M13 16h7"></path></symbol>
     <symbol id="icon-adopt" viewBox="0 0 24 24">
       <path d="M4 6h16"></path><path d="M4 12h9"></path><path d="M4 18h7"></path><path d="M18 12v8"></path><path d="M14 16h8"></path>
     </symbol>
@@ -821,8 +871,8 @@
       <div id="entry-issues" role="status"></div>
       <div class="actions">
         <button class="btn" type="button" id="entry-cancel">Abbrechen</button>
-        <button class="btn" type="button" id="entry-next">Speichern und weiter</button>
-        <button class="btn btn-primary" type="submit">Speichern</button>
+        <button class="btn" type="button" id="entry-next">Speichern und offen lassen</button>
+        <button class="btn btn-primary" type="submit">Speichern und schließen</button>
       </div>
     </form>
   </dialog>
@@ -952,7 +1002,7 @@
     <h2 id="outdated-title">Bitte die App aktualisieren</h2>
     <div class="form-fields">
       <p id="outdated-text"></p>
-      <p>Die Daten sind unverändert. Bitte die neuere <strong>index.html</strong> öffnen oder die aktuelle Version herunterladen.</p>
+      <p>Die Daten sind unverändert. Bitte die neuere <strong>planwerkstatt.html</strong> öffnen oder die aktuelle Version herunterladen.</p>
     </div>
     <div class="actions">
       <a class="btn btn-primary" id="outdated-link" target="_blank" rel="noopener noreferrer">Aktuelle Version bei GitHub öffnen</a>
@@ -964,9 +1014,9 @@
     <div class="form-fields">
       <p class="update-notes" id="update-notes" tabindex="0" role="region" aria-label="Neuerungen"></p>
       <ol class="steps" id="update-steps">
-        <li><strong>Daten sichern und Update laden</strong> wählen. Es werden zwei Dateien heruntergeladen: die Sicherung der Daten und die neue <strong>index.html</strong>.</li>
-        <li>Diese App schließen und die alte index.html durch die neue ersetzen. Heißt die neue Datei „index (1).html“, bitte in „index.html“ umbenennen. In einem entpackten ZIP-Ordner die Datei direkt im Ordner ersetzen, nicht die in „src“.</li>
-        <li>Die neue index.html doppelklicken. Fehlen die Daten, die Sicherung mit „Datei öffnen“ laden.</li>
+        <li><strong>Daten sichern und Update laden</strong> wählen. Es werden zwei Dateien heruntergeladen: die Sicherung der Daten und die neue <strong>planwerkstatt.html</strong>.</li>
+        <li>Diese App schließen und die alte planwerkstatt.html durch die neue ersetzen. Heißt die neue Datei „planwerkstatt (1).html“, bitte in „planwerkstatt.html“ umbenennen.</li>
+        <li>Die neue planwerkstatt.html doppelklicken. Fehlen die Daten, die Sicherung mit „Datei öffnen“ laden.</li>
       </ol>
       <p id="update-no-file">Diese Version steht auf der Projektseite als ZIP-Datei bereit. Bitte vor dem Wechsel „Als Datei speichern“.</p>
     </div>
@@ -1071,7 +1121,10 @@
         slug: 'raeume', title: 'Räume', singular: 'Raum', key: 'name',
         // Dateien aus früheren Ständen der App enthalten noch keine Räume.
         optional: true,
-        fields: [{ key: 'name', label: 'Bezeichnung', required: true }],
+        fields: [{
+          key: 'name', label: 'Bezeichnung', required: true,
+          hint: 'Bitte ohne Komma. Im Plan trennt es mehrere Räume.'
+        }],
         compare: (a, b) => compareText(a.name, b.name)
       },
       noteTemplates: {
@@ -1184,6 +1237,7 @@
 
     /**
      * Eintragsfelder, deren unbekannte Werte sich per Klick in die Stammdaten übernehmen lassen.
+     * isList: Mehrere Werte sind möglich, durch Komma getrennt.
      * builtIn: fest eingebaute Werte, die nicht angeboten werden.
      */
     const ADOPTABLE_FIELDS = {
@@ -1197,8 +1251,8 @@
       substitute: { list: 'teachers', isList: true },
       subject: { list: 'subjects' },
       subjectOld: { list: 'subjects' },
-      room: { list: 'rooms' },
-      roomOld: { list: 'rooms' }
+      room: { list: 'rooms', isList: true },
+      roomOld: { list: 'rooms', isList: true }
     };
 
     /** "5a, 5b" wird zu ["5a", "5b"]. */
@@ -1210,7 +1264,7 @@
       group: { label: 'Lerngruppe', values: (entry) => splitList(entry.group) },
       teacher: { label: 'Lehrer', values: (entry) => splitList(entry.teacher) },
       substitute: { label: 'Vertreter', values: (entry) => splitList(entry.substitute) },
-      room: { label: 'Raum', values: (entry) => [entry.room, entry.roomOld].filter(Boolean) }
+      room: { label: 'Raum', values: (entry) => [...splitList(entry.room), ...splitList(entry.roomOld)] }
     };
 
     /* ===== Einstellungen der App ===== */
@@ -1581,10 +1635,13 @@
       static compareRooms(a, b, slot, add) {
         // In Pausen beaufsichtigen oft mehrere Personen denselben Ort.
         if (!a.room || slot.includes('/') || Validator.isIntended(a, b)) return;
-        if (a.room.toLowerCase() !== b.room.toLowerCase()) return;
         if ([a, b].some((entry) => Validator.ROOM_FREE_KINDS.includes(entry.kind))) return;
         for (const [entry, other] of [[a, b], [b, a]]) {
-          add(entry, 'room', `Raum ${entry.room} ist gleichzeitig belegt (${Validator.describe(other)}).`);
+          const occupied = splitList(other.room.toLowerCase());
+          for (const room of splitList(entry.room)) {
+            if (!occupied.includes(room.toLowerCase())) continue;
+            add(entry, 'room', `Raum ${room} ist gleichzeitig belegt (${Validator.describe(other)}).`);
+          }
         }
       }
     }
@@ -1855,21 +1912,16 @@
     class Absences {
       // handled: Felder eines Eintrags, die zeigen, dass die Fehlzeit dort berücksichtigt ist.
       static TYPES = {
-        teacher: { label: 'Lehrkraft', nameLabel: 'Kürzel', list: 'teachers', handled: ['teacher'], isList: true },
-        class: { label: 'Klasse', nameLabel: 'Klasse', list: 'classes', handled: ['class', 'classOld'], isList: true },
+        teacher: { label: 'Lehrkraft', nameLabel: 'Kürzel', list: 'teachers', handled: ['teacher'] },
+        class: { label: 'Klasse', nameLabel: 'Klasse', list: 'classes', handled: ['class', 'classOld'] },
         room: { label: 'Raum', nameLabel: 'Raum', list: 'rooms', handled: ['roomOld'] }
       };
       static MAX_DAYS = 400;
 
-      static getNames(type, text) {
-        const names = Absences.TYPES[type].isList ? splitList(text) : [text.trim()];
-        return names.filter(Boolean).map((name) => name.toLowerCase());
-      }
-
       /** Gemeinsame Namen von Fehlzeit und Eintragsfeld. */
-      static hasName({ type, name }, text) {
-        const names = Absences.getNames(type, name);
-        return Absences.getNames(type, text).some((item) => names.includes(item));
+      static hasName({ name }, text) {
+        const names = splitList(name.toLowerCase());
+        return splitList(text.toLowerCase()).some((item) => names.includes(item));
       }
 
       static covers(absence, entry) {
@@ -2401,7 +2453,7 @@
     class Updater {
       static API_URL = 'https://api.github.com/repos/petersohnfrank/Planwerkstatt/releases/latest';
       static KEY = 'vertretungsplan.updates';
-      static FILE = 'index.html';
+      static FILE = 'planwerkstatt.html';
       static INTERVAL_MS = 7 * 24 * 60 * 60 * 1000;
       static TIMEOUT_MS = 10000;
       static MAX_NOTES = 4000;
@@ -3170,13 +3222,14 @@
             ...bodies));
       }
 
-      /** Zelle mit den Symbolen für Bearbeiten und Löschen; Screenreader hören den vollen Text. */
-      createRowActions(id, label, onEdit, onDelete) {
+      /** Zelle mit den Symbolen für Bearbeiten, Löschen und auf Wunsch Kopieren; Screenreader hören den vollen Text. */
+      createRowActions(id, label, onEdit, onDelete, onCopy = null) {
         const createButton = (icon, action, attributes) => el('button', {
           type: 'button', title: action, 'aria-label': `${label} ${action.toLowerCase()}`, ...attributes
         }, createIcon(icon));
         return el('td', { class: 'row-actions' },
           createButton('edit', 'Bearbeiten', { class: 'btn btn-icon', 'data-edit': id, onclick: onEdit }),
+          ...(onCopy ? [createButton('copy', 'Kopieren', { class: 'btn btn-icon', 'data-copy': id, onclick: onCopy })] : []),
           createButton('delete', 'Löschen', { class: 'btn btn-icon btn-danger', 'data-delete': id, onclick: onDelete }));
       }
 
@@ -3481,7 +3534,7 @@
             cell('kind', entry.kind),
             cell('note', entry.note, entry.note2, 'note'),
             this.createRowActions(entry.id, label,
-              () => this.openEntry(entry.id), () => this.deleteEntry(entry.id)));
+              () => this.openEntry(entry.id), () => this.deleteEntry(entry.id), () => this.copyEntry(entry.id)));
           if (!issues.length) return [row];
           const details = el('tr', { class: 'issue-row', id: `issues-${entry.id}` },
             el('td', { colspan: row.cells.length }, this.createIssueList(issues)));
@@ -3615,7 +3668,9 @@
         });
         this.entryFields.addEventListener('focusout', (event) => {
           this.entryTouched.add(event.target.name);
-          if (ADOPTABLE_FIELDS[event.target.name]) this.offerAdoption(event.target);
+          // Beim Wechsel zur Mehrfachauswahl desselben Felds noch nichts einblenden, sonst verrutscht deren Button.
+          const isLeft = !event.target.closest('.field')?.querySelector('.picker-toggle')?.contains(event.relatedTarget);
+          if (ADOPTABLE_FIELDS[event.target.name] && isLeft) this.offerAdoption(event.target);
           // Erst nach dem Klick aktualisieren, damit Buttons nicht unter dem Zeiger verrutschen.
           setTimeout(() => { if (this.entryDialog.open) this.updateEntryIssues(); }, 200);
         });
@@ -3624,7 +3679,11 @@
         this.entryDialog.addEventListener('close', () => this.restoreEntryFocus(this.entryEditing?.lastId));
       }
     }, class {
-      openEntry(id = null, defaults = null) {
+      /**
+       * lastId: Eintrag, der nach dem Schließen den Fokus erhält.
+       * isKept: Das Formular zeigt noch die Angaben des eben gespeicherten Eintrags lastId.
+       */
+      openEntry(id = null, defaults = null, { action = id ? 'bearbeiten' : 'hinzufügen', lastId = id, isKept = false } = {}) {
         const entry = id ? this.store.findEntry(id) : null;
         if (id && !entry) return;
         const today = toIsoDate(new Date());
@@ -3633,18 +3692,32 @@
           date: [this.lastEntryDate, today, this.planFrom.value]
             .find((date) => date && this.isInPlanRange(date)) ?? today
         };
-        this.entryEditing = { id, lastId: id };
-        document.getElementById('entry-title').textContent = `Eintrag ${id ? 'bearbeiten' : 'hinzufügen'}`;
+        this.entryEditing = { id, lastId, isKept };
+        document.getElementById('entry-title').textContent = `Eintrag ${action}`;
         document.getElementById('entry-next').hidden = Boolean(id);
         this.entryNotices.replaceChildren();
         this.adoptStatus.textContent = '';
         this.renderEntryForm(values);
         this.entryTouched = new Set(id ? ['date', 'period'] : []);
-        this.updateEntryIssues();
         this.savedFormState = this.getFormState(this.entryForm);
+        this.updateEntryIssues();
         if (!this.entryDialog.open) this.entryDialog.showModal();
         this.entryDialog.scrollTop = 0;
-        document.getElementById(defaults ? 'entry-period' : 'entry-date').focus();
+        const first = document.getElementById(defaults ? 'entry-period' : 'entry-date');
+        first.focus();
+        // Eine vorbelegte Stunde lässt sich direkt überschreiben.
+        if (defaults) first.select();
+      }
+
+      /** Öffnet das Formular mit den Angaben des Eintrags; erst das Speichern legt einen neuen an. */
+      copyEntry(id) {
+        const entry = this.store.findEntry(id);
+        if (entry) this.openEntry(null, entry, { action: 'kopieren', lastId: id });
+      }
+
+      /** Nach „Speichern und offen lassen“ wurde noch nichts geändert. */
+      isEntryUnchanged() {
+        return this.entryEditing.isKept && this.getFormState(this.entryForm) === this.savedFormState;
       }
 
       renderEntryForm(values) {
@@ -3712,11 +3785,12 @@
           'aria-describedby': hint ? `entry-${key}-hint` : null
         });
         input.value = value;
-        const box = el('div', { class: 'field' }, el('label', { for: input.id }, label),
-          ADOPTABLE_FIELDS[key] ? el('div', { class: 'adopt-row' }, input) : input);
+        const row = ADOPTABLE_FIELDS[key] ? el('div', { class: 'adopt-row' }, input) : input;
+        const box = el('div', { class: 'field' }, el('label', { for: input.id }, label), row);
         if (options?.length) {
           box.append(el('datalist', { id: `entry-${key}-list` },
             ...options.map(([option, text]) => el('option', { value: option, label: text || null }))));
+          if (ADOPTABLE_FIELDS[key]?.isList) this.addPicker(row, input, label);
         }
         if (hint) box.append(el('p', { class: 'hint', id: `entry-${key}-hint` }, hint));
         return box;
@@ -3737,8 +3811,10 @@
       updateEntryIssues() {
         const candidate = { ...this.readEntryForm(), id: this.entryEditing.id ?? 'neu' };
         // Doppelbuchungen gibt es nur am selben Tag; das hält die Eingabe flüssig.
+        // Unveränderte Angaben sollen nicht vor dem eben gespeicherten Eintrag warnen.
+        const savedId = this.isEntryUnchanged() ? this.entryEditing.lastId : null;
         const others = this.store.data.entries.filter((entry) =>
-          entry.id !== candidate.id && entry.date === candidate.date);
+          entry.id !== candidate.id && entry.id !== savedId && entry.date === candidate.date);
         const issues = Validator.check([...others, candidate], this.store.data.absences).get(candidate.id)
           // Leere Pflichtfelder erst melden, wenn sie schon besucht wurden.
           .filter(({ field }) => candidate[field] || this.entryTouched.has(field));
@@ -3763,17 +3839,28 @@
         this.entryIssueBox.replaceChildren(...(issues.length ? [this.createIssueList(issues)] : []));
       }
 
-      submitEntry(addNext) {
+      /** keepOpen: Das Formular bleibt mit allen Angaben für den nächsten Eintrag offen. */
+      submitEntry(keepOpen) {
         const { id } = this.entryEditing;
+        // Sonst entstünde derselbe Eintrag beim Schließen ein zweites Mal.
+        if (this.isEntryUnchanged()) {
+          if (keepOpen) this.notify('Dieser Eintrag ist schon gespeichert. Für einen weiteren bitte zuerst etwas ändern.', 'warning');
+          else this.entryDialog.close();
+          return;
+        }
         const values = this.readEntryForm();
         const saved = this.store.saveEntry(values, id);
         if (parseDate(saved.date)) this.lastEntryDate = saved.date;
         this.render();
         const isHidden = !this.filterEntries([saved]).visible.length;
 
-        if (addNext) this.openEntry(null, { date: saved.date, teacher: saved.teacher });
-        this.entryEditing.lastId = saved.id;
-        if (!addNext) this.entryDialog.close();
+        if (keepOpen) {
+          this.openEntry(null, saved, { lastId: saved.id, isKept: true });
+          this.notify(`Der Eintrag „${this.describeEntry(saved)}“ ist gespeichert. Für den nächsten nur ändern, was abweicht.`);
+        } else {
+          this.entryEditing.lastId = saved.id;
+          this.entryDialog.close();
+        }
         // Aus den Fehlzeiten heraus zeigt der Abgleich den neuen Eintrag.
         if (isHidden && !this.isViewActive('fehlzeiten')) {
           this.notify('Der Eintrag ist gespeichert, liegt aber außerhalb des gewählten Zeitraums oder der Filter.', 'warning');
@@ -3810,7 +3897,7 @@
         this.render();
         this.updateGroupSuggestions();
         // Derselbe Wert kann auch in einem anderen Feld angeboten werden.
-        for (const other of this.entryFields.querySelectorAll('.adopt-row input')) {
+        for (const other of this.entryFields.querySelectorAll('.adopt-row > input')) {
           if (!other.parentElement.querySelector('.btn')) continue;
           this.clearAdoptButtons(other);
           this.offerAdoption(other);
@@ -3885,6 +3972,84 @@
         document.getElementById('entry-group-list')?.replaceChildren(
           ...options.map(([value, text]) => el('option', { value, label: text || null })));
         document.getElementById('entry-group-hint').textContent = hint;
+      }
+    });
+    /* ===== Mehrfachauswahl für Felder mit mehreren Werten, etwa Klassen oder Räume. ===== */
+    UI.addPart({}, class {
+      /** Der Button liegt nicht in der Tab-Reihenfolge: Über die Tastatur geht es mit Komma im Feld schneller. */
+      addPicker(row, input, label) {
+        const title = `${label}: mehrere auswählen oder durch Komma getrennt eintippen`;
+        const toggle = el('button', {
+          class: 'picker-toggle', type: 'button', tabindex: -1, title, 'aria-label': title, 'aria-expanded': 'false'
+        }, createIcon('select'));
+        let panel = null;
+        const close = () => {
+          panel?.remove();
+          panel = null;
+          toggle.setAttribute('aria-expanded', 'false');
+        };
+        toggle.addEventListener('click', () => {
+          if (panel) {
+            close();
+            input.focus();
+            return;
+          }
+          panel = this.createPickerPanel(input, label);
+          row.append(panel);
+          toggle.setAttribute('aria-expanded', 'true');
+          const { right } = this.entryFields.getBoundingClientRect();
+          panel.classList.toggle('align-right', panel.getBoundingClientRect().right > right);
+          panel.scrollIntoView({ block: 'nearest' });
+          (panel.querySelector('input') ?? panel).focus();
+        });
+        // Wer wieder tippt, braucht die Liste nicht mehr.
+        input.addEventListener('focus', close);
+        row.addEventListener('focusout', ({ target, relatedTarget }) => {
+          if (target === input || row.contains(relatedTarget)) return;
+          close();
+          this.offerAdoption(input);
+        });
+        row.addEventListener('keydown', (event) => {
+          if (event.key !== 'Escape' || !panel) return;
+          // Esc schließt nur die Liste, nicht das Formular.
+          event.preventDefault();
+          event.stopPropagation();
+          input.focus();
+        });
+        input.after(toggle);
+      }
+
+      /** form="" hält Suche und Kästchen aus dem Formular heraus: Sie zählen nicht als Eingabe. */
+      createPickerPanel(input, label) {
+        const SEARCH_FROM = 9;
+        const selected = splitList(input.value);
+        const options = [...input.list.options].map(({ value, label: text }) => [value, text || value]);
+        const known = new Set(options.map(([value]) => value.toLowerCase()));
+        // Frei eingetippte Werte lassen sich hier ebenfalls abwählen.
+        options.unshift(...selected.filter((value) => !known.has(value.toLowerCase())).map((value) => [value, value]));
+        const isSelected = new Set(selected.map((value) => value.toLowerCase()));
+
+        const rows = options.map(([value, text]) => {
+          const box = el('input', {
+            type: 'checkbox', form: '', value, checked: isSelected.has(value.toLowerCase()),
+            onchange: () => {
+              const others = splitList(input.value).filter((item) => item.toLowerCase() !== value.toLowerCase());
+              input.value = [...others, ...(box.checked ? [value] : [])].join(', ');
+              // Warnungen und Vorschläge reagieren wie auf eine getippte Eingabe.
+              input.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+          });
+          return el('label', { class: 'check' }, box, el('span', {}, text));
+        });
+        const search = el('input', {
+          type: 'search', form: '', placeholder: 'Suchen', 'aria-label': `${label} suchen`,
+          oninput: () => {
+            const text = search.value.trim().toLowerCase();
+            for (const row of rows) row.hidden = !row.textContent.toLowerCase().includes(text);
+          }
+        });
+        return el('div', { class: 'picker', role: 'group', 'aria-label': `${label} auswählen`, tabindex: -1 },
+          ...(rows.length >= SEARCH_FROM ? [search] : []), el('div', { class: 'picker-list' }, ...rows));
       }
     });
 
@@ -4003,7 +4168,7 @@
       /** Passt Beschriftung, Vorschläge und Hinweis an; hebt frühere Eingabefehler auf. */
       updateAbsenceForm() {
         const { type, name, to, periodTo } = this.absenceForm.elements;
-        const { nameLabel, list, isList, label } = Absences.TYPES[type.value];
+        const { nameLabel, list } = Absences.TYPES[type.value];
         for (const input of [to, periodTo]) input.setCustomValidity('');
         document.getElementById('absence-name-label').textContent = `${nameLabel} (Pflichtfeld)`;
         const { key } = LISTS[list];
@@ -4015,10 +4180,9 @@
         document.getElementById('absence-notes').replaceChildren(
           ...this.store.getAbsenceNotes(type.value).map((value) => el('option', { value })));
         const known = new Set(items.map((item) => item[key].toLowerCase()));
-        const unknown = (isList ? splitList(name.value) : [name.value.trim()])
-          .filter((value) => value && !known.has(value.toLowerCase()));
+        const unknown = splitList(name.value).filter((value) => !known.has(value.toLowerCase()));
         const hint = unknown.length ? `Nicht in den Stammdaten: ${unknown.join(', ')}`
-          : isList ? 'Mehrere durch Komma trennen' : `${label} wie im Plan schreiben`;
+          : 'Mehrere durch Komma trennen';
         document.getElementById('absence-name-hint').textContent = hint;
       }
 

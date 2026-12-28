@@ -7,9 +7,9 @@ const stop = (text) => { console.error(text); process.exit(1); };
 
 const tag = process.argv[2] ?? '';
 const version = /^v(\d+\.\d+\.\d+)$/.exec(tag)?.[1] ?? stop(`„${tag}“ ist keine Kennzeichnung wie v1.2.3.`);
-const appVersion = /const APP_VERSION = '([^']*)'/.exec(read('index.html'))?.[1];
-if (appVersion !== version) stop(`index.html hat Version ${appVersion}, die Kennzeichnung ist ${tag}.`);
+const appVersion = /const APP_VERSION = '([^']*)'/.exec(read('planwerkstatt.html'))?.[1];
+if (appVersion !== version) stop(`planwerkstatt.html hat Version ${appVersion}, die Kennzeichnung ist ${tag}.`);
 
 const section = read('CHANGELOG.md').split(/^## /m).find((part) => part.split('\n', 1)[0].trim() === version);
 const notes = section?.slice(section.indexOf('\n')).trim() || stop(`CHANGELOG.md hat keinen Text zu Version ${version}.`);
-console.log(`${notes}\n\n**Installation:** Unten bei „Assets“ die Datei index.html herunterladen und doppelklicken. Die ZIP-Datei mit dem Quellcode ist nur für Entwickler gedacht.`);
+console.log(`${notes}\n\n**Installation:** Unten bei „Assets“ die Datei planwerkstatt.html herunterladen und doppelklicken. Die ZIP-Datei mit dem Quellcode ist nur für Entwickler gedacht.`);

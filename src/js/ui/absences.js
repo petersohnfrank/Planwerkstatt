@@ -113,7 +113,7 @@ UI.addPart({
   /** Passt Beschriftung, Vorschläge und Hinweis an; hebt frühere Eingabefehler auf. */
   updateAbsenceForm() {
     const { type, name, to, periodTo } = this.absenceForm.elements;
-    const { nameLabel, list, isList, label } = Absences.TYPES[type.value];
+    const { nameLabel, list } = Absences.TYPES[type.value];
     for (const input of [to, periodTo]) input.setCustomValidity('');
     document.getElementById('absence-name-label').textContent = `${nameLabel} (Pflichtfeld)`;
     const { key } = LISTS[list];
@@ -125,10 +125,9 @@ UI.addPart({
     document.getElementById('absence-notes').replaceChildren(
       ...this.store.getAbsenceNotes(type.value).map((value) => el('option', { value })));
     const known = new Set(items.map((item) => item[key].toLowerCase()));
-    const unknown = (isList ? splitList(name.value) : [name.value.trim()])
-      .filter((value) => value && !known.has(value.toLowerCase()));
+    const unknown = splitList(name.value).filter((value) => !known.has(value.toLowerCase()));
     const hint = unknown.length ? `Nicht in den Stammdaten: ${unknown.join(', ')}`
-      : isList ? 'Mehrere durch Komma trennen' : `${label} wie im Plan schreiben`;
+      : 'Mehrere durch Komma trennen';
     document.getElementById('absence-name-hint').textContent = hint;
   }
 

@@ -22,7 +22,7 @@ await click('#confirm-cancel');eq('Eingabe und Fokus erhalten',await ev("[docume
 await s('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});for(let i=0;i<5;i++)await s('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27,autoRepeat:true});await w();eq('Esc gehalten',await open(),[true,false,true]);
 await click('#confirm-ok');eq('Verwerfen',await open(),[false,false,false]);eq('nichts gespeichert',(await stored()).length,2);
 await click('#add-entry');await ev("document.querySelector('.presets button').click()");await esc();eq('Schnellauswahl zaehlt',(await open())[2],true);await click('#confirm-ok');
-await click('#add-entry');await ev("document.getElementById('entry-class').focus()");await type('8a');await click('#entry-next');await esc();eq('nach Speichern und weiter: ohne Rueckfrage',await open(),[false,false,false]);
+await click('#add-entry');await ev("document.getElementById('entry-class').focus()");await type('8a');await click('#entry-next');await esc();eq('nach Speichern und offen lassen: ohne Rueckfrage',await open(),[false,false,false]);
 await click('#add-entry');await ev("document.getElementById('entry-class').focus()");await type('8b');await click('#entry-cancel');eq('Abbrechen-Button direkt',await open(),[false,false,false]);
 await go('stammdaten/klassen');await click('#add-item');await type('9x');await esc();eq('Stammdaten geschuetzt',await open(),[false,true,true]);await click('#confirm-cancel');await key('Enter',13);eq('danach speicherbar',await ev("app.store.data.classes.some(c=>c.name==='9x')"),true);
 await click('#add-item');await esc();eq('Stammdaten leer',await open(),[false,false,false]);

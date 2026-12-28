@@ -10,13 +10,14 @@ UI.addPart({}, class {
         ...bodies));
   }
 
-  /** Zelle mit den Symbolen für Bearbeiten und Löschen; Screenreader hören den vollen Text. */
-  createRowActions(id, label, onEdit, onDelete) {
+  /** Zelle mit den Symbolen für Bearbeiten, Löschen und auf Wunsch Kopieren; Screenreader hören den vollen Text. */
+  createRowActions(id, label, onEdit, onDelete, onCopy = null) {
     const createButton = (icon, action, attributes) => el('button', {
       type: 'button', title: action, 'aria-label': `${label} ${action.toLowerCase()}`, ...attributes
     }, createIcon(icon));
     return el('td', { class: 'row-actions' },
       createButton('edit', 'Bearbeiten', { class: 'btn btn-icon', 'data-edit': id, onclick: onEdit }),
+      ...(onCopy ? [createButton('copy', 'Kopieren', { class: 'btn btn-icon', 'data-copy': id, onclick: onCopy })] : []),
       createButton('delete', 'Löschen', { class: 'btn btn-icon btn-danger', 'data-delete': id, onclick: onDelete }));
   }
 

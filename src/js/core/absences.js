@@ -3,21 +3,16 @@
 class Absences {
   // handled: Felder eines Eintrags, die zeigen, dass die Fehlzeit dort berücksichtigt ist.
   static TYPES = {
-    teacher: { label: 'Lehrkraft', nameLabel: 'Kürzel', list: 'teachers', handled: ['teacher'], isList: true },
-    class: { label: 'Klasse', nameLabel: 'Klasse', list: 'classes', handled: ['class', 'classOld'], isList: true },
+    teacher: { label: 'Lehrkraft', nameLabel: 'Kürzel', list: 'teachers', handled: ['teacher'] },
+    class: { label: 'Klasse', nameLabel: 'Klasse', list: 'classes', handled: ['class', 'classOld'] },
     room: { label: 'Raum', nameLabel: 'Raum', list: 'rooms', handled: ['roomOld'] }
   };
   static MAX_DAYS = 400;
 
-  static getNames(type, text) {
-    const names = Absences.TYPES[type].isList ? splitList(text) : [text.trim()];
-    return names.filter(Boolean).map((name) => name.toLowerCase());
-  }
-
   /** Gemeinsame Namen von Fehlzeit und Eintragsfeld. */
-  static hasName({ type, name }, text) {
-    const names = Absences.getNames(type, name);
-    return Absences.getNames(type, text).some((item) => names.includes(item));
+  static hasName({ name }, text) {
+    const names = splitList(name.toLowerCase());
+    return splitList(text.toLowerCase()).some((item) => names.includes(item));
   }
 
   static covers(absence, entry) {

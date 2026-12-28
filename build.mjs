@@ -1,12 +1,12 @@
-// Setzt src/ zur auslieferbaren index.html zusammen. Braucht nur Node.js.
-//   node build.mjs           index.html erzeugen
+// Setzt src/ zur auslieferbaren planwerkstatt.html zusammen. Braucht nur Node.js.
+//   node build.mjs           planwerkstatt.html erzeugen
 //   node build.mjs --watch   bei jeder Änderung in src/ neu erzeugen
 import fs from 'node:fs';
 import path from 'node:path';
 
 const root = import.meta.dirname;
 const source = path.join(root, 'src');
-const target = path.join(root, 'index.html');
+const target = path.join(root, 'planwerkstatt.html');
 const INCLUDE = /^([ \t]*)(?:<!--|\/\*)[ \t]*@include[ \t]+(\S+)[ \t]*(?:-->|\*\/)[ \t]*$/gm;
 
 const read = (file) => fs.readFileSync(path.join(source, file), 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
@@ -32,7 +32,7 @@ export function build() {
 function write() {
   const html = build();
   fs.writeFileSync(target, html);
-  console.log(`index.html erzeugt (${Math.round(Buffer.byteLength(html) / 1024)} KB)`);
+  console.log(`planwerkstatt.html erzeugt (${Math.round(Buffer.byteLength(html) / 1024)} KB)`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {

@@ -128,10 +128,13 @@ class Validator {
   static compareRooms(a, b, slot, add) {
     // In Pausen beaufsichtigen oft mehrere Personen denselben Ort.
     if (!a.room || slot.includes('/') || Validator.isIntended(a, b)) return;
-    if (a.room.toLowerCase() !== b.room.toLowerCase()) return;
     if ([a, b].some((entry) => Validator.ROOM_FREE_KINDS.includes(entry.kind))) return;
     for (const [entry, other] of [[a, b], [b, a]]) {
-      add(entry, 'room', `Raum ${entry.room} ist gleichzeitig belegt (${Validator.describe(other)}).`);
+      const occupied = splitList(other.room.toLowerCase());
+      for (const room of splitList(entry.room)) {
+        if (!occupied.includes(room.toLowerCase())) continue;
+        add(entry, 'room', `Raum ${room} ist gleichzeitig belegt (${Validator.describe(other)}).`);
+      }
     }
   }
 }

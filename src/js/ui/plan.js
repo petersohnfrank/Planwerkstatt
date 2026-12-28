@@ -145,7 +145,7 @@ UI.addPart({
         cell('kind', entry.kind),
         cell('note', entry.note, entry.note2, 'note'),
         this.createRowActions(entry.id, label,
-          () => this.openEntry(entry.id), () => this.deleteEntry(entry.id)));
+          () => this.openEntry(entry.id), () => this.deleteEntry(entry.id), () => this.copyEntry(entry.id)));
       if (!issues.length) return [row];
       const details = el('tr', { class: 'issue-row', id: `issues-${entry.id}` },
         el('td', { colspan: row.cells.length }, this.createIssueList(issues)));

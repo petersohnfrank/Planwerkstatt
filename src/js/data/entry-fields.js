@@ -67,6 +67,7 @@ const PRESET_NOTES = ENTRY_PRESETS.map((preset) => preset.note.trim());
 
 /**
  * Eintragsfelder, deren unbekannte Werte sich per Klick in die Stammdaten übernehmen lassen.
+ * isList: Mehrere Werte sind möglich, durch Komma getrennt.
  * builtIn: fest eingebaute Werte, die nicht angeboten werden.
  */
 const ADOPTABLE_FIELDS = {
@@ -80,8 +81,8 @@ const ADOPTABLE_FIELDS = {
   substitute: { list: 'teachers', isList: true },
   subject: { list: 'subjects' },
   subjectOld: { list: 'subjects' },
-  room: { list: 'rooms' },
-  roomOld: { list: 'rooms' }
+  room: { list: 'rooms', isList: true },
+  roomOld: { list: 'rooms', isList: true }
 };
 
 /** "5a, 5b" wird zu ["5a", "5b"]. */
@@ -93,5 +94,5 @@ const ENTRY_FILTERS = {
   group: { label: 'Lerngruppe', values: (entry) => splitList(entry.group) },
   teacher: { label: 'Lehrer', values: (entry) => splitList(entry.teacher) },
   substitute: { label: 'Vertreter', values: (entry) => splitList(entry.substitute) },
-  room: { label: 'Raum', values: (entry) => [entry.room, entry.roomOld].filter(Boolean) }
+  room: { label: 'Raum', values: (entry) => [...splitList(entry.room), ...splitList(entry.roomOld)] }
 };

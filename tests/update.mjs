@@ -5,7 +5,7 @@ const until=async(n,x)=>{for(let i=0;i<100;i++){try{if(await ev(x))return}catch{
 const shown=id=>ev(`!!document.getElementById('${id}').offsetParent`),status=()=>ev("document.getElementById('update-status').textContent"),bars=()=>ev("[...document.querySelectorAll('.hint-bar')].filter(b=>b.offsetParent).map(b=>b.id)");
 // Ersetzt fetch vor dem Start der App; window.name übersteht das Neuladen.
 await s('Page.addScriptToEvaluateOnNewDocument',{source:"window.CALLS=[];window.fetch=async(u,o)=>{CALLS.push([u,o.credentials,o.referrerPolicy]);const r=JSON.parse(window.name||'{}');if(r.offline)throw TypeError('offline');return new Response(r.raw??JSON.stringify(r.body??{}),{status:r.status??200})}"});
-const answer=r=>ev(`window.name=${JSON.stringify(JSON.stringify(r))}`),rel=(tag,files=['index.html'],body='## Neu\n**Fett** <img src=x onerror=alert(1)>')=>({body:{tag_name:tag,body,assets:files.map(name=>({name,browser_download_url:'https://boese.example/x'})),html_url:'https://boese.example'}});
+const answer=r=>ev(`window.name=${JSON.stringify(JSON.stringify(r))}`),rel=(tag,files=['planwerkstatt.html'],body='## Neu\n**Fett** <img src=x onerror=alert(1)>')=>({body:{tag_name:tag,body,assets:files.map(name=>({name,browser_download_url:'https://boese.example/x'})),html_url:'https://boese.example'}});
 const reload=async()=>{await s('Page.reload');await w(400);await until('Start',"typeof app!=='undefined'")};
 const check=async()=>{await click('#check-updates');await until('Prüfung','!app.isCheckingUpdates')};
 await reload();
@@ -23,7 +23,7 @@ eq('Fehler zählen nicht als geprüft',await ev('app.updater.state.lastCheck'),'
 await answer(rel('v'+await ev('APP_VERSION')));await check();has('aktuell',await status(),'Diese Version ist aktuell');eq('kein Dialog',await ev('app.updateDialog.open'),false);
 eq('Abfrage ohne Daten',await ev('CALLS.at(-1)'),['https://api.github.com/repos/petersohnfrank/Planwerkstatt/releases/latest','omit','no-referrer']);
 await answer(rel('v99.1.0'));await check();eq('Dialog',[await ev('app.updateDialog.open'),await ev("document.getElementById('update-title').textContent"),await ev("document.getElementById('update-notes').textContent"),await ev("document.querySelectorAll('#update-dialog img').length")],[true,'Version 99.1.0 ist verfügbar','Neu\nFett <img src=x onerror=alert(1)>',0]);await shot('update-dialog');
-eq('Link fest auf das Projekt',await ev("document.getElementById('update-download').href"),'https://github.com/petersohnfrank/Planwerkstatt/releases/download/v99.1.0/index.html');
+eq('Link fest auf das Projekt',await ev("document.getElementById('update-download').href"),'https://github.com/petersohnfrank/Planwerkstatt/releases/download/v99.1.0/planwerkstatt.html');
 await ev("document.getElementById('update-download').addEventListener('click',e=>e.preventDefault())");await click('#update-download');let f;for(let i=0;i<100&&!(f=fs.readdirSync(T.dl).find(n=>/^vertretungsplan_.*\.json$/.test(n)));i++)await w(50);eq('Sicherung geladen',!!f,true);
 await click('#update-close');eq('Leiste hat Vorrang',await bars(),['update-hint']);await click('#update-hint-later');eq('Später',await bars(),['protection-hint']);
 await reload();eq('nach Neustart ohne Abfrage wieder da',[await bars(),await ev('CALLS.length')],[['update-hint'],0]);
