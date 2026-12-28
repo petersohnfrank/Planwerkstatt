@@ -4,7 +4,7 @@ const act=()=>ev("document.activeElement.id||document.activeElement.dataset.edit
 const open=()=>ev("document.getElementById('entry-dialog').open");
 const set=(k,v)=>ev(`document.getElementById('entry-${k}').value=${JSON.stringify(v)}`);
 const flt=async(k,v)=>{if(k==='date'){await flt('from',v);await flt('to',v);return}await ev(`(()=>{const f=document.querySelector('#plan-${k},[data-filter="${k}"]');f.value=${JSON.stringify(v)};f.dispatchEvent(new Event('change',{bubbles:true}))})()`)};
-const rows=()=>ev("[...document.querySelectorAll('#plan-content tbody tr:not(.issue-row):not(.empty-row):not(.day-row)')].map(r=>r.cells[0].firstChild.data+'|'+r.cells[1].firstChild.data)");
+const rows=()=>ev("[...document.querySelectorAll('#plan-content tbody tr:not(.issue-row):not(.empty-row):not(.day-row)')].map(r=>r.cells[1].firstChild.data+'|'+r.cells[2].firstChild.data)");
 await ev(`(()=>{const S=app.store;S.saveItem('teachers',{short:'Pa',lastName:'Paul',firstName:'A'});S.saveItem('teachers',{short:'Li',lastName:'Lind',firstName:'B'});S.saveItem('subjects',{short:'Deu',name:'Deutsch'});S.saveItem('classes',{name:'5a'});S.saveItem('periods',{short:'1.',name:'1.',start:'07:40',end:'08:25'});S.saveItem('groups',{name:'01DEU12-ÜG',classIds:[]})})()`);
 const today=await ev('toIsoDate(new Date())');
 await go('stammdaten/klassen');await key('n',78,1);eq('Alt+N aus Stammdaten',[await open(),await ev('location.hash'),await act()],[true,'#plan','entry-date']);

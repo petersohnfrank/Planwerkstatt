@@ -478,6 +478,30 @@
       box-shadow: inset 4px 0 0 var(--accent-color);
     }
     .plan-table .day-undated th { color: var(--error-color); background: var(--error-soft-color); }
+    /* Markieren von Einträgen */
+    .select-box { display: inline-flex; align-items: center; justify-content: center; min-width: 1.75rem; min-height: 2rem; vertical-align: middle; cursor: pointer; }
+    .select-box input { width: 1.2rem; height: 1.2rem; margin: 0; accent-color: var(--accent-color); cursor: inherit; }
+    .plan-table .select-cell, .plan-table thead th:first-child { width: 1%; padding-right: 0; }
+    .plan-table .day-row .select-box { margin-right: var(--space-2); }
+    .plan-table .selected .select-cell { box-shadow: inset 4px 0 0 var(--accent-color); }
+    /* Ohne eigenes Gewicht, damit Warnfarben sichtbar bleiben. */
+    :where(.plan-table .selected td) { background: var(--accent-soft-color); }
+    .selection-bar {
+      position: sticky;
+      z-index: 2;
+      bottom: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2) var(--space-3);
+      padding: var(--space-2) var(--space-3);
+      background: var(--surface-color);
+      border: 2px solid var(--accent-color);
+      border-radius: var(--radius);
+    }
+    .selection-bar[hidden] { display: none; }
+    .selection-bar p { margin: 0; }
     .issue-toggle {
       display: inline-flex;
       align-items: center;
@@ -628,7 +652,7 @@
       /* Der Ausdruck behält seine Größe, unabhängig von der Bildschirmskalierung. */
       html { font-size: 100%; }
       body { display: block; font-size: 10pt; }
-      .app-header, .app-nav, .sub-nav, .skip-link, #notices, .hint-bar, .btn, .row-actions { display: none !important; }
+      .app-header, .app-nav, .sub-nav, .skip-link, #notices, .hint-bar, .btn, .row-actions, .selection-bar, .select-box { display: none !important; }
       body.print-plan > :not(#print-area) { display: none !important; }
       body.print-plan #print-area { display: block; }
 
@@ -738,6 +762,14 @@
         </div>
       </form>
       <div id="plan-content"></div>
+      <div class="selection-bar" id="selection-bar" role="group" aria-label="Markierte Einträge" hidden>
+        <p id="selection-status" role="status"></p>
+        <div class="actions">
+          <button class="btn" type="button" id="selection-clear">Markierung aufheben</button>
+          <button class="btn" type="button" id="selection-copy">Auf anderen Tag kopieren</button>
+          <button class="btn btn-danger" type="button" id="selection-delete">Markierte löschen</button>
+        </div>
+      </div>
     </section>
 
     <section class="view" data-view="fehlzeiten" aria-labelledby="absences-title" hidden>
@@ -873,6 +905,23 @@
         <button class="btn" type="button" id="entry-cancel">Abbrechen</button>
         <button class="btn" type="button" id="entry-next">Speichern und offen lassen</button>
         <button class="btn btn-primary" type="submit">Speichern und schließen</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="copy-dialog" aria-labelledby="copy-title">
+    <h2 id="copy-title"></h2>
+    <form id="copy-form" method="dialog" autocomplete="off">
+      <div class="form-fields">
+        <div class="field">
+          <label for="copy-date">Neuer Tag</label>
+          <input type="date" id="copy-date" name="date" required aria-describedby="copy-hint">
+          <p class="hint" id="copy-hint" role="status"></p>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn" type="button" id="copy-cancel">Abbrechen</button>
+        <button class="btn btn-primary" type="submit">Kopieren</button>
       </div>
     </form>
   </dialog>
@@ -2801,19 +2850,35 @@
       }
 
       deleteEntry(id) {
-        return this.#deleteWithUndo('entries', id);
+        return this.deleteEntries([id]);
+      }
+
+      deleteEntries(ids) {
+        return this.#deleteWithUndo('entries', ids);
+      }
+
+      /** Legt die Einträge an einem anderen Tag noch einmal an. Rückgabe: die neuen Einträge. */
+      copyEntries(ids, date) {
+        const copies = ids.map((id) => {
+          const entry = this.findEntry(id);
+          return { id: createId(), ...Object.fromEntries(ENTRY_FIELDS.map(({ key }) => [key, entry[key]])), date };
+        });
+        this.data.entries.push(...copies);
+        this.persist();
+        return copies;
       }
 
       deleteAbsence(id) {
-        return this.#deleteWithUndo('absences', id);
+        return this.#deleteWithUndo('absences', [id]);
       }
 
       /** Rückgabe: Funktion zum Rückgängigmachen. */
-      #deleteWithUndo(name, id) {
-        const restore = this.#remove(name, id);
+      #deleteWithUndo(name, ids) {
+        // Rückwärts wiederherstellen, damit jede gemerkte Stelle stimmt.
+        const restores = ids.map((id) => this.#remove(name, id)).reverse();
         this.persist();
         return () => {
-          restore();
+          for (const restore of restores) restore();
           this.persist();
         };
       }
@@ -3460,6 +3525,7 @@
         if (!entries.length) {
           this.planContent.replaceChildren(this.createEmptyState('Noch keine Einträge vorhanden.',
             'Über „Eintrag hinzufügen“ wird die erste Vertretung angelegt.'));
+          this.showSelection([]);
           return;
         }
         const emptyText = 'Keine Einträge für diese Auswahl. Zeitraum oder Spaltenfilter ändern oder zurücksetzen.';
@@ -3467,6 +3533,7 @@
         const focused = this.planContent.contains(document.activeElement)
           ? document.activeElement.dataset.filter : null;
         this.planContent.replaceChildren(this.createPlanTable(visible, entries, emptyText));
+        this.showSelection(visible);
         if (focused) this.planContent.querySelector(`[data-filter="${focused}"]`).focus();
       }
 
@@ -3525,6 +3592,7 @@
           const cell = (...args) => createCell(issues, ...args);
           const label = `Eintrag ${this.describeEntry(entry)}`;
           const row = el('tr', {},
+            el('td', { class: 'select-cell' }, this.createSelectBox([entry.id], `${label} markieren`)),
             cell('period', Validator.displayPeriod(entry.period), '', 'date'),
             cell('class', entry.class, [former(entry.classOld), entry.group].filter(Boolean).join(' · ')),
             cell('teacher', entry.teacher),
@@ -3538,7 +3606,7 @@
           if (!issues.length) return [row];
           const details = el('tr', { class: 'issue-row', id: `issues-${entry.id}` },
             el('td', { colspan: row.cells.length }, this.createIssueList(issues)));
-          row.cells[0].append(this.createIssueToggle(entry.id, issues, row, details));
+          row.cells[1].append(this.createIssueToggle(entry.id, issues, row, details));
           return [row, details];
         };
 
@@ -3548,10 +3616,10 @@
           days.set(day, [...(days.get(day) ?? []), entry]);
         }
         const filter = (name) => this.createColumnFilter(name, allEntries);
-        const headings = ['Stunde', [filter('class'), ' / ', filter('group')], filter('teacher'),
+        const headings = [this.createSelectBox(entries.map((entry) => entry.id), 'Alle angezeigten Einträge markieren'), 'Stunde', [filter('class'), ' / ', filter('group')], filter('teacher'),
           filter('substitute'), 'Fach', filter('room'), 'Art', 'Hinweis', 'Aktionen'];
         const bodies = [...days].map(([day, dayEntries]) => el('tbody', {},
-          this.createDayRow(day, dayEntries.length, headings.length), ...dayEntries.flatMap(createRows)));
+          this.createDayRow(day, dayEntries, headings.length), ...dayEntries.flatMap(createRows)));
         if (!bodies.length) {
           bodies.push(el('tbody', {},
             el('tr', { class: 'empty-row' }, el('td', { colspan: headings.length }, emptyText))));
@@ -3561,7 +3629,8 @@
         return table;
       }
 
-      createDayRow(day, count, columnCount) {
+      createDayRow(day, entries, columnCount) {
+        const count = entries.length;
         const isToday = day === toIsoDate(new Date());
         const label = day ? parseDate(day).toLocaleDateString('de-DE',
           { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : 'Ohne gültiges Datum';
@@ -3569,7 +3638,7 @@
         if (isToday) className += ' day-today';
         if (!day) className += ' day-undated';
         return el('tr', { class: className }, el('th', { colspan: columnCount, scope: 'rowgroup' },
-          el('span', {}, isToday ? `Heute, ${label}` : label,
+          el('span', {}, this.createSelectBox(entries.map((entry) => entry.id), `Alle Einträge markieren: ${label}`), isToday ? `Heute, ${label}` : label,
             el('small', {}, count === 1 ? '1 Eintrag' : `${count} Einträge`))));
       }
 
@@ -3638,6 +3707,151 @@
         }
         const button = id && this.planContent.querySelector(`[data-edit="${CSS.escape(id)}"]`);
         (button || document.getElementById('add-entry')).focus();
+      }
+    });
+    /* ===== Markieren von Einträgen im Plan: gemeinsam löschen oder auf einen anderen Tag kopieren. ===== */
+    UI.addPart({
+      setup() {
+        const byId = (id) => document.getElementById(id);
+        this.selectedIds = new Set();
+        this.shownEntries = [];
+        this.selectionBar = byId('selection-bar');
+        this.copyDialog = byId('copy-dialog');
+        this.copyForm = byId('copy-form');
+        this.copyDate = byId('copy-date');
+        this.planContent.addEventListener('change', ({ target }) => {
+          if (target.dataset.select) this.selectEntries(target.dataset.select.split(' '), target.checked);
+        });
+        byId('selection-clear').addEventListener('click', () => {
+          this.selectEntries([...this.selectedIds], false);
+          this.restoreEntryFocus();
+        });
+        byId('selection-delete').addEventListener('click', () => this.deleteSelected());
+        byId('selection-copy').addEventListener('click', () => this.openCopyDay());
+        byId('copy-cancel').addEventListener('click', () => this.copyDialog.close());
+        this.copyDate.addEventListener('input', () => this.updateCopyHint());
+        this.registerForm(this.copyDialog, this.copyForm, () => this.submitCopyDay());
+        this.copyForm.addEventListener('submit', (event) => {
+          event.preventDefault();
+          this.submitCopyDay();
+        });
+      }
+    }, class {
+      /** Kästchen für einen Eintrag, einen Tag oder alle angezeigten Einträge. */
+      createSelectBox(ids, label) {
+        return el('label', { class: 'select-box', title: label }, el('input', {
+          type: 'checkbox', 'aria-label': label, 'data-select': ids.join(' '), disabled: !ids.length
+        }));
+      }
+
+      /** Ausgeblendete Einträge verlieren ihre Markierung, damit nichts Unsichtbares gelöscht wird. */
+      showSelection(entries) {
+        this.shownEntries = entries;
+        this.selectedIds = new Set(entries.map((entry) => entry.id).filter((id) => this.selectedIds.has(id)));
+        this.updateSelection();
+      }
+
+      selectEntries(ids, isSelected) {
+        for (const id of ids) {
+          if (isSelected) this.selectedIds.add(id);
+          else this.selectedIds.delete(id);
+        }
+        this.updateSelection();
+      }
+
+      /** Aktualisiert Kästchen und Leiste, ohne die Tabelle neu aufzubauen. */
+      updateSelection() {
+        for (const box of this.planContent.querySelectorAll('[data-select]')) {
+          const ids = box.dataset.select.split(' ');
+          const count = ids.filter((id) => this.selectedIds.has(id)).length;
+          box.checked = count === ids.length;
+          box.indeterminate = count > 0 && count < ids.length;
+          box.closest('.select-cell')?.parentElement.classList.toggle('selected', box.checked);
+        }
+        const count = this.selectedIds.size;
+        this.selectionBar.hidden = !count;
+        const canCopy = Boolean(this.getSelectedDay());
+        document.getElementById('selection-copy').disabled = !canCopy;
+        document.getElementById('selection-status').textContent = !count ? ''
+          : `${this.countEntries(count)} markiert.${canCopy ? '' : ' Kopieren geht nur mit Einträgen eines Tages.'}`;
+      }
+
+      countEntries(count) {
+        return count === 1 ? '1 Eintrag' : `${count} Einträge`;
+      }
+
+      getSelectedEntries() {
+        return this.shownEntries.filter((entry) => this.selectedIds.has(entry.id));
+      }
+
+      /** Gemeinsamer gültiger Tag der markierten Einträge, sonst ein leerer Text. */
+      getSelectedDay() {
+        const days = new Set(this.getSelectedEntries().map((entry) => entry.date));
+        const [day] = days;
+        return days.size === 1 && parseDate(day) ? day : '';
+      }
+
+      async deleteSelected() {
+        const entries = this.getSelectedEntries();
+        if (!entries.length) return;
+        const days = Map.groupBy(entries, (entry) => (parseDate(entry.date) ? this.formatDate(entry.date) : 'ohne gültiges Datum'));
+        const summary = [...days].map(([day, items]) => `${day} (${items.length})`).join('; ');
+        const label = this.countEntries(entries.length);
+        if (!await this.confirm(`${label} löschen?`, `Entfernt werden die markierten Einträge: ${summary}.`, 'Löschen')) return;
+        const undo = this.store.deleteEntries(entries.map((entry) => entry.id));
+        this.render();
+        this.restoreEntryFocus();
+        this.notify(`${label} gelöscht.`, 'info', {
+          label: 'Rückgängig',
+          run: () => {
+            undo();
+            this.render();
+            this.notify(`${label} wiederhergestellt.`);
+            this.restoreEntryFocus(entries[0].id);
+          }
+        });
+      }
+
+      openCopyDay() {
+        const day = parseDate(this.getSelectedDay());
+        if (!day) return;
+        // Vorschlag: der nächste Schultag.
+        const next = new Date(day);
+        do next.setDate(next.getDate() + 1); while (next.getDay() % 6 === 0);
+        document.getElementById('copy-title').textContent = `${this.countEntries(this.selectedIds.size)} kopieren`;
+        this.copyDate.value = toIsoDate(next);
+        this.updateCopyHint();
+        this.savedFormState = this.getFormState(this.copyForm);
+        this.copyDialog.showModal();
+        this.copyDate.focus();
+      }
+
+      updateCopyHint() {
+        const { value } = this.copyDate;
+        const day = this.getSelectedDay();
+        const date = parseDate(value);
+        this.copyDate.setCustomValidity(value === day ? 'Bitte einen anderen Tag als den der markierten Einträge wählen.' : '');
+        const existing = this.store.data.entries.filter((entry) => entry.date === value).length;
+        document.getElementById('copy-hint').textContent = !date ? '' : [
+          `Von ${this.formatDate(day)} auf ${this.formatDate(value)}.`,
+          date.getDay() % 6 === 0 && 'Das ist ein Wochenende.',
+          value < toIsoDate(new Date()) && 'Der Tag liegt in der Vergangenheit.',
+          existing && value !== day && `Dort gibt es schon ${this.countEntries(existing)}.`
+        ].filter(Boolean).join(' ');
+      }
+
+      submitCopyDay() {
+        if (!this.copyForm.reportValidity()) return;
+        const date = this.copyDate.value;
+        const copies = this.store.copyEntries(this.getSelectedEntries().map((entry) => entry.id), date);
+        this.copyDialog.close();
+        // Die Vorlagen bleiben markiert und lassen sich gleich auf weitere Tage kopieren.
+        this.render();
+        const hidden = copies.length - this.filterEntries(copies).visible.length;
+        this.notify([
+          `${this.countEntries(copies.length)} auf ${this.formatDate(date)} kopiert.`,
+          hidden && `Wegen Zeitraum oder Filter nicht angezeigt: ${hidden}.`
+        ].filter(Boolean).join(' '), hidden ? 'warning' : 'info');
       }
     });
 

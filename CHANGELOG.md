@@ -12,6 +12,7 @@ Die Nummern folgen dem Muster `Haupt.Neben.Fehler`:
 - Doppelbuchungen und gesperrte Räume werden auch bei mehreren Räumen in einem Eintrag erkannt.
 - Neue Einträge lassen sich „Speichern und schließen“ oder „Speichern und offen lassen“. Beim Offenlassen bleiben alle Angaben für den nächsten Eintrag stehen.
 - Einträge im Plan lassen sich kopieren. Das Symbol steht neben „Bearbeiten“.
+- Einträge im Plan lassen sich einzeln, je Tag oder alle zusammen markieren und gemeinsam löschen. Markierte Einträge eines Tages lassen sich auf einen anderen Tag kopieren.
 
 ## 0.11.1
 

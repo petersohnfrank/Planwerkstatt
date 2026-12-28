@@ -71,6 +71,7 @@ UI.addPart({
     if (!entries.length) {
       this.planContent.replaceChildren(this.createEmptyState('Noch keine Einträge vorhanden.',
         'Über „Eintrag hinzufügen“ wird die erste Vertretung angelegt.'));
+      this.showSelection([]);
       return;
     }
     const emptyText = 'Keine Einträge für diese Auswahl. Zeitraum oder Spaltenfilter ändern oder zurücksetzen.';
@@ -78,6 +79,7 @@ UI.addPart({
     const focused = this.planContent.contains(document.activeElement)
       ? document.activeElement.dataset.filter : null;
     this.planContent.replaceChildren(this.createPlanTable(visible, entries, emptyText));
+    this.showSelection(visible);
     if (focused) this.planContent.querySelector(`[data-filter="${focused}"]`).focus();
   }
 
@@ -136,6 +138,7 @@ UI.addPart({
       const cell = (...args) => createCell(issues, ...args);
       const label = `Eintrag ${this.describeEntry(entry)}`;
       const row = el('tr', {},
+        el('td', { class: 'select-cell' }, this.createSelectBox([entry.id], `${label} markieren`)),
         cell('period', Validator.displayPeriod(entry.period), '', 'date'),
         cell('class', entry.class, [former(entry.classOld), entry.group].filter(Boolean).join(' · ')),
         cell('teacher', entry.teacher),
@@ -149,7 +152,7 @@ UI.addPart({
       if (!issues.length) return [row];
       const details = el('tr', { class: 'issue-row', id: `issues-${entry.id}` },
         el('td', { colspan: row.cells.length }, this.createIssueList(issues)));
-      row.cells[0].append(this.createIssueToggle(entry.id, issues, row, details));
+      row.cells[1].append(this.createIssueToggle(entry.id, issues, row, details));
       return [row, details];
     };
 
@@ -159,10 +162,10 @@ UI.addPart({
       days.set(day, [...(days.get(day) ?? []), entry]);
     }
     const filter = (name) => this.createColumnFilter(name, allEntries);
-    const headings = ['Stunde', [filter('class'), ' / ', filter('group')], filter('teacher'),
+    const headings = [this.createSelectBox(entries.map((entry) => entry.id), 'Alle angezeigten Einträge markieren'), 'Stunde', [filter('class'), ' / ', filter('group')], filter('teacher'),
       filter('substitute'), 'Fach', filter('room'), 'Art', 'Hinweis', 'Aktionen'];
     const bodies = [...days].map(([day, dayEntries]) => el('tbody', {},
-      this.createDayRow(day, dayEntries.length, headings.length), ...dayEntries.flatMap(createRows)));
+      this.createDayRow(day, dayEntries, headings.length), ...dayEntries.flatMap(createRows)));
     if (!bodies.length) {
       bodies.push(el('tbody', {},
         el('tr', { class: 'empty-row' }, el('td', { colspan: headings.length }, emptyText))));
@@ -172,7 +175,8 @@ UI.addPart({
     return table;
   }
 
-  createDayRow(day, count, columnCount) {
+  createDayRow(day, entries, columnCount) {
+    const count = entries.length;
     const isToday = day === toIsoDate(new Date());
     const label = day ? parseDate(day).toLocaleDateString('de-DE',
       { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : 'Ohne gültiges Datum';
@@ -180,7 +184,7 @@ UI.addPart({
     if (isToday) className += ' day-today';
     if (!day) className += ' day-undated';
     return el('tr', { class: className }, el('th', { colspan: columnCount, scope: 'rowgroup' },
-      el('span', {}, isToday ? `Heute, ${label}` : label,
+      el('span', {}, this.createSelectBox(entries.map((entry) => entry.id), `Alle Einträge markieren: ${label}`), isToday ? `Heute, ${label}` : label,
         el('small', {}, count === 1 ? '1 Eintrag' : `${count} Einträge`))));
   }
 
