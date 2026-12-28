@@ -79,7 +79,7 @@ Der Aufbau eines Vertretungsplan-Eintrags orientiert sich zwingend an der SPH-CS
 - **Pflichtfelder:** `Tag` und `Stunde` müssen zwingend ausgefüllt sein, sonst scheitert der Upload.
 - **Datumsformat:** `tt.mm.jjjj` oder `jjjj-mm-tt`. (Hinweis: SPH ignoriert Datumsangaben in der Vergangenheit).
 - **Stunden:** Einzeln ("1") oder gebündelt ("1-2"). Pausenaufsichten als Bereich ("2/3" für Pause zwischen 2. und 3. Stunde).
-- **Lerngruppe:** Bei klassenübergreifenden Kursen zwingend die LUSD-Bezeichnung samt Zweig (z.B. "01DEU12-ÜG"). Bei reinen Klassenkursen kann das Feld leer bleiben. **Nur eine Lerngruppe je Eintrag:** Mit zwei Lerngruppen übernimmt das SPH den Eintrag nicht (vom User geprüft). Die App warnt davor und bietet hier keine Mehrfachauswahl an.
+- **Lerngruppe:** Bei klassenübergreifenden Kursen zwingend die LUSD-Bezeichnung samt Zweig (z.B. "01DEU12-ÜG"). Bei reinen Klassenkursen kann das Feld leer bleiben. **Nur eine Lerngruppe je Eintrag:** Mit zwei Lerngruppen übernimmt das SPH den Eintrag nicht (vom User geprüft). Mehrere Lehrkräfte, Klassen und Räume, durch Komma getrennt, übernimmt es (ebenfalls geprüft). Die App warnt davor und bietet hier keine Mehrfachauswahl an.
 - **Art (Besonderheit):** "Entfall" nur nutzen, wenn die Klasse den ganzen Tag abwesend ist (Praktikum, Klassenfahrt). Weitere gebräuchliche Werte: "verlegt (von)", "Tausch", "Betreuung", "Sondereinsatz", "Freisetzung", "Teil-Vertretung", "Raumvertretung", "Pausenaufsichtsvertretung", "Lehrertausch", "Klausur/Arbeit", "Aufsicht", "Mitbetreuung".
 - Komplett leere Zeilen werden vom SPH übersprungen.
 
@@ -102,7 +102,7 @@ Der Aufbau eines Vertretungsplan-Eintrags orientiert sich zwingend an der SPH-CS
 - **Keine harten Blocks:** Validierungsfehler dürfen das Speichern oder Erstellen nicht verhindern, sondern müssen als **visuelle Warnungen** (z.B. gelbe/rote Markierungen, Tooltip-Hinweise) dargestellt werden.
 - **Prüfungen:** 
   - Fehlende Pflichtfelder (`Tag`, `Stunde`).
-  - Doppelbuchungen (gleicher Lehrer oder gleicher Raum zur gleichen Zeit).
+  - Doppelbuchungen (gleicher Lehrer oder gleicher Raum zur gleichen Zeit). Auch bei verschiedenen Lerngruppen derselben Lehrkraft wird gewarnt (vom User so gewünscht).
   - Ungültige Datumsformate oder Datumsangaben in der Vergangenheit.
 
 ## Fehlzeiten
