@@ -16,7 +16,7 @@ Die Anwendung verwaltet folgende Stammdaten (CRUD-Operationen):
 - **Fächer:** Fachbezeichnung, Kürzel.
 - **Stundentafel (Zeitraster):** Kurzbezeichnung, Bezeichnung, Beginn (Uhrzeit), Ende (Uhrzeit).
 - **Klassen:** Bezeichnung.
-- **Lerngruppen:** Bezeichnung (LUSD-Name), Beschreibung, Lehrkräfte (Kürzel, durch Komma getrennt), zugeordnete Klasse(n).
+- **Lerngruppen:** Bezeichnung (LUSD-Name), Fach (Kürzel), Beschreibung, Lehrkräfte (Kürzel, durch Komma getrennt), zugeordnete Klasse(n).
 - **Räume:** Bezeichnung (eindeutig, z.B. "Nr. 28 (Bauteil C)").
 - **Hinweisvorlagen:** Hinweistext (eindeutig), wird im Eintragsformular als Vorschlag für `Hinweis` und `Hinweis2` angeboten.
 - **Arten:** Bezeichnung (eindeutig), ergänzt die fest eingebauten SPH-Arten als Vorschlag für `Art`.
@@ -24,7 +24,7 @@ Die Anwendung verwaltet folgende Stammdaten (CRUD-Operationen):
 
 ## Stammdaten: Import und Erfassung
 - Vor Arbeiten an CSV-, JSON- oder Lerngruppen-Import und an der Übernahme in die Stammdaten `docs/import.md` lesen (Spalten, Trennzeichen, Besonderheiten der Dateien).
-- Unbekannte Werte nie ungefragt in die Stammdaten übernehmen, nur nach Klick auf den Button neben dem Feld.
+- Unbekannte Werte nie ungefragt in die Stammdaten übernehmen, nur nach Klick auf den Button neben dem Feld. Beim Import von Lerngruppen nennt der Dialog vorher, welche Fächer und Lehrkräfte angelegt werden.
 - Der Import „Nur Stammdaten“ lässt Planeinträge unverändert.
 
 ## Datenmodell (Vertretungsplan-Eintrag)

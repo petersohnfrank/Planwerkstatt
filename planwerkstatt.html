@@ -1279,6 +1279,7 @@
             key: 'name', label: 'Bezeichnung', required: true,
             hint: 'Bei klassenübergreifenden Kursen die LUSD-Bezeichnung samt Zweig, z. B. 01DEU12-ÜG.'
           },
+          { key: 'subject', label: 'Fach', suggest: 'subjects', hint: 'Kürzel aus der Fächerliste, z. B. Deu.' },
           { key: 'title', label: 'Beschreibung' },
           {
             key: 'teachers', label: 'Lehrkräfte (Kürzel)',
@@ -1287,11 +1288,8 @@
           { key: 'classIds', label: 'Zugeordnete Klassen', type: 'classes' }
         ],
         compare: (a, b) => compareText(a.name, b.name),
-        csv: {
-          button: 'CSV importieren (Lerngruppen)', delimiter: ',',
-          columns: { name: 'LUSD-Name', classes: 'Klasse(n)', teachers: 'Lehrkraft' },
-          optionalColumns: { title: ['Name'] }
-        }
+        // Die Spalten stehen in GroupImport.LAYOUTS.
+        csv: { button: 'Importieren (Excel, CSV)', accept: '.xlsx,.xls,.csv,text/csv' }
       },
       rooms: {
         slug: 'raeume', title: 'Räume', singular: 'Raum', key: 'name',
@@ -1509,13 +1507,17 @@
        * optionalColumns: { feld: ['mögliche', 'Spaltennamen'] }
        */
       static parseColumns(text, delimiter, columns, optionalColumns = {}) {
-        const [header = [], ...rows] = CSV_Parser.parse(text, delimiter);
+        return CSV_Parser.mapColumns(CSV_Parser.parse(text, delimiter), columns, optionalColumns);
+      }
+
+      /** Wie parseColumns, aber für schon zerlegte Zeilen; die erste ist die Kopfzeile. */
+      static mapColumns([header = [], ...rows], columns, optionalColumns = {}) {
         const names = header.map((name) => name.toLowerCase());
         const positions = Object.entries(columns)
           .map(([key, name]) => [key, names.indexOf(name.toLowerCase())]);
         const missing = positions.filter(([, index]) => index < 0).map(([key]) => columns[key]);
         if (missing.length) {
-          throw new Error(`In der CSV-Datei fehlen diese Spalten: ${missing.join(', ')}.`);
+          throw new Error(`In der Datei fehlen diese Spalten: ${missing.join(', ')}.`);
         }
         for (const [key, aliases] of Object.entries(optionalColumns)) {
           positions.push([key, names.findIndex((name) =>
@@ -1523,6 +1525,152 @@
         }
         return rows.map((row) =>
           Object.fromEntries(positions.map(([key, index]) => [key, row[index] ?? ''])));
+      }
+    }
+
+    /* ===== XLSX_Reader: liest Excel-Dateien (.xlsx) ohne fremde Bibliothek ===== */
+    /** Eine .xlsx-Datei ist ein ZIP-Archiv mit XML-Dateien. Beides kann der Browser selbst lesen. */
+    class XLSX_Reader {
+      /** Schutz vor beschädigten oder präparierten Dateien. */
+      static MAX_PART_SIZE = 200 * 1024 * 1024;
+
+      static isZip(buffer) {
+        return XLSX_Reader.#startsWith(buffer, [0x50, 0x4b, 0x03, 0x04]);
+      }
+
+      /** Altes Format .xls; auch mit Kennwort geschützte .xlsx-Dateien beginnen so. */
+      static isOldExcel(buffer) {
+        return XLSX_Reader.#startsWith(buffer, [0xd0, 0xcf, 0x11, 0xe0]);
+      }
+
+      static #startsWith(buffer, bytes) {
+        const start = new Uint8Array(buffer, 0, Math.min(bytes.length, buffer.byteLength));
+        return bytes.every((byte, index) => start[index] === byte);
+      }
+
+      /** Rückgabe: Tabellenblätter in der Reihenfolge der Datei, [{ name, rows: [['Text', …], …] }]. */
+      static async read(buffer) {
+        const parts = XLSX_Reader.#listParts(buffer);
+        const readXml = async (path) => (parts.has(path) ? XLSX_Reader.#parseXml(await XLSX_Reader.#unpack(buffer, parts.get(path))) : null);
+        const rootLinks = XLSX_Reader.#readLinks(await readXml('_rels/.rels'), '');
+        const bookPath = rootLinks.find(({ type }) => type.endsWith('/officeDocument'))?.path ?? 'xl/workbook.xml';
+        const book = await readXml(bookPath);
+        if (!book) throw new Error('Die Datei ist keine Excel-Datei.');
+
+        const folder = bookPath.slice(0, bookPath.lastIndexOf('/') + 1);
+        const links = XLSX_Reader.#readLinks(await readXml(`${folder}_rels/${bookPath.slice(folder.length)}.rels`), folder);
+        const stringsPath = links.find(({ type }) => type.endsWith('/sharedStrings'))?.path;
+        const stringsXml = stringsPath ? await readXml(stringsPath) : null;
+        const strings = stringsXml ? XLSX_Reader.#find(stringsXml, 'si').map(XLSX_Reader.#getText) : [];
+
+        const sheets = [];
+        for (const sheet of XLSX_Reader.#find(book, 'sheet')) {
+          const id = [...sheet.attributes].find(({ localName, prefix }) => prefix && localName === 'id')?.value;
+          const link = links.find((item) => item.id === id);
+          const xml = link?.type.endsWith('/worksheet') ? await readXml(link.path) : null;
+          if (xml) sheets.push({ name: sheet.getAttribute('name') ?? '', rows: XLSX_Reader.#readRows(xml, strings) });
+        }
+        return sheets;
+      }
+
+      /* ----- Tabellenblatt ----- */
+
+      static #readRows(xml, strings) {
+        return XLSX_Reader.#find(xml, 'row').map((row) => {
+          const values = [];
+          for (const cell of XLSX_Reader.#find(row, 'c')) {
+            // Leere Zellen fehlen in der Datei, daher zählt die Adresse, z. B. "C5".
+            const letters = /^[A-Z]+/.exec(cell.getAttribute('r') ?? '')?.[0];
+            const index = letters ? [...letters].reduce((sum, char) => sum * 26 + char.charCodeAt(0) - 64, 0) - 1 : values.length;
+            values[index] = XLSX_Reader.#readCell(cell, strings);
+          }
+          return Array.from(values, (value) => value ?? '');
+        }).filter((row) => row.some((value) => value !== ''));
+      }
+
+      static #readCell(cell, strings) {
+        const type = cell.getAttribute('t') ?? 'n';
+        if (type === 'inlineStr') return XLSX_Reader.#getText(cell).trim();
+        const value = XLSX_Reader.#find(cell, 'v')[0]?.textContent ?? '';
+        if (type === 's') return (strings[Number(value)] ?? '').trim();
+        if (type === 'e') return '';
+        // Excel speichert 5,1 als 5.0999999999999996.
+        if (type === 'n' && value !== '' && Number.isFinite(Number(value))) return String(Number(value));
+        return value.trim();
+      }
+
+      /** Text kann in unterschiedlich formatierte Abschnitte zerlegt sein; Lautschrift (rPh) zählt nicht. */
+      static #getText(node) {
+        return XLSX_Reader.#find(node, 't').filter((item) => item.parentNode.localName !== 'rPh')
+          .map((item) => item.textContent).join('');
+      }
+
+      /* ----- XML ----- */
+
+      static #find(node, name) {
+        return [...node.getElementsByTagNameNS('*', name)];
+      }
+
+      static #parseXml(bytes) {
+        const xml = new DOMParser().parseFromString(new TextDecoder().decode(bytes), 'application/xml');
+        if (xml.querySelector('parsererror')) throw new Error('Die Excel-Datei ist beschädigt.');
+        return xml;
+      }
+
+      /** Verweise zwischen den Teilen der Datei; Pfade gelten ab dem Ordner oder mit "/" ab der Wurzel. */
+      static #readLinks(xml, folder) {
+        if (!xml) return [];
+        return XLSX_Reader.#find(xml, 'Relationship').map((link) => {
+          const target = link.getAttribute('Target') ?? '';
+          const path = new URL(target, `https://xlsx.invalid/${folder}`).pathname.slice(1);
+          return { id: link.getAttribute('Id'), type: link.getAttribute('Type') ?? '', path: decodeURIComponent(path) };
+        });
+      }
+
+      /* ----- ZIP ----- */
+
+      /** Inhaltsverzeichnis des Archivs: Pfad → { method, start, packedSize, size }. */
+      static #listParts(buffer) {
+        const view = new DataView(buffer);
+        const broken = () => new Error('Die Excel-Datei ist beschädigt.');
+        // Das Verzeichnis steht am Ende, dahinter folgt höchstens ein Kommentar.
+        let end = buffer.byteLength - 22;
+        while (end >= 0 && view.getUint32(end, true) !== 0x06054b50) end--;
+        if (end < 0) throw broken();
+        const count = view.getUint16(end + 10, true);
+        let position = view.getUint32(end + 16, true);
+        const parts = new Map();
+        try {
+          for (let i = 0; i < count; i++) {
+            if (view.getUint32(position, true) !== 0x02014b50) throw broken();
+            const nameLength = view.getUint16(position + 28, true);
+            const name = new TextDecoder().decode(new Uint8Array(buffer, position + 46, nameLength));
+            const header = view.getUint32(position + 42, true);
+            parts.set(name.replaceAll('\\', '/'), {
+              method: view.getUint16(position + 10, true),
+              packedSize: view.getUint32(position + 20, true),
+              size: view.getUint32(position + 24, true),
+              start: header + 30 + view.getUint16(header + 26, true) + view.getUint16(header + 28, true)
+            });
+            position += 46 + nameLength + view.getUint16(position + 30, true) + view.getUint16(position + 32, true);
+          }
+        } catch {
+          throw broken();
+        }
+        return parts;
+      }
+
+      static async #unpack(buffer, { method, start, packedSize, size }) {
+        if (size > XLSX_Reader.MAX_PART_SIZE) throw new Error('Die Excel-Datei ist zu groß.');
+        try {
+          const packed = new Uint8Array(buffer, start, packedSize);
+          if (method === 0) return packed;
+          if (method !== 8) throw new Error('Unbekanntes Verfahren');
+          const stream = new Blob([packed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+          return new Uint8Array(await new Response(stream).arrayBuffer());
+        } catch {
+          throw new Error('Die Excel-Datei ist beschädigt oder der Browser ist zu alt, um sie zu lesen.');
+        }
       }
     }
 
@@ -3270,66 +3418,173 @@
       }
     }
 
-    /* ===== GroupImport: Lerngruppen aus einer CSV-Datei abgleichen ===== */
+    /* ===== GroupImport: Lerngruppen aus einer Excel- oder CSV-Datei abgleichen ===== */
     class GroupImport {
-      /** Vergleicht eine Lerngruppen-CSV mit dem Bestand, ohne etwas zu ändern. */
-      static plan(store, text) {
-        const { delimiter, columns, optionalColumns } = LISTS.groups.csv;
+      /**
+       * Bekannte Spaltenaufbauten. columns müssen vorhanden sein, optionalColumns nicht.
+       * splitTeachers: trennt mehrere Kürzel in einer Zelle.
+       * createsMissing: Fehlende Fächer und Lehrkräfte werden angelegt, weil die Datei auch ihre Namen enthält.
+       */
+      static LAYOUTS = [
+        {
+          columns: { name: 'LUSD-Name', classes: 'Klasse(n)', teachers: 'Lehrkraft' },
+          optionalColumns: { title: ['Name'] },
+          splitTeachers: /[\s,;]+/, createsMissing: false
+        },
+        {
+          // Eine Zeile je Kurs, Klasse der Lernenden und Lehrkraft.
+          columns: { name: 'Kurs_Bezeichnung', subject: 'Fach_Kuerzel', teachers: 'Fachlehrer_Kuerzel', classes: 'Schueler_Klasse' },
+          optionalColumns: {
+            subjectName: ['Fach_Bezeichnung'], teacherName: ['Fachlehrer_Name'], title: ['Kurs_Thema'],
+            courseClasses: ['Kurs_Klasse'], year: ['Schuljahr']
+          },
+          splitTeachers: /[,;]+/, createsMissing: true
+        }
+      ];
+
+      /** Liest die Datei und wählt Tabellenblatt, Trennzeichen und Spaltenaufbau passend zur Kopfzeile. */
+      static async readTables(buffer, readText) {
+        if (XLSX_Reader.isOldExcel(buffer)) {
+          throw new Error('Das alte Excel-Format .xls und Dateien mit Kennwort lassen sich nicht lesen. Bitte in Excel als .xlsx ohne Kennwort speichern.');
+        }
+        if (XLSX_Reader.isZip(buffer)) return (await XLSX_Reader.read(buffer)).map(({ rows }) => rows);
+        const text = await readText();
+        const errors = [];
+        const tables = [',', ';', '\t'].flatMap((delimiter) => {
+          try {
+            return [CSV_Parser.parse(text, delimiter)];
+          } catch (error) {
+            errors.push(error);
+            return [];
+          }
+        });
+        // Nur mit falschem Trennzeichen kann ein Anführungszeichen offen erscheinen.
+        if (!tables.length) throw errors[0];
+        return tables;
+      }
+
+      /** Rückgabe: { layout, rows } mit benannten Feldern je Zeile. */
+      static #matchLayout(tables) {
+        let best = null;
+        for (const table of tables) {
+          // Über der Kopfzeile kann noch eine Überschrift stehen.
+          for (const [index, header] of table.slice(0, 20).entries()) {
+            const names = new Set(header.map((name) => name.toLowerCase()));
+            for (const layout of GroupImport.LAYOUTS) {
+              const columns = Object.values(layout.columns);
+              const missing = columns.filter((name) => !names.has(name.toLowerCase()));
+              if (missing.length === columns.length) continue;
+              if (!best || missing.length < best.missing.length) best = { layout, missing, table: table.slice(index) };
+            }
+          }
+        }
+        if (!best) {
+          const names = GroupImport.LAYOUTS.map(({ columns }) => Object.values(columns).join(', '));
+          throw new Error(`In der Datei fehlen diese Spalten: ${names.join(' oder ')}.`);
+        }
+        const { layout, table } = best;
+        return { layout, rows: CSV_Parser.mapColumns(table, layout.columns, layout.optionalColumns) };
+      }
+
+      /** "Nachname, Vorname" wird getrennt. Ohne Komma ist die Reihenfolge unklar, dann zählt alles als Nachname. */
+      static #parseTeacherName(text) {
+        const [lastName, ...firstNames] = text.split(',').map((part) => part.trim());
+        return { lastName, firstName: firstNames.join(' ').trim() };
+      }
+
+      /** Vergleicht die Tabellen aus readTables() mit dem Bestand, ohne etwas zu ändern. */
+      static plan(store, tables) {
+        const { layout, rows } = GroupImport.#matchLayout(tables);
         const items = new Map();
+        const newSubjects = new Map();
         const unknownClasses = new Map();
         const unknownTeachers = new Map();
+        const years = new Set();
+        const mixedSubjects = new Set();
         const knownClasses = new Set(store.data.classes.map((item) => item.name.toLowerCase()));
+        const knownSubjects = new Set(store.data.subjects.map((item) => item.short.toLowerCase()));
         let skipped = 0;
-        for (const row of CSV_Parser.parseColumns(text, delimiter, columns, optionalColumns)) {
+        for (const row of rows) {
           if (!row.name) { skipped++; continue; }
           const key = row.name.toLowerCase();
           // Steht eine Lerngruppe mehrfach in der Datei, zählen alle ihre Klassen und Lehrkräfte.
-          const item = items.get(key) ?? { name: row.name, title: row.title, classNames: [], teachers: [] };
-          item.title ||= row.title;
-          item.classNames.push(...splitList(row.classes));
-          // Die Datei trennt mehrere Kürzel mit Leerzeichen: "MUS BEIS".
-          for (const short of row.teachers.split(/[\s,;]+/).filter(Boolean)) {
-            if (!item.teachers.includes(short)) item.teachers.push(short);
-            if (!store.findTeacher(short)) unknownTeachers.set(short.toLowerCase(), short);
-          }
+          const item = items.get(key) ?? { name: row.name, title: '', subject: '', classNames: [], teachers: [] };
           items.set(key, item);
-          for (const name of splitList(row.classes)) {
+          item.title ||= row.title;
+          if (row.year) years.add(row.year);
+
+          const subject = row.subject ?? '';
+          if (item.subject && subject && item.subject.toLowerCase() !== subject.toLowerCase()) mixedSubjects.add(item.name);
+          item.subject ||= subject;
+          const subjectKey = subject.toLowerCase();
+          if (subject && !knownSubjects.has(subjectKey)) {
+            const known = newSubjects.get(subjectKey) ?? { short: subject, name: '' };
+            known.name ||= row.subjectName;
+            newSubjects.set(subjectKey, known);
+          }
+
+          const shorts = row.teachers.split(layout.splitTeachers).map((short) => short.trim()).filter(Boolean);
+          for (const short of shorts) {
+            if (!item.teachers.some((other) => other.toLowerCase() === short.toLowerCase())) item.teachers.push(short);
+            if (store.findTeacher(short)) continue;
+            const known = unknownTeachers.get(short.toLowerCase()) ?? { short, lastName: '', firstName: '' };
+            // Ein Name neben mehreren Kürzeln lässt sich nicht zuordnen.
+            if (!known.lastName && row.teacherName && shorts.length === 1) {
+              Object.assign(known, GroupImport.#parseTeacherName(row.teacherName));
+            }
+            unknownTeachers.set(short.toLowerCase(), known);
+          }
+
+          for (const name of splitList(row.classes || row.courseClasses || '')) {
+            item.classNames.push(name);
             const classKey = name.toLowerCase();
             if (!knownClasses.has(classKey) && !unknownClasses.has(classKey)) unknownClasses.set(classKey, name);
           }
         }
         // Sonst würde ein voller Import mit einer falschen Datei alles löschen.
-        if (!items.size) throw new Error('Die CSV-Datei enthält keine Lerngruppe mit LUSD-Name.');
+        if (!items.size) throw new Error(`Die Datei enthält keine Lerngruppe mit ${layout.columns.name}.`);
         const existing = new Set(store.data.groups.map((group) => group.name.toLowerCase()));
         const updated = [...items.keys()].filter((key) => existing.has(key)).length;
+        const teachers = [...unknownTeachers.values()];
         return {
           items: [...items.values()], added: items.size - updated, updated, skipped,
+          keyColumn: layout.columns.name,
+          hasSubjects: Boolean(layout.columns.subject),
           removed: store.sorted('groups').filter((group) => !items.has(group.name.toLowerCase()))
             .map((group) => group.name),
           unknownClasses: [...unknownClasses.values()],
-          unknownTeachers: [...unknownTeachers.values()]
+          newSubjects: [...newSubjects.values()],
+          newTeachers: layout.createsMissing ? teachers : [],
+          unknownTeachers: layout.createsMissing ? [] : teachers.map(({ short }) => short),
+          years: [...years], mixedSubjects: [...mixedSubjects]
         };
       }
 
       /**
-       * Voller Import: Der Bestand entspricht danach genau der Datei. Teilimport: löscht nichts.
+       * Voller Import: Die Lerngruppen entsprechen danach genau der Datei. Teilimport: löscht nichts.
+       * Fächer, Lehrkräfte und Klassen werden nur ergänzt, vorhandene bleiben unverändert.
        * Rückgabe: Funktion zum Rückgängigmachen; sie liefert false nach späteren Änderungen.
        */
       static apply(store, plan, { isFull, addClasses }) {
-        const getState = () => JSON.stringify([store.data.groups, store.data.classes]);
+        const names = ['groups', 'classes', 'subjects', 'teachers'];
+        const getState = () => JSON.stringify(names.map((name) => store.data[name]));
         const before = getState();
         if (addClasses) {
           store.data.classes.push(...plan.unknownClasses.map((name) => ({ id: createId(), name })));
         }
+        store.data.subjects.push(...plan.newSubjects.map((item) => ({ id: createId(), ...item })));
+        store.data.teachers.push(...plan.newTeachers.map((item) => ({ id: createId(), email: '', ...item })));
         const classIds = new Map(store.data.classes.map((item) => [item.name.toLowerCase(), item.id]));
         const existing = new Map(store.data.groups.map((group) => [group.name.toLowerCase(), group]));
-        const imported = plan.items.map(({ name, title, classNames, teachers }) => {
+        const imported = plan.items.map(({ name, title, subject, classNames, teachers }) => {
           const group = existing.get(name.toLowerCase())
-            ?? { id: createId(), title: '', teachers: '', classIds: [] };
+            ?? { id: createId(), title: '', subject: '', teachers: '', classIds: [] };
           const ids = [...new Set(classNames.map((item) => classIds.get(item.toLowerCase())).filter(Boolean))];
           group.name = name;
           // Beim Teilimport überschreiben leere Angaben nichts.
           if (isFull || title) group.title = title;
+          // Eine Datei ohne Fächer lässt das Fach vorhandener Lerngruppen stehen.
+          if (subject || (isFull && plan.hasSubjects)) group.subject = subject;
           if (isFull || teachers.length) group.teachers = teachers.join(', ');
           if (isFull || ids.length) group.classIds = ids;
           return group;
@@ -3340,7 +3595,8 @@
         const after = getState();
         return () => {
           if (getState() !== after) return false;
-          [store.data.groups, store.data.classes] = JSON.parse(before);
+          const lists = JSON.parse(before);
+          names.forEach((name, index) => { store.data[name] = lists[index]; });
           store.persist();
           return true;
         };
@@ -4902,7 +5158,7 @@
       }
 
       pickMasterCsv(name) {
-        this.pickFile('.csv,text/csv', (file) =>
+        this.pickFile(LISTS[name].csv.accept ?? '.csv,text/csv', (file) =>
           (name === 'groups' ? this.importGroupsFile(file) : this.importCsvFile(name, file)));
       }
 
@@ -4919,7 +5175,7 @@
           ...(list.info ? [el('p', { class: 'hint' }, list.info())] : []),
           items.length ? this.createListTable(name, items) : this.createEmptyState(
             `Noch keine ${name === 'kindTemplates' ? 'eigenen ' : ''}${list.title === 'Stundentafel' ? 'Stunden' : list.title} vorhanden.`,
-            list.csv ? 'Einträge lassen sich einzeln hinzufügen oder aus einer CSV-Datei importieren.' : '')
+            list.csv ? 'Einträge lassen sich einzeln hinzufügen oder aus einer Datei importieren.' : '')
         );
       }
 
@@ -4983,11 +5239,16 @@
           id: `edit-${field.key}`, name: field.key, type: field.type ?? 'text',
           required: Boolean(field.required),
           'aria-describedby': field.hint ? `edit-${field.key}-hint` : null,
+          list: field.suggest ? `edit-${field.key}-list` : null,
           oninput: () => input.setCustomValidity('')
         });
         input.value = item?.[field.key] ?? '';
         const box = el('div', { class: 'field' },
           el('label', { for: input.id }, field.label + (field.required ? ' (Pflichtfeld)' : '')), input);
+        if (field.suggest) {
+          box.append(el('datalist', { id: `edit-${field.key}-list` }, ...this.store.sorted(field.suggest).map(({ short, name }) =>
+            el('option', { value: short, label: name ? `${short} – ${name}` : null }))));
+        }
         if (field.hint) box.append(el('p', { class: 'hint', id: `${input.id}-hint` }, field.hint));
         return box;
       }
@@ -5065,7 +5326,7 @@
       }
     });
 
-    /* ===== CSV-Import der Lerngruppen als Teilimport oder voller Import. ===== */
+    /* ===== Import der Lerngruppen aus Excel oder CSV als Teilimport oder voller Import. ===== */
     UI.addPart({
       setup() {
         this.importDialog = document.getElementById('import-dialog');
@@ -5073,7 +5334,8 @@
       }
     }, class {
       async importGroupsFile(file) {
-        const plan = GroupImport.plan(this.store, await this.readText(file));
+        const plan = GroupImport.plan(this.store,
+          await GroupImport.readTables(await file.arrayBuffer(), () => this.readText(file)));
         const options = await this.askGroupImport(file.name, plan);
         if (!options) return;
         const undo = GroupImport.apply(this.store, plan, options);
@@ -5081,7 +5343,9 @@
         const parts = [`${plan.added} neu`, `${plan.updated} aktualisiert`];
         if (options.isFull) parts.push(`${plan.removed.length} gelöscht`);
         if (options.addClasses) parts.push(`${plan.unknownClasses.length} Klassen angelegt`);
-        if (plan.skipped) parts.push(`übersprungene Zeilen ohne LUSD-Name: ${plan.skipped}`);
+        if (plan.newSubjects.length) parts.push(`${plan.newSubjects.length} Fächer angelegt`);
+        if (plan.newTeachers.length) parts.push(`${plan.newTeachers.length} Lehrkräfte angelegt`);
+        if (plan.skipped) parts.push(`übersprungene Zeilen ohne ${plan.keyColumn}: ${plan.skipped}`);
         const isIncomplete = plan.unknownClasses.length > 0 && !options.addClasses;
         const hint = isIncomplete ? ` Nicht zugeordnet, weil unbekannt: ${plan.unknownClasses.join(', ')}.` : '';
         this.notify(`Lerngruppen aus „${file.name}“: ${parts.join(', ')}.${hint}`,
@@ -5091,7 +5355,7 @@
               const isRestored = undo();
               this.render();
               if (isRestored) this.notify('Der Import der Lerngruppen ist rückgängig gemacht.');
-              else this.notify('Lerngruppen oder Klassen wurden inzwischen geändert. Der Import lässt sich nicht mehr rückgängig machen.', 'warning');
+              else this.notify('Lerngruppen, Klassen, Fächer oder Lehrkräfte wurden inzwischen geändert. Der Import lässt sich nicht mehr rückgängig machen.', 'warning');
               this.restoreFocus();
             }
           });
@@ -5105,7 +5369,8 @@
         document.getElementById('import-file').textContent =
           `„${fileName}“ enthält ${plan.items.length} Lerngruppen.`;
         mode.value = 'partial';
-        addClasses.checked = false;
+        // Diese Datei beschreibt die Klassen vollständig, sonst fehlte die Zuordnung.
+        addClasses.checked = plan.hasSubjects;
         classBox.hidden = !plan.unknownClasses.length;
         classBox.querySelector('span').textContent =
           `Fehlende Klassen in den Stammdaten anlegen: ${plan.unknownClasses.join(', ')}`;
@@ -5118,6 +5383,18 @@
               ? [el('p', { class: 'warning-text' }, `Wird gelöscht: ${plan.removed.join(', ')}`)] : []),
             ...(plan.unknownTeachers.length ? [el('p', { class: 'hint' },
               `Noch nicht unter „Lehrkräfte“: ${plan.unknownTeachers.join(', ')}. Die Kürzel werden trotzdem bei den Lerngruppen gespeichert.`)] : []));
+          const describe = (items, getName) => items.map((item) => (getName(item) ? `${item.short} (${getName(item)})` : item.short)).join(', ');
+          const addText = (text, className) => document.getElementById('import-preview').append(el('p', { class: className }, text));
+          if (plan.newSubjects.length) addText(`Neue Fächer: ${describe(plan.newSubjects, ({ name }) => name)}`, 'hint');
+          if (plan.newTeachers.length) {
+            addText(`Neue Lehrkräfte: ${describe(plan.newTeachers, ({ lastName, firstName }) => [lastName, firstName].filter(Boolean).join(', '))}`, 'hint');
+          }
+          if (plan.years.length > 1) {
+            addText(`Die Datei enthält mehrere Schuljahre: ${plan.years.join(', ')}. Gleichnamige Lerngruppen werden zusammengefasst.`, 'warning-text');
+          }
+          if (plan.mixedSubjects.length) {
+            addText(`Mehrere Fächer in der Datei, übernommen wird das erste: ${plan.mixedSubjects.join(', ')}`, 'warning-text');
+          }
           okButton.textContent = isFull ? 'Alle ersetzen' : 'Importieren';
         };
         update();

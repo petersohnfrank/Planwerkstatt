@@ -55,6 +55,7 @@ const LISTS = {
         key: 'name', label: 'Bezeichnung', required: true,
         hint: 'Bei klassenübergreifenden Kursen die LUSD-Bezeichnung samt Zweig, z. B. 01DEU12-ÜG.'
       },
+      { key: 'subject', label: 'Fach', suggest: 'subjects', hint: 'Kürzel aus der Fächerliste, z. B. Deu.' },
       { key: 'title', label: 'Beschreibung' },
       {
         key: 'teachers', label: 'Lehrkräfte (Kürzel)',
@@ -63,11 +64,8 @@ const LISTS = {
       { key: 'classIds', label: 'Zugeordnete Klassen', type: 'classes' }
     ],
     compare: (a, b) => compareText(a.name, b.name),
-    csv: {
-      button: 'CSV importieren (Lerngruppen)', delimiter: ',',
-      columns: { name: 'LUSD-Name', classes: 'Klasse(n)', teachers: 'Lehrkraft' },
-      optionalColumns: { title: ['Name'] }
-    }
+    // Die Spalten stehen in GroupImport.LAYOUTS.
+    csv: { button: 'Importieren (Excel, CSV)', accept: '.xlsx,.xls,.csv,text/csv' }
   },
   rooms: {
     slug: 'raeume', title: 'Räume', singular: 'Raum', key: 'name',
