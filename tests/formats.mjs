@@ -1,7 +1,7 @@
 // Dateien aller veröffentlichten Versionen bleiben lesbar; neuere Daten werden nicht überschrieben.
 import {start} from './lib.mjs';import fs from 'node:fs';
 const T=await start('formats'),{ev,eq,has,go,click,file,notice,s,w,shot}=T;
-const until=async(n,x)=>{for(let i=0;i<300;i++){try{if(await ev(x))return}catch{}await w(50)}eq('Warten auf '+n,false,true)};
+const until=async(n,x)=>{for(let i=0;i<100;i++){try{if(await ev(x))return}catch{}await w(50)}eq('Warten auf '+n,false,true)};
 const set=(k,v)=>ev(`localStorage.setItem('vertretungsplan.${k}',${JSON.stringify(v)})`),get=k=>ev(`localStorage.getItem('vertretungsplan.${k}')`);
 const reload=async()=>{await s('Page.reload');await w(400);await until('Start',"typeof app!=='undefined'")};
 const dir=new URL('./files/',import.meta.url),read=n=>fs.readFileSync(new URL(n,dir),'utf8'),files=fs.readdirSync(dir).filter(n=>n.endsWith('.json'));
@@ -27,7 +27,7 @@ await ev(`(()=>{const d=JSON.parse(${JSON.stringify(A)});d.version=2;window.Z=JS
 await file('#open-file','alt.json',A);await click('#confirm-ok');has('Datei nennt Version',await notice(),'aus Version 0.9.0');eq('Datei umgestellt',await ev('app.store.data.teachers[0].lastName'),'Müller-2-3');
 await go('einstellungen');eq('Sicherung angeboten',await ev("!!document.getElementById('save-backup').offsetParent"),true);await click('#save-backup');let f;for(let i=0;i<100&&!(f=fs.readdirSync(T.dl).find(n=>n==='vertretungsplan_sicherung.json'));i++)await w(50);await w(150);const B=JSON.parse(fs.readFileSync(`${T.dl}/${f}`,'utf8'));eq('Sicherung ohne API-Key',[B.version,B.teachers[0].lastName,B.school.apiKey],[1,'Müller','']);
 // Verschlüsselter Stand: Sicherung bleibt verschlüsselt
-await ev('localStorage.clear()');const C=read('0.10.0-verschluesselt.json');await set('tresor',C);await reload();await ev(steps+";document.getElementById('unlock-secret').value='beispiel-passwort'");await click('#unlock-submit');await until('offen','!app.store.isLocked');
+await ev('localStorage.clear()');const C=read('0.10.0-verschluesselt.json');await set('tresor',C);await reload();await until('Passwortdialog','app.unlockDialog.open');await ev(steps+";document.getElementById('unlock-secret').value='beispiel-passwort'");await click('#unlock-submit');await until('offen','!app.store.isLocked');
 eq('verschlüsselt umgestellt und gesichert',[await ev('app.store.data.teachers[0].lastName'),(await get('sicherung'))===C,await ev('app.store.storage.hasPlainLeftovers')],['Müller-2-3',true,false]);
 await set('sicherung',A);eq('lesbare Sicherung gilt als Klartextrest',await ev('app.store.storage.hasPlainLeftovers'),true);
 eq('kein Platz für Sicherung wird gemeldet',await ev(`(()=>{const o=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw Error('voll')};app.store.unlock(app.store.storage.vault,${JSON.stringify(A)});Storage.prototype.setItem=o;app.notifyVersionChange();return document.querySelector('.notice span').textContent.includes('fehlte')})()`),true);
