@@ -2,4 +2,4 @@
 const APP_NAME = 'Planwerkstatt';
 const PROJECT_URL = 'https://github.com/petersohnfrank/Planwerkstatt';
 /** Bei jeder Veröffentlichung zusammen mit CHANGELOG.md erhöhen. */
-const APP_VERSION = '0.11.2';
+const APP_VERSION = '0.12.0';
