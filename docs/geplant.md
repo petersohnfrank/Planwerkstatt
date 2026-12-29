@@ -49,6 +49,13 @@
 **Offene Fragen:** Anforderungen einer konkreten Grundschule (Anfangszeiten, Betreuung, Förderstunden), Umgang mit Stundendeputaten und Anrechnungen, Form des Ausdrucks.
 
 ## Offene Idee: Stammdaten im Menüband
-**Status:** Vom User zurückgestellt, wird später besprochen.
+**Status:** Vom User zurückgestellt, bis alle Stammdaten und Funktionen vollständig sind. Bis dahin bleibt die zweite Reiterleiste.
 
 Die Bereiche der Stammdaten sind bereits zahlreich. Zu klären ist, ob jeder Bereich ein eigenes Feld im Menüband bekommt, statt der zweiten Reiterleiste.
+
+Drei Entwürfe lagen vor, entschieden ist nichts:
+- **A (Empfehlung):** Bereiche als Felder im Menüband, davor „Hinzufügen“ und „Importieren“ an festen Plätzen (ausgegraut, wenn nicht möglich).
+- **B:** Nur die Bereiche im Menüband, die Aktionen an der Tabelle.
+- **C:** Bereiche als Liste links neben der Tabelle; bietet Platz für beliebig viele Bereiche.
+
+Gruppen in allen Entwürfen: Schule (Schule, Stundentafel, Räume), Unterricht (Lehrkräfte, Fächer, Klassen, Lerngruppen), Vorlagen (Hinweise, Arten, Bemerkungen).
