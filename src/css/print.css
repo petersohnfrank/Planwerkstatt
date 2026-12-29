@@ -33,4 +33,14 @@
   #print-area thead { display: table-header-group; }
   #print-area tr { break-inside: avoid; }
   #print-area .secondary { font-size: 9pt; }
+  #print-area .month-table { min-width: 0; }
+  #print-area .month-table th:first-child { width: 10mm; padding-inline: 0; }
+  #print-area .month-table td { height: 23mm; padding: 1mm; }
+  #print-area .month-table .weekend { background: none; }
+  /* Browser drucken Hintergründe meist nicht mit, deshalb steht „frei“ auch im Text. */
+  #print-area .month-table .free-day { background: #eeeeee; }
+  #print-area .day-head { min-height: 0; }
+  #print-area .day-head time { min-width: 0; padding: 0; line-height: 1.3; font-weight: 600; }
+  #print-area .month-event { padding: 0 1mm; font-size: 8.5pt; background: none; border-color: #888888; }
+  #print-area .month-event.is-free { border-left-color: #000000; }
 }

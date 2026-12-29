@@ -7,6 +7,8 @@ class Store {
   static PRINT_KEY = 'vertretungsplan.printGroups';
   static PRINT_PAGES_KEY = 'vertretungsplan.printPages';
   static PAGE_SIZE_KEY = 'vertretungsplan.pageSize';
+  static CALENDAR_KEY = 'vertretungsplan.calendarView';
+  static CALENDAR_VIEWS = ['list', 'month'];
 
   constructor() {
     this.data = Store.createEmptyData();
@@ -15,6 +17,7 @@ class Store {
     this.printKind = this.#loadPrintKind();
     this.printPages = this.#loadPrintPages();
     this.pageSize = this.#loadPageSize();
+    this.calendarView = this.#loadCalendarView();
     this.storage = new BrowserStorage(() => JSON_Handler.serialize(this.data));
     // NewerVersionError, wenn die gespeicherten Daten neuer sind als diese App.
     this.newerVersion = null;
@@ -184,6 +187,27 @@ class Store {
       if (this.isKeyTaken(name, key, id)) return false;
       restore();
       for (const group of groups) group.classIds = [...group.classIds, id];
+      this.persist();
+      return true;
+    };
+  }
+
+  /**
+   * Leert den Kalender oder eine Stammdaten-Liste.
+   * Rückgabe: Funktion zum Rückgängigmachen; sie liefert false, wenn sich die Liste seither geändert hat.
+   */
+  clearList(name) {
+    const items = this.data[name];
+    const emptied = [];
+    const links = name === 'classes' ? this.data.groups.map((group) => [group, group.classIds]) : [];
+    this.data[name] = emptied;
+    for (const [group] of links) group.classIds = [];
+    this.persist();
+    return () => {
+      // Neue Einträge oder eine inzwischen geöffnete Datei nicht überschreiben.
+      if (this.data[name] !== emptied || emptied.length) return false;
+      this.data[name] = items;
+      for (const [group, classIds] of links) group.classIds = classIds;
       this.persist();
       return true;
     };
@@ -483,6 +507,25 @@ class Store {
       return ListPage.SIZES.find((size) => String(size) === saved) ?? ListPage.DEFAULT_SIZE;
     } catch {
       return ListPage.DEFAULT_SIZE;
+    }
+  }
+
+  /** Kalender als Liste oder Monat; gilt nur für diesen Browser. */
+  setCalendarView(view) {
+    this.calendarView = Store.CALENDAR_VIEWS.includes(view) ? view : 'list';
+    try {
+      localStorage.setItem(Store.CALENDAR_KEY, this.calendarView);
+    } catch {
+      // Ohne Speicherzugriff gilt die Auswahl nur bis zum Schließen der Seite.
+    }
+  }
+
+  #loadCalendarView() {
+    try {
+      const saved = localStorage.getItem(Store.CALENDAR_KEY);
+      return Store.CALENDAR_VIEWS.includes(saved) ? saved : 'list';
+    } catch {
+      return 'list';
     }
   }
 

@@ -12,3 +12,16 @@
 }
 .empty-state p { max-width: 60ch; }
 .empty-state p + p { margin-top: var(--space-1); color: var(--muted-color); }
+
+/* Einstellungen: Listen leeren */
+.clear-lists { max-width: 34rem; margin: 0; padding: 0; list-style: none; }
+.clear-lists li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+  padding: var(--space-1) 0;
+  border-top: 1px solid var(--border-color);
+}
+.clear-lists li > :first-child { flex: 1 1 auto; }
+.clear-count { color: var(--muted-color); font-variant-numeric: tabular-nums; }

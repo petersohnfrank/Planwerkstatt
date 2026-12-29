@@ -22,6 +22,13 @@
     </div>
     <span class="ribbon-label" id="ribbon-calendar">Termine</span>
   </div>
+  <div class="ribbon-group" role="group" aria-labelledby="ribbon-calendar-view">
+    <div>
+      <button class="btn" type="button" id="calendar-view-list" data-views="kalender"><svg aria-hidden="true"><use href="#icon-list"></use></svg>Liste</button>
+      <button class="btn" type="button" id="calendar-view-month" data-views="kalender"><svg aria-hidden="true"><use href="#icon-month"></use></svg>Monat</button>
+    </div>
+    <span class="ribbon-label" id="ribbon-calendar-view">Ansicht</span>
+  </div>
   <div class="ribbon-group" role="group" aria-labelledby="ribbon-master">
     <div>
       <button class="btn" type="button" id="add-item" data-views="stammdaten" data-primary="stammdaten"><svg aria-hidden="true"><use href="#icon-add"></use></svg><span></span></button>
@@ -34,6 +41,7 @@
     <div>
       <button class="btn" type="button" id="open-notify" data-views="plan" title="Lehrkräfte per E-Mail benachrichtigen"><svg aria-hidden="true"><use href="#icon-mail"></use></svg>Benachrichtigen</button>
       <button class="btn" type="button" id="print-plan" data-views="plan export" title="Drucken oder als PDF speichern"><svg aria-hidden="true"><use href="#icon-print"></use></svg>Drucken</button>
+      <button class="btn" type="button" id="print-calendar" data-views="kalender" title="Angezeigte Termine drucken oder als PDF speichern"><svg aria-hidden="true"><use href="#icon-print"></use></svg>Drucken</button>
       <button class="btn" type="button" id="export-csv" data-views="plan export" title="CSV-Datei für das Schulportal"><svg aria-hidden="true"><use href="#icon-csv"></use></svg>CSV exportieren</button>
     </div>
     <span class="ribbon-label" id="ribbon-share">Weitergeben</span>

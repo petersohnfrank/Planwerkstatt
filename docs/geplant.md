@@ -1,9 +1,8 @@
 # Geplante Projektziele (noch nicht umgesetzt)
 
 ## Kalender: nächste Abschnitte
-**Status:** Abschnitt 1 (Liste, unterrichtsfreie Zeiten, Import, Ferienabruf) ist umgesetzt, siehe `docs/kalender.md`. Die weiteren erst nach Freigabe durch den User beginnen.
+**Status:** Abschnitt 1 (Liste, unterrichtsfreie Zeiten, Import, Ferienabruf) und 2 (Monatsansicht und Ausdruck) sind umgesetzt, siehe `docs/kalender.md`. Den dritten erst nach Freigabe durch den User beginnen.
 
-2. **Monatsansicht** und Ausdruck.
 3. **Verknüpfung** mit Vertretungen und Fehlzeiten, z. B. aus einer Klassenfahrt eine Fehlzeit anlegen.
 
 - Offen: Soll sich der Kalender in den Einstellungen ausblenden lassen?

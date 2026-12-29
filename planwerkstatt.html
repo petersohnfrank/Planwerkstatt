@@ -118,9 +118,10 @@
     .app-title { font-size: 1.25rem; line-height: 1.3; }
 
     /* ===== Navigation ===== */
-    .app-nav { flex: 1 1 auto; align-self: stretch; }
-    .app-nav ul, .app-nav li { height: 100%; }
-    .app-nav a { height: 100%; }
+    /* Gestreckt statt mit fester Höhe, damit die Reiter bei schmalen Fenstern umbrechen können. */
+    .app-nav { display: flex; flex: 1 1 auto; align-self: stretch; }
+    .app-nav ul { flex: 1; }
+    .app-nav li { display: flex; }
     .app-nav ul {
       display: flex;
       flex-wrap: wrap;
@@ -216,6 +217,19 @@
     }
     .empty-state p { max-width: 60ch; }
     .empty-state p + p { margin-top: var(--space-1); color: var(--muted-color); }
+
+    /* Einstellungen: Listen leeren */
+    .clear-lists { max-width: 34rem; margin: 0; padding: 0; list-style: none; }
+    .clear-lists li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 var(--space-3);
+      padding: var(--space-1) 0;
+      border-top: 1px solid var(--border-color);
+    }
+    .clear-lists li > :first-child { flex: 1 1 auto; }
+    .clear-count { color: var(--muted-color); font-variant-numeric: tabular-nums; }
 
     /* ===== Bedienelemente ===== */
     .btn {
@@ -686,6 +700,59 @@
     #holidays-problem { margin: 0; }
     #holidays-problem[hidden] { display: none; }
 
+    /* Monatsansicht */
+    .date-range[hidden] { display: none; }
+    #month-title { min-width: 9.5rem; margin: 0; font-size: 1.2rem; text-align: center; }
+    .month-table { min-width: 52rem; table-layout: fixed; }
+    .month-table th:first-child { width: 2.75rem; padding: var(--space-2) var(--space-1); text-align: center; }
+    .month-table tbody th { vertical-align: top; font-weight: 400; }
+    .month-table td {
+      height: 6.5rem;
+      padding: var(--space-1);
+      vertical-align: top;
+      border-left: 1px solid var(--border-color);
+    }
+    .month-table tbody tr:last-child th { border-bottom: 0; }
+    .month-table .weekend { background: var(--bg-color); }
+    .month-table .free-day { background: var(--accent-soft-color); }
+    .month-table .other-month > * { opacity: 0.6; }
+    .day-head { display: flex; align-items: center; justify-content: space-between; min-height: 1.75rem; }
+    .day-head time { min-width: 1.75rem; padding: 0 var(--space-1); line-height: 1.75rem; text-align: center; border-radius: var(--radius); }
+    .is-today .day-head time { color: var(--surface-color); background: var(--accent-color); font-weight: 600; }
+    .day-add {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.75rem;
+      min-height: 1.75rem;
+      padding: 0;
+      color: var(--muted-color);
+      background: transparent;
+      border-color: transparent;
+    }
+    .day-add svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
+    .month-event {
+      display: block;
+      width: 100%;
+      margin-top: 0.125rem;
+      padding: 0.125rem var(--space-1);
+      font: inherit;
+      line-height: 1.3;
+      text-align: left;
+      overflow-wrap: anywhere;
+      color: var(--text-color);
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-left: 3px solid var(--control-border-color);
+      border-radius: 4px;
+    }
+    button.month-event { cursor: pointer; }
+    button.month-event:hover { border-color: var(--accent-color); }
+    .month-event.is-free { border-left-color: var(--accent-color); font-weight: 600; }
+    .month-time { font-variant-numeric: tabular-nums; color: var(--muted-color); font-weight: 400; }
+    .ribbon .btn[aria-pressed="true"] { color: var(--accent-color); background: var(--accent-soft-color); }
+    #event-delete { margin-right: auto; }
+
     /* ===== Meldungen ===== */
     /* Bleibt beim Scrollen am oberen Rand sichtbar. */
     #notices { position: sticky; top: calc(var(--header-height, 0px) + var(--space-2)); z-index: 3; }
@@ -787,6 +854,16 @@
       #print-area thead { display: table-header-group; }
       #print-area tr { break-inside: avoid; }
       #print-area .secondary { font-size: 9pt; }
+      #print-area .month-table { min-width: 0; }
+      #print-area .month-table th:first-child { width: 10mm; padding-inline: 0; }
+      #print-area .month-table td { height: 23mm; padding: 1mm; }
+      #print-area .month-table .weekend { background: none; }
+      /* Browser drucken Hintergründe meist nicht mit, deshalb steht „frei“ auch im Text. */
+      #print-area .month-table .free-day { background: #eeeeee; }
+      #print-area .day-head { min-height: 0; }
+      #print-area .day-head time { min-width: 0; padding: 0; line-height: 1.3; font-weight: 600; }
+      #print-area .month-event { padding: 0 1mm; font-size: 8.5pt; background: none; border-color: #888888; }
+      #print-area .month-event.is-free { border-left-color: #000000; }
     }
   </style>
 </head>
@@ -797,6 +874,8 @@
     <symbol id="icon-add" viewBox="0 0 24 24"><path d="M12 5v14"></path><path d="M5 12h14"></path></symbol>
     <symbol id="icon-absence" viewBox="0 0 24 24"><path d="M4 6h16v14H4z"></path><path d="M4 10h16"></path><path d="M8 3v4"></path><path d="M16 3v4"></path><path d="M10 13l4 4"></path><path d="M14 13l-4 4"></path></symbol>
     <symbol id="icon-holiday" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"></path><path d="M12 2v3"></path><path d="M12 19v3"></path><path d="M2 12h3"></path><path d="M19 12h3"></path><path d="M5 5l2 2"></path><path d="M17 17l2 2"></path><path d="M19 5l-2 2"></path><path d="M7 17l-2 2"></path></symbol>
+    <symbol id="icon-list" viewBox="0 0 24 24"><path d="M4 6h1"></path><path d="M9 6h11"></path><path d="M4 12h1"></path><path d="M9 12h11"></path><path d="M4 18h1"></path><path d="M9 18h11"></path></symbol>
+    <symbol id="icon-month" viewBox="0 0 24 24"><path d="M4 5h16v15H4z"></path><path d="M4 10h16"></path><path d="M4 15h16"></path><path d="M9.5 10v10"></path><path d="M14.5 10v10"></path></symbol>
     <symbol id="icon-mail" viewBox="0 0 24 24"><path d="M3 6h18v13H3z"></path><path d="M3 7l9 7 9-7"></path></symbol>
     <symbol id="icon-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6"></path><path d="M7 17H4V9h16v8h-3"></path><path d="M7 14h10v7H7z"></path></symbol>
     <symbol id="icon-csv" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"></path><path d="M9 12h6"></path><path d="M9 16h6"></path></symbol>
@@ -866,6 +945,13 @@
         </div>
         <span class="ribbon-label" id="ribbon-calendar">Termine</span>
       </div>
+      <div class="ribbon-group" role="group" aria-labelledby="ribbon-calendar-view">
+        <div>
+          <button class="btn" type="button" id="calendar-view-list" data-views="kalender"><svg aria-hidden="true"><use href="#icon-list"></use></svg>Liste</button>
+          <button class="btn" type="button" id="calendar-view-month" data-views="kalender"><svg aria-hidden="true"><use href="#icon-month"></use></svg>Monat</button>
+        </div>
+        <span class="ribbon-label" id="ribbon-calendar-view">Ansicht</span>
+      </div>
       <div class="ribbon-group" role="group" aria-labelledby="ribbon-master">
         <div>
           <button class="btn" type="button" id="add-item" data-views="stammdaten" data-primary="stammdaten"><svg aria-hidden="true"><use href="#icon-add"></use></svg><span></span></button>
@@ -878,6 +964,7 @@
         <div>
           <button class="btn" type="button" id="open-notify" data-views="plan" title="Lehrkräfte per E-Mail benachrichtigen"><svg aria-hidden="true"><use href="#icon-mail"></use></svg>Benachrichtigen</button>
           <button class="btn" type="button" id="print-plan" data-views="plan export" title="Drucken oder als PDF speichern"><svg aria-hidden="true"><use href="#icon-print"></use></svg>Drucken</button>
+          <button class="btn" type="button" id="print-calendar" data-views="kalender" title="Angezeigte Termine drucken oder als PDF speichern"><svg aria-hidden="true"><use href="#icon-print"></use></svg>Drucken</button>
           <button class="btn" type="button" id="export-csv" data-views="plan export" title="CSV-Datei für das Schulportal"><svg aria-hidden="true"><use href="#icon-csv"></use></svg>CSV exportieren</button>
         </div>
         <span class="ribbon-label" id="ribbon-share">Weitergeben</span>
@@ -974,10 +1061,16 @@
           <input type="search" id="calendar-search" placeholder="Suchen" aria-label="Termine durchsuchen" autocomplete="off">
           <p class="hint" id="calendar-count" role="status"></p>
         </div>
-        <fieldset class="date-range" aria-label="Zeitraum">
+        <fieldset class="date-range" id="calendar-range" aria-label="Zeitraum">
           <label for="calendar-from">Von</label><input type="date" id="calendar-from">
           <label for="calendar-to">bis</label><input type="date" id="calendar-to">
         </fieldset>
+        <div class="date-range" id="month-nav" role="group" aria-label="Monat wählen" hidden>
+          <button class="btn" type="button" id="month-back" aria-label="Vorheriger Monat" title="Vorheriger Monat">‹</button>
+          <h3 id="month-title" aria-live="polite"></h3>
+          <button class="btn" type="button" id="month-next" aria-label="Nächster Monat" title="Nächster Monat">›</button>
+          <button class="btn" type="button" id="month-today">Heute</button>
+        </div>
         <div class="actions">
           <label class="check"><input type="checkbox" id="calendar-free">Nur unterrichtsfrei</label>
           <button class="btn" type="button" id="reset-calendar-filters" title="Suche leeren, alle Termine ab heute">Auswahl zurücksetzen</button>
@@ -1055,6 +1148,12 @@
           <button class="btn btn-primary" type="button" id="setup-password"></button>
           <button class="btn btn-danger" type="button" id="remove-password">Verschlüsselung ausschalten</button>
         </div>
+      </div>
+      <div class="panel form-fields">
+        <h3 id="clear-title" tabindex="-1" style="margin:0">Kalender und Stammdaten leeren</h3>
+        <p>Löscht jeweils den gesamten Inhalt einer Liste, zum Beispiel zum Beginn eines neuen Schuljahres. Vertretungen und Fehlzeiten bleiben erhalten.</p>
+        <p class="hint">Schon gespeicherte Dateien ändern sich dadurch nicht. Wer sichergehen will, klickt vorher auf „Speichern“.</p>
+        <ul class="clear-lists" id="clear-lists" aria-labelledby="clear-title"></ul>
       </div>
       <div class="panel form-fields">
         <h3 style="margin:0">Daten in diesem Browser</h3>
@@ -1224,6 +1323,7 @@
         <div class="field"><label for="event-description">Beschreibung</label><input type="text" id="event-description" name="description"></div>
       </div>
       <div class="actions">
+        <button class="btn btn-danger" type="button" id="event-delete">Löschen</button>
         <button class="btn" type="button" id="event-cancel">Abbrechen</button>
         <button class="btn btn-primary" type="submit">Speichern</button>
       </div>
@@ -1391,7 +1491,7 @@
     const APP_NAME = 'Planwerkstatt';
     const PROJECT_URL = 'https://github.com/petersohnfrank/Planwerkstatt';
     /** Bei jeder Veröffentlichung zusammen mit CHANGELOG.md erhöhen. */
-    const APP_VERSION = '0.11.2';
+    const APP_VERSION = '0.12.0';
 
     /* ===== Beschreibung der Stammdaten-Listen ===== */
     const compareText = (a, b) => a.localeCompare(b, 'de', { numeric: true });
@@ -2761,6 +2861,76 @@
       }
     }
 
+    /* ===== CalendarMonth: Termine eines Monats auf Wochen und Tage verteilen ===== */
+    /** Ein Monat steht als Text "jjjj-mm". */
+    class CalendarMonth {
+      static of(date) {
+        return toIsoDate(date).slice(0, 7);
+      }
+
+      static #getFirst(month) {
+        const [year, number] = month.split('-').map(Number);
+        return new Date(year, number - 1, 1);
+      }
+
+      static shift(month, count) {
+        const first = CalendarMonth.#getFirst(month);
+        return CalendarMonth.of(new Date(first.getFullYear(), first.getMonth() + count, 1));
+      }
+
+      static describe(month) {
+        return CalendarMonth.#getFirst(month).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
+      }
+
+      /** Erster und letzter Tag des Monats. */
+      static getRange(month) {
+        const first = CalendarMonth.#getFirst(month);
+        return { from: toIsoDate(first), to: toIsoDate(new Date(first.getFullYear(), first.getMonth() + 1, 0)) };
+      }
+
+      /** Kalenderwoche nach ISO 8601: Es zählt das Jahr, in dem der Donnerstag liegt. */
+      static getWeekNumber(date) {
+        const thursday = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 3 - ((date.getDay() + 6) % 7));
+        // Über UTC gerechnet, damit die Zeitumstellung nicht stört.
+        const days = (Date.UTC(thursday.getFullYear(), thursday.getMonth(), thursday.getDate()) - Date.UTC(thursday.getFullYear(), 0, 1)) / 86400000;
+        return Math.floor(days / 7) + 1;
+      }
+
+      /** Rückgabe: [{ number, days: [{ date, isInMonth, events }] }], jede Woche von Montag bis Sonntag. */
+      static getWeeks(month, events) {
+        const first = CalendarMonth.#getFirst(month);
+        const { to } = CalendarMonth.getRange(month);
+        const dated = events.filter((event) => parseDate(event.from) && parseDate(event.to));
+        // Mehrtägige stehen oben, damit sie in einer Woche möglichst auf gleicher Höhe liegen.
+        const sorted = [...dated].sort((a, b) => Number(a.from === a.to) - Number(b.from === b.to) || Calendar.compare(a, b));
+        const weeks = [];
+        const offset = (first.getDay() + 6) % 7;
+        for (let start = 1 - offset; ; start += 7) {
+          const monday = new Date(first.getFullYear(), first.getMonth(), start);
+          if (toIsoDate(monday) > to) break;
+          weeks.push({
+            number: CalendarMonth.getWeekNumber(monday),
+            days: Array.from({ length: 7 }, (_, index) => {
+              const date = toIsoDate(new Date(first.getFullYear(), first.getMonth(), start + index));
+              return { date, isInMonth: date.startsWith(month), events: sorted.filter((event) => event.from <= date && event.to >= date) };
+            })
+          });
+        }
+        return weeks;
+      }
+
+      /** Kurze Zeitangabe für einen Tag, z. B. "10:00" oder "Std. 5-6"; ganztägig ''. */
+      static describeTime(event, date) {
+        const [isFirst, isLast] = [date === event.from, date === event.to];
+        const [periodFrom, periodTo] = [isFirst ? event.periodFrom : '', isLast ? event.periodTo : ''];
+        if (periodFrom && periodTo) return `Std. ${Validator.joinPeriod(periodFrom, periodTo)}`;
+        if (periodFrom) return `ab Std. ${periodFrom}`;
+        if (periodTo) return `bis Std. ${periodTo}`;
+        if (isFirst && event.timeFrom) return event.timeFrom;
+        return isLast && event.timeTo ? `bis ${event.timeTo}` : '';
+      }
+    }
+
     /* ===== Termine übernehmen: aus dem Schulportal oder aus dem Ferienabruf ===== */
     class CalendarImport {
       static COLUMNS = { title: 'Titel', kind: 'Art', from: 'Von_Datum', timeFrom: 'Von_Uhrzeit', to: 'Bis_Datum', timeTo: 'Bis_Uhrzeit' };
@@ -3466,6 +3636,8 @@
       static PRINT_KEY = 'vertretungsplan.printGroups';
       static PRINT_PAGES_KEY = 'vertretungsplan.printPages';
       static PAGE_SIZE_KEY = 'vertretungsplan.pageSize';
+      static CALENDAR_KEY = 'vertretungsplan.calendarView';
+      static CALENDAR_VIEWS = ['list', 'month'];
 
       constructor() {
         this.data = Store.createEmptyData();
@@ -3474,6 +3646,7 @@
         this.printKind = this.#loadPrintKind();
         this.printPages = this.#loadPrintPages();
         this.pageSize = this.#loadPageSize();
+        this.calendarView = this.#loadCalendarView();
         this.storage = new BrowserStorage(() => JSON_Handler.serialize(this.data));
         // NewerVersionError, wenn die gespeicherten Daten neuer sind als diese App.
         this.newerVersion = null;
@@ -3643,6 +3816,27 @@
           if (this.isKeyTaken(name, key, id)) return false;
           restore();
           for (const group of groups) group.classIds = [...group.classIds, id];
+          this.persist();
+          return true;
+        };
+      }
+
+      /**
+       * Leert den Kalender oder eine Stammdaten-Liste.
+       * Rückgabe: Funktion zum Rückgängigmachen; sie liefert false, wenn sich die Liste seither geändert hat.
+       */
+      clearList(name) {
+        const items = this.data[name];
+        const emptied = [];
+        const links = name === 'classes' ? this.data.groups.map((group) => [group, group.classIds]) : [];
+        this.data[name] = emptied;
+        for (const [group] of links) group.classIds = [];
+        this.persist();
+        return () => {
+          // Neue Einträge oder eine inzwischen geöffnete Datei nicht überschreiben.
+          if (this.data[name] !== emptied || emptied.length) return false;
+          this.data[name] = items;
+          for (const [group, classIds] of links) group.classIds = classIds;
           this.persist();
           return true;
         };
@@ -3942,6 +4136,25 @@
           return ListPage.SIZES.find((size) => String(size) === saved) ?? ListPage.DEFAULT_SIZE;
         } catch {
           return ListPage.DEFAULT_SIZE;
+        }
+      }
+
+      /** Kalender als Liste oder Monat; gilt nur für diesen Browser. */
+      setCalendarView(view) {
+        this.calendarView = Store.CALENDAR_VIEWS.includes(view) ? view : 'list';
+        try {
+          localStorage.setItem(Store.CALENDAR_KEY, this.calendarView);
+        } catch {
+          // Ohne Speicherzugriff gilt die Auswahl nur bis zum Schließen der Seite.
+        }
+      }
+
+      #loadCalendarView() {
+        try {
+          const saved = localStorage.getItem(Store.CALENDAR_KEY);
+          return Store.CALENDAR_VIEWS.includes(saved) ? saved : 'list';
+        } catch {
+          return 'list';
         }
       }
 
@@ -5719,6 +5932,11 @@
           this.clearCalendarFilters();
           this.renderCalendar();
         });
+        byId('event-delete').addEventListener('click', () => {
+          const id = this.eventId;
+          this.eventDialog.close();
+          this.deleteEvent(id);
+        });
         byId('event-cancel').addEventListener('click', () => this.eventDialog.close());
         this.eventForm.addEventListener('submit', (event) => {
           event.preventDefault();
@@ -5752,13 +5970,24 @@
         this.calendarTo.value = '';
         this.calendarSearch.value = '';
         this.calendarFree.checked = false;
+        this.calendarMonth = CalendarMonth.of(new Date());
+      }
+
+      /** In der Monatsansicht gilt statt Von und Bis der angezeigte Monat. */
+      getCalendarFilters() {
+        const range = this.isMonthView ? CalendarMonth.getRange(this.calendarMonth)
+          : { from: this.calendarFrom.value, to: this.calendarTo.value };
+        return { ...range, query: this.calendarSearch.value, onlyFree: this.calendarFree.checked };
       }
 
       selectEvents(events) {
-        return Calendar.select(events, {
-          from: this.calendarFrom.value, to: this.calendarTo.value,
-          query: this.calendarSearch.value, onlyFree: this.calendarFree.checked
-        });
+        return Calendar.select(events, this.getCalendarFilters());
+      }
+
+      getVisibleEvents() {
+        const events = this.selectEvents([...this.store.data.events].sort(Calendar.compare));
+        // Ohne gültiges Datum hat ein Termin im Monat keinen Platz.
+        return this.isMonthView ? events.filter((event) => parseDate(event.from) && parseDate(event.to)) : events;
       }
 
       renderCalendar() {
@@ -5768,8 +5997,19 @@
           if (this.calendarFrom.value === this.calendarDefaultFrom) this.calendarFrom.value = today;
           this.calendarDefaultFrom = today;
         }
-        const all = [...this.store.data.events].sort(Calendar.compare);
-        const events = this.selectEvents(all);
+        this.renderCalendarControls();
+        const all = this.store.data.events;
+        if (this.isMonthView) {
+          // Am Rand stehen auch Tage der Nachbarmonate, deshalb gelten hier nur Suche und „Nur unterrichtsfrei“.
+          const matching = Calendar.select(all, { ...this.getCalendarFilters(), from: '', to: '' });
+          const count = this.getVisibleEvents().length;
+          const undated = matching.filter((event) => !parseDate(event.from) || !parseDate(event.to)).length;
+          document.getElementById('calendar-count').textContent = `${count === 1 ? '1 Termin' : `${count} Termine`} im Monat`
+            + (undated ? `, ${undated} ohne gültiges Datum (nur in der Liste)` : '');
+          this.renderMonth(matching);
+          return;
+        }
+        const events = this.getVisibleEvents();
         const [from, to] = [this.calendarFrom.value, this.calendarTo.value];
         document.getElementById('calendar-count').textContent = all.length
           ? `${from && to && to < from ? 'Das Enddatum liegt vor dem Anfangsdatum. ' : ''}${events.length} von ${all.length} Terminen` : '';
@@ -5804,12 +6044,11 @@
             () => this.deleteEvent(event.id), () => this.openEvent(event.id, true)));
       }
 
-      /** isCopy: Das Formular übernimmt die Angaben, gespeichert wird ein neuer Termin. */
-      openEvent(id = null, isCopy = false) {
+      /** isCopy: Das Formular übernimmt die Angaben, gespeichert wird ein neuer Termin. date: Tag für einen neuen Termin. */
+      openEvent(id = null, isCopy = false, date = toIsoDate(new Date())) {
         const event = id ? this.store.find('events', id) : null;
         if (id && !event) return;
-        const today = toIsoDate(new Date());
-        const values = event ?? CalendarImport.createEvent({ from: today, to: today });
+        const values = event ?? CalendarImport.createEvent({ from: date, to: date });
         this.eventId = isCopy ? null : id;
         this.eventStart = values.from;
         this.isFreeTouched = Boolean(event);
@@ -5822,6 +6061,7 @@
         document.getElementById('event-kinds').replaceChildren(...[...kinds].sort(compareText).map((value) => el('option', { value })));
         document.getElementById('event-teachers').replaceChildren(...this.store.sorted('teachers').map(({ short, lastName }) =>
           el('option', { value: short, label: lastName ? `${short} – ${lastName}` : null })));
+        document.getElementById('event-delete').hidden = !this.eventId;
         this.updateEventForm();
         this.savedFormState = this.getFormState(this.eventForm);
         this.eventDialog.showModal();
@@ -5867,6 +6107,7 @@
             run: () => {
               this.clearCalendarFilters();
               if (saved.to < this.calendarFrom.value) this.calendarFrom.value = saved.from;
+              this.calendarMonth = saved.from.slice(0, 7);
               this.renderCalendar();
               this.focusEvent(saved.id);
             }
@@ -5895,6 +6136,124 @@
             this.focusEvent(id);
           }
         });
+      }
+    });
+    /* ===== Kalender: Umschalten zwischen Liste und Monat, Monatsansicht und Ausdruck. ===== */
+    UI.addPart({
+      setup() {
+        const byId = (id) => document.getElementById(id);
+        this.calendarMonth = CalendarMonth.of(new Date());
+        for (const view of Store.CALENDAR_VIEWS) {
+          byId(`calendar-view-${view}`).addEventListener('click', () => {
+            this.store.setCalendarView(view);
+            this.renderCalendar();
+          });
+        }
+        byId('month-back').addEventListener('click', () => this.showMonth(CalendarMonth.shift(this.calendarMonth, -1)));
+        byId('month-next').addEventListener('click', () => this.showMonth(CalendarMonth.shift(this.calendarMonth, 1)));
+        byId('month-today').addEventListener('click', () => this.showMonth(CalendarMonth.of(new Date())));
+        byId('print-calendar').addEventListener('click', () => {
+          if (this.getVisibleEvents().length || this.isMonthView) window.print();
+          else this.notify('Für diese Auswahl gibt es keine Termine zum Drucken.', 'warning');
+        });
+      }
+    }, class {
+      get isMonthView() {
+        return this.store.calendarView === 'month';
+      }
+
+      showMonth(month) {
+        this.calendarMonth = month;
+        this.renderCalendar();
+      }
+
+      /** Zeigt die zur Ansicht passenden Bedienelemente. */
+      renderCalendarControls() {
+        for (const view of Store.CALENDAR_VIEWS) {
+          document.getElementById(`calendar-view-${view}`).setAttribute('aria-pressed', String(this.store.calendarView === view));
+        }
+        document.getElementById('calendar-range').hidden = this.isMonthView;
+        document.getElementById('month-nav').hidden = !this.isMonthView;
+        document.getElementById('month-title').textContent = CalendarMonth.describe(this.calendarMonth);
+      }
+
+      renderMonth(events) {
+        // Beim Neuaufbau soll der Fokus auf dem Tag bleiben.
+        const focused = this.calendarContent.contains(document.activeElement) ? document.activeElement.dataset.addDay : null;
+        this.calendarContent.replaceChildren(this.createMonthTable(events, true));
+        if (focused) this.calendarContent.querySelector(`[data-add-day="${focused}"]`)?.focus();
+      }
+
+      /** isInteractive: mit Buttons zum Bearbeiten und Hinzufügen; im Ausdruck nur Text. */
+      createMonthTable(events, isInteractive) {
+        const today = toIsoDate(new Date());
+        const freeTimes = this.store.getFreeTimes();
+        const createDay = ({ date, isInMonth, events: dayEvents }) => {
+          const day = parseDate(date);
+          const label = day.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+          const isToday = isInteractive && date === today;
+          const className = [!isInMonth && 'other-month', freeTimes.getDay(date)?.isAllDay && 'free-day',
+            isToday && 'is-today', day.getDay() % 6 === 0 && 'weekend'].filter(Boolean).join(' ');
+          const number = el('time', { datetime: date, 'aria-label': `${isToday ? 'Heute, ' : ''}${label}` }, String(day.getDate()));
+          const head = el('div', { class: 'day-head' }, number);
+          if (isInteractive) {
+            head.append(el('button', {
+              class: 'btn day-add', type: 'button', 'data-add-day': date, title: 'Termin hinzufügen',
+              'aria-label': `Termin am ${label} hinzufügen`, onclick: () => this.openEvent(null, false, date)
+            }, createIcon('add')));
+          }
+          return el('td', { class: className || null }, head, ...dayEvents.map((event) => this.createMonthEvent(event, date, isInteractive)));
+        };
+        const headings = ['KW', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+        const table = el('table', { class: 'month-table', 'aria-label': `Termine im ${CalendarMonth.describe(this.calendarMonth)}` },
+          el('thead', {}, el('tr', {}, ...headings.map((text) => el('th', { scope: 'col' }, text)))),
+          el('tbody', {}, ...CalendarMonth.getWeeks(this.calendarMonth, events).map(({ number, days }) =>
+            el('tr', {}, el('th', { scope: 'row' }, String(number)), ...days.map(createDay)))));
+        return isInteractive ? el('div', { class: 'table-wrap' }, table) : table;
+      }
+
+      createMonthEvent(event, date, isInteractive) {
+        const time = CalendarMonth.describeTime(event, date);
+        const className = `month-event${event.isFree ? ' is-free' : ''}`;
+        const content = [...(time ? [el('span', { class: 'month-time' }, time), ' '] : []), event.title || '–'];
+        if (!isInteractive) return el('div', { class: className }, ...content, event.isFree ? ' (frei)' : '');
+        const details = [event.title, Calendar.describeSpan(event), event.isFree && 'unterrichtsfrei', event.place, event.description]
+          .filter(Boolean);
+        return el('button', {
+          class: className, type: 'button', 'data-edit': event.id, title: details.join('\n'),
+          'aria-label': `Termin bearbeiten: ${details.join(', ')}`, onclick: () => this.openEvent(event.id)
+        }, ...content);
+      }
+
+      /** Baut den Ausdruck des Kalenders auf: Monatsblatt oder Liste, wie gerade angezeigt. */
+      prepareCalendarPrint() {
+        const events = this.getVisibleEvents();
+        const { from, to, query, onlyFree } = this.getCalendarFilters();
+        const filters = [query.trim() && `Suche „${query.trim()}“`, onlyFree && 'nur unterrichtsfrei'].filter(Boolean);
+        const title = [this.isMonthView ? CalendarMonth.describe(this.calendarMonth) : this.describeRange(from, to), ...filters].join(', ');
+        const printedAt = new Date().toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+        // Der Seitentitel wird zum vorgeschlagenen Namen der PDF-Datei.
+        document.title = this.isMonthView ? `Kalender ${CalendarMonth.describe(this.calendarMonth)}` : 'Kalender';
+        this.printArea.replaceChildren(
+          el('h1', {}, ['Kalender', this.store.data.school.name].filter(Boolean).join(' – ')),
+          el('p', {}, `${title} · Stand: ${printedAt}`),
+          this.isMonthView ? this.createMonthTable(events, false) : this.createEventPrintTable(events));
+        this.store.addLog('Druck / PDF', `Kalender, ${title}, Termine: ${events.length}`, 'Druckdialog geöffnet');
+        this.renderLog();
+      }
+
+      createEventPrintTable(events) {
+        if (!events.length) return el('p', {}, 'Keine Termine.');
+        const columns = [['Zeitraum', 27], ['Titel', 31], ['Art', 12], ['Ort', 12], ['Zielgruppe', 18]];
+        return el('table', { 'aria-label': 'Termine' },
+          el('thead', {}, el('tr', {}, ...columns.map(([text, width]) => el('th', { scope: 'col', style: `width:${width}%` }, text)))),
+          el('tbody', {}, ...events.map((event) => {
+            const title = el('td', {}, el('strong', {}, event.title || '–'));
+            const details = [event.isFree && 'unterrichtsfrei', event.description].filter(Boolean).join(' · ');
+            if (details) title.append(el('span', { class: 'secondary' }, details));
+            return el('tr', {}, el('td', {}, Calendar.describeSpan(event)), title,
+              ...[event.kind, event.place, event.audience].map((text) => el('td', {}, text || '–')));
+          })));
       }
     });
     /* ===== Kalender: Termine aus dem Schulportal importieren, Ferien und Feiertage abrufen. ===== */
@@ -6946,6 +7305,11 @@
           this.printArea.replaceChildren(...this.printNote);
           return;
         }
+        if (!this.store.isLocked && this.isViewActive('kalender')) {
+          document.body.classList.add('print-plan');
+          this.prepareCalendarPrint();
+          return;
+        }
         const job = this.getPrintJob();
         document.body.classList.toggle('print-plan', Boolean(job));
         if (!job) return;
@@ -7045,6 +7409,10 @@
         byId('wipe-data').addEventListener('click', () => this.wipeData());
       },
 
+      render() {
+        this.renderClearLists();
+      },
+
       start() {
         if (history.state?.isWiped) {
           history.replaceState(null, '');
@@ -7080,6 +7448,73 @@
         // Neu laden entfernt auch die Daten im Arbeitsspeicher und in ausgeblendeten Ansichten.
         history.replaceState({ isWiped: true }, '');
         location.reload();
+      }
+    });
+    /* ===== Einstellungen: Kalender und einzelne Stammdaten-Listen leeren. ===== */
+    UI.addPart({
+      setup() {
+        this.clearLists = document.getElementById('clear-lists');
+      }
+    }, class {
+      /** Die Listen in der Reihenfolge der Anzeige: [Name, Überschrift]. */
+      getClearableLists() {
+        return [['events', 'Kalender'], ...Object.entries(LISTS).map(([name, { title }]) => [name, title])];
+      }
+
+      renderClearLists() {
+        this.clearLists.replaceChildren(...this.getClearableLists().map(([name, title]) => {
+          const count = this.store.data[name].length;
+          return el('li', {},
+            el('span', {}, title),
+            el('span', { class: 'clear-count' }, this.describeCount(count)),
+            el('button', {
+              class: 'btn btn-danger', type: 'button', 'data-clear': name, disabled: count === 0,
+              'aria-label': `${title} leeren`, onclick: () => this.clearList(name, title)
+            }, 'Leeren'));
+        }));
+      }
+
+      describeCount(count) {
+        if (!count) return 'leer';
+        return count === 1 ? '1 Eintrag' : `${count} Einträge`;
+      }
+
+      /** Was über das Leeren der Liste hinaus passiert. */
+      describeClearing(name) {
+        if (name === 'events') return 'Damit gelten auch keine unterrichtsfreien Zeiten mehr.';
+        if (name === 'teachers') return 'Damit fehlen auch die E-Mail-Adressen für die Benachrichtigung.';
+        if (name === 'periods') return 'Uhrzeiten unterrichtsfreier Termine lassen sich dann keinen Stunden mehr zuordnen.';
+        const count = name === 'classes' ? this.store.data.groups.filter(({ classIds }) => classIds.length).length : 0;
+        if (!count) return '';
+        return count === 1 ? 'Bei einer Lerngruppe entfällt die Zuordnung zu Klassen.'
+          : `Bei ${count} Lerngruppen entfällt die Zuordnung zu Klassen.`;
+      }
+
+      async clearList(name, title) {
+        const count = this.describeCount(this.store.data[name].length);
+        const text = [`Entfernt wird der gesamte Inhalt (${count}).`, this.describeClearing(name),
+          'Vertretungen, Fehlzeiten und die übrigen Listen bleiben erhalten.'].filter(Boolean).join(' ');
+        if (!await this.confirm(`${title} leeren?`, text, 'Leeren')) return;
+        const undo = this.store.clearList(name);
+        this.render();
+        this.focusClearList(name);
+        this.notify(`${title}: geleert (${count}).`, 'info', {
+          label: 'Rückgängig',
+          run: () => {
+            const isRestored = undo();
+            this.render();
+            if (isRestored) this.notify(`${title}: wiederhergestellt (${count}).`);
+            else this.notify(`${title}: Die Liste wurde inzwischen geändert und deshalb nicht wiederhergestellt.`, 'warning');
+            this.focusClearList(name);
+          }
+        });
+      }
+
+      /** Eine geleerte Liste hat keinen bedienbaren Button mehr, dann erhält die Überschrift den Fokus. */
+      focusClearList(name) {
+        if (!this.isViewActive('einstellungen')) return;
+        const button = this.clearLists.querySelector(`[data-clear="${name}"]:not(:disabled)`);
+        (button ?? document.getElementById('clear-title')).focus();
       }
     });
 

@@ -15,6 +15,11 @@
 - **Fehlzeiten:** Tage, an denen die Fehlzeit nur freie Stunden betrifft, zählen nicht mit und stehen als „frei“ im Abgleich, aufeinanderfolgende zusammengefasst. Teilweise freie Tage bleiben offen, mit Hinweis.
 - **Plan:** Warnung für Einträge in freien Stunden, keine Sperre.
 
+## Monatsansicht und Ausdruck
+- `js/core/calendar-month.js` verteilt die Termine auf Wochen (Montag bis Sonntag, Kalenderwoche nach ISO 8601). Mehrtägige Termine stehen an jedem Tag. Am Rand erscheinen auch die Tage der Nachbarmonate.
+- Suche und „Nur unterrichtsfrei“ gelten auch im Monat, Von und Bis nur in der Liste. Termine ohne gültiges Datum stehen nur in der Liste, der Monat nennt ihre Anzahl.
+- Das Monatsblatt passt bei üblicher Anzahl von Terminen auf eine Seite A4 quer. Unterrichtsfreies ist im Ausdruck zusätzlich mit „(frei)“ beschriftet, weil Browser Hintergründe meist nicht drucken.
+
 ## Import aus dem Schulportal (`js/core/calendar-import.js`)
 - CSV-Export des Tooladmins (oder als `.xlsx` gespeichert): UTF-8 mit BOM, Semikolon, Spalten `Titel;Art;Von_Datum;Von_Uhrzeit;Bis_Datum;Bis_Uhrzeit;Beschreibung;Ort;Zielgruppe;Verantwortlich`, Datum `TT.MM.JJJJ`, Uhrzeit `SS:MM` (SPH-Knowledgebase Art. 531).
 - `00:00` als Beginn und `23:59` als Ende bedeuten „offen“, beides zusammen ganztägig.

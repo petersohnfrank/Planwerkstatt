@@ -24,6 +24,11 @@ UI.addPart({
       this.clearCalendarFilters();
       this.renderCalendar();
     });
+    byId('event-delete').addEventListener('click', () => {
+      const id = this.eventId;
+      this.eventDialog.close();
+      this.deleteEvent(id);
+    });
     byId('event-cancel').addEventListener('click', () => this.eventDialog.close());
     this.eventForm.addEventListener('submit', (event) => {
       event.preventDefault();
@@ -57,13 +62,24 @@ UI.addPart({
     this.calendarTo.value = '';
     this.calendarSearch.value = '';
     this.calendarFree.checked = false;
+    this.calendarMonth = CalendarMonth.of(new Date());
+  }
+
+  /** In der Monatsansicht gilt statt Von und Bis der angezeigte Monat. */
+  getCalendarFilters() {
+    const range = this.isMonthView ? CalendarMonth.getRange(this.calendarMonth)
+      : { from: this.calendarFrom.value, to: this.calendarTo.value };
+    return { ...range, query: this.calendarSearch.value, onlyFree: this.calendarFree.checked };
   }
 
   selectEvents(events) {
-    return Calendar.select(events, {
-      from: this.calendarFrom.value, to: this.calendarTo.value,
-      query: this.calendarSearch.value, onlyFree: this.calendarFree.checked
-    });
+    return Calendar.select(events, this.getCalendarFilters());
+  }
+
+  getVisibleEvents() {
+    const events = this.selectEvents([...this.store.data.events].sort(Calendar.compare));
+    // Ohne gültiges Datum hat ein Termin im Monat keinen Platz.
+    return this.isMonthView ? events.filter((event) => parseDate(event.from) && parseDate(event.to)) : events;
   }
 
   renderCalendar() {
@@ -73,8 +89,19 @@ UI.addPart({
       if (this.calendarFrom.value === this.calendarDefaultFrom) this.calendarFrom.value = today;
       this.calendarDefaultFrom = today;
     }
-    const all = [...this.store.data.events].sort(Calendar.compare);
-    const events = this.selectEvents(all);
+    this.renderCalendarControls();
+    const all = this.store.data.events;
+    if (this.isMonthView) {
+      // Am Rand stehen auch Tage der Nachbarmonate, deshalb gelten hier nur Suche und „Nur unterrichtsfrei“.
+      const matching = Calendar.select(all, { ...this.getCalendarFilters(), from: '', to: '' });
+      const count = this.getVisibleEvents().length;
+      const undated = matching.filter((event) => !parseDate(event.from) || !parseDate(event.to)).length;
+      document.getElementById('calendar-count').textContent = `${count === 1 ? '1 Termin' : `${count} Termine`} im Monat`
+        + (undated ? `, ${undated} ohne gültiges Datum (nur in der Liste)` : '');
+      this.renderMonth(matching);
+      return;
+    }
+    const events = this.getVisibleEvents();
     const [from, to] = [this.calendarFrom.value, this.calendarTo.value];
     document.getElementById('calendar-count').textContent = all.length
       ? `${from && to && to < from ? 'Das Enddatum liegt vor dem Anfangsdatum. ' : ''}${events.length} von ${all.length} Terminen` : '';
@@ -109,12 +136,11 @@ UI.addPart({
         () => this.deleteEvent(event.id), () => this.openEvent(event.id, true)));
   }
 
-  /** isCopy: Das Formular übernimmt die Angaben, gespeichert wird ein neuer Termin. */
-  openEvent(id = null, isCopy = false) {
+  /** isCopy: Das Formular übernimmt die Angaben, gespeichert wird ein neuer Termin. date: Tag für einen neuen Termin. */
+  openEvent(id = null, isCopy = false, date = toIsoDate(new Date())) {
     const event = id ? this.store.find('events', id) : null;
     if (id && !event) return;
-    const today = toIsoDate(new Date());
-    const values = event ?? CalendarImport.createEvent({ from: today, to: today });
+    const values = event ?? CalendarImport.createEvent({ from: date, to: date });
     this.eventId = isCopy ? null : id;
     this.eventStart = values.from;
     this.isFreeTouched = Boolean(event);
@@ -127,6 +153,7 @@ UI.addPart({
     document.getElementById('event-kinds').replaceChildren(...[...kinds].sort(compareText).map((value) => el('option', { value })));
     document.getElementById('event-teachers').replaceChildren(...this.store.sorted('teachers').map(({ short, lastName }) =>
       el('option', { value: short, label: lastName ? `${short} – ${lastName}` : null })));
+    document.getElementById('event-delete').hidden = !this.eventId;
     this.updateEventForm();
     this.savedFormState = this.getFormState(this.eventForm);
     this.eventDialog.showModal();
@@ -172,6 +199,7 @@ UI.addPart({
         run: () => {
           this.clearCalendarFilters();
           if (saved.to < this.calendarFrom.value) this.calendarFrom.value = saved.from;
+          this.calendarMonth = saved.from.slice(0, 7);
           this.renderCalendar();
           this.focusEvent(saved.id);
         }

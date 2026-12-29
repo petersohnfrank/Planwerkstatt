@@ -73,6 +73,11 @@ UI.addPart({
       this.printArea.replaceChildren(...this.printNote);
       return;
     }
+    if (!this.store.isLocked && this.isViewActive('kalender')) {
+      document.body.classList.add('print-plan');
+      this.prepareCalendarPrint();
+      return;
+    }
     const job = this.getPrintJob();
     document.body.classList.toggle('print-plan', Boolean(job));
     if (!job) return;

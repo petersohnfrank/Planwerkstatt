@@ -37,6 +37,10 @@ UI.addPart({
     byId('wipe-data').addEventListener('click', () => this.wipeData());
   },
 
+  render() {
+    this.renderClearLists();
+  },
+
   start() {
     if (history.state?.isWiped) {
       history.replaceState(null, '');

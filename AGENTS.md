@@ -81,12 +81,14 @@ Der Aufbau eines Vertretungsplan-Eintrags orientiert sich zwingend an der SPH-CS
 - Vor Arbeiten am Kalender, an unterrichtsfreien Zeiten, am Terminimport oder Ferienabruf `docs/kalender.md` lesen.
 - Eigener Reiter „Kalender“ mit Schulterminen (`events` in der JSON-Datei). „Unterrichtsfrei“ gilt für die ganze Schule, ganztägig oder für Teile des Tages. Dort zählt der Abgleich der Fehlzeiten keine offenen Tage, und Planeinträge erhalten eine Warnung.
 - App und Schulportal führen getrennte Kalender: Import aus dem Schulportal ja, **Export nein** (vom User so entschieden). Vorhandene Termine werden beim Import übersprungen.
+- Anzeige als Liste oder Monat (`vertretungsplan.calendarView`, gilt nur für den Browser). „Drucken“ und Strg+P drucken im Kalender, was gerade angezeigt wird.
 
 ## Einstellungen der App
 - Eigener Reiter „Einstellungen“. Die Werte werden als `settings` in der JSON-Datei gespeichert und beim Öffnen übernommen; der Nur-Stammdaten-Import lässt sie unverändert.
 - **Schriftgröße und Zoom** (`zoom`, in Prozent): skaliert Schrift und alle Elemente gemeinsam, nicht den Ausdruck.
 - **E-Mail-Benachrichtigung** (`emailNotifications`): blendet die Benachrichtigung der Lehrkräfte ein oder aus.
 - **Verschlüsselung:** Passwort einrichten oder ändern, Gerät merken, sperren, ausschalten.
+- **Einzelne Listen leeren:** Kalender und jede Stammdaten-Liste (`Store.clearList()`), mit Rückfrage und „Rückgängig“. Vertretungen und Fehlzeiten bleiben unverändert. Beim Leeren der Klassen entfallen die Zuordnungen in den Lerngruppen.
 - **Daten löschen:** Entfernt nach Rückfrage alle `localStorage`-Schlüssel mit dem Präfix `vertretungsplan.` und die Datenbank `vertretungsplan` in `IndexedDB`. Neue Schlüssel müssen dieses Präfix verwenden. Das Export-Log lässt sich unter „Export & Log“ einzeln löschen.
 
 ## Verschlüsselung
@@ -129,7 +131,7 @@ Aufbau von `src/` (Einzelheiten in `README.md`):
 - Gespeicherte Pläne, CSV- und PDF-Dateien gehören nicht ins Repository (`.gitignore`). In Tests nur erfundene Namen und Kürzel verwenden. Einzige Ausnahme sind die Beispieldateien mit erfundenen Daten in `tests/files/`.
 
 ## Geplante Projektziele (noch nicht umgesetzt)
-- **Kalender:** Monatsansicht mit Ausdruck, danach Verknüpfung mit Fehlzeiten (`docs/geplant.md`).
+- **Kalender:** Verknüpfung mit Fehlzeiten (`docs/geplant.md`).
 - **Gemeinsame Plandatei** (zurückgestellt) und **Stundenplanmodul** (geplant, zuerst für Grundschulen): Beschreibung in `docs/geplant.md`.
 - Alle erst nach ausdrücklicher Freigabe durch den User beginnen, das Stundenplanmodul Stufe für Stufe mit Bestätigung.
 
