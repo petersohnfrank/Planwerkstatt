@@ -29,4 +29,5 @@ const order=()=>ev("[...document.querySelector('.app-header').children].map(c=>c
 await size(1440);eq('Reiter oben',await order(),['app-bar','ribbon']);
 const before=await ev('JSON.stringify(app.store.data.settings)');await ev("(()=>{const f=document.getElementById('setting-tabs');f.value='below';f.dispatchEvent(new Event('change',{bubbles:true}))})()");eq('Reiter unten',await order(),['ribbon','app-bar']);eq('nicht in der Datei',await ev('JSON.stringify(app.store.data.settings)'),before);
 await s('Page.reload');await w(700);eq('nach Neuladen',[await order(),await ev("document.getElementById('setting-tabs').value")],[['ribbon','app-bar'],'below']);await go('plan');await shot('ribbon-unten');
+eq('Symbole gleich gross',await ev("(()=>{app.planFrom.value='2099-01-12';app.planTo.value='';app.render();const g=q=>{const r=document.querySelector(q).getBoundingClientRect();return[r.width,r.height]};return JSON.stringify(g('#plan-content [data-edit] svg'))===JSON.stringify(g('#add-entry svg'))})()"),true);await w();await shot('ribbon-symbole');
 await T.end();
