@@ -43,13 +43,17 @@ class CSV_Parser {
    * optionalColumns: { feld: ['mögliche', 'Spaltennamen'] }
    */
   static parseColumns(text, delimiter, columns, optionalColumns = {}) {
-    const [header = [], ...rows] = CSV_Parser.parse(text, delimiter);
+    return CSV_Parser.mapColumns(CSV_Parser.parse(text, delimiter), columns, optionalColumns);
+  }
+
+  /** Wie parseColumns, aber für schon zerlegte Zeilen; die erste ist die Kopfzeile. */
+  static mapColumns([header = [], ...rows], columns, optionalColumns = {}) {
     const names = header.map((name) => name.toLowerCase());
     const positions = Object.entries(columns)
       .map(([key, name]) => [key, names.indexOf(name.toLowerCase())]);
     const missing = positions.filter(([, index]) => index < 0).map(([key]) => columns[key]);
     if (missing.length) {
-      throw new Error(`In der CSV-Datei fehlen diese Spalten: ${missing.join(', ')}.`);
+      throw new Error(`In der Datei fehlen diese Spalten: ${missing.join(', ')}.`);
     }
     for (const [key, aliases] of Object.entries(optionalColumns)) {
       positions.push([key, names.findIndex((name) =>

@@ -102,7 +102,7 @@ UI.addPart({
   }
 
   pickMasterCsv(name) {
-    this.pickFile('.csv,text/csv', (file) =>
+    this.pickFile(LISTS[name].csv.accept ?? '.csv,text/csv', (file) =>
       (name === 'groups' ? this.importGroupsFile(file) : this.importCsvFile(name, file)));
   }
 
@@ -119,7 +119,7 @@ UI.addPart({
       ...(list.info ? [el('p', { class: 'hint' }, list.info())] : []),
       items.length ? this.createListTable(name, items) : this.createEmptyState(
         `Noch keine ${name === 'kindTemplates' ? 'eigenen ' : ''}${list.title === 'Stundentafel' ? 'Stunden' : list.title} vorhanden.`,
-        list.csv ? 'Einträge lassen sich einzeln hinzufügen oder aus einer CSV-Datei importieren.' : '')
+        list.csv ? 'Einträge lassen sich einzeln hinzufügen oder aus einer Datei importieren.' : '')
     );
   }
 
@@ -183,11 +183,16 @@ UI.addPart({
       id: `edit-${field.key}`, name: field.key, type: field.type ?? 'text',
       required: Boolean(field.required),
       'aria-describedby': field.hint ? `edit-${field.key}-hint` : null,
+      list: field.suggest ? `edit-${field.key}-list` : null,
       oninput: () => input.setCustomValidity('')
     });
     input.value = item?.[field.key] ?? '';
     const box = el('div', { class: 'field' },
       el('label', { for: input.id }, field.label + (field.required ? ' (Pflichtfeld)' : '')), input);
+    if (field.suggest) {
+      box.append(el('datalist', { id: `edit-${field.key}-list` }, ...this.store.sorted(field.suggest).map(({ short, name }) =>
+        el('option', { value: short, label: name ? `${short} – ${name}` : null }))));
+    }
     if (field.hint) box.append(el('p', { class: 'hint', id: `${input.id}-hint` }, field.hint));
     return box;
   }

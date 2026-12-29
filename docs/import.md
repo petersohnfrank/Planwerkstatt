@@ -32,9 +32,15 @@
 - **Verhalten:** Beim Import werden nur die Stammdaten geladen und die bestehenden Stammdaten der aktuellen App **überschrieben**. Die aktuellen Planeinträge bleiben erhalten.
 - **UI:** Button „Alle importieren (JSON)“ im Menüband, nur im Bereich „Schule“ der Stammdaten.
 
-## 4. CSV-Import: Lerngruppen
-- **Trennzeichen:** Komma (`,`), Zuordnung über den Header
-- **Mapping:** `LUSD-Name` → Bezeichnung (eindeutiger Schlüssel), `Name` → Beschreibung, `Klasse(n)` → zugeordnete Klassen (durch Komma getrennt), `Lehrkraft` → Kürzel der Lehrkräfte (in der Datei durch Leerzeichen getrennt). Alle anderen Spalten werden ignoriert, Zeilen ohne `LUSD-Name` übersprungen.
+## 4. Import: Lerngruppen (Excel oder CSV)
+- **Dateien:** `.xlsx` (eigener Leser `js/core/xlsx-reader.js`, ohne Bibliothek) oder CSV mit Komma, Semikolon oder Tabulator. `.xls` und Dateien mit Kennwort werden mit einem Hinweis abgelehnt. In Excel-Dateien zählt das Blatt mit der passenden Kopfzeile.
+- **Aufbau:** Wird an der Kopfzeile erkannt (`GroupImport.LAYOUTS`). Beide Aufbauten gehen als Excel und als CSV.
+- **Aufbau „Kurse“:** eine Zeile je Kurs, Klasse und Lehrkraft, zusammengefasst über `Kurs_Bezeichnung`.
+  - `Kurs_Bezeichnung` → Bezeichnung (eindeutiger Schlüssel), `Fach_Kuerzel` → Fach, `Kurs_Thema` → Beschreibung
+  - `Schueler_Klasse` → Klassen (ist sie leer: `Kurs_Klasse`), `Fachlehrer_Kuerzel` → Lehrkräfte
+  - Fehlende Fächer (`Fach_Bezeichnung`) und Lehrkräfte (`Fachlehrer_Name`, „Nachname, Vorname“) werden angelegt (vom User so gewünscht), vorhandene nicht verändert. Der Dialog nennt sie vorher. Fehlende Klassen sind zum Anlegen vorausgewählt.
+  - Alle anderen Spalten werden ignoriert.
+- **Aufbau „LUSD-Name“:** `LUSD-Name` → Bezeichnung (eindeutiger Schlüssel), `Name` → Beschreibung, `Klasse(n)` → zugeordnete Klassen (durch Komma getrennt), `Lehrkraft` → Kürzel der Lehrkräfte (in der Datei durch Leerzeichen getrennt). Alle anderen Spalten werden ignoriert, Zeilen ohne `LUSD-Name` übersprungen.
 - **Voller Import:** Ersetzt alle gespeicherten Lerngruppen. Lerngruppen, die nicht in der Datei stehen, werden gelöscht.
 - **Teilimport:** Ergänzt fehlende und aktualisiert vorhandene Lerngruppen, löscht nichts.
 - Vor dem Import zeigt ein Dialog die Auswirkungen. Unbekannte Klassen werden nur nach ausdrücklicher Auswahl angelegt. Unbekannte Kürzel bleiben bei der Lerngruppe gespeichert, werden aber nicht als Lehrkraft angelegt.
