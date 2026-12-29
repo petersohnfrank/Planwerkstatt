@@ -31,7 +31,17 @@ await go('plan');eq('Warnung im Plan',await ev("document.querySelectorAll('#plan
 // Loeschen, Vergangenes, Datei
 await go('fehlzeiten');await click('#absences-content [data-delete]');await click('#confirm-ok');eq('geloescht',(await A()).length,2);await ev("[...document.querySelectorAll('#notices button')].find(b=>b.textContent==='Rückgängig').click()");await w();eq('zurueck',(await A()).length,3);
 await click('#absences-content [data-edit]');await set('note','Wasserschaden');await key('s',83,2);eq('bearbeitet',(await A()).filter(a=>a.note==='Wasserschaden').length,1);
-await ev("app.store.saveItem('absences',{type:'room',name:'Alt',from:'2020-01-06',to:'2020-01-07',periodFrom:'',periodTo:'',note:''});app.render()");eq('Vergangenes ausgeblendet',(await rows()).length,3);await click('#absences-past input');eq('eingeblendet',(await rows())[0],'Raum Alt');
+await ev("app.store.saveItem('absences',{type:'room',name:'Alt',from:'2020-01-06',to:'2020-01-07',periodFrom:'',periodTo:'',note:''});app.render()");eq('Vergangenes ausgeblendet',(await rows()).length,3);
+// Zeitraum: 12.–19.01. Lehrkraft, 12.–13.01. Klasse, 12.01. Raum, dazu ein vergangener Raum
+const range=async(a,b)=>{await ev(`(()=>{app.absencesFrom.value='${a}';app.absencesTo.value='${b}';app.absencesTo.dispatchEvent(new Event('change',{bubbles:true}))})()`);await w()},count=()=>ev('app.absencesCount.textContent'),span=()=>ev('[app.absencesFrom.value,app.absencesTo.value]');
+eq('Standard ab heute',await span(),[now,'']);eq('Anzahl',await count(),'3 von 4 Fehlzeiten. Außerhalb des Zeitraums: 1.');
+await range('2099-01-13','2099-01-13');eq('Überschneidung zählt',await rows(),['Klasse 5a, 5b','Lehrkraft mus']);await shot('absence-range');await range('2099-01-19','2099-01-25');eq('letzter Tag zählt',await rows(),['Lehrkraft mus']);await range('2099-01-01','2099-01-12');eq('erster Tag zählt',(await rows()).length,3);
+await range('2099-02-01','');has('leerer Zeitraum',await ev('app.absencesContent.textContent'),'Keine Fehlzeiten in diesem Zeitraum');await range('2099-01-13','2099-01-01');has('verkehrt',await count(),'Enddatum liegt vor');
+await click('#reset-absence-filters');eq('zurückgesetzt',[await span(),(await rows()).length],[[now,''],3]);await range('','2020-12-31');eq('nur Vergangenes',await rows(),['Raum Alt']);
+// Speichern außerhalb des Zeitraums wird gemeldet
+await click('#add-absence');await set('name','mus');await set('from','2099-03-02');await key('s',83,2);has('Hinweis',await notice(),'außerhalb des angezeigten Zeitraums');await ev("[...document.querySelectorAll('#notices button')].find(b=>b.textContent==='Anzeigen').click()");await w();eq('Anzeigen erweitert',[await span(),(await rows()).length,await ev('!!document.activeElement.dataset.edit')],[['','2099-03-02'],5,true]);
+await ev("app.store.deleteAbsence(app.store.data.absences.find(a=>a.from==='2099-03-02').id);1");
+await ev("app.absencesDefaultFrom=app.absencesFrom.value='2020-01-06';app.renderAbsences()");eq('Tageswechsel',(await span())[0],now);await range('','');eq('eingeblendet',(await rows())[0],'Raum Alt');
 const full=await ev('JSON_Handler.serialize(app.store.data)'),before=await A(),J=JSON.parse(full);
 await file('#import-master','m.json',JSON.stringify({...J,absences:[]}));await click('#confirm-ok');eq('Stammdaten-Import laesst Fehlzeiten',(await A()).length,4);
 await file('#open-file','v.json',full);await click('#confirm-ok');eq('Datei-Rundlauf',await A(),before);const old={...J};delete old.absences;await file('#open-file','alt.json',JSON.stringify(old));await click('#confirm-ok');eq('alte Datei lesbar',await A(),[]);

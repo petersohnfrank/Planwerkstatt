@@ -71,6 +71,7 @@ Der Aufbau eines Vertretungsplan-Eintrags orientiert sich zwingend an der SPH-CS
 ## Fehlzeiten
 - Eigener Reiter „Fehlzeiten“ für abwesende Lehrkräfte, abwesende Klassen und gesperrte Räume. Gespeichert als `absences` in der JSON-Datei: `{ id, type: teacher|class|room, name, from, to, periodFrom, periodTo, note }`.
 - Eine Fehlzeit läuft durchgehend von (Tag, Stunde) bis (Tag, Stunde). Leere Stunden bedeuten ganztägig. Das Bis-Datum ist mit dem Von-Datum vorbelegt und wandert mit, solange beide gleich sind.
+- **Zeitraumfilter:** Von/Bis mittig über der Tabelle wie im Plan. Es zählen alle Fehlzeiten, die sich mit dem Zeitraum überschneiden. Standard ist ab heute ohne Ende, damit spätere Fehlzeiten nicht übersehen werden.
 - **Abgleich:** Je Schultag wird gezählt, wie viele Planeinträge die Fehlzeit berücksichtigen (`Lehrer`, `Klasse`/`Klasse_alt`, `Raum_alt`). Ein Klick auf den Tag legt einen vorbelegten Eintrag an.
 - **Warnungen im Plan:** fehlende Lehrkraft als Vertreter, abwesende Klasse (außer bei „Entfall“ und „Freisetzung“), gesperrter Raum.
 - Die App kennt keinen Stundenplan und kann deshalb nicht prüfen, ob jede betroffene Stunde vertreten ist.
