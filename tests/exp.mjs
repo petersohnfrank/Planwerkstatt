@@ -21,7 +21,7 @@ await shot('export');
 // Druck
 await ev(`window.print=()=>{window.P=(window.P||0)+1}`);await ev("app.store.updateSchool('name','Testschule')");
 await add(Array.from({length:45},(_,i)=>({date:'2099-02-0'+(2+i%3),period:''+(1+i%9),class:'5a',teacher:'Pa',substitute:'Li',subject:'Deu',room:'Nr. 28 (Bauteil C)',roomOld:'Nr. 12',kind:'Pausenaufsichtsvertretung',note:'Stunde vorgezogen von Freitag 9. Stunde',group:'01DEU12-ÜG'})));
-await click('#print-plan');eq('Druck ausgeloest',await ev('window.P'),1);
+await click('#print-plan');await click('#print-form [type=submit]');eq('Druck ausgeloest',await ev('window.P'),1);
 await ev("app.store.setTheme('dark');app.applyTheme()");
 const pdf=async n=>{const r=await s('Page.printToPDF',{preferCSSPageSize:true,printBackground:true});fs.writeFileSync(`${S}/${n}.pdf`,Buffer.from(r.data,'base64'))};
 const L=await ev('app.store.data.exportLog.length');await pdf('range');await s('Emulation.setDeviceMetricsOverride',{width:1032,height:700,deviceScaleFactor:1,mobile:false});await s('Emulation.setEmulatedMedia',{media:'print'});await w();await shot('print');await s('Emulation.setEmulatedMedia',{media:''});eq('Log je Druck',await ev('app.store.data.exportLog.length')-L,1);has('Log-Text',await ev('app.store.data.exportLog.at(-1).target'),'Einträge: 49');
