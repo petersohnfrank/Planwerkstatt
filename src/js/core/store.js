@@ -192,6 +192,27 @@ class Store {
     };
   }
 
+  /**
+   * Leert den Kalender oder eine Stammdaten-Liste.
+   * Rückgabe: Funktion zum Rückgängigmachen; sie liefert false, wenn sich die Liste seither geändert hat.
+   */
+  clearList(name) {
+    const items = this.data[name];
+    const emptied = [];
+    const links = name === 'classes' ? this.data.groups.map((group) => [group, group.classIds]) : [];
+    this.data[name] = emptied;
+    for (const [group] of links) group.classIds = [];
+    this.persist();
+    return () => {
+      // Neue Einträge oder eine inzwischen geöffnete Datei nicht überschreiben.
+      if (this.data[name] !== emptied || emptied.length) return false;
+      this.data[name] = items;
+      for (const [group, classIds] of links) group.classIds = classIds;
+      this.persist();
+      return true;
+    };
+  }
+
   /** Planeinträge nach Datum, Stunde und Klasse; ohne gültiges Datum am Ende. */
   sortedEntries() {
     const dateOrder = (entry) => (parseDate(entry.date) ? entry.date : '9999-99-99');

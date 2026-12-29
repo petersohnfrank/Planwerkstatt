@@ -13,6 +13,7 @@ Die Nummern folgen dem Muster `Haupt.Neben.Fehler`:
 - Leere Datums- und Zeitfelder sind jetzt wirklich leer. „tt.mm.jjjj“ erscheint nur noch beim Eintippen.
 - Neuer Reiter „Kalender“ für die Termine der Schule. Termine lassen sich eintragen, durchsuchen und aus dem Schulkalender des Schulportals importieren (CSV-Datei des Tooladmins). Schon vorhandene werden übersprungen.
 - Auf schmalen Bildschirmen verdeckt das Menüband keine Reiter mehr.
+- In den Einstellungen lassen sich der Kalender und jede Stammdaten-Liste einzeln leeren, mit Rückfrage und „Rückgängig“.
 - Der Kalender lässt sich als Liste oder als Monat anzeigen und drucken. Im Monat legt „+“ an einem Tag einen Termin an, ein Klick auf einen Termin öffnet ihn.
 - Ferien und Feiertage lassen sich nach Bundesland und Schuljahr abrufen. Übertragen werden dabei keine Schuldaten.
 - Termine können unterrichtsfrei sein, ganztägig oder nur für einzelne Stunden. Bei Fehlzeiten zählen diese Zeiten nicht mehr als offen, und bei Vertretungen erscheint eine Warnung.

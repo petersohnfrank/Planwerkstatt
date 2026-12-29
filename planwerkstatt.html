@@ -218,6 +218,19 @@
     .empty-state p { max-width: 60ch; }
     .empty-state p + p { margin-top: var(--space-1); color: var(--muted-color); }
 
+    /* Einstellungen: Listen leeren */
+    .clear-lists { max-width: 34rem; margin: 0; padding: 0; list-style: none; }
+    .clear-lists li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 var(--space-3);
+      padding: var(--space-1) 0;
+      border-top: 1px solid var(--border-color);
+    }
+    .clear-lists li > :first-child { flex: 1 1 auto; }
+    .clear-count { color: var(--muted-color); font-variant-numeric: tabular-nums; }
+
     /* ===== Bedienelemente ===== */
     .btn {
       min-height: 2.75rem;
@@ -1135,6 +1148,12 @@
           <button class="btn btn-primary" type="button" id="setup-password"></button>
           <button class="btn btn-danger" type="button" id="remove-password">Verschlüsselung ausschalten</button>
         </div>
+      </div>
+      <div class="panel form-fields">
+        <h3 id="clear-title" tabindex="-1" style="margin:0">Kalender und Stammdaten leeren</h3>
+        <p>Löscht jeweils den gesamten Inhalt einer Liste, zum Beispiel zum Beginn eines neuen Schuljahres. Vertretungen und Fehlzeiten bleiben erhalten.</p>
+        <p class="hint">Schon gespeicherte Dateien ändern sich dadurch nicht. Wer sichergehen will, klickt vorher auf „Speichern“.</p>
+        <ul class="clear-lists" id="clear-lists" aria-labelledby="clear-title"></ul>
       </div>
       <div class="panel form-fields">
         <h3 style="margin:0">Daten in diesem Browser</h3>
@@ -3797,6 +3816,27 @@
           if (this.isKeyTaken(name, key, id)) return false;
           restore();
           for (const group of groups) group.classIds = [...group.classIds, id];
+          this.persist();
+          return true;
+        };
+      }
+
+      /**
+       * Leert den Kalender oder eine Stammdaten-Liste.
+       * Rückgabe: Funktion zum Rückgängigmachen; sie liefert false, wenn sich die Liste seither geändert hat.
+       */
+      clearList(name) {
+        const items = this.data[name];
+        const emptied = [];
+        const links = name === 'classes' ? this.data.groups.map((group) => [group, group.classIds]) : [];
+        this.data[name] = emptied;
+        for (const [group] of links) group.classIds = [];
+        this.persist();
+        return () => {
+          // Neue Einträge oder eine inzwischen geöffnete Datei nicht überschreiben.
+          if (this.data[name] !== emptied || emptied.length) return false;
+          this.data[name] = items;
+          for (const [group, classIds] of links) group.classIds = classIds;
           this.persist();
           return true;
         };
@@ -7369,6 +7409,10 @@
         byId('wipe-data').addEventListener('click', () => this.wipeData());
       },
 
+      render() {
+        this.renderClearLists();
+      },
+
       start() {
         if (history.state?.isWiped) {
           history.replaceState(null, '');
@@ -7404,6 +7448,73 @@
         // Neu laden entfernt auch die Daten im Arbeitsspeicher und in ausgeblendeten Ansichten.
         history.replaceState({ isWiped: true }, '');
         location.reload();
+      }
+    });
+    /* ===== Einstellungen: Kalender und einzelne Stammdaten-Listen leeren. ===== */
+    UI.addPart({
+      setup() {
+        this.clearLists = document.getElementById('clear-lists');
+      }
+    }, class {
+      /** Die Listen in der Reihenfolge der Anzeige: [Name, Überschrift]. */
+      getClearableLists() {
+        return [['events', 'Kalender'], ...Object.entries(LISTS).map(([name, { title }]) => [name, title])];
+      }
+
+      renderClearLists() {
+        this.clearLists.replaceChildren(...this.getClearableLists().map(([name, title]) => {
+          const count = this.store.data[name].length;
+          return el('li', {},
+            el('span', {}, title),
+            el('span', { class: 'clear-count' }, this.describeCount(count)),
+            el('button', {
+              class: 'btn btn-danger', type: 'button', 'data-clear': name, disabled: count === 0,
+              'aria-label': `${title} leeren`, onclick: () => this.clearList(name, title)
+            }, 'Leeren'));
+        }));
+      }
+
+      describeCount(count) {
+        if (!count) return 'leer';
+        return count === 1 ? '1 Eintrag' : `${count} Einträge`;
+      }
+
+      /** Was über das Leeren der Liste hinaus passiert. */
+      describeClearing(name) {
+        if (name === 'events') return 'Damit gelten auch keine unterrichtsfreien Zeiten mehr.';
+        if (name === 'teachers') return 'Damit fehlen auch die E-Mail-Adressen für die Benachrichtigung.';
+        if (name === 'periods') return 'Uhrzeiten unterrichtsfreier Termine lassen sich dann keinen Stunden mehr zuordnen.';
+        const count = name === 'classes' ? this.store.data.groups.filter(({ classIds }) => classIds.length).length : 0;
+        if (!count) return '';
+        return count === 1 ? 'Bei einer Lerngruppe entfällt die Zuordnung zu Klassen.'
+          : `Bei ${count} Lerngruppen entfällt die Zuordnung zu Klassen.`;
+      }
+
+      async clearList(name, title) {
+        const count = this.describeCount(this.store.data[name].length);
+        const text = [`Entfernt wird der gesamte Inhalt (${count}).`, this.describeClearing(name),
+          'Vertretungen, Fehlzeiten und die übrigen Listen bleiben erhalten.'].filter(Boolean).join(' ');
+        if (!await this.confirm(`${title} leeren?`, text, 'Leeren')) return;
+        const undo = this.store.clearList(name);
+        this.render();
+        this.focusClearList(name);
+        this.notify(`${title}: geleert (${count}).`, 'info', {
+          label: 'Rückgängig',
+          run: () => {
+            const isRestored = undo();
+            this.render();
+            if (isRestored) this.notify(`${title}: wiederhergestellt (${count}).`);
+            else this.notify(`${title}: Die Liste wurde inzwischen geändert und deshalb nicht wiederhergestellt.`, 'warning');
+            this.focusClearList(name);
+          }
+        });
+      }
+
+      /** Eine geleerte Liste hat keinen bedienbaren Button mehr, dann erhält die Überschrift den Fokus. */
+      focusClearList(name) {
+        if (!this.isViewActive('einstellungen')) return;
+        const button = this.clearLists.querySelector(`[data-clear="${name}"]:not(:disabled)`);
+        (button ?? document.getElementById('clear-title')).focus();
       }
     });
 

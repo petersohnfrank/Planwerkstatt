@@ -88,6 +88,7 @@ Der Aufbau eines Vertretungsplan-Eintrags orientiert sich zwingend an der SPH-CS
 - **Schriftgröße und Zoom** (`zoom`, in Prozent): skaliert Schrift und alle Elemente gemeinsam, nicht den Ausdruck.
 - **E-Mail-Benachrichtigung** (`emailNotifications`): blendet die Benachrichtigung der Lehrkräfte ein oder aus.
 - **Verschlüsselung:** Passwort einrichten oder ändern, Gerät merken, sperren, ausschalten.
+- **Einzelne Listen leeren:** Kalender und jede Stammdaten-Liste (`Store.clearList()`), mit Rückfrage und „Rückgängig“. Vertretungen und Fehlzeiten bleiben unverändert. Beim Leeren der Klassen entfallen die Zuordnungen in den Lerngruppen.
 - **Daten löschen:** Entfernt nach Rückfrage alle `localStorage`-Schlüssel mit dem Präfix `vertretungsplan.` und die Datenbank `vertretungsplan` in `IndexedDB`. Neue Schlüssel müssen dieses Präfix verwenden. Das Export-Log lässt sich unter „Export & Log“ einzeln löschen.
 
 ## Verschlüsselung
