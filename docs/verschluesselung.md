@@ -1,0 +1,11 @@
+# Verschlüsselung
+- **Freiwillig:** Ohne Passwort arbeitet die App unverschlüsselt. Bei vorhandenen Daten weist sie bei jedem Start darauf hin („Später“ gilt bis zum Neuladen). Gespeicherte Dateien enthalten den SPH-API-Key dann **nicht**.
+- **Verfahren:** Ein zufälliger Datenschlüssel verschlüsselt die Daten (AES-256-GCM). Er liegt je Zugang (`password`, `recovery`) einmal verschlüsselt bei den Daten, abgeleitet mit PBKDF2-SHA256 und mindestens 600.000 Runden. Verfahren und Runden stehen im Format, damit sie sich später ändern lassen.
+- **Unabhängig vom Speicherort:** `Vault.seal(text, context)` und `open()` verschlüsseln beliebige Texte. Heute ist das der ganze Datenbestand; bei einer Datenbank oder gemeinsamen Datei je Datensatz mit eigenem `context` (z. B. `entries:<id>`). ID und Änderungsstand bleiben dann zum Abgleich lesbar.
+- **Dateiformat:** `{ app, encryption, appVersion, keyId, access: […], payload }`. `Vault.VERSION` (`encryption`) gilt für diese Hülle, `Migrations.VERSION` für den Inhalt darin.
+- **Neues Passwort:** Erzeugt immer auch einen neuen Datenschlüssel und Wiederherstellungscode. Ältere Dateien behalten ihr altes Passwort.
+- **Wiederherstellungscode:** Wird einmal angezeigt und nie gespeichert. Ohne Passwort und Code sind die Daten verloren.
+- **„Auf diesem Gerät merken“:** Legt den nicht auslesbaren Schlüssel in `IndexedDB` ab, nie das Passwort. Wer das Benutzerkonto des Rechners nutzt, kommt dann an die Daten.
+- **Speicherort im Browser:** Verschlüsselt unter `vertretungsplan.tresor`, sonst unter `vertretungsplan.data`. Den gesperrten Stand darf nichts überschreiben.
+- **Grenzen:** CSV, Ausdruck, Mails und SPH-Upload sind lesbar. Ein entsperrter oder mit Schadsoftware befallener Rechner ist nicht geschützt.
+- Passwort, Code und Schlüssel nie protokollieren oder in Meldungen anzeigen.
