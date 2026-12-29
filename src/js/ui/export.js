@@ -11,10 +11,8 @@ UI.addPart({
     this.clearLogButton = byId('clear-log');
     this.exportFrom.value = toIsoDate(new Date());
 
-    byId('export-form').addEventListener('submit', (event) => {
-      event.preventDefault();
-      this.exportCsv();
-    });
+    byId('export-csv').addEventListener('click', () => this.exportCsv());
+    byId('export-form').addEventListener('submit', (event) => event.preventDefault());
     byId('export-form').addEventListener('input', () => this.renderExportSummary());
     this.clearLogButton.addEventListener('click', () => this.clearLog());
   },
@@ -56,8 +54,11 @@ UI.addPart({
     return to ? `bis ${format(to)}` : 'alle Tage';
   }
 
+  /** Vertretungen: angezeigter Zeitraum ohne Spaltenfilter. Export-Ansicht: Zeitraum des Formulars. */
   exportCsv() {
-    const [from, to] = [this.exportFrom.value, this.exportTo.value];
+    const isPlan = this.isViewActive('plan');
+    const [from, to] = isPlan ? [this.planFrom.value, this.planTo.value] : [this.exportFrom.value, this.exportTo.value];
+    const isFiltered = isPlan && (Object.values(this.columnFilters).some(Boolean) || this.filters.elements.issues.checked);
     const { included, omitted } = SPH_Export.select(this.store.sortedEntries(), from, to);
     if (!included.length) {
       this.notify('Im gewählten Zeitraum gibt es keine Einträge für den Export.', 'warning');
@@ -69,8 +70,9 @@ UI.addPart({
     this.store.addLog('CSV-Export (SPH)',
       `${fileName}, ${this.describeRange(from, to)}, Einträge: ${included.length}`, 'Download gestartet');
     this.renderLog();
-    this.notify(`„${fileName}“ wird heruntergeladen. Einträge: ${included.length}${omitted ? `, ausgelassen: ${omitted}` : ''}.`,
-      omitted ? 'warning' : 'info');
+    this.notify(`„${fileName}“ wird heruntergeladen. Zeitraum: ${this.describeRange(from, to)}. Einträge: ${included.length}${omitted ? `, ausgelassen: ${omitted}` : ''}.`
+      + (isFiltered ? ' Die Filter der Tabelle gelten für die CSV-Datei nicht.' : ''),
+      omitted || isFiltered ? 'warning' : 'info');
   }
 
   renderLog() {

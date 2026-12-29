@@ -186,7 +186,15 @@ UI.addPart({
     const saved = this.store.saveItem('absences', values, this.absenceId);
     this.absenceDialog.close();
     this.render();
-    this.focusAbsence(saved.id);
+    if (this.isViewActive('fehlzeiten')) {
+      this.focusAbsence(saved.id);
+      return;
+    }
+    // In anderen Ansichten ist die neue Fehlzeit nicht zu sehen.
+    this.notify(`Die Fehlzeit „${Absences.TYPES[saved.type].label} ${saved.name}, ${Absences.describeSpan(saved)}“ ist gespeichert.`, 'info', {
+      label: 'Fehlzeiten ansehen', run: () => { location.hash = 'fehlzeiten'; }
+    });
+    document.getElementById('add-absence').focus();
   }
 
   focusAbsence(id) {

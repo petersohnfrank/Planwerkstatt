@@ -11,7 +11,7 @@ Vertretungspläne für Schulen erstellen, drucken und ins Schulportal Hessen hoc
 
 Diese eine Datei ist die komplette App. Die ZIP-Datei mit dem Quellcode ist für Entwickler gedacht. Wer sie trotzdem nutzt: vollständig entpacken und die `planwerkstatt.html` darin öffnen.
 
-**Daten sichern:** Die App merkt sich den Arbeitsstand nur in diesem Browser. Regelmäßig über „Als Datei speichern“ sichern. Die gespeicherte JSON-Datei enthält Personendaten und gehört nur in geschützte Ordner.
+**Daten sichern:** Die App merkt sich den Arbeitsstand nur in diesem Browser. Regelmäßig über „Speichern“ sichern. Die gespeicherte JSON-Datei enthält Personendaten und gehört nur in geschützte Ordner.
 
 **Daten verschlüsseln:** Unter „Einstellungen“ ein Passwort mit mindestens 10 Zeichen einrichten. Es schützt die Daten im Browser und in allen danach gespeicherten Dateien. Wer mitarbeitet, braucht dasselbe Passwort. Den Wiederherstellungscode ausdrucken und sicher aufbewahren: **Ohne Passwort und Code sind die Daten endgültig verloren.** Ohne Passwort enthalten gespeicherte Dateien den API-Key nicht. CSV-Dateien, Ausdrucke, Mails und der Upload ins Schulportal sind nicht verschlüsselt.
 
@@ -73,7 +73,7 @@ Benötigt werden Node.js 22 oder neuer und für die Tests ein Chromium-basierter
 ### Eine neue Ansicht ergänzen
 
 1. `src/html/name.html` mit `<section class="view" data-view="name" hidden>` und `src/js/ui/name.js` anlegen.
-2. Beide in `src/index.html` mit `@include` einbinden und den Reiter in der Navigation ergänzen.
+2. Beide in `src/index.html` mit `@include` einbinden und den Reiter in der Navigation ergänzen. Buttons kommen mit `data-views="name"` in `src/html/ribbon.html`.
 3. In der JS-Datei anmelden:
 
 ```js

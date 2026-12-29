@@ -4,7 +4,7 @@ const rows=()=>ev("[...document.querySelectorAll('#plan-content [data-edit]')].l
 const rng=async(a,b)=>{await ev(`app.planFrom.value='${a}';app.planTo.value='${b}';app.planTo.dispatchEvent(new Event('change',{bubbles:true}))`)};
 await ev(`(()=>{const k=['Vertretung','Raumvertretung','verlegt (von)'];const a=x=>app.store.saveEntry({...Object.fromEntries(ENTRY_FIELDS.map(f=>[f.key,''])),...x});
 for(let i=1;i<9;i++)a({date:'2099-01-1'+(2+i%4),period:''+i,class:i%2?'5a':'6b',teacher:i%2?'Pa':'Mü',substitute:'V'+i,subject:'Deu',room:'Nr. 28 (Bauteil C)',roomOld:i%2?'Nr. 12':'',kind:k[i%3],note:'Stunde vorgezogen von Freitag 9. Stunde',group:'01DEU12-ÜG'});a({date:'2020-01-01',period:'1',class:'alt'});a({period:'1',class:'ohne'});app.render()})()`);
-eq('Grundschrift 12px',await ev("getComputedStyle(document.body).fontSize"),'12px');eq('Button 33px',await ev("document.getElementById('add-entry').offsetHeight"),33);
+eq('Grundschrift 12px',await ev("getComputedStyle(document.body).fontSize"),'12px');eq('Button 33px',await ev("document.getElementById('reset-filters').offsetHeight"),33);
 eq('Standard ab heute, undatiert sichtbar',await rows(),9);
 await rng('2099-01-13','2099-01-14');eq('Zeitraum beide Grenzen inklusive',await rows(),5);has('Zaehler',await ev('app.planCount.textContent'),'Außerhalb des Zeitraums: 5');
 await rng('','2099-01-12');eq('nur Bis',await rows(),4);await rng('','');eq('offen',await rows(),10);
@@ -17,6 +17,6 @@ await click('#reset-filters');await rng('2099-01-13','2099-01-14');await click('
 await click('#reset-filters');await ev("app.defaultFrom='2020-01-01';app.planFrom.value='2020-01-01';app.renderPlan()");eq('Tageswechsel',await ev('app.planFrom.value===toIsoDate(new Date())'),true);
 await ev("app.columnFilters.teacher='Pa';app.renderPlan();document.activeElement.blur()");
 for(const[W,H,th]of[[1440,900,'light'],[1024,768,'light'],[768,1024,'dark'],[375,700,'light']]){await s('Emulation.setDeviceMetricsOverride',{width:W,height:H,deviceScaleFactor:1,mobile:false});await ev(`app.store.setTheme('${th}');app.applyTheme()`);await w();eq(W+' Ueberlauf',await ev('document.documentElement.scrollWidth>innerWidth'),false);
-if(W>700)eq(W+' Zeitraum mittig (px)',await ev("(()=>{const r=e=>{const b=e.getBoundingClientRect();return b.left+b.width/2};return Math.abs(r(document.querySelector('.date-range'))-r(document.querySelector('.plan-table')))<=1})()"),true);
+if(W>700)eq(W+' Zeitraum links (px)',await ev("(()=>{const r=e=>e.getBoundingClientRect().left;return Math.abs(r(document.querySelector('.date-range'))-r(document.querySelector('.plan-table')))<=1})()"),true);
 console.log(W,'Tabelle',await ev("(()=>{const t=document.querySelector('.plan-table');return t.scrollWidth+'/'+t.clientWidth})()"));await shot('f'+W)}
 await T.end();

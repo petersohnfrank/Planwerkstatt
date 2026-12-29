@@ -1,6 +1,12 @@
 /* ===== SPH_API: Upload ins Schulportal (SPH-Knowledgebase Art. 702) ===== */
 class SPH_API {
   static URL = 'https://start.schulportal.hessen.de/vertretungsplan.php';
+  static PORTAL_URL = 'https://start.schulportal.hessen.de/';
+
+  /** Startseite des Portals; mit Schulnummer entfällt dort die Auswahl der Schule. */
+  static getPortalUrl(schoolNumber) {
+    return SPH_API.PORTAL_URL + (schoolNumber ? `?i=${encodeURIComponent(schoolNumber)}` : '');
+  }
   static TYPE = 'csv-Kuerzel';
   static TIMEOUT_MS = 60000;
   static UNLOCK_ATTEMPTS = 3;

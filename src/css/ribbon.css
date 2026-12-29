@@ -1,0 +1,55 @@
+/* ===== Menüband ===== */
+/* Bei niedrigen Fenstern oder großem Zoom scrollt der Kopf mit, siehe ribbon.js. */
+.app-header.is-sticky { position: sticky; top: 0; z-index: 4; }
+html { scroll-padding-top: calc(var(--header-height, 0px) + var(--space-3)); }
+
+.ribbon {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: var(--space-1);
+  padding: var(--space-1) var(--space-4);
+  border-top: 1px solid var(--border-color);
+}
+.ribbon-group {
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--space-2);
+  border-right: 1px solid var(--border-color);
+}
+.ribbon-group:first-child { padding-left: 0; }
+.ribbon-group:last-child { border-right: 0; }
+.ribbon-group > div { display: flex; flex-wrap: wrap; gap: 0.125rem; }
+.ribbon-group:not(:has(.btn:not([hidden], .other-view))) { display: none; }
+.ribbon-label { color: var(--muted-color); font-size: 0.9rem; line-height: 1.35; text-align: center; }
+
+.ribbon .btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  padding: var(--space-1) var(--space-2);
+  line-height: 1.25;
+  white-space: nowrap;
+  border-color: transparent;
+}
+.ribbon .btn.other-view { display: none; }
+.ribbon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ribbon #add-absence:not(.btn-primary), .ribbon #add-entry:not(.btn-primary) { color: var(--accent-color); font-weight: 600; }
+
+@media (max-width: 1100px) {
+  .ribbon .btn { padding-inline: var(--space-1); }
+  .ribbon-group { padding-inline: 0.375rem; }
+  .ribbon-label { display: none; }
+}
+@media (max-width: 450px) {
+  .ribbon { padding-inline: var(--space-3); }
+}

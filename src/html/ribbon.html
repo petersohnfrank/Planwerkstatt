@@ -1,0 +1,54 @@
+<!-- data-views nennt die Ansichten, in denen ein Button erscheint. Gruppen ohne sichtbaren Button verschwinden von selbst. -->
+<div class="ribbon" id="ribbon" role="region" aria-label="Menüband">
+  <div class="ribbon-group" role="group" aria-labelledby="ribbon-file">
+    <div>
+      <button class="btn" type="button" id="open-file"><svg aria-hidden="true"><use href="#icon-open"></use></svg>Datei öffnen</button>
+      <button class="btn" type="button" id="save-file" title="Als Datei speichern (Strg+S)"><svg aria-hidden="true"><use href="#icon-save"></use></svg>Speichern</button>
+    </div>
+    <span class="ribbon-label" id="ribbon-file">Datei</span>
+  </div>
+  <div class="ribbon-group" role="group" aria-labelledby="ribbon-add">
+    <div>
+      <button class="btn" type="button" id="add-absence" data-views="plan fehlzeiten" data-primary="fehlzeiten"><svg aria-hidden="true"><use href="#icon-absence"></use></svg>Fehlzeit hinzufügen</button>
+      <button class="btn" type="button" id="add-entry" data-views="plan fehlzeiten" data-primary="plan" title="Alt+N oder Strg+N"><svg aria-hidden="true"><use href="#icon-add"></use></svg>Vertretung hinzufügen</button>
+    </div>
+    <span class="ribbon-label" id="ribbon-add">Eintragen</span>
+  </div>
+  <div class="ribbon-group" role="group" aria-labelledby="ribbon-master">
+    <div>
+      <button class="btn" type="button" id="add-item" data-views="stammdaten" data-primary="stammdaten"><svg aria-hidden="true"><use href="#icon-add"></use></svg><span></span></button>
+      <button class="btn" type="button" id="import-csv" data-views="stammdaten"><svg aria-hidden="true"><use href="#icon-csv"></use></svg><span></span></button>
+      <button class="btn" type="button" id="import-master" data-views="stammdaten"><svg aria-hidden="true"><use href="#icon-import"></use></svg>Alle importieren (JSON)</button>
+    </div>
+    <span class="ribbon-label" id="ribbon-master">Stammdaten</span>
+  </div>
+  <div class="ribbon-group" role="group" aria-labelledby="ribbon-share">
+    <div>
+      <button class="btn" type="button" id="open-notify" data-views="plan" title="Lehrkräfte per E-Mail benachrichtigen"><svg aria-hidden="true"><use href="#icon-mail"></use></svg>Benachrichtigen</button>
+      <button class="btn" type="button" id="print-plan" data-views="plan export" title="Drucken oder als PDF speichern"><svg aria-hidden="true"><use href="#icon-print"></use></svg>Drucken</button>
+      <button class="btn" type="button" id="export-csv" data-views="plan export" title="CSV-Datei für das Schulportal"><svg aria-hidden="true"><use href="#icon-csv"></use></svg>CSV exportieren</button>
+    </div>
+    <span class="ribbon-label" id="ribbon-share">Weitergeben</span>
+  </div>
+  <div class="ribbon-group" role="group" aria-labelledby="ribbon-sph">
+    <div>
+      <button class="btn" type="button" id="upload-sph" data-views="plan export" data-primary="export" title="Alle Einträge ab heute ins Schulportal hochladen"><svg aria-hidden="true"><use href="#icon-upload"></use></svg>Hochladen</button>
+      <a class="btn" id="open-sph" data-views="plan export" target="_blank" rel="noopener noreferrer" title="Öffnet das Schulportal in einem neuen Tab"><svg aria-hidden="true"><use href="#icon-external"></use></svg>Schulportal öffnen</a>
+      <button class="btn" type="button" id="unlock-sph" data-views="plan export" title="Gibt die Ansicht im Schulportal nach einem abgebrochenen Upload wieder frei"><svg aria-hidden="true"><use href="#icon-unlock"></use></svg>Ansicht freigeben</button>
+    </div>
+    <span class="ribbon-label" id="ribbon-sph">Schulportal</span>
+  </div>
+  <div class="ribbon-group" role="group" aria-labelledby="ribbon-log">
+    <div>
+      <button class="btn btn-danger" type="button" id="clear-log" data-views="export"><svg aria-hidden="true"><use href="#icon-delete"></use></svg>Log löschen</button>
+    </div>
+    <span class="ribbon-label" id="ribbon-log">Log</span>
+  </div>
+  <div class="ribbon-group" role="group" aria-labelledby="ribbon-app">
+    <div>
+      <button class="btn" type="button" id="lock-app" data-views="einstellungen"><svg aria-hidden="true"><use href="#icon-lock"></use></svg>Jetzt sperren</button>
+      <button class="btn" type="button" id="check-updates" data-views="einstellungen"><svg aria-hidden="true"><use href="#icon-update"></use></svg>Nach Updates suchen</button>
+    </div>
+    <span class="ribbon-label" id="ribbon-app">App</span>
+  </div>
+</div>

@@ -293,7 +293,7 @@ UI.addPart({
   async lockApp() {
     if (this.isUploading) return;
     if (!await this.store.storage.whenSaved()) {
-      this.notify('Der letzte Stand ist noch nicht gespeichert. Bitte zuerst „Als Datei speichern“.', 'error');
+      this.notify('Der letzte Stand ist noch nicht gespeichert. Bitte zuerst auf „Speichern“ klicken.', 'error');
       return;
     }
     // Neu laden entfernt Daten und Schlüssel aus dem Arbeitsspeicher.

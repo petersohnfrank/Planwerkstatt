@@ -38,7 +38,7 @@ class UI {
   init() {
     this.callHooks('setup');
     this.store.storage.onError = () => this.notify(
-      'Der Browser kann den Stand nicht zwischenspeichern. Bitte über „Als Datei speichern“ sichern.', 'error');
+      'Der Browser kann den Stand nicht zwischenspeichern. Bitte über „Speichern“ sichern.', 'error');
     if (!this.store.load()) {
       this.notify('Der zwischengespeicherte Stand ist nicht lesbar. Bitte die letzte gespeicherte Datei öffnen.', 'error');
     }
@@ -97,6 +97,7 @@ class UI {
     for (const link of this.navLinks) {
       this.markCurrent(link, link.hash === `#${this.activeView}`);
     }
+    this.renderRibbon();
     this.findPart(this.activeView)?.render?.call(this, area);
   }
 
