@@ -24,7 +24,7 @@ td.row-actions .btn + .btn { margin-left: var(--space-2); }
   background: var(--warning-soft-color);
   border-radius: var(--radius);
 }
-/* Suche und Seiten langer Stammdaten-Listen */
+/* Suche und Seiten der Stammdaten-Listen */
 .list-head, .list-pages, .list-size { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .list-head { scroll-margin-top: calc(var(--header-height, 0px) + var(--space-2)); }
 .list-head input {

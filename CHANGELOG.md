@@ -10,7 +10,7 @@ Die Nummern folgen dem Muster `Haupt.Neben.Fehler`:
 - Alle Buttons stehen jetzt links oben in einem Menüband unter den Reitern. Jeder Reiter zeigt nur, was dort gebraucht wird. Das Menüband bleibt beim Scrollen stehen.
 - Der Reiter „Plan“ heißt jetzt „Vertretungen“, der Button „Eintrag hinzufügen“ heißt „Vertretung hinzufügen“ und „Als Datei speichern“ heißt „Speichern“.
 - Lerngruppen lassen sich direkt aus einer Excel-Datei (.xlsx) importieren. Mehrere Zeilen zu einem Kurs werden zusammengefasst, fehlende Fächer und Lehrkräfte dabei angelegt. Lerngruppen haben jetzt ein Fach.
-- Lange Listen in den Stammdaten sind in Seiten aufgeteilt und lassen sich durchsuchen. Wie viele Zeilen eine Seite zeigt, ist wählbar.
+- Alle Listen in den Stammdaten lassen sich durchsuchen und sind in Seiten aufgeteilt. Wie viele Zeilen eine Seite zeigt, ist wählbar.
 - Der Ausdruck lässt sich nach Tagen, Lehrkräften, Klassen oder Räumen gruppieren. „Drucken“ fragt danach und merkt sich die letzte Wahl. Auf Wunsch beginnt jede Gruppe auf einer neuen Seite mit eigenem Kopf, um einzelne Blätter weiterzugeben. Unter einer Lehrkraft stehen alle Einträge, in denen sie fehlt oder vertritt.
 - „Fehlzeit hinzufügen“ ist auch im Reiter „Vertretungen“ erreichbar, „Vertretung hinzufügen“ auch im Reiter „Fehlzeiten“. Nach dem Speichern einer Fehlzeit wird der Reiter „Fehlzeiten“ angezeigt.
 - In den Stammdaten steht hinter dem Namen jeder Liste ein Button zum Hinzufügen. „Alle importieren (JSON)“ steht nur noch im Bereich „Schule“.

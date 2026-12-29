@@ -1,4 +1,4 @@
-/* ===== Stammdaten: Suche und Seiten für lange Listen. ===== */
+/* ===== Stammdaten: Suche und Seiten für alle Listen. ===== */
 UI.addPart({
   setup() {
     // Suche und Seite gelten für die angezeigte Liste und beginnen in jeder neu.
@@ -9,11 +9,6 @@ UI.addPart({
   createPagedList(name, items) {
     if (this.listView.name !== name) this.listView = { name, query: '', page: 1 };
     const view = this.listView;
-    if (!ListPage.isLong(items.length)) {
-      Object.assign(view, { query: '', page: 1 });
-      return [this.createListTable(name, items)];
-    }
-
     // Die Texte ändern sich beim Tippen nicht und werden deshalb nur einmal ermittelt.
     const texts = new Map();
     const getText = (item) => {
@@ -37,7 +32,7 @@ UI.addPart({
         : this.createEmptyState('Nichts gefunden.', 'Die Suche findet Teile von Wörtern in allen Spalten.'));
       const range = part.pageCount > 1 ? `${part.start + 1}–${part.start + part.items.length} von ` : '';
       status.textContent = view.query.trim()
-        ? `${range}${found.length} gefunden (insgesamt ${items.length})` : `${range}${items.length} ${range ? 'Einträgen' : 'Einträge'}`;
+        ? `${range}${found.length} gefunden (insgesamt ${items.length})` : `${range}${items.length} ${range ? 'Einträgen' : items.length === 1 ? 'Eintrag' : 'Einträge'}`;
       pageText.textContent = `Seite ${part.page} von ${part.pageCount}`;
       back.disabled = part.page === 1;
       next.disabled = part.page === part.pageCount;

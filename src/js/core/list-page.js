@@ -1,13 +1,8 @@
-/* ===== ListPage: lange Listen durchsuchen und in Seiten aufteilen ===== */
+/* ===== ListPage: Listen durchsuchen und in Seiten aufteilen ===== */
 class ListPage {
   /** Zeilen je Seite; 0 zeigt alle. */
   static SIZES = [25, 50, 100, 0];
   static DEFAULT_SIZE = 50;
-
-  /** Kürzere Listen brauchen weder Suche noch Seiten. */
-  static isLong(count) {
-    return count > ListPage.SIZES[0];
-  }
 
   /** Alle Wörter der Suche müssen vorkommen, egal in welcher Spalte und Reihenfolge. */
   static search(items, query, getText) {
