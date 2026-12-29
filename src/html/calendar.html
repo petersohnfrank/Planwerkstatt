@@ -6,10 +6,16 @@
       <input type="search" id="calendar-search" placeholder="Suchen" aria-label="Termine durchsuchen" autocomplete="off">
       <p class="hint" id="calendar-count" role="status"></p>
     </div>
-    <fieldset class="date-range" aria-label="Zeitraum">
+    <fieldset class="date-range" id="calendar-range" aria-label="Zeitraum">
       <label for="calendar-from">Von</label><input type="date" id="calendar-from">
       <label for="calendar-to">bis</label><input type="date" id="calendar-to">
     </fieldset>
+    <div class="date-range" id="month-nav" role="group" aria-label="Monat wählen" hidden>
+      <button class="btn" type="button" id="month-back" aria-label="Vorheriger Monat" title="Vorheriger Monat">‹</button>
+      <h3 id="month-title" aria-live="polite"></h3>
+      <button class="btn" type="button" id="month-next" aria-label="Nächster Monat" title="Nächster Monat">›</button>
+      <button class="btn" type="button" id="month-today">Heute</button>
+    </div>
     <div class="actions">
       <label class="check"><input type="checkbox" id="calendar-free">Nur unterrichtsfrei</label>
       <button class="btn" type="button" id="reset-calendar-filters" title="Suche leeren, alle Termine ab heute">Auswahl zurücksetzen</button>

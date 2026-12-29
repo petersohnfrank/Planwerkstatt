@@ -7,6 +7,8 @@ class Store {
   static PRINT_KEY = 'vertretungsplan.printGroups';
   static PRINT_PAGES_KEY = 'vertretungsplan.printPages';
   static PAGE_SIZE_KEY = 'vertretungsplan.pageSize';
+  static CALENDAR_KEY = 'vertretungsplan.calendarView';
+  static CALENDAR_VIEWS = ['list', 'month'];
 
   constructor() {
     this.data = Store.createEmptyData();
@@ -15,6 +17,7 @@ class Store {
     this.printKind = this.#loadPrintKind();
     this.printPages = this.#loadPrintPages();
     this.pageSize = this.#loadPageSize();
+    this.calendarView = this.#loadCalendarView();
     this.storage = new BrowserStorage(() => JSON_Handler.serialize(this.data));
     // NewerVersionError, wenn die gespeicherten Daten neuer sind als diese App.
     this.newerVersion = null;
@@ -483,6 +486,25 @@ class Store {
       return ListPage.SIZES.find((size) => String(size) === saved) ?? ListPage.DEFAULT_SIZE;
     } catch {
       return ListPage.DEFAULT_SIZE;
+    }
+  }
+
+  /** Kalender als Liste oder Monat; gilt nur für diesen Browser. */
+  setCalendarView(view) {
+    this.calendarView = Store.CALENDAR_VIEWS.includes(view) ? view : 'list';
+    try {
+      localStorage.setItem(Store.CALENDAR_KEY, this.calendarView);
+    } catch {
+      // Ohne Speicherzugriff gilt die Auswahl nur bis zum Schließen der Seite.
+    }
+  }
+
+  #loadCalendarView() {
+    try {
+      const saved = localStorage.getItem(Store.CALENDAR_KEY);
+      return Store.CALENDAR_VIEWS.includes(saved) ? saved : 'list';
+    } catch {
+      return 'list';
     }
   }
 
