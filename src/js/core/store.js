@@ -128,7 +128,7 @@ class Store {
 
   hasData() {
     return this.hasMasterData() || this.data.entries.length > 0
-      || this.data.absences.length > 0 || this.data.exportLog.length > 0;
+      || this.data.absences.length > 0 || this.data.events.length > 0 || this.data.exportLog.length > 0;
   }
 
   sorted(name) {
@@ -286,6 +286,20 @@ class Store {
     return copies;
   }
 
+  /** Prüft Einträge gegen Fehlzeiten und Kalender; siehe Validator.check(). */
+  checkEntries(entries) {
+    return Validator.check(entries, this.data.absences, undefined, this.getFreeTimes());
+  }
+
+  /** Unterrichtsfreie Zeiten nach dem aktuellen Stand von Kalender und Stundentafel. */
+  getFreeTimes() {
+    return new FreeTimes(this.data.events, this.data.periods);
+  }
+
+  deleteEvent(id) {
+    return this.#deleteWithUndo('events', [id]);
+  }
+
   deleteAbsence(id) {
     return this.#deleteWithUndo('absences', [id]);
   }
@@ -351,14 +365,14 @@ class Store {
     return this.storage.whenSaved();
   }
 
-  /** Übernimmt nur Stammdaten; Planeinträge, Fehlzeiten, Export-Log und Einstellungen bleiben erhalten. */
+  /** Übernimmt nur Stammdaten; Planeinträge, Fehlzeiten, Termine, Export-Log und Einstellungen bleiben erhalten. */
   replaceMasterData(data) {
     this.#keepApiKey(data);
-    const { entries, absences, notifications, exportLog, settings } = this.data;
+    const { entries, absences, events, notifications, exportLog, settings } = this.data;
     // Unbekannte Bereiche können Planeinträge neuerer Versionen sein, daher gelten hier die vorhandenen.
     const known = Object.keys(Store.createEmptyData());
     const masterData = Object.fromEntries(known.map((key) => [key, data[key]]));
-    this.data = { ...Migrations.getUnknown(this.data, known), ...masterData, entries, absences, notifications, exportLog, settings };
+    this.data = { ...Migrations.getUnknown(this.data, known), ...masterData, entries, absences, events, notifications, exportLog, settings };
     this.persist();
   }
 
@@ -379,7 +393,7 @@ class Store {
 
   static createEmptyData() {
     return {
-      school: { name: '', number: '', apiKey: '', mailUrl: '' },
+      school: { name: '', number: '', apiKey: '', mailUrl: '', state: '' },
       teachers: [],
       subjects: [],
       periods: [],
@@ -391,6 +405,7 @@ class Store {
       absenceNotes: [],
       entries: [],
       absences: [],
+      events: [],
       notifications: [],
       exportLog: [],
       settings: normalizeSettings()

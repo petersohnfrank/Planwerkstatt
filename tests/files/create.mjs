@@ -11,6 +11,7 @@ add('teachers',{short:'Mü',lastName:'Müller',firstName:'Änne',email:'mue@exam
 add('classes',{name:'5a'});add('groups',{name:'01DEU12-ÜG',title:'Deutsch',subject:'Deu',teachers:'Mü',classIds:[app.store.data.classes[0].id]});add('rooms',{name:'Nr. 28 (Bauteil C)'});add('noteTemplates',{text:'Aufgaben im Schulportal'});add('kindTemplates',{text:'Projekttag'});add('absenceNotes',{text:'Fortbildung',types:['teacher']});
 add('entries',{...blank,date:'2099-01-12',period:'1-2',class:'5a',teacher:'Mü',substitute:'Li',subject:'Deu',room:'Nr. 28 (Bauteil C)',kind:'Vertretung',note:'Stunde; "vorgezogen"',group:'01DEU12-ÜG'});
 add('absences',{type:'teacher',name:'Mü',from:'2099-01-12',to:'2099-01-13',periodFrom:'2',periodTo:'',note:'Fortbildung'});
+add('events',{title:'Beispielferien',kind:'Ferien',from:'2099-04-06',to:'2099-04-17',timeFrom:'',timeTo:'',periodFrom:'',periodTo:'',place:'',description:'',audience:'alle',responsible:'',isFree:true});
 app.store.data.notifications.push({teacher:'Li',timestamp:'2099-01-01T08:00:00.000Z',entries:[{id:'beispiel-10',date:'2099-01-12',text:'Stunde 1 - 2'}]});app.store.data.exportLog.push({timestamp:'2099-01-01T08:00:00.000Z',action:'Test',target:'Beispiel',status:'Erfolgreich'});
 app.store.data.settings={...app.store.data.settings,zoom:125,emailNotifications:false}})()`);
 const version=await ev('APP_VERSION'),write=(name,text)=>{const file=path.join(import.meta.dirname,name);if(fs.existsSync(file))console.log('Schon vorhanden:',name);else{fs.writeFileSync(file,text+'\n');console.log('Erzeugt:',name)}};

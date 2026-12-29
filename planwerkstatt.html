@@ -653,6 +653,37 @@
       }
     }
 
+    /* ===== Kalender ===== */
+    .calendar-search { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+    .calendar-search input {
+      flex: 0 1 14rem;
+      min-width: 0;
+      min-height: 2.75rem;
+      padding: 0 var(--space-2);
+      font: inherit;
+      color: var(--text-color);
+      background: var(--surface-color);
+      border: 1px solid var(--control-border-color);
+      border-radius: var(--radius);
+    }
+    #calendar-content .month-row th { color: var(--text-color); background: var(--bg-color); }
+    .free-badge {
+      display: inline-block;
+      padding: 0 var(--space-2);
+      color: var(--accent-color);
+      background: var(--accent-soft-color);
+      border-radius: var(--radius);
+    }
+    .day-chips .free-badge { display: inline-flex; align-items: center; min-height: 2.25rem; }
+    #event-dialog { width: min(48rem, calc(100vw - 2rem)); }
+    #event-dialog [hidden] { display: none; }
+    #event-import-dialog { width: min(60rem, calc(100vw - 2rem)); }
+    #event-import-list .table-wrap { max-height: 55vh; overflow: auto; }
+    #event-import-list thead th { position: sticky; top: 0; background: var(--surface-color); }
+    #holidays-dialog { width: min(36rem, calc(100vw - 2rem)); }
+    #holidays-problem { margin: 0; }
+    #holidays-problem[hidden] { display: none; }
+
     /* ===== Meldungen ===== */
     /* Bleibt beim Scrollen am oberen Rand sichtbar. */
     #notices { position: sticky; top: calc(var(--header-height, 0px) + var(--space-2)); z-index: 3; }
@@ -763,6 +794,7 @@
     <symbol id="icon-save" viewBox="0 0 24 24"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M4 20h16"></path></symbol>
     <symbol id="icon-add" viewBox="0 0 24 24"><path d="M12 5v14"></path><path d="M5 12h14"></path></symbol>
     <symbol id="icon-absence" viewBox="0 0 24 24"><path d="M4 6h16v14H4z"></path><path d="M4 10h16"></path><path d="M8 3v4"></path><path d="M16 3v4"></path><path d="M10 13l4 4"></path><path d="M14 13l-4 4"></path></symbol>
+    <symbol id="icon-holiday" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"></path><path d="M12 2v3"></path><path d="M12 19v3"></path><path d="M2 12h3"></path><path d="M19 12h3"></path><path d="M5 5l2 2"></path><path d="M17 17l2 2"></path><path d="M19 5l-2 2"></path><path d="M7 17l-2 2"></path></symbol>
     <symbol id="icon-mail" viewBox="0 0 24 24"><path d="M3 6h18v13H3z"></path><path d="M3 7l9 7 9-7"></path></symbol>
     <symbol id="icon-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6"></path><path d="M7 17H4V9h16v8h-3"></path><path d="M7 14h10v7H7z"></path></symbol>
     <symbol id="icon-csv" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"></path><path d="M9 12h6"></path><path d="M9 16h6"></path></symbol>
@@ -800,6 +832,7 @@
         <ul>
           <li><a href="#plan">Vertretungen</a></li>
           <li><a href="#fehlzeiten">Fehlzeiten</a></li>
+          <li><a href="#kalender">Kalender</a></li>
           <li><a href="#stammdaten">Stammdaten</a></li>
           <li><a href="#export">Export &amp; Log</a></li>
           <li><a href="#einstellungen">Einstellungen</a></li>
@@ -822,6 +855,14 @@
           <button class="btn" type="button" id="add-entry" data-views="plan fehlzeiten" data-primary="plan" title="Alt+N oder Strg+N"><svg aria-hidden="true"><use href="#icon-add"></use></svg>Vertretung hinzufügen</button>
         </div>
         <span class="ribbon-label" id="ribbon-add">Eintragen</span>
+      </div>
+      <div class="ribbon-group" role="group" aria-labelledby="ribbon-calendar">
+        <div>
+          <button class="btn" type="button" id="add-event" data-views="kalender" data-primary="kalender" title="Alt+N oder Strg+N"><svg aria-hidden="true"><use href="#icon-add"></use></svg>Termin hinzufügen</button>
+          <button class="btn" type="button" id="import-events" data-views="kalender" title="CSV-Datei aus dem Schulkalender des Schulportals"><svg aria-hidden="true"><use href="#icon-import"></use></svg>Aus Schulportal importieren</button>
+          <button class="btn" type="button" id="fetch-holidays" data-views="kalender" title="Ferien und Feiertage eines Bundeslands aus dem Internet abrufen"><svg aria-hidden="true"><use href="#icon-holiday"></use></svg>Ferien abrufen</button>
+        </div>
+        <span class="ribbon-label" id="ribbon-calendar">Termine</span>
       </div>
       <div class="ribbon-group" role="group" aria-labelledby="ribbon-master">
         <div>
@@ -923,6 +964,26 @@
       <div id="absences-content"></div>
     </section>
 
+    <section class="view" data-view="kalender" aria-labelledby="calendar-title" hidden>
+      <h2 id="calendar-title">Kalender</h2>
+      <p class="hint">Termine der Schule. In unterrichtsfreien Zeiten ist keine Vertretung nötig, das berücksichtigen Fehlzeiten und Vertretungen. Termine werden nicht ins Schulportal übertragen.</p>
+      <form class="plan-toolbar" id="calendar-filters" role="search" aria-label="Termine auswählen">
+        <div class="calendar-search">
+          <input type="search" id="calendar-search" placeholder="Suchen" aria-label="Termine durchsuchen" autocomplete="off">
+          <p class="hint" id="calendar-count" role="status"></p>
+        </div>
+        <fieldset class="date-range" aria-label="Zeitraum">
+          <label for="calendar-from">Von</label><input type="date" id="calendar-from">
+          <label for="calendar-to">bis</label><input type="date" id="calendar-to">
+        </fieldset>
+        <div class="actions">
+          <label class="check"><input type="checkbox" id="calendar-free">Nur unterrichtsfrei</label>
+          <button class="btn" type="button" id="reset-calendar-filters" title="Alle Termine ab heute">Filter zurücksetzen</button>
+        </div>
+      </form>
+      <div id="calendar-content"></div>
+    </section>
+
     <section class="view" data-view="stammdaten" aria-labelledby="stammdaten-title" hidden>
       <h2 id="stammdaten-title">Stammdaten</h2>
       <nav class="sub-nav" aria-label="Stammdaten-Bereiche"><ul id="master-nav"></ul></nav>
@@ -995,7 +1056,7 @@
       </div>
       <div class="panel form-fields">
         <h3 style="margin:0">Daten in diesem Browser</h3>
-        <p>Die App speichert Plan, Fehlzeiten, Stammdaten, API-Key, Export-Log und Einstellungen in diesem Browser zwischen. Hier lässt sich alles restlos entfernen, zum Beispiel an einem gemeinsam genutzten Rechner.</p>
+        <p>Die App speichert Plan, Fehlzeiten, Termine, Stammdaten, API-Key, Export-Log und Einstellungen in diesem Browser zwischen. Hier lässt sich alles restlos entfernen, zum Beispiel an einem gemeinsam genutzten Rechner.</p>
         <p class="hint">Gespeicherte Dateien im Download-Ordner und der Browserverlauf bleiben erhalten. Der Verlauf kann Adressen und Texte geöffneter Mails enthalten.</p>
         <div id="backup-row">
           <p>Vor der letzten Umstellung auf ein neues Datenformat hat die App den vorherigen Stand gesichert.</p>
@@ -1118,6 +1179,81 @@
       <div class="actions">
         <button class="btn" type="button" id="absence-cancel">Abbrechen</button>
         <button class="btn btn-primary" type="submit">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="event-dialog" aria-labelledby="event-title-text">
+    <h2 id="event-title-text"></h2>
+    <form id="event-form" method="dialog" autocomplete="off">
+      <div class="form-fields">
+        <div class="entry-grid">
+          <div class="field"><label for="event-title">Titel (Pflichtfeld)</label><input type="text" id="event-title" name="title" required></div>
+          <div class="field"><label for="event-kind">Art</label><input type="text" id="event-kind" name="kind" list="event-kinds"><datalist id="event-kinds"></datalist></div>
+        </div>
+        <div class="entry-grid">
+          <div class="field"><label for="event-from">Von</label><input type="date" id="event-from" name="from" required></div>
+          <div class="field"><label for="event-to">Bis (leer = nur ein Tag)</label><input type="date" id="event-to" name="to"></div>
+          <div class="field"><label for="event-mode">Zeit</label>
+            <select id="event-mode" name="mode">
+              <option value="day">Ganztägig</option>
+              <option value="period">Von Stunde bis Stunde</option>
+              <option value="time">Von Uhrzeit bis Uhrzeit</option>
+            </select>
+          </div>
+        </div>
+        <div class="entry-grid" data-mode="period">
+          <div class="field"><label for="event-periodFrom">ab Stunde</label><input type="number" id="event-periodFrom" name="periodFrom" min="1" max="20"></div>
+          <div class="field"><label for="event-periodTo">bis Stunde</label><input type="number" id="event-periodTo" name="periodTo" min="1" max="20"></div>
+        </div>
+        <div class="entry-grid" data-mode="time">
+          <div class="field"><label for="event-timeFrom">ab Uhrzeit</label><input type="time" id="event-timeFrom" name="timeFrom"></div>
+          <div class="field"><label for="event-timeTo">bis Uhrzeit</label><input type="time" id="event-timeTo" name="timeTo"></div>
+        </div>
+        <div>
+          <label class="check"><input type="checkbox" id="event-isFree" name="isFree" aria-describedby="event-free-hint">Unterrichtsfrei</label>
+          <p class="hint" id="event-free-hint" role="status"></p>
+        </div>
+        <div class="entry-grid">
+          <div class="field"><label for="event-place">Ort</label><input type="text" id="event-place" name="place"></div>
+          <div class="field"><label for="event-audience">Zielgruppe</label><input type="text" id="event-audience" name="audience"></div>
+          <div class="field"><label for="event-responsible">Verantwortlich (Kürzel)</label><input type="text" id="event-responsible" name="responsible" list="event-teachers"><datalist id="event-teachers"></datalist></div>
+        </div>
+        <div class="field"><label for="event-description">Beschreibung</label><input type="text" id="event-description" name="description"></div>
+      </div>
+      <div class="actions">
+        <button class="btn" type="button" id="event-cancel">Abbrechen</button>
+        <button class="btn btn-primary" type="submit">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="event-import-dialog" aria-labelledby="event-import-title">
+    <h2 id="event-import-title">Termine übernehmen</h2>
+    <form id="event-import-form" method="dialog">
+      <p id="event-import-text"></p>
+      <div id="event-import-list"></div>
+      <div class="actions">
+        <button class="btn" value="cancel">Abbrechen</button>
+        <button class="btn btn-primary" value="ok" id="event-import-ok"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="holidays-dialog" aria-labelledby="holidays-title">
+    <h2 id="holidays-title">Ferien und Feiertage abrufen</h2>
+    <form id="holidays-form" method="dialog">
+      <div class="form-fields">
+        <div class="entry-grid">
+          <div class="field"><label for="holidays-state">Bundesland</label><select id="holidays-state" name="state"></select></div>
+          <div class="field"><label for="holidays-year">Schuljahr</label><select id="holidays-year" name="year"></select></div>
+        </div>
+        <p class="hint">Quelle: <a href="https://www.openholidaysapi.org/" target="_blank" rel="noopener noreferrer">OpenHolidays API</a> (Daten unter ODbL). Übertragen werden Bundesland, Zeitraum und die IP-Adresse, aber keine Schuldaten. Bewegliche Ferientage der Schule bitte selbst eintragen.</p>
+        <p class="warning-text" id="holidays-problem" role="alert" hidden></p>
+      </div>
+      <div class="actions">
+        <button class="btn" type="button" id="holidays-cancel">Abbrechen</button>
+        <button class="btn btn-primary" type="submit" id="holidays-ok">Abrufen</button>
       </div>
     </form>
   </dialog>
@@ -1842,6 +1978,21 @@
               return item;
             });
         }
+        if (Array.isArray(raw.events)) {
+          const usedIds = new Set();
+          data.events = raw.events.filter(isObject).map((source) => {
+            let id = toText(source.id);
+            if (!id || usedIds.has(id)) id = createId();
+            usedIds.add(id);
+            const event = { ...getUnknown(source, [...Calendar.KEYS, 'isFree']), id, isFree: source.isFree === true };
+            for (const key of Calendar.KEYS) event[key] = toText(source[key]);
+            event.from = normalizeDate(event.from);
+            event.to = normalizeDate(event.to) || event.from;
+            for (const key of ['timeFrom', 'timeTo']) event[key] = normalizeTime(event[key]);
+            for (const key of ['periodFrom', 'periodTo']) if (!/^\d{1,2}$/.test(event[key])) event[key] = '';
+            return event;
+          });
+        }
         data.settings = normalizeSettings(raw.settings ?? fallback.settings);
         if (Array.isArray(raw.notifications)) {
           data.notifications = raw.notifications.filter(isObject).map((item) => ({
@@ -1914,7 +2065,7 @@
       }
 
       /** Ergebnis: Map von Eintrags-ID auf [{ field, level: 'error'|'warning', text }]. */
-      static check(entries, absences = [], today = toIsoDate(new Date())) {
+      static check(entries, absences = [], today = toIsoDate(new Date()), freeTimes = null) {
         const result = new Map(entries.map((entry) => [entry.id, Validator.checkFields(entry, today)]));
         const add = (entry, field, text) => {
           const issues = result.get(entry.id);
@@ -1935,6 +2086,8 @@
             }
             bySlot.set(key, [...others, entry]);
           }
+          const freeText = freeTimes?.findConflict(entry);
+          if (freeText) add(entry, 'date', freeText);
           for (const absence of absences) {
             const conflict = Absences.findConflict(absence, entry);
             if (conflict) add(entry, conflict.field, conflict.text);
@@ -2465,6 +2618,297 @@
         // Das SPH sieht "Entfall" nur vor, wenn die Klasse den ganzen Tag abwesend ist.
         if (type === 'class' && isFullDay) defaults.kind = 'Entfall';
         return defaults;
+      }
+    }
+
+    /* ===== Kalender: Termine und ihre unterrichtsfreien Zeiten ===== */
+    /**
+     * Ein Termin läuft wie eine Fehlzeit durchgehend vom Beginn bis zum Ende.
+     * Zeiten stehen als Uhrzeit (timeFrom, timeTo) oder als Stunde (periodFrom, periodTo); leer = ganztägig.
+     */
+    class Calendar {
+      static KEYS = ['title', 'kind', 'from', 'to', 'timeFrom', 'timeTo', 'periodFrom', 'periodTo',
+        'place', 'description', 'audience', 'responsible'];
+      /** Arten, die im Schulportal für freie Tage stehen, und die Art abgerufener Feiertage. */
+      static FREE_KINDS = ['Ferien', 'Ferien & freie Tage', 'Feiertag'];
+
+      static isFreeKind(kind) {
+        return Calendar.FREE_KINDS.some((name) => name.toLowerCase() === kind.trim().toLowerCase());
+      }
+
+      static compare(a, b) {
+        const start = (event) => event.timeFrom || (event.periodFrom ? `~${event.periodFrom.padStart(2, '0')}` : '');
+        return compareText(a.from, b.from) || compareText(start(a), start(b)) || compareText(a.to, b.to)
+          || compareText(a.title, b.title);
+      }
+
+      /** Zeitraum als Text, z. B. "Mo., 12.01.2099, 10:00 bis 13:00 Uhr". */
+      static describeSpan(event) {
+        const { from, to, timeFrom, timeTo, periodFrom, periodTo } = event;
+        const format = (value) => parseDate(value)?.toLocaleDateString('de-DE',
+          { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' }) ?? value;
+        const start = periodFrom ? `ab Stunde ${periodFrom}` : timeFrom && `ab ${timeFrom} Uhr`;
+        const end = periodTo ? `bis Stunde ${periodTo}` : timeTo && `bis ${timeTo} Uhr`;
+        if (from !== to) {
+          return `${format(from)}${start ? ` (${start})` : ''} bis ${format(to)}${end ? ` (${end})` : ''}`;
+        }
+        if (periodFrom && periodTo) {
+          return `${format(from)}, Stunde ${Validator.displayPeriod(Validator.joinPeriod(periodFrom, periodTo))}`;
+        }
+        if (timeFrom && timeTo) return `${format(from)}, ${timeFrom} bis ${timeTo} Uhr`;
+        return [format(from), start, end].filter(Boolean).join(', ');
+      }
+
+      /** Suche über alle Angaben und Filter nach Zeitraum. */
+      static select(events, { from, to, query, onlyFree }) {
+        const matching = events.filter((event) => !onlyFree || event.isFree);
+        const found = ListPage.search(matching, query, (event) =>
+          [...Calendar.KEYS.map((key) => event[key]), Calendar.describeSpan(event), event.isFree ? 'unterrichtsfrei' : ''].join('\n'));
+        return found.filter((event) => Absences.isInRange(event, from, to));
+      }
+    }
+
+    /** Unterrichtsfreie Zeiten aller Termine, je Tag in Stunden umgerechnet. Gilt immer für die ganze Schule. */
+    class FreeTimes {
+      /** periods: Stundentafel; sie ordnet Uhrzeiten den Stunden zu. */
+      constructor(events, periods) {
+        this.events = events.filter((event) => event.isFree && parseDate(event.from) && parseDate(event.to));
+        // Pausen wie "2/3" zählen nicht als Stunde.
+        this.lessons = periods.map(({ short, start, end }) => ({ number: Number(/^(\d+)\.?$/.exec(short)?.[1]), start, end }))
+          .filter(({ number }) => number >= 1 && number <= Validator.MAX_PERIOD).sort((a, b) => a.number - b.number);
+        this.days = new Map();
+      }
+
+      /** Alle Stunden, die es an einem Tag gibt; ohne Stundentafel jede mögliche. */
+      get numbers() {
+        return this.lessons.length ? this.lessons.map(({ number }) => number)
+          : Array.from({ length: Validator.MAX_PERIOD }, (_, index) => index + 1);
+      }
+
+      /** Rückgabe: { isAllDay, free: Set der freien Stunden, names, hasUnknownTime } oder null. */
+      getDay(date) {
+        if (!this.days.has(date)) this.days.set(date, this.#createDay(date));
+        return this.days.get(date);
+      }
+
+      #createDay(date) {
+        const events = this.events.filter((event) => event.from <= date && event.to >= date);
+        if (!events.length) return null;
+        const day = { isAllDay: false, free: new Set(), names: [], hasUnknownTime: false };
+        for (const event of events) {
+          // An mittleren Tagen eines mehrtägigen Termins gelten Beginn und Ende nicht.
+          const start = date === event.from ? { time: event.timeFrom, period: event.periodFrom } : {};
+          const end = date === event.to ? { time: event.timeTo, period: event.periodTo } : {};
+          if (!day.names.includes(event.title)) day.names.push(event.title);
+          if (!start.time && !start.period && !end.time && !end.period) {
+            day.isAllDay = true;
+            continue;
+          }
+          if (start.period || end.period) {
+            for (let n = Number(start.period) || 1; n <= (Number(end.period) || Validator.MAX_PERIOD); n++) day.free.add(n);
+          } else {
+            const timed = this.lessons.filter((lesson) => lesson.start && lesson.end);
+            if (!timed.length) day.hasUnknownTime = true;
+            // Eine nur teilweise betroffene Stunde findet statt.
+            for (const lesson of timed) {
+              if (lesson.start >= (start.time || '00:00') && lesson.end <= (end.time || '23:59')) day.free.add(lesson.number);
+            }
+          }
+        }
+        if (day.free.size && this.numbers.every((number) => day.free.has(number))) day.isAllDay = true;
+        return day;
+      }
+
+      /** Betrifft die Fehlzeit an diesem Tag nur freie Stunden? Rückgabe: { isFree, text } oder null. */
+      checkAbsence(absence, date) {
+        const day = this.getDay(date);
+        if (!day) return null;
+        const name = day.names.join(', ');
+        if (day.isAllDay) return { isFree: true, text: name };
+        if (!day.free.size) {
+          return day.hasUnknownTime ? { isFree: false, text: `zeitweise (${name})` } : null;
+        }
+        const first = date === absence.from && absence.periodFrom ? Number(absence.periodFrom) : 1;
+        const last = date === absence.to && absence.periodTo ? Number(absence.periodTo) : Validator.MAX_PERIOD;
+        const needed = this.numbers.filter((number) => number >= first && number <= last);
+        const text = `${this.describeHours(day)} (${name})`;
+        return { isFree: needed.length > 0 && needed.every((number) => day.free.has(number)), text };
+      }
+
+      /** "ab Stunde 5", "bis Stunde 2" oder "Stunde 3 - 4". */
+      describeHours(day) {
+        const { numbers } = this;
+        const free = numbers.filter((number) => day.free.has(number));
+        const isBlock = free.at(-1) - free[0] === free.length - 1;
+        if (!isBlock) return `Stunde ${free.join(', ')}`;
+        if (free.at(-1) === numbers.at(-1)) return `ab Stunde ${free[0]}`;
+        if (free[0] === numbers[0]) return `bis Stunde ${free.at(-1)}`;
+        return `Stunde ${Validator.displayPeriod(Validator.joinPeriod(String(free[0]), String(free.at(-1))))}`;
+      }
+
+      /** Text der Warnung für einen Planeintrag in unterrichtsfreier Zeit oder ''. */
+      findConflict(entry) {
+        const day = this.getDay(entry.date);
+        if (!day) return '';
+        const name = day.names.join(', ');
+        if (day.isAllDay) return `Der Tag ist laut Kalender unterrichtsfrei (${name}).`;
+        const slots = Validator.parsePeriod(entry.period) ?? [];
+        // Eine Pause wie "5/6" ist frei, wenn beide Stunden daneben frei sind.
+        const isFree = (slot) => slot.split('/').every((number) => day.free.has(Number(number)));
+        return slots.some(isFree) ? `Laut Kalender unterrichtsfrei: ${this.describeHours(day)} (${name}).` : '';
+      }
+    }
+
+    /* ===== Termine übernehmen: aus dem Schulportal oder aus dem Ferienabruf ===== */
+    class CalendarImport {
+      static COLUMNS = { title: 'Titel', kind: 'Art', from: 'Von_Datum', timeFrom: 'Von_Uhrzeit', to: 'Bis_Datum', timeTo: 'Bis_Uhrzeit' };
+      static OPTIONAL = { description: ['Beschreibung'], place: ['Ort'], audience: ['Zielgruppe'], responsible: ['Verantwortlich'] };
+
+      static createEvent(values) {
+        return { ...Object.fromEntries(Calendar.KEYS.map((key) => [key, ''])), isFree: false, ...values };
+      }
+
+      /** Liest die Tabellen einer Datei (GroupImport.readTables). Rückgabe: { events, skipped } */
+      static read(tables) {
+        const columns = Object.values(CalendarImport.COLUMNS);
+        const countKnown = ([header = []]) => header.filter((name) =>
+          columns.some((column) => column.toLowerCase() === name.toLowerCase())).length;
+        const [best = []] = [...tables].sort((a, b) => countKnown(b) - countKnown(a));
+        const events = [];
+        let skipped = 0;
+        for (const row of CSV_Parser.mapColumns(best, CalendarImport.COLUMNS, CalendarImport.OPTIONAL)) {
+          const [from, to] = [normalizeDate(row.from), normalizeDate(row.to || row.from)];
+          const hasBadTime = [row.timeFrom, row.timeTo].some((time) => time && !normalizeTime(time));
+          if (!row.title || !parseDate(from) || !parseDate(to) || to < from || hasBadTime) { skipped++; continue; }
+          // Das Schulportal schreibt offene Zeiten als 00:00 und 23:59.
+          const timeFrom = normalizeTime(row.timeFrom).replace('00:00', '');
+          const timeTo = normalizeTime(row.timeTo).replace('23:59', '');
+          events.push(CalendarImport.createEvent({ ...row, from, to, timeFrom, timeTo, isFree: Calendar.isFreeKind(row.kind) }));
+        }
+        if (!events.length) throw new Error('Die Datei enthält keinen lesbaren Termin.');
+        return { events, skipped };
+      }
+
+      static #getTitle(event) {
+        return event.title.toLowerCase().replace(/\s+/g, ' ').trim();
+      }
+
+      /** Das Schulportal vergibt in der Datei keine Kennung. Als gleich gilt: Titel, Beginn und Ende. */
+      static getKey(event) {
+        return [CalendarImport.#getTitle(event), event.from, event.to, event.timeFrom, event.timeTo, event.periodFrom, event.periodTo].join('|');
+      }
+
+      /**
+       * Vergleicht mit dem Bestand, ohne etwas zu ändern. Rückgabe: { items, known }
+       * items: [{ event, state, existing, isSelected }], state: 'new' | 'changed' (gleicher Titel und Tag,
+       * andere Zeit) | 'free' (vorhanden, aber noch nicht als unterrichtsfrei gekennzeichnet).
+       */
+      static plan(existingEvents, events) {
+        const byKey = new Map(existingEvents.map((event) => [CalendarImport.getKey(event), event]));
+        const fileKeys = new Set(events.map(CalendarImport.getKey));
+        const getDayKey = (event) => `${CalendarImport.#getTitle(event)}|${event.from}`;
+        // Nur Termine, die so nicht mehr in der Datei stehen, können geändert worden sein.
+        const candidates = new Map(existingEvents.filter((event) => !fileKeys.has(CalendarImport.getKey(event)))
+          .map((event) => [getDayKey(event), event]));
+        const seen = new Set();
+        const items = [];
+        let known = 0;
+        for (const event of events) {
+          const key = CalendarImport.getKey(event);
+          const same = byKey.get(key);
+          if (seen.has(key) || (same && (same.isFree || !event.isFree))) { known++; continue; }
+          seen.add(key);
+          if (same) {
+            items.push({ event, state: 'free', existing: same, isSelected: true });
+            continue;
+          }
+          const existing = candidates.get(getDayKey(event));
+          candidates.delete(getDayKey(event));
+          items.push({ event, state: existing ? 'changed' : 'new', existing: existing ?? null, isSelected: !existing && !event.isLocal });
+        }
+        items.sort((a, b) => Calendar.compare(a.event, b.event));
+        return { items, known };
+      }
+
+      /** choices: [{ item, isFree }]. Rückgabe: Funktion zum Rückgängigmachen; false nach späteren Änderungen. */
+      static apply(store, choices) {
+        const before = JSON.stringify(store.data.events);
+        for (const { item: { event, state, existing }, isFree } of choices) {
+          // Eigene Angaben zu vorhandenen Terminen bleiben, geändert werden nur Zeit und Unterrichtsfrei.
+          const { to, timeFrom, timeTo, periodFrom, periodTo } = event;
+          if (state === 'changed') Object.assign(existing, { to, timeFrom, timeTo, periodFrom, periodTo, isFree });
+          else if (state === 'free') existing.isFree = isFree;
+          else {
+            store.data.events.push({ id: createId(), isFree, ...Object.fromEntries(Calendar.KEYS.map((key) => [key, event[key]])) });
+          }
+        }
+        store.persist();
+        const after = JSON.stringify(store.data.events);
+        return () => {
+          if (JSON.stringify(store.data.events) !== after) return false;
+          store.data.events = JSON.parse(before);
+          store.persist();
+          return true;
+        };
+      }
+    }
+
+    /* ===== Ferien und Feiertage je Bundesland abrufen (OpenHolidays API) ===== */
+    /** Übertragen werden nur Bundesland und Zeitraum. Die Antwort wird geprüft und nur als Text verwendet. */
+    class Holidays {
+      static URL = 'https://openholidaysapi.org/';
+      static TIMEOUT_MS = 15000;
+      static DEFAULT_STATE = 'HE';
+      static STATES = {
+        BW: 'Baden-Württemberg', BY: 'Bayern', BE: 'Berlin', BB: 'Brandenburg', HB: 'Bremen', HH: 'Hamburg',
+        HE: 'Hessen', MV: 'Mecklenburg-Vorpommern', NI: 'Niedersachsen', NW: 'Nordrhein-Westfalen',
+        RP: 'Rheinland-Pfalz', SL: 'Saarland', SN: 'Sachsen', ST: 'Sachsen-Anhalt', SH: 'Schleswig-Holstein', TH: 'Thüringen'
+      };
+
+      /** Das laufende und die beiden folgenden Schuljahre, jeweils August bis Juli: [2026, 2027, 2028] */
+      static getSchoolYears(today = new Date()) {
+        const first = today.getFullYear() - (today.getMonth() < 7 ? 1 : 0);
+        return [first, first + 1, first + 2];
+      }
+
+      static async #load(path, kind, state, year) {
+        const query = new URLSearchParams({
+          countryIsoCode: 'DE', subdivisionCode: `DE-${state}`, languageIsoCode: 'DE',
+          validFrom: `${year}-08-01`, validTo: `${year + 1}-07-31`
+        });
+        const response = await fetch(`${Holidays.URL}${path}?${query}`, {
+          credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(Holidays.TIMEOUT_MS)
+        });
+        if (!response.ok) throw new Error('Fehlerhafte Antwort');
+        return Holidays.parse(await response.json(), kind);
+      }
+
+      static parse(answer, kind) {
+        if (!Array.isArray(answer)) throw new Error('Fehlerhafte Antwort');
+        return answer.flatMap((item) => {
+          const [from, to] = [item?.startDate, item?.endDate].map((value) => String(value ?? ''));
+          const names = Array.isArray(item?.name) ? item.name : [];
+          const title = String((names.find((name) => name?.language === 'DE') ?? names[0])?.text ?? '').trim().slice(0, 100);
+          const isIso = [from, to].every((value) => /^\d{4}-/.test(value) && parseDate(value));
+          if (!title || !isIso || to < from) return [];
+          // Manche Feiertage gelten nur in einzelnen Orten oder für halbe Tage.
+          const isLocal = item.regionalScope === 'Local' || (item.temporalScope ?? 'FullDay') !== 'FullDay';
+          return [{ ...CalendarImport.createEvent({ title, kind, from, to, isFree: true }), isLocal }];
+        });
+      }
+
+      /** Wirft mit verständlichem Text, wenn der Abruf nicht gelingt. */
+      static async fetch(state, year) {
+        if (!Object.hasOwn(Holidays.STATES, state)) throw new Error('Bitte ein Bundesland wählen.');
+        let lists;
+        try {
+          lists = await Promise.all([
+            Holidays.#load('SchoolHolidays', 'Ferien', state, year), Holidays.#load('PublicHolidays', 'Feiertag', state, year)
+          ]);
+        } catch {
+          throw new Error('Ferien und Feiertage lassen sich gerade nicht abrufen. Bitte die Internetverbindung prüfen oder später noch einmal versuchen.');
+        }
+        return { events: lists.flat(), hasSchoolHolidays: lists[0].length > 0 };
       }
     }
 
@@ -3141,7 +3585,7 @@
 
       hasData() {
         return this.hasMasterData() || this.data.entries.length > 0
-          || this.data.absences.length > 0 || this.data.exportLog.length > 0;
+          || this.data.absences.length > 0 || this.data.events.length > 0 || this.data.exportLog.length > 0;
       }
 
       sorted(name) {
@@ -3299,6 +3743,20 @@
         return copies;
       }
 
+      /** Prüft Einträge gegen Fehlzeiten und Kalender; siehe Validator.check(). */
+      checkEntries(entries) {
+        return Validator.check(entries, this.data.absences, undefined, this.getFreeTimes());
+      }
+
+      /** Unterrichtsfreie Zeiten nach dem aktuellen Stand von Kalender und Stundentafel. */
+      getFreeTimes() {
+        return new FreeTimes(this.data.events, this.data.periods);
+      }
+
+      deleteEvent(id) {
+        return this.#deleteWithUndo('events', [id]);
+      }
+
       deleteAbsence(id) {
         return this.#deleteWithUndo('absences', [id]);
       }
@@ -3364,14 +3822,14 @@
         return this.storage.whenSaved();
       }
 
-      /** Übernimmt nur Stammdaten; Planeinträge, Fehlzeiten, Export-Log und Einstellungen bleiben erhalten. */
+      /** Übernimmt nur Stammdaten; Planeinträge, Fehlzeiten, Termine, Export-Log und Einstellungen bleiben erhalten. */
       replaceMasterData(data) {
         this.#keepApiKey(data);
-        const { entries, absences, notifications, exportLog, settings } = this.data;
+        const { entries, absences, events, notifications, exportLog, settings } = this.data;
         // Unbekannte Bereiche können Planeinträge neuerer Versionen sein, daher gelten hier die vorhandenen.
         const known = Object.keys(Store.createEmptyData());
         const masterData = Object.fromEntries(known.map((key) => [key, data[key]]));
-        this.data = { ...Migrations.getUnknown(this.data, known), ...masterData, entries, absences, notifications, exportLog, settings };
+        this.data = { ...Migrations.getUnknown(this.data, known), ...masterData, entries, absences, events, notifications, exportLog, settings };
         this.persist();
       }
 
@@ -3392,7 +3850,7 @@
 
       static createEmptyData() {
         return {
-          school: { name: '', number: '', apiKey: '', mailUrl: '' },
+          school: { name: '', number: '', apiKey: '', mailUrl: '', state: '' },
           teachers: [],
           subjects: [],
           periods: [],
@@ -3404,6 +3862,7 @@
           absenceNotes: [],
           entries: [],
           absences: [],
+          events: [],
           notifications: [],
           exportLog: [],
           settings: normalizeSettings()
@@ -4061,7 +4520,7 @@
         const data = JSON_Handler.parse(content.text, { settings: this.store.data.settings },
           (appVersion) => { oldVersion = appVersion; });
         if (this.store.hasData() && !await this.confirm('Datei öffnen?',
-          `„${file.name}“ ersetzt alle aktuellen Stammdaten, Planeinträge, Fehlzeiten, Einstellungen und das Export-Log.`, 'Ersetzen')) return;
+          `„${file.name}“ ersetzt alle aktuellen Stammdaten, Planeinträge, Fehlzeiten, Termine, Einstellungen und das Export-Log.`, 'Ersetzen')) return;
         const isSaved = await this.store.replaceAll(data, content.vault);
         if (content.vault && isSaved) {
           // Ein für die bisherigen Daten gemerktes Gerät kennt den neuen Schlüssel nicht.
@@ -4167,7 +4626,7 @@
         }
 
         const entries = this.store.sortedEntries();
-        this.issues = Validator.check(entries, this.store.data.absences);
+        this.issues = this.store.checkEntries(entries);
         const { visible, outside } = this.filterEntries(entries);
         const flagged = visible.filter((entry) => this.issues.get(entry.id).length).length;
         const [from, to] = [this.planFrom.value, this.planTo.value];
@@ -4688,7 +5147,7 @@
         const savedId = this.isEntryUnchanged() ? this.entryEditing.lastId : null;
         const others = this.store.data.entries.filter((entry) =>
           entry.id !== candidate.id && entry.id !== savedId && entry.date === candidate.date);
-        const issues = Validator.check([...others, candidate], this.store.data.absences).get(candidate.id)
+        const issues = this.store.checkEntries([...others, candidate]).get(candidate.id)
           // Leere Pflichtfelder erst melden, wenn sie schon besucht wurden.
           .filter(({ field }) => candidate[field] || this.entryTouched.has(field));
 
@@ -5004,6 +5463,7 @@
         const all = [...this.store.data.absences].sort((a, b) => compareText(a.from, b.from)
           || compareText(a.to, b.to) || compareText(a.name, b.name));
         const absences = all.filter((absence) => this.isAbsenceVisible(absence));
+        const freeTimes = this.store.getFreeTimes();
         const [from, to] = [this.absencesFrom.value, this.absencesTo.value];
         const outside = all.length - absences.length;
         this.absencesCount.textContent = all.length ? [
@@ -5024,7 +5484,7 @@
             el('td', {}, `${type} `, el('strong', {}, absence.name || '–')),
             el('td', {}, Absences.describeSpan(absence)),
             el('td', {}, absence.note || '–'),
-            this.createAbsenceCheck(absence, today),
+            this.createAbsenceCheck(absence, today, freeTimes),
             this.createRowActions(absence.id, `Fehlzeit ${type} ${absence.name}`,
               () => this.openAbsence(absence.id), () => this.deleteAbsence(absence.id)));
         });
@@ -5032,30 +5492,47 @@
           ['Wer oder was', 'Zeitraum', 'Bemerkung', 'Abgleich mit dem Plan', 'Aktionen'], rows));
       }
 
-      createAbsenceCheck(absence, today) {
+      createAbsenceCheck(absence, today, freeTimes) {
         const MAX_CHIPS = 10;
         const { entries } = this.store.data;
         const handled = entries.filter((entry) => Absences.isHandledBy(absence, entry));
         const days = Absences.getDays(absence, today).map((date) =>
-          ({ date, count: handled.filter((entry) => entry.date === date).length }));
-        const open = days.filter((day) => !day.count).length;
+          ({ date, count: handled.filter((entry) => entry.date === date).length, free: freeTimes.checkAbsence(absence, date) }));
+        // Unterrichtsfreie Tage brauchen keine Vertretung und zählen nicht mit.
+        const needed = days.filter((day) => !day.free?.isFree);
+        const open = needed.filter((day) => !day.count).length;
         const conflicts = entries.filter((entry) => Absences.findConflict(absence, entry)).length;
-        const cell = el('td', {}, open ? `Tage ohne Eintrag: ${open} von ${days.length}` : 'Für jeden Tag gibt es Einträge.');
+        const cell = el('td', {}, open ? `Tage ohne Eintrag: ${open} von ${needed.length}`
+          : needed.length || !days.length ? 'Für jeden Tag gibt es Einträge.' : 'Unterrichtsfrei, keine Vertretung nötig.');
         if (conflicts) {
           cell.append(el('span', { class: 'warning-text' },
             `Trotzdem eingeplant: ${conflicts === 1 ? '1 Eintrag' : `${conflicts} Einträge`}. Siehe Warnungen im Plan.`));
         }
-        cell.append(el('div', { class: 'day-chips' }, ...days.slice(0, MAX_CHIPS).map(({ date, count }) => {
-          const label = parseDate(date).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' });
-          const state = count === 0 ? 'kein Eintrag' : count === 1 ? '1 Eintrag' : `${count} Einträge`;
+        const formatDay = (date) => parseDate(date).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' });
+        // Aufeinanderfolgende freie Tage stehen zusammen, sonst verdrängen Ferien die offenen Tage.
+        const chips = [];
+        for (const day of days) {
+          const last = chips.at(-1);
+          const isFree = Boolean(day.free?.isFree) && !day.count;
+          if (isFree && last?.isFree && last.free.text === day.free.text) last.end = day.date;
+          else chips.push({ ...day, isFree, end: day.date });
+        }
+        const shown = chips.slice(0, MAX_CHIPS);
+        cell.append(el('div', { class: 'day-chips' }, ...shown.map(({ date, end, count, free, isFree }) => {
+          const label = formatDay(date);
+          if (isFree) {
+            return el('span', { class: 'free-badge' }, `${label}${end === date ? '' : ` bis ${formatDay(end)}`} frei: ${free.text}`);
+          }
+          const state = `${count === 0 ? 'kein Eintrag' : count === 1 ? '1 Eintrag' : `${count} Einträge`}${free ? `, frei: ${free.text}` : ''}`;
           return el('button', {
             class: `btn${count ? '' : ' day-open'}`, type: 'button', 'data-day': date,
             title: `${state}, neuen Eintrag anlegen`, 'aria-label': `${label}: ${state}, neuen Eintrag anlegen`,
             onclick: () => this.openEntry(null, Absences.createDefaults(absence, date))
-          }, `${label} ${count ? `(${count})` : 'offen'}`);
+          }, `${label} ${count ? `(${count})` : 'offen'}${free ? `, frei ${free.text}` : ''}`);
         })));
-        if (days.length > MAX_CHIPS) {
-          cell.append(el('p', { class: 'hint' }, `und ${days.length - MAX_CHIPS} weitere Schultage`));
+        if (chips.length > MAX_CHIPS) {
+          const hidden = days.filter(({ date }) => date > shown.at(-1).end).length;
+          cell.append(el('p', { class: 'hint' }, `und ${hidden} weitere Schultage`));
         }
         return cell;
       }
@@ -5188,6 +5665,357 @@
             this.notify(`Die Fehlzeit „${label}“ ist wiederhergestellt.`);
             this.focusAbsence(id);
           }
+        });
+      }
+    });
+
+    /* ===== Ansicht „Kalender“: Termine anzeigen, filtern, bearbeiten und löschen. ===== */
+    UI.addPart({
+      view: 'kalender',
+
+      setup() {
+        const byId = (id) => document.getElementById(id);
+        this.calendarContent = byId('calendar-content');
+        this.calendarFrom = byId('calendar-from');
+        this.calendarTo = byId('calendar-to');
+        this.calendarSearch = byId('calendar-search');
+        this.calendarFree = byId('calendar-free');
+        this.eventDialog = byId('event-dialog');
+        this.eventForm = byId('event-form');
+        this.eventId = null;
+        this.clearCalendarFilters();
+        this.registerForm(this.eventDialog, this.eventForm, () => this.submitEvent());
+
+        byId('add-event').addEventListener('click', () => this.openEvent());
+        const filters = byId('calendar-filters');
+        filters.addEventListener('submit', (event) => event.preventDefault());
+        filters.addEventListener('change', () => this.renderCalendar());
+        this.calendarSearch.addEventListener('input', () => this.renderCalendar());
+        byId('reset-calendar-filters').addEventListener('click', () => {
+          this.clearCalendarFilters();
+          this.renderCalendar();
+        });
+        byId('event-cancel').addEventListener('click', () => this.eventDialog.close());
+        this.eventForm.addEventListener('submit', (event) => {
+          event.preventDefault();
+          this.submitEvent();
+        });
+        this.eventForm.addEventListener('input', ({ target }) => {
+          const { from, to, kind, isFree } = this.eventForm.elements;
+          if (target === from && from.value) {
+            // Solange beide Tage gleich sind, wandert „Bis“ mit „Von“ mit.
+            if (to.value === this.eventStart) to.value = from.value;
+            this.eventStart = from.value;
+          }
+          if (target === isFree) this.isFreeTouched = true;
+          if (target === kind && !this.isFreeTouched) isFree.checked = Calendar.isFreeKind(kind.value);
+          this.updateEventForm();
+        });
+      },
+
+      render() {
+        this.renderCalendar();
+      },
+
+      create() {
+        this.openEvent();
+      }
+    }, class {
+      /** Standard: ab heute ohne Ende. */
+      clearCalendarFilters() {
+        this.calendarDefaultFrom = toIsoDate(new Date());
+        this.calendarFrom.value = this.calendarDefaultFrom;
+        this.calendarTo.value = '';
+        this.calendarSearch.value = '';
+        this.calendarFree.checked = false;
+      }
+
+      selectEvents(events) {
+        return Calendar.select(events, {
+          from: this.calendarFrom.value, to: this.calendarTo.value,
+          query: this.calendarSearch.value, onlyFree: this.calendarFree.checked
+        });
+      }
+
+      renderCalendar() {
+        const today = toIsoDate(new Date());
+        // Bleibt die App über Nacht offen, rückt der unveränderte Standard mit.
+        if (this.calendarDefaultFrom !== today) {
+          if (this.calendarFrom.value === this.calendarDefaultFrom) this.calendarFrom.value = today;
+          this.calendarDefaultFrom = today;
+        }
+        const all = [...this.store.data.events].sort(Calendar.compare);
+        const events = this.selectEvents(all);
+        const [from, to] = [this.calendarFrom.value, this.calendarTo.value];
+        document.getElementById('calendar-count').textContent = all.length
+          ? `${from && to && to < from ? 'Das Enddatum liegt vor dem Anfangsdatum. ' : ''}${events.length} von ${all.length} Terminen` : '';
+        if (!events.length) {
+          this.calendarContent.replaceChildren(all.length
+            ? this.createEmptyState('Keine Termine für diese Auswahl.', 'Zeitraum oder Suche ändern oder Filter zurücksetzen.')
+            : this.createEmptyState('Noch keine Termine vorhanden.',
+              'Termine lassen sich einzeln hinzufügen, aus dem Schulportal importieren oder als Ferien und Feiertage abrufen.'));
+          return;
+        }
+        const headings = ['Zeitraum', 'Titel', 'Art', 'Ort', 'Zielgruppe', 'Unterricht', 'Aktionen'];
+        const months = new Map();
+        for (const event of events) {
+          const month = parseDate(event.from)?.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' }) ?? 'Ohne gültiges Datum';
+          months.set(month, [...(months.get(month) ?? []), event]);
+        }
+        const bodies = [...months].map(([month, items]) => el('tbody', {},
+          el('tr', { class: 'month-row' }, el('th', { colspan: headings.length, scope: 'rowgroup' }, month)),
+          ...items.map((event) => this.createEventRow(event))));
+        this.calendarContent.replaceChildren(this.createTable('Termine', headings, bodies));
+      }
+
+      createEventRow(event) {
+        const title = el('td', {}, el('strong', {}, event.title || '–'));
+        const details = [event.description, event.responsible && `Verantwortlich: ${event.responsible}`].filter(Boolean).join(' · ');
+        if (details) title.append(el('span', { class: 'secondary' }, details));
+        return el('tr', {},
+          el('td', {}, Calendar.describeSpan(event)), title,
+          el('td', {}, event.kind || '–'), el('td', {}, event.place || '–'), el('td', {}, event.audience || '–'),
+          el('td', {}, event.isFree ? el('span', { class: 'free-badge' }, 'unterrichtsfrei') : 'findet statt'),
+          this.createRowActions(event.id, `Termin ${event.title}`, () => this.openEvent(event.id),
+            () => this.deleteEvent(event.id), () => this.openEvent(event.id, true)));
+      }
+
+      /** isCopy: Das Formular übernimmt die Angaben, gespeichert wird ein neuer Termin. */
+      openEvent(id = null, isCopy = false) {
+        const event = id ? this.store.find('events', id) : null;
+        if (id && !event) return;
+        const today = toIsoDate(new Date());
+        const values = event ?? CalendarImport.createEvent({ from: today, to: today });
+        this.eventId = isCopy ? null : id;
+        this.eventStart = values.from;
+        this.isFreeTouched = Boolean(event);
+        document.getElementById('event-title-text').textContent = `Termin ${isCopy ? 'kopieren' : id ? 'bearbeiten' : 'hinzufügen'}`;
+        const { elements } = this.eventForm;
+        for (const key of Calendar.KEYS) elements[key].value = values[key] ?? '';
+        elements.isFree.checked = values.isFree;
+        elements.mode.value = values.periodFrom || values.periodTo ? 'period' : values.timeFrom || values.timeTo ? 'time' : 'day';
+        const kinds = new Set([...Calendar.FREE_KINDS, 'Konferenz', ...this.store.data.events.map(({ kind }) => kind)].filter(Boolean));
+        document.getElementById('event-kinds').replaceChildren(...[...kinds].sort(compareText).map((value) => el('option', { value })));
+        document.getElementById('event-teachers').replaceChildren(...this.store.sorted('teachers').map(({ short, lastName }) =>
+          el('option', { value: short, label: lastName ? `${short} – ${lastName}` : null })));
+        this.updateEventForm();
+        this.savedFormState = this.getFormState(this.eventForm);
+        this.eventDialog.showModal();
+        elements.title.focus();
+      }
+
+      /** Zeigt die Felder zur gewählten Zeitangabe und hebt frühere Eingabefehler auf. */
+      updateEventForm() {
+        const { mode, title, to, periodTo, timeTo, isFree } = this.eventForm.elements;
+        for (const input of [title, to, periodTo, timeTo]) input.setCustomValidity('');
+        for (const row of this.eventForm.querySelectorAll('[data-mode]')) {
+          row.hidden = row.dataset.mode !== mode.value;
+          for (const input of row.querySelectorAll('input')) input.disabled = row.hidden;
+        }
+        const hasTimes = this.store.data.periods.some(({ start, end }) => start && end);
+        document.getElementById('event-free-hint').textContent = isFree.checked && mode.value === 'time' && !hasTimes
+          ? 'Ohne Uhrzeiten in der Stundentafel (Stammdaten) kann die App nicht erkennen, welche Stunden frei sind. Besser „Von Stunde bis Stunde“ wählen.'
+          : 'Gilt für die ganze Schule: Für diese Zeit ist keine Vertretung nötig.';
+      }
+
+      submitEvent() {
+        const { elements } = this.eventForm;
+        // Felder der nicht gewählten Zeitangabe sind abgeschaltet und zählen als leer.
+        const values = Object.fromEntries(Calendar.KEYS.map((key) =>
+          [key, elements[key].disabled ? '' : elements[key].value.trim()]));
+        values.isFree = elements.isFree.checked;
+        if (!values.to && !elements.to.validity.badInput) values.to = values.from;
+        elements.title.setCustomValidity(values.title ? '' : 'Bitte einen Titel angeben.');
+        elements.to.setCustomValidity(values.to && values.to < values.from ? 'Das Ende liegt vor dem Beginn.' : '');
+        const isOneDay = values.from === values.to;
+        elements.periodTo.setCustomValidity(isOneDay && values.periodFrom && values.periodTo
+          && Number(values.periodTo) < Number(values.periodFrom) ? 'Die Stunde liegt vor dem Beginn.' : '');
+        elements.timeTo.setCustomValidity(isOneDay && values.timeFrom && values.timeTo
+          && values.timeTo < values.timeFrom ? 'Die Uhrzeit liegt vor dem Beginn.' : '');
+        if (!this.eventForm.reportValidity()) return;
+        const saved = this.store.saveItem('events', values, this.eventId);
+        this.eventDialog.close();
+        this.render();
+        this.focusEvent(saved.id);
+        if (!this.selectEvents([saved]).length) {
+          this.notify('Der Termin ist gespeichert, liegt aber außerhalb des Zeitraums oder der Filter.', 'info', {
+            label: 'Anzeigen',
+            run: () => {
+              this.clearCalendarFilters();
+              if (saved.to < this.calendarFrom.value) this.calendarFrom.value = saved.from;
+              this.renderCalendar();
+              this.focusEvent(saved.id);
+            }
+          });
+        }
+      }
+
+      focusEvent(id) {
+        (this.calendarContent.querySelector(`[data-edit="${CSS.escape(id)}"]`) || document.getElementById('add-event')).focus();
+      }
+
+      async deleteEvent(id) {
+        const event = this.store.find('events', id);
+        if (!event) return;
+        const label = `${event.title}, ${Calendar.describeSpan(event)}`;
+        if (!await this.confirm('Termin löschen?', `„${label}“ wird entfernt.`, 'Löschen')) return;
+        const undo = this.store.deleteEvent(id);
+        this.render();
+        document.getElementById('add-event').focus();
+        this.notify(`Der Termin „${label}“ ist gelöscht.`, 'info', {
+          label: 'Rückgängig',
+          run: () => {
+            undo();
+            this.render();
+            this.notify(`Der Termin „${label}“ ist wiederhergestellt.`);
+            this.focusEvent(id);
+          }
+        });
+      }
+    });
+    /* ===== Kalender: Termine aus dem Schulportal importieren, Ferien und Feiertage abrufen. ===== */
+    UI.addPart({
+      setup() {
+        const byId = (id) => document.getElementById(id);
+        this.eventImportDialog = byId('event-import-dialog');
+        this.holidaysDialog = byId('holidays-dialog');
+        this.holidaysForm = byId('holidays-form');
+        this.holidaysRequest = 0;
+        byId('import-events').addEventListener('click', () =>
+          this.pickFile('.csv,.xlsx,text/csv', (file) => this.importEventsFile(file)));
+        byId('fetch-holidays').addEventListener('click', () => this.openHolidays());
+        byId('holidays-state').append(...Object.entries(Holidays.STATES).map(([value, name]) => el('option', { value }, name)));
+        byId('holidays-cancel').addEventListener('click', () => this.holidaysDialog.close());
+        // Eine Antwort nach dem Schließen wird nicht mehr verwendet.
+        this.holidaysDialog.addEventListener('close', () => { this.holidaysRequest++; });
+        this.holidaysForm.addEventListener('submit', (event) => {
+          event.preventDefault();
+          this.fetchHolidays();
+        });
+      }
+    }, class {
+      async importEventsFile(file) {
+        const tables = await GroupImport.readTables(await file.arrayBuffer(), () => this.readText(file));
+        const { events, skipped } = CalendarImport.read(tables);
+        await this.reviewEvents(events, `„${file.name}“`,
+          skipped ? `Nicht lesbare Zeilen (Titel, Datum oder Uhrzeit fehlt oder ist ungültig): ${skipped}.` : '');
+      }
+
+      openHolidays() {
+        const { state, year } = this.holidaysForm.elements;
+        const saved = this.store.data.school.state;
+        state.value = Object.hasOwn(Holidays.STATES, saved) ? saved : Holidays.DEFAULT_STATE;
+        year.replaceChildren(...Holidays.getSchoolYears().map((value) =>
+          el('option', { value }, `${value}/${String(value + 1).slice(-2)}`)));
+        this.setHolidaysBusy(false);
+        this.holidaysDialog.showModal();
+      }
+
+      setHolidaysBusy(isBusy, problem = '') {
+        const button = document.getElementById('holidays-ok');
+        button.disabled = isBusy;
+        button.textContent = isBusy ? 'Wird abgerufen …' : 'Abrufen';
+        const text = document.getElementById('holidays-problem');
+        text.hidden = !problem;
+        text.textContent = problem;
+      }
+
+      async fetchHolidays() {
+        const { state, year } = this.holidaysForm.elements;
+        const [stateValue, yearValue] = [state.value, Number(year.value)];
+        const request = ++this.holidaysRequest;
+        this.setHolidaysBusy(true);
+        let result;
+        try {
+          result = await Holidays.fetch(stateValue, yearValue);
+        } catch (error) {
+          if (request === this.holidaysRequest) this.setHolidaysBusy(false, error.message);
+          return;
+        }
+        if (request !== this.holidaysRequest) return;
+        if (!result.events.length) {
+          this.setHolidaysBusy(false, 'Für dieses Schuljahr sind noch keine Daten vorhanden.');
+          return;
+        }
+        if (this.store.data.school.state !== stateValue) this.store.updateSchool('state', stateValue);
+        this.holidaysDialog.close();
+        const label = `Ferien und Feiertage ${Holidays.STATES[stateValue]} ${yearValue}/${String(yearValue + 1).slice(-2)}`;
+        await this.reviewEvents(result.events, label,
+          result.hasSchoolHolidays ? '' : 'Ferien sind für dieses Schuljahr noch nicht verfügbar, nur Feiertage.');
+      }
+
+      /** Zeigt die Vorschau und übernimmt die gewählten Termine. */
+      async reviewEvents(events, source, hint) {
+        const { items, known } = CalendarImport.plan(this.store.data.events, events);
+        const knownText = known ? `Schon vorhanden und übersprungen: ${known}.` : '';
+        if (!items.length) {
+          this.notify([`${source}: Keine neuen Termine.`, knownText, hint].filter(Boolean).join(' '), hint ? 'warning' : 'info');
+          return;
+        }
+        const choices = await this.askEventImport(items, [`${source}.`, knownText, hint].filter(Boolean).join(' '));
+        if (!choices?.length) return;
+        const undo = CalendarImport.apply(this.store, choices);
+        this.render();
+        const count = (state) => choices.filter(({ item }) => item.state === state).length;
+        const changed = count('changed') + count('free');
+        this.notify(`${source}: ${count('new')} neu${changed ? `, ${changed} geändert` : ''}${known ? `, ${known} schon vorhanden` : ''}.`, 'info', {
+          label: 'Rückgängig',
+          run: () => {
+            const isRestored = undo();
+            this.render();
+            if (isRestored) this.notify('Die Übernahme der Termine ist rückgängig gemacht.');
+            else this.notify('Termine wurden inzwischen geändert. Die Übernahme lässt sich nicht mehr rückgängig machen.', 'warning');
+            document.getElementById('add-event').focus();
+          }
+        });
+      }
+
+      /** Rückgabe: [{ item, isFree }] der angekreuzten Termine oder null nach Abbruch. */
+      askEventImport(items, text) {
+        const createBox = (label, checked) => {
+          const box = el('input', { type: 'checkbox', 'aria-label': label });
+          box.checked = checked;
+          return box;
+        };
+        const rows = items.map((item) => {
+          const { event, state, existing, isSelected } = item;
+          const note = state === 'changed' ? `Möglicherweise geändert, bisher: ${Calendar.describeSpan(existing)}`
+            : state === 'free' ? 'Vorhanden, wird als unterrichtsfrei gekennzeichnet'
+              : event.isLocal ? 'Gilt nicht im ganzen Bundesland oder nicht ganztägig' : '';
+          const take = createBox(`${event.title} übernehmen`, isSelected);
+          const free = createBox(`${event.title} ist unterrichtsfrei`, event.isFree);
+          if (state === 'changed') free.checked = existing.isFree || event.isFree;
+          free.disabled = state === 'free';
+          const title = el('td', {}, event.title);
+          if (note) title.append(el('span', { class: 'secondary' }, note));
+          return { item, take, free, row: el('tr', {}, el('td', {}, take), el('td', {}, Calendar.describeSpan(event)), title,
+            el('td', {}, event.kind || '–'), el('td', {}, free)) };
+        });
+        const all = createBox('Alle Termine übernehmen', false);
+        const okButton = document.getElementById('event-import-ok');
+        const update = () => {
+          const count = rows.filter(({ take }) => take.checked).length;
+          all.checked = count === rows.length;
+          all.indeterminate = count > 0 && count < rows.length;
+          okButton.textContent = `Übernehmen (${count})`;
+          okButton.disabled = !count;
+        };
+        all.addEventListener('change', () => {
+          for (const { take } of rows) take.checked = all.checked;
+          update();
+        });
+        const list = document.getElementById('event-import-list');
+        list.replaceChildren(this.createTable('Termine zum Übernehmen',
+          [all, 'Zeitraum', 'Titel', 'Art', 'Unterrichtsfrei'], rows.map(({ row }) => row)));
+        list.onchange = update;
+        update();
+        document.getElementById('event-import-text').textContent = text;
+        const dialog = this.eventImportDialog;
+        dialog.returnValue = '';
+        dialog.showModal();
+        return new Promise((resolve) => {
+          dialog.addEventListener('close', () => resolve(dialog.returnValue === 'ok'
+            ? rows.filter(({ take }) => take.checked).map(({ item, free }) => ({ item, isFree: free.checked })) : null), { once: true });
         });
       }
     });
@@ -5947,7 +6775,7 @@
         }
         const entries = this.store.sortedEntries();
         const { included, omitted } = SPH_Export.select(entries, from, to);
-        const issues = Validator.check(entries, this.store.data.absences);
+        const issues = this.store.checkEntries(entries);
         const flagged = included.filter((entry) => issues.get(entry.id).length).length;
         const lines = [el('p', {}, `Einträge in der CSV-Datei: ${included.length}`)];
         if (flagged) {
@@ -6219,7 +7047,7 @@
         const lockHint = this.store.isSphLocked
           ? ' Achtung: Die Ansicht im Schulportal kann noch gesperrt sein. Bitte vorher unter „Export & Log“ freigeben.' : '';
         if (!await this.confirm('Alle Daten aus dem Browser löschen?',
-          `Plan, Fehlzeiten, Stammdaten, API-Key, Export-Log und Einstellungen werden aus diesem Browser entfernt. Was nicht über „Speichern“ gesichert ist, geht endgültig verloren.${lockHint}`,
+          `Plan, Fehlzeiten, Termine, Stammdaten, API-Key, Export-Log und Einstellungen werden aus diesem Browser entfernt. Was nicht über „Speichern“ gesichert ist, geht endgültig verloren.${lockHint}`,
           'Endgültig löschen')) return;
         if (!await this.store.wipe()) {
           this.notify('Der Browser hat das Löschen nicht vollständig zugelassen. Bitte die Websitedaten in den Browsereinstellungen löschen.', 'error');

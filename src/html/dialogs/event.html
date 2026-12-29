@@ -1,0 +1,44 @@
+<dialog id="event-dialog" aria-labelledby="event-title-text">
+  <h2 id="event-title-text"></h2>
+  <form id="event-form" method="dialog" autocomplete="off">
+    <div class="form-fields">
+      <div class="entry-grid">
+        <div class="field"><label for="event-title">Titel (Pflichtfeld)</label><input type="text" id="event-title" name="title" required></div>
+        <div class="field"><label for="event-kind">Art</label><input type="text" id="event-kind" name="kind" list="event-kinds"><datalist id="event-kinds"></datalist></div>
+      </div>
+      <div class="entry-grid">
+        <div class="field"><label for="event-from">Von</label><input type="date" id="event-from" name="from" required></div>
+        <div class="field"><label for="event-to">Bis (leer = nur ein Tag)</label><input type="date" id="event-to" name="to"></div>
+        <div class="field"><label for="event-mode">Zeit</label>
+          <select id="event-mode" name="mode">
+            <option value="day">Ganztägig</option>
+            <option value="period">Von Stunde bis Stunde</option>
+            <option value="time">Von Uhrzeit bis Uhrzeit</option>
+          </select>
+        </div>
+      </div>
+      <div class="entry-grid" data-mode="period">
+        <div class="field"><label for="event-periodFrom">ab Stunde</label><input type="number" id="event-periodFrom" name="periodFrom" min="1" max="20"></div>
+        <div class="field"><label for="event-periodTo">bis Stunde</label><input type="number" id="event-periodTo" name="periodTo" min="1" max="20"></div>
+      </div>
+      <div class="entry-grid" data-mode="time">
+        <div class="field"><label for="event-timeFrom">ab Uhrzeit</label><input type="time" id="event-timeFrom" name="timeFrom"></div>
+        <div class="field"><label for="event-timeTo">bis Uhrzeit</label><input type="time" id="event-timeTo" name="timeTo"></div>
+      </div>
+      <div>
+        <label class="check"><input type="checkbox" id="event-isFree" name="isFree" aria-describedby="event-free-hint">Unterrichtsfrei</label>
+        <p class="hint" id="event-free-hint" role="status"></p>
+      </div>
+      <div class="entry-grid">
+        <div class="field"><label for="event-place">Ort</label><input type="text" id="event-place" name="place"></div>
+        <div class="field"><label for="event-audience">Zielgruppe</label><input type="text" id="event-audience" name="audience"></div>
+        <div class="field"><label for="event-responsible">Verantwortlich (Kürzel)</label><input type="text" id="event-responsible" name="responsible" list="event-teachers"><datalist id="event-teachers"></datalist></div>
+      </div>
+      <div class="field"><label for="event-description">Beschreibung</label><input type="text" id="event-description" name="description"></div>
+    </div>
+    <div class="actions">
+      <button class="btn" type="button" id="event-cancel">Abbrechen</button>
+      <button class="btn btn-primary" type="submit">Speichern</button>
+    </div>
+  </form>
+</dialog>

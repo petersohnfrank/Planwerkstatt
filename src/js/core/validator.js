@@ -46,7 +46,7 @@ class Validator {
   }
 
   /** Ergebnis: Map von Eintrags-ID auf [{ field, level: 'error'|'warning', text }]. */
-  static check(entries, absences = [], today = toIsoDate(new Date())) {
+  static check(entries, absences = [], today = toIsoDate(new Date()), freeTimes = null) {
     const result = new Map(entries.map((entry) => [entry.id, Validator.checkFields(entry, today)]));
     const add = (entry, field, text) => {
       const issues = result.get(entry.id);
@@ -67,6 +67,8 @@ class Validator {
         }
         bySlot.set(key, [...others, entry]);
       }
+      const freeText = freeTimes?.findConflict(entry);
+      if (freeText) add(entry, 'date', freeText);
       for (const absence of absences) {
         const conflict = Absences.findConflict(absence, entry);
         if (conflict) add(entry, conflict.field, conflict.text);

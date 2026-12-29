@@ -10,6 +10,9 @@ Die Nummern folgen dem Muster `Haupt.Neben.Fehler`:
 - Alle Buttons stehen jetzt links oben in einem Menüband unter den Reitern. Jeder Reiter zeigt nur, was dort gebraucht wird. Das Menüband bleibt beim Scrollen stehen.
 - Der Reiter „Plan“ heißt jetzt „Vertretungen“, der Button „Eintrag hinzufügen“ heißt „Vertretung hinzufügen“ und „Als Datei speichern“ heißt „Speichern“.
 - Lerngruppen lassen sich direkt aus einer Excel-Datei (.xlsx) importieren. Mehrere Zeilen zu einem Kurs werden zusammengefasst, fehlende Fächer und Lehrkräfte dabei angelegt. Lerngruppen haben jetzt ein Fach.
+- Neuer Reiter „Kalender“ für die Termine der Schule. Termine lassen sich eintragen, durchsuchen und aus dem Schulkalender des Schulportals importieren (CSV-Datei des Tooladmins). Schon vorhandene werden übersprungen.
+- Ferien und Feiertage lassen sich nach Bundesland und Schuljahr abrufen. Übertragen werden dabei keine Schuldaten.
+- Termine können unterrichtsfrei sein, ganztägig oder nur für einzelne Stunden. Bei Fehlzeiten zählen diese Zeiten nicht mehr als offen, und bei Vertretungen erscheint eine Warnung.
 - Die Fehlzeiten lassen sich wie die Vertretungen nach einem Zeitraum (von, bis) filtern. Angezeigt werden zunächst alle ab heute. Das ersetzt „Vergangene anzeigen“: Für vergangene Fehlzeiten das Von-Datum ändern oder leeren.
 - Alle Listen in den Stammdaten lassen sich durchsuchen und sind in Seiten aufgeteilt. Wie viele Zeilen eine Seite zeigt, ist wählbar.
 - Der Ausdruck lässt sich nach Tagen, Lehrkräften, Klassen oder Räumen gruppieren. „Drucken“ fragt danach und merkt sich die letzte Wahl. Auf Wunsch beginnt jede Gruppe auf einer neuen Seite mit eigenem Kopf, um einzelne Blätter weiterzugeben. Unter einer Lehrkraft stehen alle Einträge, in denen sie fehlt oder vertritt.

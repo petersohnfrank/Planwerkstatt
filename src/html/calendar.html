@@ -1,0 +1,19 @@
+<section class="view" data-view="kalender" aria-labelledby="calendar-title" hidden>
+  <h2 id="calendar-title">Kalender</h2>
+  <p class="hint">Termine der Schule. In unterrichtsfreien Zeiten ist keine Vertretung nötig, das berücksichtigen Fehlzeiten und Vertretungen. Termine werden nicht ins Schulportal übertragen.</p>
+  <form class="plan-toolbar" id="calendar-filters" role="search" aria-label="Termine auswählen">
+    <div class="calendar-search">
+      <input type="search" id="calendar-search" placeholder="Suchen" aria-label="Termine durchsuchen" autocomplete="off">
+      <p class="hint" id="calendar-count" role="status"></p>
+    </div>
+    <fieldset class="date-range" aria-label="Zeitraum">
+      <label for="calendar-from">Von</label><input type="date" id="calendar-from">
+      <label for="calendar-to">bis</label><input type="date" id="calendar-to">
+    </fieldset>
+    <div class="actions">
+      <label class="check"><input type="checkbox" id="calendar-free">Nur unterrichtsfrei</label>
+      <button class="btn" type="button" id="reset-calendar-filters" title="Alle Termine ab heute">Filter zurücksetzen</button>
+    </div>
+  </form>
+  <div id="calendar-content"></div>
+</section>

@@ -31,6 +31,7 @@ Versionen dürfen übersprungen werden. Dateien älterer Versionen bleiben lesba
 - Dies ist ein unabhängiges Projekt. Es ist kein Angebot des Schulportals Hessen oder des Landes Hessen und steht mit ihnen in keiner Verbindung. Der Name dient nur dazu, die unterstützte Schnittstelle zu beschreiben.
 - Die App überträgt Daten nur, wenn der Upload ausgelöst oder ein Mailentwurf geöffnet wird. Sie enthält keine Telemetrie.
 - Die Suche nach Updates fragt bei GitHub nach der neuesten Version, nur auf Knopfdruck oder nach Zustimmung. GitHub erfährt dabei wie bei jedem Seitenaufruf die IP-Adresse, aber keine Schuldaten.
+- Der Abruf von Ferien und Feiertagen fragt auf Knopfdruck die [OpenHolidays API](https://www.openholidaysapi.org/) (Daten unter ODbL 1.0). Sie erfährt Bundesland, Zeitraum und die IP-Adresse, aber keine Schuldaten.
 - Für den datenschutzgerechten Einsatz ist die jeweilige Schule verantwortlich. Bitte keine Krankheitsangaben erfassen.
 - Erstellte Pläne vor der Veröffentlichung prüfen. Die Nutzung erfolgt auf eigene Verantwortung.
 - Beim Melden von Fehlern keine echten Pläne, Namen, Bildschirmfotos mit Personendaten oder API-Keys veröffentlichen.

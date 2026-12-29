@@ -56,7 +56,7 @@ UI.addPart({
     }
 
     const entries = this.store.sortedEntries();
-    this.issues = Validator.check(entries, this.store.data.absences);
+    this.issues = this.store.checkEntries(entries);
     const { visible, outside } = this.filterEntries(entries);
     const flagged = visible.filter((entry) => this.issues.get(entry.id).length).length;
     const [from, to] = [this.planFrom.value, this.planTo.value];

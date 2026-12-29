@@ -1,0 +1,17 @@
+<dialog id="holidays-dialog" aria-labelledby="holidays-title">
+  <h2 id="holidays-title">Ferien und Feiertage abrufen</h2>
+  <form id="holidays-form" method="dialog">
+    <div class="form-fields">
+      <div class="entry-grid">
+        <div class="field"><label for="holidays-state">Bundesland</label><select id="holidays-state" name="state"></select></div>
+        <div class="field"><label for="holidays-year">Schuljahr</label><select id="holidays-year" name="year"></select></div>
+      </div>
+      <p class="hint">Quelle: <a href="https://www.openholidaysapi.org/" target="_blank" rel="noopener noreferrer">OpenHolidays API</a> (Daten unter ODbL). Übertragen werden Bundesland, Zeitraum und die IP-Adresse, aber keine Schuldaten. Bewegliche Ferientage der Schule bitte selbst eintragen.</p>
+      <p class="warning-text" id="holidays-problem" role="alert" hidden></p>
+    </div>
+    <div class="actions">
+      <button class="btn" type="button" id="holidays-cancel">Abbrechen</button>
+      <button class="btn btn-primary" type="submit" id="holidays-ok">Abrufen</button>
+    </div>
+  </form>
+</dialog>
