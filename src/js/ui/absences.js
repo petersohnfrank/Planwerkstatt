@@ -5,14 +5,23 @@ UI.addPart({
   setup() {
     const byId = (id) => document.getElementById(id);
     this.absencesContent = byId('absences-content');
-    this.absencePast = byId('absences-past');
+    this.absencesFrom = byId('absences-from');
+    this.absencesTo = byId('absences-to');
+    this.absencesCount = byId('absences-count');
+    this.clearAbsenceFilters();
     this.absenceDialog = byId('absence-dialog');
     this.absenceForm = byId('absence-form');
     this.absenceId = null;
     this.registerForm(this.absenceDialog, this.absenceForm, () => this.submitAbsence());
 
     byId('add-absence').addEventListener('click', () => this.openAbsence());
-    this.absencePast.addEventListener('change', () => this.renderAbsences());
+    const filters = byId('absence-filters');
+    filters.addEventListener('submit', (event) => event.preventDefault());
+    filters.addEventListener('change', () => this.renderAbsences());
+    byId('reset-absence-filters').addEventListener('click', () => {
+      this.clearAbsenceFilters();
+      this.renderAbsences();
+    });
     byId('absence-type').append(...Object.entries(Absences.TYPES).map(([value, { label }]) =>
       el('option', { value }, label)));
     byId('absence-cancel').addEventListener('click', () => this.absenceDialog.close());
@@ -38,18 +47,47 @@ UI.addPart({
     this.openAbsence();
   }
 }, class {
+  /** Standard: ab heute ohne Ende, damit auch spätere Fehlzeiten auffallen. */
+  clearAbsenceFilters() {
+    this.absencesDefaultFrom = toIsoDate(new Date());
+    this.absencesFrom.value = this.absencesDefaultFrom;
+    this.absencesTo.value = '';
+  }
+
+  isAbsenceVisible(absence) {
+    return Absences.isInRange(absence, this.absencesFrom.value, this.absencesTo.value);
+  }
+
+  /** Erweitert den Zeitraum gerade so weit, dass die Fehlzeit erscheint. */
+  revealAbsence(absence) {
+    const [from, to] = [this.absencesFrom, this.absencesTo];
+    if (from.value && absence.to < from.value) from.value = absence.from;
+    if (to.value && absence.from > to.value) to.value = absence.to;
+    this.renderAbsences();
+  }
+
   renderAbsences() {
     const today = toIsoDate(new Date());
+    // Bleibt die App über Nacht offen, rückt der unveränderte Standard mit.
+    if (this.absencesDefaultFrom !== today) {
+      if (this.absencesFrom.value === this.absencesDefaultFrom) this.absencesFrom.value = today;
+      this.absencesDefaultFrom = today;
+    }
     const all = [...this.store.data.absences].sort((a, b) => compareText(a.from, b.from)
       || compareText(a.to, b.to) || compareText(a.name, b.name));
-    const current = all.filter((absence) => absence.to >= today);
-    const showPast = this.absencePast.querySelector('input').checked;
-    this.absencePast.hidden = current.length === all.length;
-    const absences = showPast ? all : current;
+    const absences = all.filter((absence) => this.isAbsenceVisible(absence));
+    const [from, to] = [this.absencesFrom.value, this.absencesTo.value];
+    const outside = all.length - absences.length;
+    this.absencesCount.textContent = all.length ? [
+      from && to && to < from && 'Das Enddatum liegt vor dem Anfangsdatum.',
+      `${absences.length} von ${all.length} Fehlzeiten.`,
+      outside && `Außerhalb des Zeitraums: ${outside}.`
+    ].filter(Boolean).join(' ') : '';
     if (!absences.length) {
-      this.absencesContent.replaceChildren(this.createEmptyState(
-        all.length ? 'Keine aktuellen Fehlzeiten.' : 'Noch keine Fehlzeiten vorhanden.',
-        'Über „Fehlzeit hinzufügen“ lassen sich Lehrkräfte, Klassen und Räume erfassen.'));
+      this.absencesContent.replaceChildren(all.length
+        ? this.createEmptyState('Keine Fehlzeiten in diesem Zeitraum.', 'Zeitraum ändern oder Filter zurücksetzen.')
+        : this.createEmptyState('Noch keine Fehlzeiten vorhanden.',
+          'Über „Fehlzeit hinzufügen“ lassen sich Lehrkräfte, Klassen und Räume erfassen.'));
       return;
     }
     const rows = absences.map((absence) => {
@@ -189,6 +227,15 @@ UI.addPart({
     if (!this.isViewActive('fehlzeiten')) history.pushState(null, '', '#fehlzeiten');
     this.render();
     this.focusAbsence(saved.id);
+    if (!this.isAbsenceVisible(saved)) {
+      this.notify('Die Fehlzeit ist gespeichert, liegt aber außerhalb des angezeigten Zeitraums.', 'info', {
+        label: 'Anzeigen',
+        run: () => {
+          this.revealAbsence(saved);
+          this.focusAbsence(saved.id);
+        }
+      });
+    }
   }
 
   focusAbsence(id) {

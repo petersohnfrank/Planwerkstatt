@@ -62,6 +62,12 @@ class Absences {
     return (schoolDays.length ? schoolDays : days).map(toIsoDate);
   }
 
+  /** Überschneidet sich die Fehlzeit mit dem Zeitraum? Leere Grenzen sind offen, ungültige Daten bleiben sichtbar. */
+  static isInRange(absence, from, to) {
+    if (!parseDate(absence.from) || !parseDate(absence.to)) return true;
+    return (!from || absence.to >= from) && (!to || absence.from <= to);
+  }
+
   static describeSpan({ from, to, periodFrom, periodTo }) {
     const format = (value) => parseDate(value)?.toLocaleDateString('de-DE',
       { day: '2-digit', month: '2-digit', year: 'numeric' }) ?? value;
