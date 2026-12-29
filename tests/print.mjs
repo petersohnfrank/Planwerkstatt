@@ -1,6 +1,6 @@
 import {start,S} from './lib.mjs';import fs from 'node:fs';
 const T=await start('print'),{ev,eq,has,go,click,key,w,s,shot,notice}=T;
-await ev("window.print=()=>{dispatchEvent(new Event('beforeprint'));window.P=[...app.printArea.querySelectorAll('h2')].map(h=>[h.textContent,h.nextElementSibling.tBodies[0].rows.length]);window.H=app.printArea.textContent;window.C=[...app.printArea.querySelectorAll('table')[0].tHead.rows[0].cells].map(c=>c.textContent);dispatchEvent(new Event('afterprint'))};1");
+const stub="window.print=()=>{dispatchEvent(new Event('beforeprint'));window.P=[...app.printArea.querySelectorAll('h2')].map(h=>[h.textContent,h.nextElementSibling.tBodies[0].rows.length]);window.H=app.printArea.textContent;window.C=[...app.printArea.querySelectorAll('table')[0].tHead.rows[0].cells].map(c=>c.textContent);dispatchEvent(new Event('afterprint'))};1";await ev(stub);
 await click('#print-plan');has('leer',await notice(),'keine Einträge zum Drucken');eq('kein Dialog',await ev('app.printDialog.open'),false);
 await ev(`(()=>{const c=app.store.saveItem('classes',{name:'7c'}),d=app.store.saveItem('classes',{name:'10a'});app.store.saveItem('groups',{name:'07REL-X',description:'',teachers:'',classIds:[c.id,d.id]});
 const a=x=>app.store.saveEntry({...Object.fromEntries(ENTRY_FIELDS.map(f=>[f.key,''])),...x});
@@ -25,5 +25,10 @@ await ev("localStorage.setItem('vertretungsplan.printGroups','toString')");await
 await ev("app.clearFilters();app.planTo.value='';app.store.setPrintKind('teacher');app.render();1");
 const r=await s('Page.printToPDF',{preferCSSPageSize:true,printBackground:true});fs.writeFileSync(`${S}/print-teacher.pdf`,Buffer.from(r.data,'base64'));
 await s('Emulation.setDeviceMetricsOverride',{width:1032,height:700,deviceScaleFactor:1,mobile:false});await ev("dispatchEvent(new Event('beforeprint'));1");await s('Emulation.setEmulatedMedia',{media:'print'});await w();await shot('print-teacher');await s('Emulation.setEmulatedMedia',{media:''});await ev("document.body.classList.remove('print-plan')");
+// Jede Gruppe auf eine neue Seite, mit eigenem Kopf; gemerkt je Browser
+const pages=async n=>{const r=await s('Page.printToPDF',{preferCSSPageSize:true,printBackground:true}),b=Buffer.from(r.data,'base64');fs.writeFileSync(`${S}/${n}.pdf`,b);return(b.toString('latin1').match(/\/Type\s*\/Page\b(?!s)/g)??[]).length};
+eq('ohne Option fortlaufend',await pages('print-eine')<4,true);await ev(stub);
+await click('#print-plan');eq('Vorgabe aus',await ev('app.printForm.elements.pages.checked'),false);await click('#print-form [name=pages]');await click('#print-form [type=submit]');eq('vier Gruppen',(await ev('P')).length,4);eq('Kopf je Gruppe',await ev("(H.match(/Stand:/g)||[]).length"),4);
+eq('vier Seiten, keine leere',await pages('print-seiten'),4);await s('Page.reload');await w(700);eq('Option gemerkt',await ev('app.store.printPages'),true);await ev("app.planTo.value='';app.render()");await click('#print-plan');eq('angekreuzt',await ev('app.printForm.elements.pages.checked'),true);await shot('print-dialog2');await click('#print-cancel');
 for(const W of[375,768]){await s('Emulation.setDeviceMetricsOverride',{width:W,height:800,deviceScaleFactor:1,mobile:false});await click('#print-plan');eq(W+' Dialog ohne Ueberlauf',await ev('app.printDialog.scrollWidth>app.printDialog.clientWidth'),false);await click('#print-cancel')}
 await T.end();

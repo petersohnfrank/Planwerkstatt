@@ -20,6 +20,7 @@
   body.print-plan #print-area { display: block; }
 
   #print-area h1 { font-size: 16pt; }
+  #print-area .print-page + .print-page { break-before: page; }
   #print-area h2 { margin: 5mm 0 1.5mm; font-size: 12pt; break-after: avoid; }
   #print-area th, #print-area td {
     padding: 1mm 2mm;

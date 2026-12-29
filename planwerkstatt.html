@@ -715,6 +715,7 @@
       body.print-plan #print-area { display: block; }
 
       #print-area h1 { font-size: 16pt; }
+      #print-area .print-page + .print-page { break-before: page; }
       #print-area h2 { margin: 5mm 0 1.5mm; font-size: 12pt; break-after: avoid; }
       #print-area th, #print-area td {
         padding: 1mm 2mm;
@@ -1043,6 +1044,7 @@
           <div class="check-list" id="print-kinds"></div>
         </fieldset>
         <p class="hint" id="print-hint" role="status"></p>
+        <label class="check"><input type="checkbox" name="pages">Jede Gruppe auf eine neue Seite</label>
       </div>
       <div class="actions">
         <button class="btn" type="button" id="print-cancel">Abbrechen</button>
@@ -2798,12 +2800,14 @@
       static THEMES = ['system', 'light', 'dark'];
       static TABS_KEY = 'vertretungsplan.tabs';
       static PRINT_KEY = 'vertretungsplan.printGroups';
+      static PRINT_PAGES_KEY = 'vertretungsplan.printPages';
 
       constructor() {
         this.data = Store.createEmptyData();
         this.theme = this.#loadTheme();
         this.tabsBelow = this.#loadTabsBelow();
         this.printKind = this.#loadPrintKind();
+        this.printPages = this.#loadPrintPages();
         this.storage = new BrowserStorage(() => JSON_Handler.serialize(this.data));
         // NewerVersionError, wenn die gespeicherten Daten neuer sind als diese App.
         this.newerVersion = null;
@@ -3220,6 +3224,24 @@
           return Object.hasOwn(PrintGroups.KINDS, saved) ? saved : PrintGroups.DEFAULT_KIND;
         } catch {
           return PrintGroups.DEFAULT_KIND;
+        }
+      }
+
+      /** Beginnt im Ausdruck jede Gruppe auf einer neuen Seite? Gilt nur für diesen Browser. */
+      setPrintPages(hasPages) {
+        this.printPages = hasPages;
+        try {
+          localStorage.setItem(Store.PRINT_PAGES_KEY, hasPages ? 'yes' : 'no');
+        } catch {
+          // Ohne Speicherzugriff gilt die Auswahl nur bis zum Schließen der Seite.
+        }
+      }
+
+      #loadPrintPages() {
+        try {
+          return localStorage.getItem(Store.PRINT_PAGES_KEY) === 'yes';
+        } catch {
+          return false;
         }
       }
 
@@ -5506,6 +5528,7 @@
         this.printForm.addEventListener('submit', (event) => {
           event.preventDefault();
           this.store.setPrintKind(this.printForm.elements.kind.value);
+          this.store.setPrintPages(this.printForm.elements.pages.checked);
           this.printDialog.close();
           window.print();
         });
@@ -5548,6 +5571,7 @@
         }
         document.getElementById('print-summary').textContent = `${job.title} · ${this.countEntries(job.entries.length)}`;
         this.printForm.elements.kind.value = this.store.printKind;
+        this.printForm.elements.pages.checked = this.store.printPages;
         this.updatePrintHint();
         this.printDialog.showModal();
         this.printForm.querySelector(':checked').focus();
@@ -5574,10 +5598,16 @@
         const title = isByDay ? job.title : `${job.title}, nach ${PrintGroups.KINDS[kind].label}`;
         const groups = PrintGroups.split(job.entries, kind, job.columnFilters, (name) => this.store.getGroupClasses(name));
         const printedAt = new Date().toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
-        this.printArea.replaceChildren(
+        const createHead = () => [
           el('h1', {}, ['Vertretungsplan', this.store.data.school.name].filter(Boolean).join(' – ')),
-          el('p', {}, `${title} · Stand: ${printedAt}`),
-          ...groups.flatMap((group) => [el('h2', {}, group.title), this.createPrintTable(group.title, group.entries, !isByDay)]));
+          el('p', {}, `${title} · Stand: ${printedAt}`)
+        ];
+        const createGroup = (group) => [el('h2', {}, group.title), this.createPrintTable(group.title, group.entries, !isByDay)];
+        // Einzelne Blätter werden verteilt, daher trägt dann jede Gruppe den ganzen Kopf.
+        if (this.store.printPages && groups.length) {
+          this.printArea.replaceChildren(...groups.map((group) =>
+            el('section', { class: 'print-page' }, ...createHead(), ...createGroup(group))));
+        } else this.printArea.replaceChildren(...createHead(), ...groups.flatMap(createGroup));
         if (!job.entries.length) this.printArea.append(el('p', {}, 'Keine Einträge.'));
         else {
           this.store.addLog('Druck / PDF', `${title}, Einträge: ${job.entries.length}`, 'Druckdialog geöffnet');

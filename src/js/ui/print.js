@@ -14,6 +14,7 @@ UI.addPart({
     this.printForm.addEventListener('submit', (event) => {
       event.preventDefault();
       this.store.setPrintKind(this.printForm.elements.kind.value);
+      this.store.setPrintPages(this.printForm.elements.pages.checked);
       this.printDialog.close();
       window.print();
     });
@@ -56,6 +57,7 @@ UI.addPart({
     }
     document.getElementById('print-summary').textContent = `${job.title} · ${this.countEntries(job.entries.length)}`;
     this.printForm.elements.kind.value = this.store.printKind;
+    this.printForm.elements.pages.checked = this.store.printPages;
     this.updatePrintHint();
     this.printDialog.showModal();
     this.printForm.querySelector(':checked').focus();
@@ -82,10 +84,16 @@ UI.addPart({
     const title = isByDay ? job.title : `${job.title}, nach ${PrintGroups.KINDS[kind].label}`;
     const groups = PrintGroups.split(job.entries, kind, job.columnFilters, (name) => this.store.getGroupClasses(name));
     const printedAt = new Date().toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
-    this.printArea.replaceChildren(
+    const createHead = () => [
       el('h1', {}, ['Vertretungsplan', this.store.data.school.name].filter(Boolean).join(' – ')),
-      el('p', {}, `${title} · Stand: ${printedAt}`),
-      ...groups.flatMap((group) => [el('h2', {}, group.title), this.createPrintTable(group.title, group.entries, !isByDay)]));
+      el('p', {}, `${title} · Stand: ${printedAt}`)
+    ];
+    const createGroup = (group) => [el('h2', {}, group.title), this.createPrintTable(group.title, group.entries, !isByDay)];
+    // Einzelne Blätter werden verteilt, daher trägt dann jede Gruppe den ganzen Kopf.
+    if (this.store.printPages && groups.length) {
+      this.printArea.replaceChildren(...groups.map((group) =>
+        el('section', { class: 'print-page' }, ...createHead(), ...createGroup(group))));
+    } else this.printArea.replaceChildren(...createHead(), ...groups.flatMap(createGroup));
     if (!job.entries.length) this.printArea.append(el('p', {}, 'Keine Einträge.'));
     else {
       this.store.addLog('Druck / PDF', `${title}, Einträge: ${job.entries.length}`, 'Druckdialog geöffnet');
