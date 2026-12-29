@@ -86,7 +86,7 @@ UI.addPart({
     ].filter(Boolean).join(' ') : '';
     if (!absences.length) {
       this.absencesContent.replaceChildren(all.length
-        ? this.createEmptyState('Keine Fehlzeiten in diesem Zeitraum.', 'Zeitraum ändern oder Filter zurücksetzen.')
+        ? this.createEmptyState('Keine Fehlzeiten in diesem Zeitraum.', 'Zeitraum ändern oder zurücksetzen.')
         : this.createEmptyState('Noch keine Fehlzeiten vorhanden.',
           'Über „Fehlzeit hinzufügen“ lassen sich Lehrkräfte, Klassen und Räume erfassen.'));
       return;

@@ -109,3 +109,5 @@ dialog {
 dialog::backdrop { background: rgb(0 0 0 / 0.5); }
 dialog h2 { margin-bottom: var(--space-3); font-size: 1.25rem; }
 dialog .actions { justify-content: flex-end; margin-top: var(--space-4); }
+/* Beim Eintippen bleibt das Muster des Browsers sichtbar, sonst wären die Stellen nicht zu erkennen. */
+input.is-empty:not(:focus)::-webkit-datetime-edit { opacity: 0; }

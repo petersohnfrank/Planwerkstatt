@@ -51,7 +51,7 @@ Der Aufbau eines Vertretungsplan-Eintrags orientiert sich zwingend an der SPH-CS
 - **Theming:** Unterstützung von Light- und Dark-Mode via CSS Custom Properties (`var(--bg-color)`, etc.).
 - **Responsiv:** Muss auf Desktop (Hauptarbeitsplatz Sekretariat) und Tablet (Lehrerzimmer) gut bedienbar sein.
 - **Tastatur-Shortcuts:** Unterstützung für `Tab`, `Enter`, `Strg+S` (Speichern), `Strg+N` (Neuer Eintrag).
-- **Datumswahl:** Nutzung eines nativen Datepickers (`<input type="date">`) für die Datumsauswahl.
+- **Datumswahl:** Nutzung eines nativen Datepickers (`<input type="date">`) für die Datumsauswahl. Leere Felder zeigen keinen Platzhalter „tt.mm.jjjj“, außer beim Eintippen (vom User so gewünscht; `js/ui/date-fields.js`).
 - **Standard-Vertretungen:** Schnellauswahl-Buttons für häufige Fälle ("Vertretung" als häufigster zuerst, dazu z.B. "Raumtausch", "Entfall (f.a.)", "Selbstlernen", "Stunde vorgezogen"), die die Felder `Art` und `Hinweis` automatisch vorbelegen.
 - **Lerngruppen der Lehrkraft:** Im Eintragsformular schlägt `Lerngruppe` nur die Lerngruppen der abwesenden Lehrkraft vor. Sind für sie keine hinterlegt, erscheinen alle. Freie Eingaben bleiben möglich.
 - **Mehrere Werte:** Lehrer, Vertreter, Klasse, Raum sowie Klasse alt und Raum alt nehmen mehrere Werte auf, durch Komma getrennt (`isList` in `ADOPTABLE_FIELDS`). Neben dem Feld öffnet ein Button eine Liste zum Ankreuzen. Immer mit `splitList()` auswerten. Namen in den Stammdaten dürfen deshalb kein Komma enthalten.

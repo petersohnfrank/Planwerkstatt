@@ -475,6 +475,8 @@
     dialog::backdrop { background: rgb(0 0 0 / 0.5); }
     dialog h2 { margin-bottom: var(--space-3); font-size: 1.25rem; }
     dialog .actions { justify-content: flex-end; margin-top: var(--space-4); }
+    /* Beim Eintippen bleibt das Muster des Browsers sichtbar, sonst wären die Stellen nicht zu erkennen. */
+    input.is-empty:not(:focus)::-webkit-datetime-edit { opacity: 0; }
 
     /* ===== Planansicht ===== */
     /* Der Zeitraum steht mittig über der Tabelle, links die Anzahl, rechts die Filter. */
@@ -958,7 +960,7 @@
           <label for="absences-to">bis</label><input type="date" id="absences-to">
         </fieldset>
         <div class="actions">
-          <button class="btn" type="button" id="reset-absence-filters" title="Alle Fehlzeiten ab heute">Filter zurücksetzen</button>
+          <button class="btn" type="button" id="reset-absence-filters" title="Alle Fehlzeiten ab heute">Zeitraum zurücksetzen</button>
         </div>
       </form>
       <div id="absences-content"></div>
@@ -978,7 +980,7 @@
         </fieldset>
         <div class="actions">
           <label class="check"><input type="checkbox" id="calendar-free">Nur unterrichtsfrei</label>
-          <button class="btn" type="button" id="reset-calendar-filters" title="Alle Termine ab heute">Filter zurücksetzen</button>
+          <button class="btn" type="button" id="reset-calendar-filters" title="Suche leeren, alle Termine ab heute">Auswahl zurücksetzen</button>
         </div>
       </form>
       <div id="calendar-content"></div>
@@ -4276,6 +4278,7 @@
         }
         this.renderRibbon();
         this.findPart(this.activeView)?.render?.call(this, area);
+        this.markEmptyDates();
       }
 
       findPart(view) {
@@ -4417,6 +4420,27 @@
         return new Promise((resolve) => {
           dialog.addEventListener('close', () => resolve(dialog.returnValue === 'ok'), { once: true });
         });
+      }
+    });
+
+    /* ===== Leere Datums- und Zeitfelder ohne den Platzhalter „tt.mm.jjjj“ des Browsers. ===== */
+    UI.addPart({
+      setup() {
+        // Die Ereignisse kommen hier erst an, wenn die Ansichten ihre Felder schon geändert haben.
+        for (const name of ['input', 'change', 'click', 'focusin', 'focusout', 'keyup']) {
+          document.addEventListener(name, () => this.markEmptyDates());
+        }
+      },
+
+      start() {
+        this.markEmptyDates();
+      }
+    }, class {
+      /** CSS kann ein leeres Datumsfeld nicht erkennen. Halb eingetippte Angaben gelten nicht als leer. */
+      markEmptyDates() {
+        for (const input of document.querySelectorAll('input[type="date"], input[type="time"]')) {
+          input.classList.toggle('is-empty', !input.value && !input.validity.badInput);
+        }
       }
     });
 
@@ -5473,7 +5497,7 @@
         ].filter(Boolean).join(' ') : '';
         if (!absences.length) {
           this.absencesContent.replaceChildren(all.length
-            ? this.createEmptyState('Keine Fehlzeiten in diesem Zeitraum.', 'Zeitraum ändern oder Filter zurücksetzen.')
+            ? this.createEmptyState('Keine Fehlzeiten in diesem Zeitraum.', 'Zeitraum ändern oder zurücksetzen.')
             : this.createEmptyState('Noch keine Fehlzeiten vorhanden.',
               'Über „Fehlzeit hinzufügen“ lassen sich Lehrkräfte, Klassen und Räume erfassen.'));
           return;
@@ -5751,7 +5775,7 @@
           ? `${from && to && to < from ? 'Das Enddatum liegt vor dem Anfangsdatum. ' : ''}${events.length} von ${all.length} Terminen` : '';
         if (!events.length) {
           this.calendarContent.replaceChildren(all.length
-            ? this.createEmptyState('Keine Termine für diese Auswahl.', 'Zeitraum oder Suche ändern oder Filter zurücksetzen.')
+            ? this.createEmptyState('Keine Termine für diese Auswahl.', 'Zeitraum oder Suche ändern oder die Auswahl zurücksetzen.')
             : this.createEmptyState('Noch keine Termine vorhanden.',
               'Termine lassen sich einzeln hinzufügen, aus dem Schulportal importieren oder als Ferien und Feiertage abrufen.'));
           return;

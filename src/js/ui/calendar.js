@@ -80,7 +80,7 @@ UI.addPart({
       ? `${from && to && to < from ? 'Das Enddatum liegt vor dem Anfangsdatum. ' : ''}${events.length} von ${all.length} Terminen` : '';
     if (!events.length) {
       this.calendarContent.replaceChildren(all.length
-        ? this.createEmptyState('Keine Termine für diese Auswahl.', 'Zeitraum oder Suche ändern oder Filter zurücksetzen.')
+        ? this.createEmptyState('Keine Termine für diese Auswahl.', 'Zeitraum oder Suche ändern oder die Auswahl zurücksetzen.')
         : this.createEmptyState('Noch keine Termine vorhanden.',
           'Termine lassen sich einzeln hinzufügen, aus dem Schulportal importieren oder als Ferien und Feiertage abrufen.'));
       return;
