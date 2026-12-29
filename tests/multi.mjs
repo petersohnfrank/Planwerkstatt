@@ -35,7 +35,7 @@ await ev("document.getElementById('entry-period').focus();document.getElementByI
 await set('class','5b');await set('period','1');has('Warnung nach Änderung',await box(),'T1 ist gleichzeitig noch einmal');await set('period','2');await set('class','5a');await ev("document.querySelector('#entry-form [type=submit]').click()");await w();eq('unverändert schließt ohne Doppel',[await n(),(await open())[0]],[3,false]);
 eq('Fokus auf letztem Eintrag',await ev('document.activeElement.dataset.edit===app.store.data.entries[2].id'),true);
 // Kopieren
-const src=await ev('app.store.data.entries[2].id'),before=await E();await click(`[data-copy="${src}"]`);eq('Kopie vorbelegt',[await ev("document.getElementById('entry-title').textContent"),await val('period'),await val('class'),await val('note'),await ev('document.activeElement.id')],['Eintrag kopieren','2','5a','Buch','entry-period']);
+const src=await ev('app.store.data.entries[2].id'),before=await E();await click(`[data-copy="${src}"]`);eq('Kopie vorbelegt',[await ev("document.getElementById('entry-title').textContent"),await val('period'),await val('class'),await val('note'),await ev('document.activeElement.id')],['Vertretung kopieren','2','5a','Buch','entry-period']);
 await key('Escape',27);eq('nur geöffnet: nichts angelegt',[await n(),await open(),await ev(`document.activeElement.dataset.edit===${JSON.stringify(src)}`)],[3,[false,false],true]);
 await click(`[data-copy="${src}"]`);await type('3');await key('Enter',13);eq('neuer Eintrag, Vorlage unverändert',await E(),[...before,{...before[2],period:'3'}]);eq('eigene Kennung',await ev('new Set(app.store.data.entries.map(e=>e.id)).size'),4);
 await click(`[data-copy="${src}"]`);await key('Enter',13);eq('unveränderte Kopie wird gespeichert',await n(),5);

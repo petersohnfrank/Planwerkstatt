@@ -23,6 +23,8 @@
 
     /* @include css/navigation.css */
 
+    /* @include css/ribbon.css */
+
     /* @include css/content.css */
 
     /* @include css/controls.css */
@@ -46,28 +48,20 @@
   <a class="skip-link" href="#main" id="skip-link">Zum Inhalt springen</a>
 
   <header class="app-header">
-    <h1 class="app-title">Planwerkstatt</h1>
-    <nav class="app-nav" aria-label="Hauptnavigation">
-      <ul>
-        <li><a href="#plan">Plan</a></li>
-        <li><a href="#fehlzeiten">Fehlzeiten</a></li>
-        <li><a href="#stammdaten">Stammdaten</a></li>
-        <li><a href="#export">Export &amp; Log</a></li>
-        <li><a href="#einstellungen">Einstellungen</a></li>
-      </ul>
-    </nav>
-    <div class="actions">
-      <button class="btn" type="button" id="open-file">Datei öffnen</button>
-      <button class="btn btn-primary" type="button" id="save-file" title="Strg+S">Als Datei speichern</button>
-      <div class="theme-control">
-        <label for="theme-select">Darstellung</label>
-        <select id="theme-select">
-          <option value="system">System</option>
-          <option value="light">Hell</option>
-          <option value="dark">Dunkel</option>
-        </select>
-      </div>
+    <div class="app-bar">
+      <h1 class="app-title">Planwerkstatt</h1>
+      <nav class="app-nav" aria-label="Hauptnavigation">
+        <ul>
+          <li><a href="#plan">Vertretungen</a></li>
+          <li><a href="#fehlzeiten">Fehlzeiten</a></li>
+          <li><a href="#stammdaten">Stammdaten</a></li>
+          <li><a href="#export">Export &amp; Log</a></li>
+          <li><a href="#einstellungen">Einstellungen</a></li>
+        </ul>
+      </nav>
     </div>
+
+    <!-- @include html/ribbon.html -->
   </header>
 
   <main class="app-main" id="main" tabindex="-1">
@@ -162,6 +156,8 @@
     /* @include js/ui/components.js */
 
     /* @include js/ui/dialogs.js */
+
+    /* @include js/ui/ribbon.js */
 
     /* @include js/ui/files.js */
 

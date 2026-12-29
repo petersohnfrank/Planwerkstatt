@@ -105,33 +105,17 @@
 
     /* ===== Kopfbereich ===== */
     .app-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-2) var(--space-3);
-      padding: 0 var(--space-4);
       background: var(--surface-color);
       border-bottom: 1px solid var(--border-color);
     }
-    .app-header > .actions { padding: var(--space-2) 0; }
-    .app-title { font-size: 1.25rem; line-height: 1.3; }
-
-    .theme-control {
+    .app-bar {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: var(--space-2);
-      color: var(--muted-color);
+      gap: 0 var(--space-3);
+      padding: 0 var(--space-4);
     }
-    .theme-control select {
-      min-height: 2.75rem;
-      padding: 0 var(--space-2);
-      font: inherit;
-      color: var(--text-color);
-      background: var(--surface-color);
-      border: 1px solid var(--control-border-color);
-      border-radius: var(--radius);
-    }
+    .app-title { font-size: 1.25rem; line-height: 1.3; }
 
     /* ===== Navigation ===== */
     .app-nav { flex: 1 1 auto; align-self: stretch; }
@@ -159,6 +143,63 @@
       color: var(--accent-color);
       border-bottom-color: var(--accent-color);
       font-weight: 600;
+    }
+
+    /* ===== Menüband ===== */
+    /* Bei niedrigen Fenstern oder großem Zoom scrollt der Kopf mit, siehe ribbon.js. */
+    .app-header.is-sticky { position: sticky; top: 0; z-index: 4; }
+    html { scroll-padding-top: calc(var(--header-height, 0px) + var(--space-3)); }
+
+    .ribbon {
+      display: flex;
+      flex-wrap: wrap;
+      row-gap: var(--space-1);
+      padding: var(--space-1) var(--space-4);
+    }
+    /* Die Reiter stehen je nach Einstellung über oder unter dem Menüband. */
+    .app-header > * + * { border-top: 1px solid var(--border-color); }
+    .ribbon-group {
+      display: flex;
+      flex-direction: column;
+      padding: 0 var(--space-2);
+      border-right: 1px solid var(--border-color);
+    }
+    .ribbon-group:first-child { padding-left: 0; }
+    .ribbon-group:last-child { border-right: 0; }
+    .ribbon-group > div { display: flex; flex-wrap: wrap; gap: 0.125rem; }
+    .ribbon-group:not(:has(.btn:not([hidden], .other-view))) { display: none; }
+    .ribbon-label { color: var(--muted-color); font-size: 0.9rem; line-height: 1.35; text-align: center; }
+
+    .ribbon .btn {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.125rem;
+      padding: var(--space-1) var(--space-2);
+      line-height: 1.25;
+      white-space: nowrap;
+      border-color: transparent;
+    }
+    .ribbon .btn.other-view { display: none; }
+    .ribbon svg {
+      width: 1.25rem;
+      height: 1.25rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .ribbon #add-absence:not(.btn-primary), .ribbon #add-entry:not(.btn-primary) { color: var(--accent-color); font-weight: 600; }
+
+    @media (max-width: 1100px) {
+      .ribbon .btn { padding-inline: var(--space-1); }
+      .ribbon-group { padding-inline: 0.375rem; }
+      .ribbon-label { display: none; }
+    }
+    @media (max-width: 450px) {
+      .ribbon { padding-inline: var(--space-3); }
     }
 
     /* ===== Inhalt ===== */
@@ -215,13 +256,29 @@
       vertical-align: middle;
     }
     .btn-icon svg {
-      width: 1.5rem;
-      height: 1.5rem;
+      width: 1.25rem;
+      height: 1.25rem;
       fill: none;
       stroke: currentColor;
       stroke-width: 2;
       stroke-linecap: round;
       stroke-linejoin: round;
+    }
+
+    .btn-small {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      min-height: 2rem;
+      padding: 0 var(--space-2);
+    }
+    .btn-small svg {
+      width: 1rem;
+      height: 1rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.5;
+      stroke-linecap: round;
     }
 
     .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
@@ -394,6 +451,7 @@
     dialog .actions { justify-content: flex-end; margin-top: var(--space-4); }
 
     /* ===== Planansicht ===== */
+    /* Der Zeitraum steht mittig über der Tabelle, links die Anzahl, rechts die Filter. */
     .plan-toolbar {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -571,7 +629,7 @@
 
     /* ===== Meldungen ===== */
     /* Bleibt beim Scrollen am oberen Rand sichtbar. */
-    #notices { position: sticky; top: var(--space-2); z-index: 5; }
+    #notices { position: sticky; top: calc(var(--header-height, 0px) + var(--space-2)); z-index: 3; }
     #notices .notice { box-shadow: 0 2px 10px rgb(0 0 0 / 0.25); }
     .notice > span { flex: 1; }
 
@@ -591,7 +649,7 @@
     .notice .btn { color: inherit; background: transparent; border-color: currentColor; }
 
     @media (max-width: 450px) {
-      .app-header { padding: 0 var(--space-3); }
+      .app-bar { padding: 0 var(--space-3); }
       .app-title { padding-top: var(--space-2); }
       .app-main { padding: var(--space-3); }
     }
@@ -674,6 +732,19 @@
 </head>
 <body>
   <svg hidden aria-hidden="true">
+    <symbol id="icon-open" viewBox="0 0 24 24"><path d="M3 19V5h6l2 3h10v11z"></path></symbol>
+    <symbol id="icon-save" viewBox="0 0 24 24"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M4 20h16"></path></symbol>
+    <symbol id="icon-add" viewBox="0 0 24 24"><path d="M12 5v14"></path><path d="M5 12h14"></path></symbol>
+    <symbol id="icon-absence" viewBox="0 0 24 24"><path d="M4 6h16v14H4z"></path><path d="M4 10h16"></path><path d="M8 3v4"></path><path d="M16 3v4"></path><path d="M10 13l4 4"></path><path d="M14 13l-4 4"></path></symbol>
+    <symbol id="icon-mail" viewBox="0 0 24 24"><path d="M3 6h18v13H3z"></path><path d="M3 7l9 7 9-7"></path></symbol>
+    <symbol id="icon-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6"></path><path d="M7 17H4V9h16v8h-3"></path><path d="M7 14h10v7H7z"></path></symbol>
+    <symbol id="icon-csv" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"></path><path d="M9 12h6"></path><path d="M9 16h6"></path></symbol>
+    <symbol id="icon-import" viewBox="0 0 24 24"><path d="M20 9V4H4v16h16v-5"></path><path d="M20 12H10"></path><path d="M13 9l-3 3 3 3"></path></symbol>
+    <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 16V4"></path><path d="M7 9l5-5 5 5"></path><path d="M4 20h16"></path></symbol>
+    <symbol id="icon-external" viewBox="0 0 24 24"><path d="M14 4h6v6"></path><path d="M20 4l-9 9"></path><path d="M18 14v6H4V6h6"></path></symbol>
+    <symbol id="icon-unlock" viewBox="0 0 24 24"><path d="M6 11h12v9H6z"></path><path d="M9 11V7a3 3 0 0 1 6 0"></path></symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24"><path d="M6 11h12v9H6z"></path><path d="M9 11V7a3 3 0 0 1 6 0v4"></path></symbol>
+    <symbol id="icon-update" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6"></path><path d="M20 5v6h-6"></path></symbol>
     <symbol id="icon-edit" viewBox="0 0 24 24">
       <path d="M4 20h4L19 9a2.83 2.83 0 0 0-4-4L4 16v4z"></path><path d="M13.5 6.5l4 4"></path>
     </symbol>
@@ -696,26 +767,71 @@
   <a class="skip-link" href="#main" id="skip-link">Zum Inhalt springen</a>
 
   <header class="app-header">
-    <h1 class="app-title">Planwerkstatt</h1>
-    <nav class="app-nav" aria-label="Hauptnavigation">
-      <ul>
-        <li><a href="#plan">Plan</a></li>
-        <li><a href="#fehlzeiten">Fehlzeiten</a></li>
-        <li><a href="#stammdaten">Stammdaten</a></li>
-        <li><a href="#export">Export &amp; Log</a></li>
-        <li><a href="#einstellungen">Einstellungen</a></li>
-      </ul>
-    </nav>
-    <div class="actions">
-      <button class="btn" type="button" id="open-file">Datei öffnen</button>
-      <button class="btn btn-primary" type="button" id="save-file" title="Strg+S">Als Datei speichern</button>
-      <div class="theme-control">
-        <label for="theme-select">Darstellung</label>
-        <select id="theme-select">
-          <option value="system">System</option>
-          <option value="light">Hell</option>
-          <option value="dark">Dunkel</option>
-        </select>
+    <div class="app-bar">
+      <h1 class="app-title">Planwerkstatt</h1>
+      <nav class="app-nav" aria-label="Hauptnavigation">
+        <ul>
+          <li><a href="#plan">Vertretungen</a></li>
+          <li><a href="#fehlzeiten">Fehlzeiten</a></li>
+          <li><a href="#stammdaten">Stammdaten</a></li>
+          <li><a href="#export">Export &amp; Log</a></li>
+          <li><a href="#einstellungen">Einstellungen</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <!-- data-views nennt die Ansichten, in denen ein Button erscheint. Gruppen ohne sichtbaren Button verschwinden von selbst. -->
+    <div class="ribbon" id="ribbon" role="region" aria-label="Menüband">
+      <div class="ribbon-group" role="group" aria-labelledby="ribbon-file">
+        <div>
+          <button class="btn" type="button" id="open-file"><svg aria-hidden="true"><use href="#icon-open"></use></svg>Datei öffnen</button>
+          <button class="btn" type="button" id="save-file" title="Als Datei speichern (Strg+S)"><svg aria-hidden="true"><use href="#icon-save"></use></svg>Speichern</button>
+        </div>
+        <span class="ribbon-label" id="ribbon-file">Datei</span>
+      </div>
+      <div class="ribbon-group" role="group" aria-labelledby="ribbon-add">
+        <div>
+          <button class="btn" type="button" id="add-absence" data-views="plan fehlzeiten" data-primary="fehlzeiten"><svg aria-hidden="true"><use href="#icon-absence"></use></svg>Fehlzeit hinzufügen</button>
+          <button class="btn" type="button" id="add-entry" data-views="plan fehlzeiten" data-primary="plan" title="Alt+N oder Strg+N"><svg aria-hidden="true"><use href="#icon-add"></use></svg>Vertretung hinzufügen</button>
+        </div>
+        <span class="ribbon-label" id="ribbon-add">Eintragen</span>
+      </div>
+      <div class="ribbon-group" role="group" aria-labelledby="ribbon-master">
+        <div>
+          <button class="btn" type="button" id="add-item" data-views="stammdaten" data-primary="stammdaten"><svg aria-hidden="true"><use href="#icon-add"></use></svg><span></span></button>
+          <button class="btn" type="button" id="import-csv" data-views="stammdaten"><svg aria-hidden="true"><use href="#icon-csv"></use></svg><span></span></button>
+          <button class="btn" type="button" id="import-master" data-views="stammdaten"><svg aria-hidden="true"><use href="#icon-import"></use></svg>Alle importieren (JSON)</button>
+        </div>
+        <span class="ribbon-label" id="ribbon-master">Stammdaten</span>
+      </div>
+      <div class="ribbon-group" role="group" aria-labelledby="ribbon-share">
+        <div>
+          <button class="btn" type="button" id="open-notify" data-views="plan" title="Lehrkräfte per E-Mail benachrichtigen"><svg aria-hidden="true"><use href="#icon-mail"></use></svg>Benachrichtigen</button>
+          <button class="btn" type="button" id="print-plan" data-views="plan export" title="Drucken oder als PDF speichern"><svg aria-hidden="true"><use href="#icon-print"></use></svg>Drucken</button>
+          <button class="btn" type="button" id="export-csv" data-views="plan export" title="CSV-Datei für das Schulportal"><svg aria-hidden="true"><use href="#icon-csv"></use></svg>CSV exportieren</button>
+        </div>
+        <span class="ribbon-label" id="ribbon-share">Weitergeben</span>
+      </div>
+      <div class="ribbon-group" role="group" aria-labelledby="ribbon-sph">
+        <div>
+          <button class="btn" type="button" id="upload-sph" data-views="plan export" data-primary="export" title="Alle Einträge ab heute ins Schulportal hochladen"><svg aria-hidden="true"><use href="#icon-upload"></use></svg>Hochladen</button>
+          <a class="btn" id="open-sph" data-views="plan export" target="_blank" rel="noopener noreferrer" title="Öffnet das Schulportal in einem neuen Tab"><svg aria-hidden="true"><use href="#icon-external"></use></svg>Schulportal öffnen</a>
+          <button class="btn" type="button" id="unlock-sph" data-views="plan export" title="Gibt die Ansicht im Schulportal nach einem abgebrochenen Upload wieder frei"><svg aria-hidden="true"><use href="#icon-unlock"></use></svg>Ansicht freigeben</button>
+        </div>
+        <span class="ribbon-label" id="ribbon-sph">Schulportal</span>
+      </div>
+      <div class="ribbon-group" role="group" aria-labelledby="ribbon-log">
+        <div>
+          <button class="btn btn-danger" type="button" id="clear-log" data-views="export"><svg aria-hidden="true"><use href="#icon-delete"></use></svg>Log löschen</button>
+        </div>
+        <span class="ribbon-label" id="ribbon-log">Log</span>
+      </div>
+      <div class="ribbon-group" role="group" aria-labelledby="ribbon-app">
+        <div>
+          <button class="btn" type="button" id="lock-app" data-views="einstellungen"><svg aria-hidden="true"><use href="#icon-lock"></use></svg>Jetzt sperren</button>
+          <button class="btn" type="button" id="check-updates" data-views="einstellungen"><svg aria-hidden="true"><use href="#icon-update"></use></svg>Nach Updates suchen</button>
+        </div>
+        <span class="ribbon-label" id="ribbon-app">App</span>
       </div>
     </div>
   </header>
@@ -741,24 +857,16 @@
     </div>
 
     <section class="view" data-view="plan" aria-labelledby="plan-title">
-      <div class="section-head">
-        <h2 id="plan-title" class="visually-hidden">Einträge</h2>
-        <p class="hint" id="plan-count" role="status"></p>
-        <div class="actions">
-          <button class="btn" type="button" id="print-plan">Auswahl drucken / PDF</button>
-          <button class="btn" type="button" id="open-notify">Lehrkräfte benachrichtigen</button>
-          <button class="btn" type="button" data-upload>Ins Schulportal hochladen</button>
-          <button class="btn btn-primary" type="button" id="add-entry" title="Alt+N oder Strg+N">Eintrag hinzufügen</button>
-        </div>
-      </div>
+      <h2 id="plan-title" class="visually-hidden">Vertretungen</h2>
       <form class="plan-toolbar" id="filters" role="search" aria-label="Einträge auswählen">
+        <p class="hint" id="plan-count" role="status"></p>
         <fieldset class="date-range" aria-label="Zeitraum">
           <label for="plan-from">Von</label><input type="date" id="plan-from" name="from">
           <label for="plan-to">bis</label><input type="date" id="plan-to" name="to">
         </fieldset>
         <div class="actions">
           <label class="check"><input type="checkbox" name="issues">Nur mit Warnungen</label>
-          <button class="btn" type="button" id="reset-filters">Zurücksetzen</button>
+          <button class="btn" type="button" id="reset-filters" title="Zeitraum heute bis Freitag, alle Filter aus">Filter zurücksetzen</button>
         </div>
       </form>
       <div id="plan-content"></div>
@@ -775,20 +883,14 @@
     <section class="view" data-view="fehlzeiten" aria-labelledby="absences-title" hidden>
       <div class="section-head">
         <h2 id="absences-title">Fehlzeiten</h2>
-        <div class="actions">
-          <label class="check" id="absences-past"><input type="checkbox">Vergangene anzeigen</label>
-          <button class="btn btn-primary" type="button" id="add-absence">Fehlzeit hinzufügen</button>
-        </div>
+        <label class="check" id="absences-past"><input type="checkbox">Vergangene anzeigen</label>
       </div>
       <p class="hint">Abwesende Lehrkräfte und Klassen sowie gesperrte Räume. Der Abgleich zeigt je Schultag, wie viele Planeinträge es dazu gibt. Ein Klick auf einen Tag legt einen passenden Eintrag an. Fehlzeiten werden weder ins Schulportal übertragen noch gedruckt.</p>
       <div id="absences-content"></div>
     </section>
 
     <section class="view" data-view="stammdaten" aria-labelledby="stammdaten-title" hidden>
-      <div class="section-head">
-        <h2 id="stammdaten-title">Stammdaten</h2>
-        <button class="btn" type="button" id="import-master">Stammdaten importieren (JSON)</button>
-      </div>
+      <h2 id="stammdaten-title">Stammdaten</h2>
       <nav class="sub-nav" aria-label="Stammdaten-Bereiche"><ul id="master-nav"></ul></nav>
       <div class="view" id="master-content"></div>
     </section>
@@ -799,27 +901,17 @@
         <h3 style="margin:0">Upload ins Schulportal</h3>
         <p id="upload-summary"></p>
         <p class="hint">Der Upload ersetzt den gesamten Plan im Schulportal. Übertragen werden immer alle Einträge ab heute.</p>
-        <div class="actions">
-          <button class="btn btn-primary" type="button" data-upload>Ins Schulportal hochladen</button>
-          <button class="btn" type="button" id="unlock-sph">Ansicht im Schulportal freigeben</button>
-        </div>
       </div>
       <form class="panel form-fields" id="export-form">
         <h3 style="margin:0">CSV-Datei und Druck</h3>
+        <p class="hint">Der Zeitraum gilt für „CSV exportieren“ und „Drucken“ in dieser Ansicht.</p>
         <div class="entry-grid">
           <div class="field"><label for="export-from">Von</label><input type="date" id="export-from"></div>
           <div class="field"><label for="export-to">Bis (leer = ohne Ende)</label><input type="date" id="export-to"></div>
         </div>
         <div id="export-summary" role="status"></div>
-        <div class="actions">
-          <button class="btn" type="submit" id="export-csv">CSV für SPH exportieren</button>
-          <button class="btn" type="button" id="print-range">Drucken / PDF</button>
-        </div>
       </form>
-      <div class="section-head">
-        <h3>Export-Log</h3>
-        <button class="btn btn-danger" type="button" id="clear-log">Log löschen</button>
-      </div>
+      <h3 style="margin:0">Export-Log</h3>
       <div id="log-content"></div>
     </section>
 
@@ -827,16 +919,33 @@
       <h2 id="settings-title">Einstellungen</h2>
       <div class="panel form-fields">
         <div class="field">
+          <label for="theme-select">Darstellung</label>
+          <select id="theme-select" aria-describedby="theme-hint">
+            <option value="system">System</option>
+            <option value="light">Hell</option>
+            <option value="dark">Dunkel</option>
+          </select>
+          <p class="hint" id="theme-hint">Gilt nur für diesen Browser.</p>
+        </div>
+        <div class="field">
+          <label for="setting-tabs">Reiter</label>
+          <select id="setting-tabs" aria-describedby="tabs-hint">
+            <option value="above">Über dem Menüband</option>
+            <option value="below">Unter dem Menüband</option>
+          </select>
+          <p class="hint" id="tabs-hint">Gilt nur für diesen Browser.</p>
+        </div>
+        <div class="field">
           <label for="setting-zoom">Schriftgröße und Zoom</label>
           <select id="setting-zoom" aria-describedby="setting-zoom-hint"></select>
           <p class="hint" id="setting-zoom-hint">Vergrößert Schrift, Felder und Buttons gemeinsam. Der Ausdruck bleibt unverändert.</p>
         </div>
         <div class="field">
           <label class="check"><input type="checkbox" id="setting-email" aria-describedby="setting-email-hint">E-Mail-Benachrichtigung</label>
-          <p class="hint" id="setting-email-hint">Zeigt in der Planansicht den Button „Lehrkräfte benachrichtigen“.</p>
+          <p class="hint" id="setting-email-hint">Zeigt im Reiter „Vertretungen“ den Button „Benachrichtigen“.</p>
         </div>
       </div>
-      <p class="hint">Änderungen gelten sofort. Mit „Als Datei speichern“ werden sie in der JSON-Datei mitgespeichert und beim Öffnen der Datei übernommen.</p>
+      <p class="hint">Änderungen gelten sofort. Mit „Speichern“ werden sie in der JSON-Datei mitgespeichert und beim Öffnen der Datei übernommen.</p>
       <div class="panel form-fields">
         <h3 style="margin:0">Verschlüsselung</h3>
         <p id="protection-status"></p>
@@ -847,7 +956,6 @@
         <p class="hint">Ausdrucke, CSV-Dateien, Mails und der Upload ins Schulportal sind nicht verschlüsselt.</p>
         <div class="actions">
           <button class="btn btn-primary" type="button" id="setup-password"></button>
-          <button class="btn" type="button" id="lock-app">Jetzt sperren</button>
           <button class="btn btn-danger" type="button" id="remove-password">Verschlüsselung ausschalten</button>
         </div>
       </div>
@@ -872,7 +980,6 @@
           <p class="hint" id="setting-updates-hint">Die App fragt dafür bei GitHub nach. Übertragen wird die IP-Adresse, aber keine Schuldaten. Gilt nur für diesen Browser.</p>
         </div>
         <div class="actions">
-          <button class="btn" type="button" id="check-updates">Nach Updates suchen</button>
           <button class="btn btn-primary" type="button" id="show-update">Update ansehen</button>
         </div>
         <p class="hint">Freie Software unter der GNU General Public License, Version 3 (GPL-3.0), ohne jede Gewährleistung. <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">Lizenztext</a> und <a href="https://github.com/petersohnfrank/Planwerkstatt" target="_blank" rel="noopener noreferrer">Quellcode</a> stehen im Internet.</p>
@@ -1067,7 +1174,7 @@
         <li>Diese App schließen und die alte planwerkstatt.html durch die neue ersetzen. Heißt die neue Datei „planwerkstatt (1).html“, bitte in „planwerkstatt.html“ umbenennen.</li>
         <li>Die neue planwerkstatt.html doppelklicken. Fehlen die Daten, die Sicherung mit „Datei öffnen“ laden.</li>
       </ol>
-      <p id="update-no-file">Diese Version steht auf der Projektseite als ZIP-Datei bereit. Bitte vor dem Wechsel „Als Datei speichern“.</p>
+      <p id="update-no-file">Diese Version steht auf der Projektseite als ZIP-Datei bereit. Bitte vor dem Wechsel auf „Speichern“ klicken.</p>
     </div>
     <div class="actions">
       <button class="btn" type="button" id="update-close">Schließen</button>
@@ -1736,6 +1843,12 @@
     /* ===== SPH_API: Upload ins Schulportal (SPH-Knowledgebase Art. 702) ===== */
     class SPH_API {
       static URL = 'https://start.schulportal.hessen.de/vertretungsplan.php';
+      static PORTAL_URL = 'https://start.schulportal.hessen.de/';
+
+      /** Startseite des Portals; mit Schulnummer entfällt dort die Auswahl der Schule. */
+      static getPortalUrl(schoolNumber) {
+        return SPH_API.PORTAL_URL + (schoolNumber ? `?i=${encodeURIComponent(schoolNumber)}` : '');
+      }
       static TYPE = 'csv-Kuerzel';
       static TIMEOUT_MS = 60000;
       static UNLOCK_ATTEMPTS = 3;
@@ -2600,10 +2713,12 @@
       static LOCK_KEY = 'vertretungsplan.sphGesperrt';
       static THEME_KEY = 'vertretungsplan.theme';
       static THEMES = ['system', 'light', 'dark'];
+      static TABS_KEY = 'vertretungsplan.tabs';
 
       constructor() {
         this.data = Store.createEmptyData();
         this.theme = this.#loadTheme();
+        this.tabsBelow = this.#loadTabsBelow();
         this.storage = new BrowserStorage(() => JSON_Handler.serialize(this.data));
         // NewerVersionError, wenn die gespeicherten Daten neuer sind als diese App.
         this.newerVersion = null;
@@ -2986,6 +3101,24 @@
         };
       }
 
+      /** Lage der Reiter zum Menüband; gilt wie die Darstellung nur für diesen Browser. */
+      setTabsBelow(isBelow) {
+        this.tabsBelow = isBelow;
+        try {
+          localStorage.setItem(Store.TABS_KEY, isBelow ? 'below' : 'above');
+        } catch {
+          // Ohne Speicherzugriff gilt die Auswahl nur bis zum Schließen der Seite.
+        }
+      }
+
+      #loadTabsBelow() {
+        try {
+          return localStorage.getItem(Store.TABS_KEY) === 'below';
+        } catch {
+          return false;
+        }
+      }
+
       setTheme(theme) {
         this.theme = Store.THEMES.includes(theme) ? theme : 'system';
         try {
@@ -3144,7 +3277,7 @@
       init() {
         this.callHooks('setup');
         this.store.storage.onError = () => this.notify(
-          'Der Browser kann den Stand nicht zwischenspeichern. Bitte über „Als Datei speichern“ sichern.', 'error');
+          'Der Browser kann den Stand nicht zwischenspeichern. Bitte über „Speichern“ sichern.', 'error');
         if (!this.store.load()) {
           this.notify('Der zwischengespeicherte Stand ist nicht lesbar. Bitte die letzte gespeicherte Datei öffnen.', 'error');
         }
@@ -3203,6 +3336,7 @@
         for (const link of this.navLinks) {
           this.markCurrent(link, link.hash === `#${this.activeView}`);
         }
+        this.renderRibbon();
         this.findPart(this.activeView)?.render?.call(this, area);
       }
 
@@ -3348,6 +3482,43 @@
       }
     });
 
+    /* ===== Menüband: zeigt je Ansicht die passenden Buttons. ===== */
+    UI.addPart({
+      setup() {
+        this.ribbon = document.getElementById('ribbon');
+        this.header = document.querySelector('.app-header');
+        this.placeTabs();
+        new ResizeObserver(() => this.placeHeader()).observe(this.header);
+        window.addEventListener('resize', () => this.placeHeader());
+      }
+    }, class {
+      /** data-views: Ansichten mit diesem Button; data-primary: Ansicht, in der er hervorgehoben ist. */
+      renderRibbon() {
+        // Im gesperrten Zustand gibt es noch keine Daten zum Bearbeiten.
+        this.ribbon.hidden = this.store.isLocked;
+        for (const button of this.ribbon.querySelectorAll('[data-views]')) {
+          button.classList.toggle('other-view', !button.dataset.views.split(' ').includes(this.activeView));
+          button.classList.toggle('btn-primary', button.dataset.primary === this.activeView);
+        }
+        document.getElementById('open-sph').href = SPH_API.getPortalUrl(this.store.data.school.number);
+      }
+
+      /** Verschiebt die Reiter im Dokument, damit auch die Tab-Taste der sichtbaren Reihenfolge folgt. */
+      placeTabs() {
+        const bar = this.header.querySelector('.app-bar');
+        if (this.store.tabsBelow) this.ribbon.after(bar);
+        else this.ribbon.before(bar);
+      }
+
+      /** Der Kopf bleibt beim Scrollen stehen, solange er höchstens ein Viertel des Fensters einnimmt. */
+      placeHeader() {
+        const height = this.header.offsetHeight;
+        const isSticky = height <= window.innerHeight / 4;
+        this.header.classList.toggle('is-sticky', isSticky);
+        document.documentElement.style.setProperty('--header-height', `${isSticky ? height : 0}px`);
+      }
+    });
+
     /* ===== Dateien öffnen, speichern und einlesen. ===== */
     UI.addPart({
       setup() {
@@ -3459,7 +3630,7 @@
       }
     });
 
-    /* ===== Ansicht „Plan“: Tabelle mit Tagesgruppen, Filtern und Warnungen. ===== */
+    /* ===== Ansicht „Vertretungen“: Tabelle mit Tagesgruppen, Filtern und Warnungen. ===== */
     UI.addPart({
       view: 'plan',
 
@@ -3531,7 +3702,7 @@
 
         if (!entries.length) {
           this.planContent.replaceChildren(this.createEmptyState('Noch keine Einträge vorhanden.',
-            'Über „Eintrag hinzufügen“ wird die erste Vertretung angelegt.'));
+            'Über „Vertretung hinzufügen“ wird die erste Vertretung angelegt.'));
           this.showSelection([]);
           return;
         }
@@ -3915,7 +4086,7 @@
             .find((date) => date && this.isInPlanRange(date)) ?? today
         };
         this.entryEditing = { id, lastId, isKept };
-        document.getElementById('entry-title').textContent = `Eintrag ${action}`;
+        document.getElementById('entry-title').textContent = `Vertretung ${action}`;
         document.getElementById('entry-next').hidden = Boolean(id);
         this.entryNotices.replaceChildren();
         this.adoptStatus.textContent = '';
@@ -4463,6 +4634,8 @@
         if (!this.absenceForm.reportValidity()) return;
         const saved = this.store.saveItem('absences', values, this.absenceId);
         this.absenceDialog.close();
+        // Aus anderen Ansichten geht es zu den Fehlzeiten. Ohne hashchange, das sonst neu aufbaut und den Fokus nimmt.
+        if (!this.isViewActive('fehlzeiten')) history.pushState(null, '', '#fehlzeiten');
         this.render();
         this.focusAbsence(saved.id);
       }
@@ -4505,6 +4678,12 @@
         this.editForm = byId('edit-form');
         this.editFields = byId('edit-fields');
         this.editing = null;
+        // Bereich, für den die Buttons im Menüband gelten; null bei „Schule“.
+        this.masterList = null;
+        this.addItemButton = byId('add-item');
+        this.importCsvButton = byId('import-csv');
+        this.addItemButton.addEventListener('click', () => this.openEdit(this.masterList));
+        this.importCsvButton.addEventListener('click', () => this.pickMasterCsv(this.masterList));
         this.registerForm(this.editDialog, this.editForm, () => this.submitEdit(false));
 
         this.editForm.addEventListener('submit', (event) => {
@@ -4537,6 +4716,15 @@
             createLink(list.slug, list.title, name === activeName, this.store.data[name].length))
         );
         if (focusedHref) this.masterNav.querySelector(`[href="${focusedHref}"]`)?.focus();
+
+        const list = LISTS[activeName];
+        this.masterList = activeName ?? null;
+        this.addItemButton.hidden = !list;
+        this.importCsvButton.hidden = !list?.csv;
+        // Der Import ersetzt alle Bereiche und steht deshalb nur bei „Schule“.
+        document.getElementById('import-master').hidden = Boolean(list);
+        if (list) this.addItemButton.querySelector('span').textContent = `${list.singular} hinzufügen`;
+        if (list?.csv) this.importCsvButton.querySelector('span').textContent = list.csv.button;
 
         if (activeName) this.renderList(activeName);
         else this.renderSchool();
@@ -4581,24 +4769,21 @@
         );
       }
 
+      pickMasterCsv(name) {
+        this.pickFile('.csv,text/csv', (file) =>
+          (name === 'groups' ? this.importGroupsFile(file) : this.importCsvFile(name, file)));
+      }
+
       renderList(name) {
         const list = LISTS[name];
         const items = this.store.sorted(name);
-        const actions = el('div', { class: 'actions' });
-        if (list.csv) {
-          actions.append(el('button', {
-            class: 'btn', type: 'button', id: 'import-csv',
-            onclick: () => this.pickFile('.csv,text/csv', (file) =>
-              (name === 'groups' ? this.importGroupsFile(file) : this.importCsvFile(name, file)))
-          }, list.csv.button));
-        }
-        actions.append(el('button', {
-          class: 'btn btn-primary', type: 'button', id: 'add-item',
-          onclick: () => this.openEdit(name)
-        }, `${list.singular} hinzufügen`));
-
+        const addLabel = `${list.singular} hinzufügen`;
         this.masterContent.replaceChildren(
-          el('div', { class: 'section-head' }, el('h3', {}, list.title), actions),
+          el('div', { class: 'actions' }, el('h3', { style: 'margin:0' }, list.title),
+            el('button', {
+              class: 'btn btn-small', type: 'button', id: 'add-item-icon', title: addLabel, 'aria-label': addLabel,
+              onclick: () => this.openEdit(name)
+            }, createIcon('add'), 'Hinzufügen')),
           ...(list.info ? [el('p', { class: 'hint' }, list.info())] : []),
           items.length ? this.createListTable(name, items) : this.createEmptyState(
             `Noch keine ${name === 'kindTemplates' ? 'eigenen ' : ''}${list.title === 'Stundentafel' ? 'Stunden' : list.title} vorhanden.`,
@@ -4963,10 +5148,10 @@
     UI.addPart({
       setup() {
         this.uploadSummary = document.getElementById('upload-summary');
-        this.uploadButtons = [...document.querySelectorAll('[data-upload]')];
+        this.uploadButton = document.getElementById('upload-sph');
         this.unlockButton = document.getElementById('unlock-sph');
         this.isUploading = false;
-        for (const button of this.uploadButtons) button.addEventListener('click', () => this.uploadToSph());
+        this.uploadButton.addEventListener('click', () => this.uploadToSph());
         this.unlockButton.addEventListener('click', () => this.unlockSph());
         window.addEventListener('beforeunload', (event) => {
           if (this.isUploading) event.preventDefault();
@@ -4992,7 +5177,7 @@
 
       setUploading(isUploading) {
         this.isUploading = isUploading;
-        for (const button of [...this.uploadButtons, this.unlockButton]) button.disabled = isUploading;
+        for (const button of [this.uploadButton, this.unlockButton]) button.disabled = isUploading;
       }
 
       hasSphAccess() {
@@ -5102,10 +5287,8 @@
         this.clearLogButton = byId('clear-log');
         this.exportFrom.value = toIsoDate(new Date());
 
-        byId('export-form').addEventListener('submit', (event) => {
-          event.preventDefault();
-          this.exportCsv();
-        });
+        byId('export-csv').addEventListener('click', () => this.exportCsv());
+        byId('export-form').addEventListener('submit', (event) => event.preventDefault());
         byId('export-form').addEventListener('input', () => this.renderExportSummary());
         this.clearLogButton.addEventListener('click', () => this.clearLog());
       },
@@ -5147,8 +5330,11 @@
         return to ? `bis ${format(to)}` : 'alle Tage';
       }
 
+      /** Vertretungen: angezeigter Zeitraum ohne Spaltenfilter. Export-Ansicht: Zeitraum des Formulars. */
       exportCsv() {
-        const [from, to] = [this.exportFrom.value, this.exportTo.value];
+        const isPlan = this.isViewActive('plan');
+        const [from, to] = isPlan ? [this.planFrom.value, this.planTo.value] : [this.exportFrom.value, this.exportTo.value];
+        const isFiltered = isPlan && (Object.values(this.columnFilters).some(Boolean) || this.filters.elements.issues.checked);
         const { included, omitted } = SPH_Export.select(this.store.sortedEntries(), from, to);
         if (!included.length) {
           this.notify('Im gewählten Zeitraum gibt es keine Einträge für den Export.', 'warning');
@@ -5160,8 +5346,9 @@
         this.store.addLog('CSV-Export (SPH)',
           `${fileName}, ${this.describeRange(from, to)}, Einträge: ${included.length}`, 'Download gestartet');
         this.renderLog();
-        this.notify(`„${fileName}“ wird heruntergeladen. Einträge: ${included.length}${omitted ? `, ausgelassen: ${omitted}` : ''}.`,
-          omitted ? 'warning' : 'info');
+        this.notify(`„${fileName}“ wird heruntergeladen. Zeitraum: ${this.describeRange(from, to)}. Einträge: ${included.length}${omitted ? `, ausgelassen: ${omitted}` : ''}.`
+          + (isFiltered ? ' Die Filter der Tabelle gelten für die CSV-Datei nicht.' : ''),
+          omitted || isFiltered ? 'warning' : 'info');
       }
 
       renderLog() {
@@ -5200,7 +5387,6 @@
         this.printArea = byId('print-area');
         // Inhalt, der statt des Plans gedruckt wird.
         this.printNote = null;
-        byId('print-range').addEventListener('click', () => this.print());
         byId('print-plan').addEventListener('click', () => this.print());
         // Greift auch, wenn der Druck über Strg+P oder das Browsermenü startet.
         window.addEventListener('beforeprint', () => this.preparePrint());
@@ -5211,7 +5397,7 @@
         });
       }
     }, class {
-      /** Planansicht: gefilterte Auswahl. Export-Ansicht: gewählter Zeitraum. Sonst null. */
+      /** Vertretungen: gefilterte Auswahl. Export-Ansicht: gewählter Zeitraum. Sonst null. */
       getPrintJob() {
         if (this.store.isLocked) return null;
         const active = this.views.find((view) => !view.hidden).dataset.view;
@@ -5309,6 +5495,12 @@
           this.store.setTheme(this.themeSelect.value);
           this.applyTheme();
         });
+        const tabsSelect = byId('setting-tabs');
+        tabsSelect.value = this.store.tabsBelow ? 'below' : 'above';
+        tabsSelect.addEventListener('change', () => {
+          this.store.setTabsBelow(tabsSelect.value === 'below');
+          this.placeTabs();
+        });
         this.darkQuery.addEventListener('change', () => this.applyTheme());
 
         this.zoomSelect.append(...ZOOM_LEVELS.map((zoom) =>
@@ -5351,7 +5543,7 @@
         const lockHint = this.store.isSphLocked
           ? ' Achtung: Die Ansicht im Schulportal kann noch gesperrt sein. Bitte vorher unter „Export & Log“ freigeben.' : '';
         if (!await this.confirm('Alle Daten aus dem Browser löschen?',
-          `Plan, Fehlzeiten, Stammdaten, API-Key, Export-Log und Einstellungen werden aus diesem Browser entfernt. Was nicht über „Als Datei speichern“ gesichert ist, geht endgültig verloren.${lockHint}`,
+          `Plan, Fehlzeiten, Stammdaten, API-Key, Export-Log und Einstellungen werden aus diesem Browser entfernt. Was nicht über „Speichern“ gesichert ist, geht endgültig verloren.${lockHint}`,
           'Endgültig löschen')) return;
         if (!await this.store.wipe()) {
           this.notify('Der Browser hat das Löschen nicht vollständig zugelassen. Bitte die Websitedaten in den Browsereinstellungen löschen.', 'error');
@@ -5658,7 +5850,7 @@
       async lockApp() {
         if (this.isUploading) return;
         if (!await this.store.storage.whenSaved()) {
-          this.notify('Der letzte Stand ist noch nicht gespeichert. Bitte zuerst „Als Datei speichern“.', 'error');
+          this.notify('Der letzte Stand ist noch nicht gespeichert. Bitte zuerst auf „Speichern“ klicken.', 'error');
           return;
         }
         // Neu laden entfernt Daten und Schlüssel aus dem Arbeitsspeicher.
@@ -5743,7 +5935,7 @@
         this.store.persist();
         const texts = isUpdated ? [`${APP_NAME} wurde von Version ${savedVersion} auf ${APP_VERSION} aktualisiert.`] : [];
         if (upgrade?.isBackedUp === false) {
-          this.notify([...texts, 'Die Daten wurden auf das neue Format umgestellt. Für eine Sicherung des vorherigen Stands fehlte im Browser der Platz. Bitte prüfen, ob alles vorhanden ist, und „Als Datei speichern“.'].join(' '), 'warning');
+          this.notify([...texts, 'Die Daten wurden auf das neue Format umgestellt. Für eine Sicherung des vorherigen Stands fehlte im Browser der Platz. Bitte prüfen, ob alles vorhanden ist, und dann auf „Speichern“ klicken.'].join(' '), 'warning');
           return;
         }
         // Die Warnung vor einer gesperrten Ansicht im Schulportal ist wichtiger.
@@ -5800,7 +5992,10 @@
         }
         this.isCheckingUpdates = false;
         this.renderProtection();
-        if (available && !isSilent) this.openUpdate();
+        if (isSilent) return;
+        if (available) this.openUpdate();
+        // Der Status steht weiter unten in den Einstellungen und ist vom Menüband aus oft nicht zu sehen.
+        else this.notify(document.getElementById('update-status').textContent, this.updateProblem ? 'warning' : 'info');
       }
 
       openUpdate() {

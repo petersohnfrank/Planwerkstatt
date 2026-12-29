@@ -5,7 +5,6 @@ UI.addPart({
     this.printArea = byId('print-area');
     // Inhalt, der statt des Plans gedruckt wird.
     this.printNote = null;
-    byId('print-range').addEventListener('click', () => this.print());
     byId('print-plan').addEventListener('click', () => this.print());
     // Greift auch, wenn der Druck über Strg+P oder das Browsermenü startet.
     window.addEventListener('beforeprint', () => this.preparePrint());
@@ -16,7 +15,7 @@ UI.addPart({
     });
   }
 }, class {
-  /** Planansicht: gefilterte Auswahl. Export-Ansicht: gewählter Zeitraum. Sonst null. */
+  /** Vertretungen: gefilterte Auswahl. Export-Ansicht: gewählter Zeitraum. Sonst null. */
   getPrintJob() {
     if (this.store.isLocked) return null;
     const active = this.views.find((view) => !view.hidden).dataset.view;

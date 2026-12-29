@@ -5,6 +5,17 @@ Die Nummern folgen dem Muster `Haupt.Neben.Fehler`:
 - **Neben:** neue Funktionen
 - **Fehler:** nur Korrekturen
 
+## Unveröffentlicht
+
+- Alle Buttons stehen jetzt links oben in einem Menüband unter den Reitern. Jeder Reiter zeigt nur, was dort gebraucht wird. Das Menüband bleibt beim Scrollen stehen.
+- Der Reiter „Plan“ heißt jetzt „Vertretungen“, der Button „Eintrag hinzufügen“ heißt „Vertretung hinzufügen“ und „Als Datei speichern“ heißt „Speichern“.
+- „Fehlzeit hinzufügen“ ist auch im Reiter „Vertretungen“ erreichbar, „Vertretung hinzufügen“ auch im Reiter „Fehlzeiten“. Nach dem Speichern einer Fehlzeit wird der Reiter „Fehlzeiten“ angezeigt.
+- In den Stammdaten steht hinter dem Namen jeder Liste ein Button zum Hinzufügen. „Alle importieren (JSON)“ steht nur noch im Bereich „Schule“.
+- „Zurücksetzen“ über der Tabelle heißt jetzt „Filter zurücksetzen“. Die Symbole in den Tabellen sind so groß wie im Menüband.
+- „Schulportal öffnen“ öffnet das Schulportal in einem neuen Tab.
+- „CSV exportieren“ und „Ansicht freigeben“ gibt es auch im Reiter „Vertretungen“. Die CSV-Datei enthält dort den angezeigten Zeitraum, Spaltenfilter gelten für sie nicht.
+- Die Auswahl zwischen heller und dunkler Darstellung steht jetzt unter „Einstellungen“. Dort lässt sich auch wählen, ob die Reiter über oder unter dem Menüband stehen.
+
 ## 0.11.2
 
 - Die App-Datei heißt jetzt `planwerkstatt.html` statt `index.html`. Vor dem Wechsel „Als Datei speichern“, danach die alte `index.html` löschen. Fehlen in der neuen App die Daten, die gespeicherte Datei mit „Datei öffnen“ laden.

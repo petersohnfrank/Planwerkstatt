@@ -6,7 +6,8 @@ await ev("app.store.updateSchool('apiKey','GEHEIM');app.store.updateSchool('name
 await click('#clear-log');has('Rueckfrage',await ev("document.getElementById('confirm-text').textContent"),'Anzahl: 2');await click('#confirm-dialog [value=cancel]');eq('Abbruch',await ev('app.store.data.exportLog.length'),2);
 await click('#clear-log');await click('#confirm-ok');eq('Log weg, Rest da',await ev('[app.store.data.exportLog.length,app.store.data.entries.length,app.store.data.teachers.length,JSON.parse(localStorage.getItem("vertretungsplan.data")).exportLog.length]'),[0,1,1,0]);has('Leertext',await ev('app.logContent.textContent'),'Noch keine Exporte');
 await go('stammdaten');await go('einstellungen');await shot('wipe');await click('#wipe-data');has('Warnt vor Sperre',await ev("document.getElementById('confirm-text').textContent"),'noch gesperrt');await click('#confirm-dialog [value=cancel]');eq('Abbruch behaelt alles',(await keys()).length,5);
-await click('#wipe-data');await click('#confirm-ok');await w(900);
+// Die App lädt nach dem Löschen neu; unter Last dauert das unterschiedlich lange.
+await ev('window.isOldPage=true');await click('#wipe-data');await ev("document.querySelector('#confirm-ok').click()");for(let i=0;i<100;i++){await w(100);if(await ev("!window.isOldPage&&typeof app!=='undefined'&&document.readyState==='complete'").catch(()=>false))break}await w(200);
 eq('nur fremder Schluessel bleibt',await keys(),['fremd']);has('Meldung',await notice(),'aus diesem Browser gelöscht');
 eq('App leer und Standard',await ev("[app.store.hasData(),app.store.data.settings.zoom,app.store.theme,app.store.data.school.apiKey]"),[false,100,'system','']);
 eq('nichts mehr in der Seite',await ev("/GEHEIM|Paul|Testschule/.test(document.documentElement.outerHTML)||[...document.querySelectorAll('input')].some(i=>/GEHEIM|Testschule/.test(i.value))"),false);

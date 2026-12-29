@@ -185,6 +185,8 @@ UI.addPart({
     if (!this.absenceForm.reportValidity()) return;
     const saved = this.store.saveItem('absences', values, this.absenceId);
     this.absenceDialog.close();
+    // Aus anderen Ansichten geht es zu den Fehlzeiten. Ohne hashchange, das sonst neu aufbaut und den Fokus nimmt.
+    if (!this.isViewActive('fehlzeiten')) history.pushState(null, '', '#fehlzeiten');
     this.render();
     this.focusAbsence(saved.id);
   }

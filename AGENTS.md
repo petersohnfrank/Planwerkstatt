@@ -43,6 +43,8 @@ Der Aufbau eines Vertretungsplan-Eintrags orientiert sich zwingend an der SPH-CS
 - Komplett leere Zeilen werden vom SPH übersprungen.
 
 ## UI/UX Richtlinien
+- **Menüband:** Alle Aktionen einer Ansicht stehen links beginnend in `src/html/ribbon.html` unter den Reitern, in benannten Gruppen und in der Reihenfolge des Arbeitsablaufs. `data-views` legt fest, in welchen Reitern ein Button erscheint, `data-primary`, wo er hervorgehoben ist. „Datei“ steht überall an erster Stelle. Keine doppelten Buttons in den Ansichten; einzige Ausnahme ist „+ Hinzufügen“ hinter dem Namen der Stammdaten-Liste (vom User gewünscht).
+- **Reiter:** „Vertretungen“ (Hash weiterhin `#plan`) ist die zentrale Ansicht mit den meisten Aktionen, die anderen zeigen nur das Nötige. In den Einstellungen lassen sich die Reiter über (Standard) oder unter das Menüband legen, gespeichert wie die Darstellung nur im Browser (`vertretungsplan.tabs`).
 - **Zentrale Ansicht:** Der Vertretungsplan wird primär in einer übersichtlichen Tabelle dargestellt, standardmäßig **sortiert nach Datum und Stunde**.
 - **Filterbarkeit:** Die Tabelle muss nach Datum, Klasse, Lehrer, Raum und Lerngruppe filterbar sein.
 - **Modern & Ergonomisch:** Nutzung von CSS Grid und Flexbox. Klare Typografie, ausreichend Whitespace, hohe Kontraste.

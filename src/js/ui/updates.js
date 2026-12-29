@@ -64,7 +64,7 @@ UI.addPart({
     this.store.persist();
     const texts = isUpdated ? [`${APP_NAME} wurde von Version ${savedVersion} auf ${APP_VERSION} aktualisiert.`] : [];
     if (upgrade?.isBackedUp === false) {
-      this.notify([...texts, 'Die Daten wurden auf das neue Format umgestellt. Für eine Sicherung des vorherigen Stands fehlte im Browser der Platz. Bitte prüfen, ob alles vorhanden ist, und „Als Datei speichern“.'].join(' '), 'warning');
+      this.notify([...texts, 'Die Daten wurden auf das neue Format umgestellt. Für eine Sicherung des vorherigen Stands fehlte im Browser der Platz. Bitte prüfen, ob alles vorhanden ist, und dann auf „Speichern“ klicken.'].join(' '), 'warning');
       return;
     }
     // Die Warnung vor einer gesperrten Ansicht im Schulportal ist wichtiger.
@@ -121,7 +121,10 @@ UI.addPart({
     }
     this.isCheckingUpdates = false;
     this.renderProtection();
-    if (available && !isSilent) this.openUpdate();
+    if (isSilent) return;
+    if (available) this.openUpdate();
+    // Der Status steht weiter unten in den Einstellungen und ist vom Menüband aus oft nicht zu sehen.
+    else this.notify(document.getElementById('update-status').textContent, this.updateProblem ? 'warning' : 'info');
   }
 
   openUpdate() {

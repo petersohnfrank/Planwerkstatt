@@ -15,6 +15,12 @@ UI.addPart({
       this.store.setTheme(this.themeSelect.value);
       this.applyTheme();
     });
+    const tabsSelect = byId('setting-tabs');
+    tabsSelect.value = this.store.tabsBelow ? 'below' : 'above';
+    tabsSelect.addEventListener('change', () => {
+      this.store.setTabsBelow(tabsSelect.value === 'below');
+      this.placeTabs();
+    });
     this.darkQuery.addEventListener('change', () => this.applyTheme());
 
     this.zoomSelect.append(...ZOOM_LEVELS.map((zoom) =>
@@ -57,7 +63,7 @@ UI.addPart({
     const lockHint = this.store.isSphLocked
       ? ' Achtung: Die Ansicht im Schulportal kann noch gesperrt sein. Bitte vorher unter „Export & Log“ freigeben.' : '';
     if (!await this.confirm('Alle Daten aus dem Browser löschen?',
-      `Plan, Fehlzeiten, Stammdaten, API-Key, Export-Log und Einstellungen werden aus diesem Browser entfernt. Was nicht über „Als Datei speichern“ gesichert ist, geht endgültig verloren.${lockHint}`,
+      `Plan, Fehlzeiten, Stammdaten, API-Key, Export-Log und Einstellungen werden aus diesem Browser entfernt. Was nicht über „Speichern“ gesichert ist, geht endgültig verloren.${lockHint}`,
       'Endgültig löschen')) return;
     if (!await this.store.wipe()) {
       this.notify('Der Browser hat das Löschen nicht vollständig zugelassen. Bitte die Websitedaten in den Browsereinstellungen löschen.', 'error');

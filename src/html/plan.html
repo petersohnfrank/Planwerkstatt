@@ -1,22 +1,14 @@
 <section class="view" data-view="plan" aria-labelledby="plan-title">
-  <div class="section-head">
-    <h2 id="plan-title" class="visually-hidden">Einträge</h2>
-    <p class="hint" id="plan-count" role="status"></p>
-    <div class="actions">
-      <button class="btn" type="button" id="print-plan">Auswahl drucken / PDF</button>
-      <button class="btn" type="button" id="open-notify">Lehrkräfte benachrichtigen</button>
-      <button class="btn" type="button" data-upload>Ins Schulportal hochladen</button>
-      <button class="btn btn-primary" type="button" id="add-entry" title="Alt+N oder Strg+N">Eintrag hinzufügen</button>
-    </div>
-  </div>
+  <h2 id="plan-title" class="visually-hidden">Vertretungen</h2>
   <form class="plan-toolbar" id="filters" role="search" aria-label="Einträge auswählen">
+    <p class="hint" id="plan-count" role="status"></p>
     <fieldset class="date-range" aria-label="Zeitraum">
       <label for="plan-from">Von</label><input type="date" id="plan-from" name="from">
       <label for="plan-to">bis</label><input type="date" id="plan-to" name="to">
     </fieldset>
     <div class="actions">
       <label class="check"><input type="checkbox" name="issues">Nur mit Warnungen</label>
-      <button class="btn" type="button" id="reset-filters">Zurücksetzen</button>
+      <button class="btn" type="button" id="reset-filters" title="Zeitraum heute bis Freitag, alle Filter aus">Filter zurücksetzen</button>
     </div>
   </form>
   <div id="plan-content"></div>

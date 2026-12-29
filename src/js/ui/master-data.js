@@ -10,6 +10,12 @@ UI.addPart({
     this.editForm = byId('edit-form');
     this.editFields = byId('edit-fields');
     this.editing = null;
+    // Bereich, für den die Buttons im Menüband gelten; null bei „Schule“.
+    this.masterList = null;
+    this.addItemButton = byId('add-item');
+    this.importCsvButton = byId('import-csv');
+    this.addItemButton.addEventListener('click', () => this.openEdit(this.masterList));
+    this.importCsvButton.addEventListener('click', () => this.pickMasterCsv(this.masterList));
     this.registerForm(this.editDialog, this.editForm, () => this.submitEdit(false));
 
     this.editForm.addEventListener('submit', (event) => {
@@ -42,6 +48,15 @@ UI.addPart({
         createLink(list.slug, list.title, name === activeName, this.store.data[name].length))
     );
     if (focusedHref) this.masterNav.querySelector(`[href="${focusedHref}"]`)?.focus();
+
+    const list = LISTS[activeName];
+    this.masterList = activeName ?? null;
+    this.addItemButton.hidden = !list;
+    this.importCsvButton.hidden = !list?.csv;
+    // Der Import ersetzt alle Bereiche und steht deshalb nur bei „Schule“.
+    document.getElementById('import-master').hidden = Boolean(list);
+    if (list) this.addItemButton.querySelector('span').textContent = `${list.singular} hinzufügen`;
+    if (list?.csv) this.importCsvButton.querySelector('span').textContent = list.csv.button;
 
     if (activeName) this.renderList(activeName);
     else this.renderSchool();
@@ -86,24 +101,21 @@ UI.addPart({
     );
   }
 
+  pickMasterCsv(name) {
+    this.pickFile('.csv,text/csv', (file) =>
+      (name === 'groups' ? this.importGroupsFile(file) : this.importCsvFile(name, file)));
+  }
+
   renderList(name) {
     const list = LISTS[name];
     const items = this.store.sorted(name);
-    const actions = el('div', { class: 'actions' });
-    if (list.csv) {
-      actions.append(el('button', {
-        class: 'btn', type: 'button', id: 'import-csv',
-        onclick: () => this.pickFile('.csv,text/csv', (file) =>
-          (name === 'groups' ? this.importGroupsFile(file) : this.importCsvFile(name, file)))
-      }, list.csv.button));
-    }
-    actions.append(el('button', {
-      class: 'btn btn-primary', type: 'button', id: 'add-item',
-      onclick: () => this.openEdit(name)
-    }, `${list.singular} hinzufügen`));
-
+    const addLabel = `${list.singular} hinzufügen`;
     this.masterContent.replaceChildren(
-      el('div', { class: 'section-head' }, el('h3', {}, list.title), actions),
+      el('div', { class: 'actions' }, el('h3', { style: 'margin:0' }, list.title),
+        el('button', {
+          class: 'btn btn-small', type: 'button', id: 'add-item-icon', title: addLabel, 'aria-label': addLabel,
+          onclick: () => this.openEdit(name)
+        }, createIcon('add'), 'Hinzufügen')),
       ...(list.info ? [el('p', { class: 'hint' }, list.info())] : []),
       items.length ? this.createListTable(name, items) : this.createEmptyState(
         `Noch keine ${name === 'kindTemplates' ? 'eigenen ' : ''}${list.title === 'Stundentafel' ? 'Stunden' : list.title} vorhanden.`,

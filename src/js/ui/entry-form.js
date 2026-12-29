@@ -50,7 +50,7 @@ UI.addPart({
         .find((date) => date && this.isInPlanRange(date)) ?? today
     };
     this.entryEditing = { id, lastId, isKept };
-    document.getElementById('entry-title').textContent = `Eintrag ${action}`;
+    document.getElementById('entry-title').textContent = `Vertretung ${action}`;
     document.getElementById('entry-next').hidden = Boolean(id);
     this.entryNotices.replaceChildren();
     this.adoptStatus.textContent = '';

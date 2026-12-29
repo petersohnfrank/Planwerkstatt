@@ -1,4 +1,4 @@
-/* ===== Ansicht „Plan“: Tabelle mit Tagesgruppen, Filtern und Warnungen. ===== */
+/* ===== Ansicht „Vertretungen“: Tabelle mit Tagesgruppen, Filtern und Warnungen. ===== */
 UI.addPart({
   view: 'plan',
 
@@ -70,7 +70,7 @@ UI.addPart({
 
     if (!entries.length) {
       this.planContent.replaceChildren(this.createEmptyState('Noch keine Einträge vorhanden.',
-        'Über „Eintrag hinzufügen“ wird die erste Vertretung angelegt.'));
+        'Über „Vertretung hinzufügen“ wird die erste Vertretung angelegt.'));
       this.showSelection([]);
       return;
     }

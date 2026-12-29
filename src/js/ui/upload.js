@@ -2,10 +2,10 @@
 UI.addPart({
   setup() {
     this.uploadSummary = document.getElementById('upload-summary');
-    this.uploadButtons = [...document.querySelectorAll('[data-upload]')];
+    this.uploadButton = document.getElementById('upload-sph');
     this.unlockButton = document.getElementById('unlock-sph');
     this.isUploading = false;
-    for (const button of this.uploadButtons) button.addEventListener('click', () => this.uploadToSph());
+    this.uploadButton.addEventListener('click', () => this.uploadToSph());
     this.unlockButton.addEventListener('click', () => this.unlockSph());
     window.addEventListener('beforeunload', (event) => {
       if (this.isUploading) event.preventDefault();
@@ -31,7 +31,7 @@ UI.addPart({
 
   setUploading(isUploading) {
     this.isUploading = isUploading;
-    for (const button of [...this.uploadButtons, this.unlockButton]) button.disabled = isUploading;
+    for (const button of [this.uploadButton, this.unlockButton]) button.disabled = isUploading;
   }
 
   hasSphAccess() {

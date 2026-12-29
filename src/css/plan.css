@@ -1,4 +1,5 @@
 /* ===== Planansicht ===== */
+/* Der Zeitraum steht mittig über der Tabelle, links die Anzahl, rechts die Filter. */
 .plan-toolbar {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);

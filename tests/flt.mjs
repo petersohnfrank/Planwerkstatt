@@ -4,7 +4,7 @@ const rows=()=>ev("[...document.querySelectorAll('#plan-content [data-edit]')].l
 const rng=async(a,b)=>{await ev(`app.planFrom.value='${a}';app.planTo.value='${b}';app.planTo.dispatchEvent(new Event('change',{bubbles:true}))`)};
 await ev(`(()=>{const k=['Vertretung','Raumvertretung','verlegt (von)'];const a=x=>app.store.saveEntry({...Object.fromEntries(ENTRY_FIELDS.map(f=>[f.key,''])),...x});
 for(let i=1;i<9;i++)a({date:'2099-01-1'+(2+i%4),period:''+i,class:i%2?'5a':'6b',teacher:i%2?'Pa':'Mü',substitute:'V'+i,subject:'Deu',room:'Nr. 28 (Bauteil C)',roomOld:i%2?'Nr. 12':'',kind:k[i%3],note:'Stunde vorgezogen von Freitag 9. Stunde',group:'01DEU12-ÜG'});a({date:'2020-01-01',period:'1',class:'alt'});a({period:'1',class:'ohne'});app.render()})()`);
-eq('Grundschrift 12px',await ev("getComputedStyle(document.body).fontSize"),'12px');eq('Button 33px',await ev("document.getElementById('add-entry').offsetHeight"),33);
+eq('Grundschrift 12px',await ev("getComputedStyle(document.body).fontSize"),'12px');eq('Button 33px',await ev("document.getElementById('reset-filters').offsetHeight"),33);
 eq('Standard ab heute, undatiert sichtbar',await rows(),9);
 await rng('2099-01-13','2099-01-14');eq('Zeitraum beide Grenzen inklusive',await rows(),5);has('Zaehler',await ev('app.planCount.textContent'),'Außerhalb des Zeitraums: 5');
 await rng('','2099-01-12');eq('nur Bis',await rows(),4);await rng('','');eq('offen',await rows(),10);
