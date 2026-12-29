@@ -14,23 +14,35 @@
 - **Zielgruppe** (mehrere durch Komma): `alle`, `lul`, `sus`, `ö`, `Stufe 10`, `Klasse 10G3`, `KmL 10G3` (Klasse mit Lehrkräften; das Beispiel im Artikel schreibt abweichend „KuL“), manuelle Gruppen nur mit Abkürzung (`G-1`). Einzelne Lehrkräfte und Lerngruppen sind im Import nicht möglich.
 - Nur `ö` zeigt den Termin auf der Homepage, nicht aber angemeldeten Personen. Eltern sehen immer, was die Lernenden sehen.
 - **Verantwortlich:** Kürzel der Lehrkraft.
-- Die Termine eines Schuljahres lassen sich dort exportieren, anpassen und wieder importieren.
+- Tooladmins können die Termine eines Schuljahres exportieren, anpassen und wieder importieren. Der Export hat dieselben Spalten wie der Import (Angabe des Users).
+- Der Kalender lässt sich auch als iCal abrufen, über einen persönlichen Link mit Schulnummer und Schlüssel. Ohne Anmeldung sind das die öffentlichen Termine.
+
+**Vom User festgelegt**
+- **Feld „Unterrichtsfrei“** je Termin: Findet an diesem Termin Unterricht statt? Gedacht für Ferien, Feiertage und andere freie Tage.
+- **Wirkung:** An unterrichtsfreien Tagen ist keine Vertretung nötig. Fehlt eine Lehrkraft eine Woche und liegt darin ein Feiertag, zählt dieser Tag im Abgleich der Fehlzeiten nicht als offen.
+- **Quellen für Termine:** CSV-Export des Tooladmins und iCal.
 
 **Vorschlag, noch nicht entschieden**
 - Eigener Reiter „Kalender“, abschaltbar in den Einstellungen. Termine als eigene Liste in der JSON-Datei, Terminarten und Zielgruppen als Stammdaten.
-- **Stufe 1:** Termine erfassen, bearbeiten, kopieren und löschen, Liste mit Von/Bis-Filter und Suche, Warnungen nach den Regeln oben, CSV-Export und -Import im Format des Schulkalenders.
+- **Stufe 1:** Termine erfassen, bearbeiten, kopieren und löschen, Liste mit Von/Bis-Filter und Suche, Warnungen nach den Regeln oben, CSV-Export und -Import im Format des Schulkalenders. Dazu „Unterrichtsfrei“ mit Wirkung auf Fehlzeiten und Plan.
 - **Stufe 2:** Monatsansicht und Ausdruck.
-- **Stufe 3:** Ins neue Schuljahr übernehmen (Termine auswählen, neue Daten vergeben), Ferien und Feiertage.
+- **Stufe 3:** iCal-Import, Termine ins neue Schuljahr übernehmen (auswählen, neue Daten vergeben).
 - **Stufe 4:** Verknüpfung mit Vertretungen und Fehlzeiten, z. B. aus einer Klassenfahrt eine Fehlzeit anlegen.
 - Exportierte Termine merken, damit die nächste Datei nur neue enthält. Auf geänderte und gelöschte weist die App hin, sie sind im SPH von Hand anzupassen.
+- **Unterrichtsfrei und Schulportal:** Das CSV-Format hat dafür keine Spalte. Die App merkt sich die Angabe selbst und schlägt sie anhand der Terminart vor („Ferien“ und „Ferien & freie Tage“ vorausgewählt, weitere Arten einstellbar). Je Termin änderbar, ein erneuter Import überschreibt das nicht.
+- **Abgleich der Fehlzeiten:** Freie Tage bleiben sichtbar, aber als frei gekennzeichnet, z. B. „Do., 03.10. frei (Feiertag)“. Planeinträge an freien Tagen erhalten eine Warnung, gesperrt wird nichts.
+- **iCal als Datei:** Die App liest eine heruntergeladene `.ics`-Datei. Ob sie den Link auch direkt abrufen darf, hängt von der Freigabe durch das SPH ab (CORS) und ist mit einem gültigen Link zu prüfen; beim Upload des Vertretungsplans sind Antworten nicht lesbar.
+- Der iCal-Link enthält einen Schlüssel und wäre wie der SPH-API-Key zu behandeln: nicht in unverschlüsselten Dateien, nie im Repository. Ein Abruf wäre zudem eine weitere Verbindung nach außen (Technologie-Regel 3 anpassen).
 - Unterrichtsfreie Tage gemeinsam mit dem Stundenplanmodul nutzen.
 
 **Offene Fragen**
-- Legt ein zweiter Import derselben Datei Termine doppelt an? Die Knowledgebase sagt dazu nichts, bitte im SPH ausprobieren.
+- Legt ein zweiter Import derselben Datei Termine doppelt an? Die Knowledgebase sagt dazu nichts, der User testet es.
 - Ist die App oder das Schulportal die führende Stelle für Termine?
 - Welche Ansicht ist die wichtigste: Liste, Monat oder Schuljahr?
-- Woher kommen die Termine heute, und wer pflegt sie?
-- Soll die App Ferien und Feiertage mitbringen, oder werden sie importiert?
+- Gilt „Unterrichtsfrei“ immer für die ganze Schule, oder auch nur für einzelne Stufen und Klassen?
+- Gibt es unterrichtsfreie Teile eines Tages, z. B. Unterrichtsschluss nach der 4. Stunde?
+- Enthält der iCal-Abruf Terminart und Zielgruppe? An einer echten Datei prüfen.
+- Stehen Ferien und Feiertage schon im Schulkalender, sodass der Import genügt?
 
 ## Geplantes Projektziel: Gemeinsame Plandatei (noch nicht umgesetzt)
 **Status:** Zurückgestellt. Erst nach ausdrücklicher Freigabe durch den User beginnen.
