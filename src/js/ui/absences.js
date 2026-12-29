@@ -76,6 +76,7 @@ UI.addPart({
     const all = [...this.store.data.absences].sort((a, b) => compareText(a.from, b.from)
       || compareText(a.to, b.to) || compareText(a.name, b.name));
     const absences = all.filter((absence) => this.isAbsenceVisible(absence));
+    const freeTimes = this.store.getFreeTimes();
     const [from, to] = [this.absencesFrom.value, this.absencesTo.value];
     const outside = all.length - absences.length;
     this.absencesCount.textContent = all.length ? [
@@ -85,7 +86,7 @@ UI.addPart({
     ].filter(Boolean).join(' ') : '';
     if (!absences.length) {
       this.absencesContent.replaceChildren(all.length
-        ? this.createEmptyState('Keine Fehlzeiten in diesem Zeitraum.', 'Zeitraum ändern oder Filter zurücksetzen.')
+        ? this.createEmptyState('Keine Fehlzeiten in diesem Zeitraum.', 'Zeitraum ändern oder zurücksetzen.')
         : this.createEmptyState('Noch keine Fehlzeiten vorhanden.',
           'Über „Fehlzeit hinzufügen“ lassen sich Lehrkräfte, Klassen und Räume erfassen.'));
       return;
@@ -96,7 +97,7 @@ UI.addPart({
         el('td', {}, `${type} `, el('strong', {}, absence.name || '–')),
         el('td', {}, Absences.describeSpan(absence)),
         el('td', {}, absence.note || '–'),
-        this.createAbsenceCheck(absence, today),
+        this.createAbsenceCheck(absence, today, freeTimes),
         this.createRowActions(absence.id, `Fehlzeit ${type} ${absence.name}`,
           () => this.openAbsence(absence.id), () => this.deleteAbsence(absence.id)));
     });
@@ -104,30 +105,47 @@ UI.addPart({
       ['Wer oder was', 'Zeitraum', 'Bemerkung', 'Abgleich mit dem Plan', 'Aktionen'], rows));
   }
 
-  createAbsenceCheck(absence, today) {
+  createAbsenceCheck(absence, today, freeTimes) {
     const MAX_CHIPS = 10;
     const { entries } = this.store.data;
     const handled = entries.filter((entry) => Absences.isHandledBy(absence, entry));
     const days = Absences.getDays(absence, today).map((date) =>
-      ({ date, count: handled.filter((entry) => entry.date === date).length }));
-    const open = days.filter((day) => !day.count).length;
+      ({ date, count: handled.filter((entry) => entry.date === date).length, free: freeTimes.checkAbsence(absence, date) }));
+    // Unterrichtsfreie Tage brauchen keine Vertretung und zählen nicht mit.
+    const needed = days.filter((day) => !day.free?.isFree);
+    const open = needed.filter((day) => !day.count).length;
     const conflicts = entries.filter((entry) => Absences.findConflict(absence, entry)).length;
-    const cell = el('td', {}, open ? `Tage ohne Eintrag: ${open} von ${days.length}` : 'Für jeden Tag gibt es Einträge.');
+    const cell = el('td', {}, open ? `Tage ohne Eintrag: ${open} von ${needed.length}`
+      : needed.length || !days.length ? 'Für jeden Tag gibt es Einträge.' : 'Unterrichtsfrei, keine Vertretung nötig.');
     if (conflicts) {
       cell.append(el('span', { class: 'warning-text' },
         `Trotzdem eingeplant: ${conflicts === 1 ? '1 Eintrag' : `${conflicts} Einträge`}. Siehe Warnungen im Plan.`));
     }
-    cell.append(el('div', { class: 'day-chips' }, ...days.slice(0, MAX_CHIPS).map(({ date, count }) => {
-      const label = parseDate(date).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' });
-      const state = count === 0 ? 'kein Eintrag' : count === 1 ? '1 Eintrag' : `${count} Einträge`;
+    const formatDay = (date) => parseDate(date).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' });
+    // Aufeinanderfolgende freie Tage stehen zusammen, sonst verdrängen Ferien die offenen Tage.
+    const chips = [];
+    for (const day of days) {
+      const last = chips.at(-1);
+      const isFree = Boolean(day.free?.isFree) && !day.count;
+      if (isFree && last?.isFree && last.free.text === day.free.text) last.end = day.date;
+      else chips.push({ ...day, isFree, end: day.date });
+    }
+    const shown = chips.slice(0, MAX_CHIPS);
+    cell.append(el('div', { class: 'day-chips' }, ...shown.map(({ date, end, count, free, isFree }) => {
+      const label = formatDay(date);
+      if (isFree) {
+        return el('span', { class: 'free-badge' }, `${label}${end === date ? '' : ` bis ${formatDay(end)}`} frei: ${free.text}`);
+      }
+      const state = `${count === 0 ? 'kein Eintrag' : count === 1 ? '1 Eintrag' : `${count} Einträge`}${free ? `, frei: ${free.text}` : ''}`;
       return el('button', {
         class: `btn${count ? '' : ' day-open'}`, type: 'button', 'data-day': date,
         title: `${state}, neuen Eintrag anlegen`, 'aria-label': `${label}: ${state}, neuen Eintrag anlegen`,
         onclick: () => this.openEntry(null, Absences.createDefaults(absence, date))
-      }, `${label} ${count ? `(${count})` : 'offen'}`);
+      }, `${label} ${count ? `(${count})` : 'offen'}${free ? `, frei ${free.text}` : ''}`);
     })));
-    if (days.length > MAX_CHIPS) {
-      cell.append(el('p', { class: 'hint' }, `und ${days.length - MAX_CHIPS} weitere Schultage`));
+    if (chips.length > MAX_CHIPS) {
+      const hidden = days.filter(({ date }) => date > shown.at(-1).end).length;
+      cell.append(el('p', { class: 'hint' }, `und ${hidden} weitere Schultage`));
     }
     return cell;
   }

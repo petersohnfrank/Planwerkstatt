@@ -1,0 +1,30 @@
+/* ===== Kalender ===== */
+.calendar-search { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.calendar-search input {
+  flex: 0 1 14rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0 var(--space-2);
+  font: inherit;
+  color: var(--text-color);
+  background: var(--surface-color);
+  border: 1px solid var(--control-border-color);
+  border-radius: var(--radius);
+}
+#calendar-content .month-row th { color: var(--text-color); background: var(--bg-color); }
+.free-badge {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  color: var(--accent-color);
+  background: var(--accent-soft-color);
+  border-radius: var(--radius);
+}
+.day-chips .free-badge { display: inline-flex; align-items: center; min-height: 2.25rem; }
+#event-dialog { width: min(48rem, calc(100vw - 2rem)); }
+#event-dialog [hidden] { display: none; }
+#event-import-dialog { width: min(60rem, calc(100vw - 2rem)); }
+#event-import-list .table-wrap { max-height: 55vh; overflow: auto; }
+#event-import-list thead th { position: sticky; top: 0; background: var(--surface-color); }
+#holidays-dialog { width: min(36rem, calc(100vw - 2rem)); }
+#holidays-problem { margin: 0; }
+#holidays-problem[hidden] { display: none; }

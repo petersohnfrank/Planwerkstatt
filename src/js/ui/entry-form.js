@@ -173,7 +173,7 @@ UI.addPart({
     const savedId = this.isEntryUnchanged() ? this.entryEditing.lastId : null;
     const others = this.store.data.entries.filter((entry) =>
       entry.id !== candidate.id && entry.id !== savedId && entry.date === candidate.date);
-    const issues = Validator.check([...others, candidate], this.store.data.absences).get(candidate.id)
+    const issues = this.store.checkEntries([...others, candidate]).get(candidate.id)
       // Leere Pflichtfelder erst melden, wenn sie schon besucht wurden.
       .filter(({ field }) => candidate[field] || this.entryTouched.has(field));
 

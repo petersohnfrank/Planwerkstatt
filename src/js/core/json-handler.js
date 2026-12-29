@@ -92,6 +92,21 @@ class JSON_Handler {
           return item;
         });
     }
+    if (Array.isArray(raw.events)) {
+      const usedIds = new Set();
+      data.events = raw.events.filter(isObject).map((source) => {
+        let id = toText(source.id);
+        if (!id || usedIds.has(id)) id = createId();
+        usedIds.add(id);
+        const event = { ...getUnknown(source, [...Calendar.KEYS, 'isFree']), id, isFree: source.isFree === true };
+        for (const key of Calendar.KEYS) event[key] = toText(source[key]);
+        event.from = normalizeDate(event.from);
+        event.to = normalizeDate(event.to) || event.from;
+        for (const key of ['timeFrom', 'timeTo']) event[key] = normalizeTime(event[key]);
+        for (const key of ['periodFrom', 'periodTo']) if (!/^\d{1,2}$/.test(event[key])) event[key] = '';
+        return event;
+      });
+    }
     data.settings = normalizeSettings(raw.settings ?? fallback.settings);
     if (Array.isArray(raw.notifications)) {
       data.notifications = raw.notifications.filter(isObject).map((item) => ({

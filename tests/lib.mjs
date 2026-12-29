@@ -28,7 +28,7 @@ const settle=()=>Promise.race([s('Runtime.evaluate',{expression:"new Promise(r=>
 const click=async q=>{await ev(`document.querySelector(${JSON.stringify(q)}).click()`);await w();await settle()};
 const file=async(q,name,content)=>{const p=`${dl}/${name}`;fs.writeFileSync(p,content);await ev("app.notices.querySelector('.notice')?.setAttribute('data-alt','')");await click(q);const r=await s('Runtime.evaluate',{expression:"document.getElementById('file-input')"});await s('DOM.setFileInputFiles',{files:[p.replaceAll('/','\\')],objectId:r.result.objectId});
 // Jede Datei führt zu einer Rückfrage oder einer neuen Meldung.
-for(let i=0;i<200&&!await ev("app.confirmDialog.open||app.importDialog.open||!!app.notices.querySelector('.notice:not([data-alt])')");i++)await w(50);await w()};
+for(let i=0;i<200&&!await ev("app.confirmDialog.open||app.importDialog.open||app.eventImportDialog.open||!!app.notices.querySelector('.notice:not([data-alt])')");i++)await w(50);await w()};
 const notice=()=>ev("document.querySelector('.notice span')?.textContent");
 const key=async(k,code,mod=0)=>{await s('Input.dispatchKeyEvent',{type:'keyDown',key:k,code:k.length==1?'Key'+k.toUpperCase():k,windowsVirtualKeyCode:code,modifiers:mod,...(k=='Enter'?{text:'\r'}:{})});await s('Input.dispatchKeyEvent',{type:'keyUp',key:k,windowsVirtualKeyCode:code,modifiers:mod});await w();await settle()};
 const type=async t=>{await s('Input.insertText',{text:t})};

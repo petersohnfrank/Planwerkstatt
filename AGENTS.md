@@ -6,7 +6,7 @@ Entwicklung einer rein clientseitigen Webanwendung zur Erstellung, Verwaltung un
 ## Strenge Technologie-Regeln (Constraints)
 1. **Single-File-Auslieferung:** Ausgeliefert wird **exakt eine HTML-Datei** (`planwerkstatt.html`) mit eingebettetem HTML, CSS und JavaScript. Der Quellcode liegt aufgeteilt in `src/` und wird mit `node build.mjs` zusammengesetzt. **`planwerkstatt.html` nie von Hand ändern.**
 2. **Keine externen Abhängigkeiten:** Es dürfen KEINE externen CDNs genutzt werden. Alles muss mit nativem HTML5, Vanilla JS (ES6+) und modernem CSS3 (Custom Properties, Grid, Flexbox) umgesetzt werden.
-3. **Datensouveränität & Privacy:** Die App verarbeitet alle Daten ausschließlich lokal im Browser. Es gibt keine Telemetrie, keine externen Tracking-Scripts und keine Backend-Server. Einzige Abfrage nach außen neben dem SPH-Upload ist die Suche nach Updates bei GitHub, nur auf Knopfdruck oder nach Zustimmung und ohne Schuldaten.
+3. **Datensouveränität & Privacy:** Die App verarbeitet alle Daten ausschließlich lokal im Browser. Es gibt keine Telemetrie, keine externen Tracking-Scripts und keine Backend-Server. Abfragen nach außen neben dem SPH-Upload, jeweils ohne Schuldaten: die Suche nach Updates bei GitHub (auf Knopfdruck oder nach Zustimmung) und der Abruf von Ferien und Feiertagen bei der OpenHolidays API (nur auf Knopfdruck).
 4. **Speicherung:** Persistenz erfolgt ausschließlich über den Download/Upload einer lokalen JSON-Datei oder via `localStorage` / `IndexedDB` (für Zwischenspeicherung). Die Daten lassen sich mit einem gemeinsamen Passwort **verschlüsseln** (freiwillig, siehe „Verschlüsselung“). Nur mit der im Browser eingebauten Web Crypto API, keine eigenen oder fremden Verfahren. Keine Benutzerverwaltung.
 
 ## Datenmodelle (Stammdaten)
@@ -51,7 +51,7 @@ Der Aufbau eines Vertretungsplan-Eintrags orientiert sich zwingend an der SPH-CS
 - **Theming:** Unterstützung von Light- und Dark-Mode via CSS Custom Properties (`var(--bg-color)`, etc.).
 - **Responsiv:** Muss auf Desktop (Hauptarbeitsplatz Sekretariat) und Tablet (Lehrerzimmer) gut bedienbar sein.
 - **Tastatur-Shortcuts:** Unterstützung für `Tab`, `Enter`, `Strg+S` (Speichern), `Strg+N` (Neuer Eintrag).
-- **Datumswahl:** Nutzung eines nativen Datepickers (`<input type="date">`) für die Datumsauswahl.
+- **Datumswahl:** Nutzung eines nativen Datepickers (`<input type="date">`) für die Datumsauswahl. Leere Felder zeigen keinen Platzhalter „tt.mm.jjjj“, außer beim Eintippen (vom User so gewünscht; `js/ui/date-fields.js`).
 - **Standard-Vertretungen:** Schnellauswahl-Buttons für häufige Fälle ("Vertretung" als häufigster zuerst, dazu z.B. "Raumtausch", "Entfall (f.a.)", "Selbstlernen", "Stunde vorgezogen"), die die Felder `Art` und `Hinweis` automatisch vorbelegen.
 - **Lerngruppen der Lehrkraft:** Im Eintragsformular schlägt `Lerngruppe` nur die Lerngruppen der abwesenden Lehrkraft vor. Sind für sie keine hinterlegt, erscheinen alle. Freie Eingaben bleiben möglich.
 - **Mehrere Werte:** Lehrer, Vertreter, Klasse, Raum sowie Klasse alt und Raum alt nehmen mehrere Werte auf, durch Komma getrennt (`isList` in `ADOPTABLE_FIELDS`). Neben dem Feld öffnet ein Button eine Liste zum Ankreuzen. Immer mit `splitList()` auswerten. Namen in den Stammdaten dürfen deshalb kein Komma enthalten.
@@ -76,6 +76,11 @@ Der Aufbau eines Vertretungsplan-Eintrags orientiert sich zwingend an der SPH-CS
 - **Warnungen im Plan:** fehlende Lehrkraft als Vertreter, abwesende Klasse (außer bei „Entfall“ und „Freisetzung“), gesperrter Raum.
 - Die App kennt keinen Stundenplan und kann deshalb nicht prüfen, ob jede betroffene Stunde vertreten ist.
 - Fehlzeiten gehen weder an das SPH noch in Ausdruck oder E-Mails. Krankheitsangaben sollen nicht erfasst werden.
+
+## Kalender
+- Vor Arbeiten am Kalender, an unterrichtsfreien Zeiten, am Terminimport oder Ferienabruf `docs/kalender.md` lesen.
+- Eigener Reiter „Kalender“ mit Schulterminen (`events` in der JSON-Datei). „Unterrichtsfrei“ gilt für die ganze Schule, ganztägig oder für Teile des Tages. Dort zählt der Abgleich der Fehlzeiten keine offenen Tage, und Planeinträge erhalten eine Warnung.
+- App und Schulportal führen getrennte Kalender: Import aus dem Schulportal ja, **Export nein** (vom User so entschieden). Vorhandene Termine werden beim Import übersprungen.
 
 ## Einstellungen der App
 - Eigener Reiter „Einstellungen“. Die Werte werden als `settings` in der JSON-Datei gespeichert und beim Öffnen übernommen; der Nur-Stammdaten-Import lässt sie unverändert.
@@ -124,7 +129,7 @@ Aufbau von `src/` (Einzelheiten in `README.md`):
 - Gespeicherte Pläne, CSV- und PDF-Dateien gehören nicht ins Repository (`.gitignore`). In Tests nur erfundene Namen und Kürzel verwenden. Einzige Ausnahme sind die Beispieldateien mit erfundenen Daten in `tests/files/`.
 
 ## Geplante Projektziele (noch nicht umgesetzt)
-- **Kalender und Terminverwaltung** (nächstes Modul, in Planung): Schultermine verwalten, unterrichtsfreie Zeiten bei Fehlzeiten und Vertretungen berücksichtigen, Import aus dem Schulkalender des SPH (kein Export). Vorgaben, Vorschlag und offene Fragen in `docs/geplant.md`.
+- **Kalender:** Monatsansicht mit Ausdruck, danach Verknüpfung mit Fehlzeiten (`docs/geplant.md`).
 - **Gemeinsame Plandatei** (zurückgestellt) und **Stundenplanmodul** (geplant, zuerst für Grundschulen): Beschreibung in `docs/geplant.md`.
 - Alle erst nach ausdrücklicher Freigabe durch den User beginnen, das Stundenplanmodul Stufe für Stufe mit Bestätigung.
 

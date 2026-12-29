@@ -1,0 +1,14 @@
+// Leere Datums- und Zeitfelder zeigen keinen Platzhalter, außer beim Eintippen.
+import {start} from './lib.mjs';
+const T=await start('dates'),{ev,eq,go,click,shot,s,w}=T;
+// Stile dieses Browserteils sind nicht auslesbar, daher zählt, ob im Textbereich des Felds etwas zu sehen ist.
+const op=async id=>{const c=await ev(`(()=>{const i=document.getElementById('${id}');i.scrollIntoView({block:'center'});const r=i.getBoundingClientRect();return{x:r.x+scrollX+5,y:r.y+scrollY+5,width:r.width-36,height:r.height-10,scale:1}})()`);await w(60);const p=await s('Page.captureScreenshot',{clip:c});return ev(`(async()=>{const m=new Image();m.src='data:image/png;base64,${p.data}';await m.decode();const k=document.createElement('canvas');k.width=m.width;k.height=m.height;const x=k.getContext('2d');x.drawImage(m,0,0);const d=x.getImageData(0,0,m.width,m.height).data;let n=0;for(let i=4;i<d.length;i+=4)if(Math.abs(d[i]-d[0])>60)n++;return n>5?'1':'0'})()`)};
+await ev('document.activeElement.blur()');
+for(const[v,a,b]of[['fehlzeiten','absences-from','absences-to'],['kalender','calendar-from','calendar-to']]){await go(v);eq(v+': gefüllt sichtbar, leer ohne Platzhalter',[await op(a),await op(b)],['1','0'])}
+await shot('dates');
+await ev("document.getElementById('calendar-to').focus()");eq('beim Eintippen sichtbar',await op('calendar-to'),'1');for(const type of['keyDown','keyUp'])await s('Input.dispatchKeyEvent',{type,key:'3',code:'Digit3',windowsVirtualKeyCode:51,...(type==='keyDown'?{text:'3'}:{})});await w();eq('halbe Eingabe erkannt',await ev("document.getElementById('calendar-to').validity.badInput"),true);await ev('document.activeElement.blur()');eq('halb eingetippt bleibt sichtbar',[await ev("document.getElementById('calendar-to').value"),await op('calendar-to')],['','1']);
+await click('#reset-calendar-filters');await go('plan');await ev("app.planTo.value='';app.renderPlan();app.planFrom.focus();app.planFrom.blur()");eq('Plan leer',await op('plan-to'),'0');await ev("app.planTo.value='2099-01-12';app.render()");eq('Plan gefüllt',await op('plan-to'),'1');
+await go('kalender');await click('#add-event');eq('Formular vorbelegt',[await op('event-from'),await op('event-to')],['1','1']);await ev("document.getElementById('event-mode').value='time';app.updateEventForm();document.getElementById('event-title').focus()");await w();eq('Uhrzeit leer',await op('event-timeFrom'),'0');await click('#event-cancel');
+await go('export');eq('Export',await op('export-to'),'0');await go('stammdaten/stundentafel');await click('#add-item');eq('Stundentafel',await op('edit-start'),'0');await click('#edit-cancel');
+eq('Beschriftung',await ev("['reset-filters','reset-absence-filters','reset-calendar-filters'].map(i=>document.getElementById(i).textContent)"),['Filter zurücksetzen','Zeitraum zurücksetzen','Auswahl zurücksetzen']);
+await T.end();

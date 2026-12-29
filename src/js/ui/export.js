@@ -32,7 +32,7 @@ UI.addPart({
     }
     const entries = this.store.sortedEntries();
     const { included, omitted } = SPH_Export.select(entries, from, to);
-    const issues = Validator.check(entries, this.store.data.absences);
+    const issues = this.store.checkEntries(entries);
     const flagged = included.filter((entry) => issues.get(entry.id).length).length;
     const lines = [el('p', {}, `Einträge in der CSV-Datei: ${included.length}`)];
     if (flagged) {

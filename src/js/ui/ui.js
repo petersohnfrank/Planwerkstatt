@@ -99,6 +99,7 @@ class UI {
     }
     this.renderRibbon();
     this.findPart(this.activeView)?.render?.call(this, area);
+    this.markEmptyDates();
   }
 
   findPart(view) {
