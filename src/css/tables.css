@@ -24,3 +24,29 @@ td.row-actions .btn + .btn { margin-left: var(--space-2); }
   background: var(--warning-soft-color);
   border-radius: var(--radius);
 }
+/* Suche und Seiten langer Stammdaten-Listen */
+.list-head, .list-pages, .list-size { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.list-head { scroll-margin-top: calc(var(--header-height, 0px) + var(--space-2)); }
+.list-head input {
+  flex: 0 1 20rem;
+  min-width: 0;
+  min-height: 2.75rem;
+}
+.list-head input, .list-size select {
+  padding: 0 var(--space-2);
+  font: inherit;
+  color: var(--text-color);
+  background: var(--surface-color);
+  border: 1px solid var(--control-border-color);
+  border-radius: var(--radius);
+}
+.list-size select { min-height: 2rem; }
+.list-size { margin-left: auto; }
+/* Bleibt am unteren Rand sichtbar, damit zum Blättern nicht gescrollt werden muss. */
+.list-pages {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding: var(--space-2) 0;
+  background: var(--bg-color);
+}

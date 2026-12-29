@@ -6,6 +6,7 @@ class Store {
   static TABS_KEY = 'vertretungsplan.tabs';
   static PRINT_KEY = 'vertretungsplan.printGroups';
   static PRINT_PAGES_KEY = 'vertretungsplan.printPages';
+  static PAGE_SIZE_KEY = 'vertretungsplan.pageSize';
 
   constructor() {
     this.data = Store.createEmptyData();
@@ -13,6 +14,7 @@ class Store {
     this.tabsBelow = this.#loadTabsBelow();
     this.printKind = this.#loadPrintKind();
     this.printPages = this.#loadPrintPages();
+    this.pageSize = this.#loadPageSize();
     this.storage = new BrowserStorage(() => JSON_Handler.serialize(this.data));
     // NewerVersionError, wenn die gespeicherten Daten neuer sind als diese App.
     this.newerVersion = null;
@@ -447,6 +449,25 @@ class Store {
       return localStorage.getItem(Store.PRINT_PAGES_KEY) === 'yes';
     } catch {
       return false;
+    }
+  }
+
+  /** Zeilen je Seite in den Stammdaten, 0 für alle. Gilt nur für diesen Browser. */
+  setPageSize(size) {
+    this.pageSize = ListPage.SIZES.includes(size) ? size : ListPage.DEFAULT_SIZE;
+    try {
+      localStorage.setItem(Store.PAGE_SIZE_KEY, String(this.pageSize));
+    } catch {
+      // Ohne Speicherzugriff gilt die Auswahl nur bis zum Schließen der Seite.
+    }
+  }
+
+  #loadPageSize() {
+    try {
+      const saved = localStorage.getItem(Store.PAGE_SIZE_KEY);
+      return ListPage.SIZES.find((size) => String(size) === saved) ?? ListPage.DEFAULT_SIZE;
+    } catch {
+      return ListPage.DEFAULT_SIZE;
     }
   }
 

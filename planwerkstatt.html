@@ -337,6 +337,32 @@
       background: var(--warning-soft-color);
       border-radius: var(--radius);
     }
+    /* Suche und Seiten langer Stammdaten-Listen */
+    .list-head, .list-pages, .list-size { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+    .list-head { scroll-margin-top: calc(var(--header-height, 0px) + var(--space-2)); }
+    .list-head input {
+      flex: 0 1 20rem;
+      min-width: 0;
+      min-height: 2.75rem;
+    }
+    .list-head input, .list-size select {
+      padding: 0 var(--space-2);
+      font: inherit;
+      color: var(--text-color);
+      background: var(--surface-color);
+      border: 1px solid var(--control-border-color);
+      border-radius: var(--radius);
+    }
+    .list-size select { min-height: 2rem; }
+    .list-size { margin-left: auto; }
+    /* Bleibt am unteren Rand sichtbar, damit zum Blättern nicht gescrollt werden muss. */
+    .list-pages {
+      position: sticky;
+      bottom: 0;
+      z-index: 1;
+      padding: var(--space-2) 0;
+      background: var(--bg-color);
+    }
 
     /* ===== Formulare und Dialoge ===== */
     .panel {
@@ -2073,6 +2099,42 @@
       }
     }
 
+    /* ===== ListPage: lange Listen durchsuchen und in Seiten aufteilen ===== */
+    class ListPage {
+      /** Zeilen je Seite; 0 zeigt alle. */
+      static SIZES = [25, 50, 100, 0];
+      static DEFAULT_SIZE = 50;
+
+      /** Kürzere Listen brauchen weder Suche noch Seiten. */
+      static isLong(count) {
+        return count > ListPage.SIZES[0];
+      }
+
+      /** Alle Wörter der Suche müssen vorkommen, egal in welcher Spalte und Reihenfolge. */
+      static search(items, query, getText) {
+        const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+        if (!words.length) return items;
+        return items.filter((item) => {
+          const text = getText(item).toLowerCase();
+          return words.every((word) => text.includes(word));
+        });
+      }
+
+      /** Schneidet eine Seite aus. page wird auf vorhandene Seiten begrenzt, z. B. nach dem Löschen. */
+      static slice(items, page, size) {
+        const length = size || Math.max(items.length, 1);
+        const pageCount = Math.max(1, Math.ceil(items.length / length));
+        const current = Math.min(Math.max(1, page), pageCount);
+        const start = (current - 1) * length;
+        return { items: items.slice(start, start + length), page: current, pageCount, start };
+      }
+
+      /** Seite, auf der der Eintrag an dieser Stelle steht. */
+      static getPageOf(index, size) {
+        return size ? Math.floor(index / size) + 1 : 1;
+      }
+    }
+
     /* ===== SPH_API: Upload ins Schulportal (SPH-Knowledgebase Art. 702) ===== */
     class SPH_API {
       static URL = 'https://start.schulportal.hessen.de/vertretungsplan.php';
@@ -2949,6 +3011,7 @@
       static TABS_KEY = 'vertretungsplan.tabs';
       static PRINT_KEY = 'vertretungsplan.printGroups';
       static PRINT_PAGES_KEY = 'vertretungsplan.printPages';
+      static PAGE_SIZE_KEY = 'vertretungsplan.pageSize';
 
       constructor() {
         this.data = Store.createEmptyData();
@@ -2956,6 +3019,7 @@
         this.tabsBelow = this.#loadTabsBelow();
         this.printKind = this.#loadPrintKind();
         this.printPages = this.#loadPrintPages();
+        this.pageSize = this.#loadPageSize();
         this.storage = new BrowserStorage(() => JSON_Handler.serialize(this.data));
         // NewerVersionError, wenn die gespeicherten Daten neuer sind als diese App.
         this.newerVersion = null;
@@ -3390,6 +3454,25 @@
           return localStorage.getItem(Store.PRINT_PAGES_KEY) === 'yes';
         } catch {
           return false;
+        }
+      }
+
+      /** Zeilen je Seite in den Stammdaten, 0 für alle. Gilt nur für diesen Browser. */
+      setPageSize(size) {
+        this.pageSize = ListPage.SIZES.includes(size) ? size : ListPage.DEFAULT_SIZE;
+        try {
+          localStorage.setItem(Store.PAGE_SIZE_KEY, String(this.pageSize));
+        } catch {
+          // Ohne Speicherzugriff gilt die Auswahl nur bis zum Schließen der Seite.
+        }
+      }
+
+      #loadPageSize() {
+        try {
+          const saved = localStorage.getItem(Store.PAGE_SIZE_KEY);
+          return ListPage.SIZES.find((size) => String(size) === saved) ?? ListPage.DEFAULT_SIZE;
+        } catch {
+          return ListPage.DEFAULT_SIZE;
         }
       }
 
@@ -5173,9 +5256,9 @@
               onclick: () => this.openEdit(name)
             }, createIcon('add'), 'Hinzufügen')),
           ...(list.info ? [el('p', { class: 'hint' }, list.info())] : []),
-          items.length ? this.createListTable(name, items) : this.createEmptyState(
+          ...(items.length ? this.createPagedList(name, items) : [this.createEmptyState(
             `Noch keine ${name === 'kindTemplates' ? 'eigenen ' : ''}${list.title === 'Stundentafel' ? 'Stunden' : list.title} vorhanden.`,
-            list.csv ? 'Einträge lassen sich einzeln hinzufügen oder aus einer Datei importieren.' : '')
+            list.csv ? 'Einträge lassen sich einzeln hinzufügen oder aus einer Datei importieren.' : '')])
         );
       }
 
@@ -5273,6 +5356,7 @@
         if (!this.editForm.reportValidity()) return;
 
         const saved = this.store.saveItem(name, values, id);
+        this.showListItem(name, saved.id);
         this.render();
         if (addNext) this.openEdit(name);
         this.editing.lastId = saved.id;
@@ -5306,6 +5390,7 @@
           label: 'Rückgängig',
           run: () => {
             const isRestored = undo();
+            if (isRestored) this.showListItem(name, id);
             this.render();
             if (isRestored) this.notify(`${list.singular} „${label}“ ist wiederhergestellt.`);
             else this.notify(`„${label}“ wurde inzwischen neu angelegt und deshalb nicht wiederhergestellt.`, 'warning');
@@ -5323,6 +5408,101 @@
         const isEmpty = !result.added && !result.updated;
         this.notify(`${LISTS[name].title} aus „${file.name}“: ${parts.join(', ')}.`,
           isEmpty || result.skipped || result.badTimes ? 'warning' : 'info');
+      }
+    });
+    /* ===== Stammdaten: Suche und Seiten für lange Listen. ===== */
+    UI.addPart({
+      setup() {
+        // Suche und Seite gelten für die angezeigte Liste und beginnen in jeder neu.
+        this.listView = { name: null, query: '', page: 1 };
+      }
+    }, class {
+      /** Rückgabe: Elemente für Suche, Tabelle und Seitenleiste. */
+      createPagedList(name, items) {
+        if (this.listView.name !== name) this.listView = { name, query: '', page: 1 };
+        const view = this.listView;
+        if (!ListPage.isLong(items.length)) {
+          Object.assign(view, { query: '', page: 1 });
+          return [this.createListTable(name, items)];
+        }
+
+        // Die Texte ändern sich beim Tippen nicht und werden deshalb nur einmal ermittelt.
+        const texts = new Map();
+        const getText = (item) => {
+          if (!texts.has(item)) texts.set(item, this.getListText(name, item));
+          return texts.get(item);
+        };
+        const content = el('div', {});
+        const status = el('span', { class: 'hint', role: 'status' });
+        const pageText = el('span', { id: 'list-page' });
+        const createButton = (id, label, step) => el('button', {
+          class: 'btn btn-small', type: 'button', id, onclick: () => showPage(view.page + step)
+        }, label);
+        const back = createButton('list-back', 'Zurück', -1);
+        const next = createButton('list-next', 'Weiter', 1);
+
+        const update = () => {
+          const found = ListPage.search(items, view.query, getText);
+          const part = ListPage.slice(found, view.page, this.store.pageSize);
+          view.page = part.page;
+          content.replaceChildren(found.length ? this.createListTable(name, part.items)
+            : this.createEmptyState('Nichts gefunden.', 'Die Suche findet Teile von Wörtern in allen Spalten.'));
+          const range = part.pageCount > 1 ? `${part.start + 1}–${part.start + part.items.length} von ` : '';
+          status.textContent = view.query.trim()
+            ? `${range}${found.length} gefunden (insgesamt ${items.length})` : `${range}${items.length} ${range ? 'Einträgen' : 'Einträge'}`;
+          pageText.textContent = `Seite ${part.page} von ${part.pageCount}`;
+          back.disabled = part.page === 1;
+          next.disabled = part.page === part.pageCount;
+        };
+        const showPage = (page) => {
+          const button = document.activeElement;
+          view.page = page;
+          update();
+          // Ein abgeschalteter Button verliert den Fokus.
+          if (button === back && back.disabled) next.focus({ preventScroll: true });
+          if (button === next && next.disabled) back.focus({ preventScroll: true });
+          const top = head.getBoundingClientRect().top - document.querySelector('.app-header').offsetHeight;
+          if (top < 0) head.scrollIntoView({ block: 'start' });
+        };
+
+        const search = el('input', {
+          type: 'search', id: 'list-search', autocomplete: 'off', placeholder: 'Suchen',
+          'aria-label': `${LISTS[name].title} durchsuchen`,
+          oninput: () => {
+            Object.assign(view, { query: search.value, page: 1 });
+            update();
+          }
+        });
+        search.value = view.query;
+        const size = el('select', {
+          id: 'list-size',
+          onchange: () => {
+            // Der erste sichtbare Eintrag bleibt nach dem Wechsel auf der angezeigten Seite.
+            const first = (view.page - 1) * this.store.pageSize;
+            this.store.setPageSize(Number(size.value));
+            showPage(ListPage.getPageOf(first, this.store.pageSize));
+          }
+        }, ...ListPage.SIZES.map((value) => el('option', { value: String(value) }, value ? String(value) : 'Alle')));
+        size.value = String(this.store.pageSize);
+
+        const head = el('div', { class: 'list-head' }, search, status);
+        update();
+        return [head, content, el('nav', { class: 'list-pages', 'aria-label': `Seiten: ${LISTS[name].title}` },
+          back, pageText, next, el('label', { class: 'list-size' }, 'Zeilen je Seite', size))];
+      }
+
+      getListText(name, item) {
+        return LISTS[name].fields.map((field) => this.formatValue(item, field)).join('\n');
+      }
+
+      /** Blättert zu einem gespeicherten Eintrag; eine Suche, die ihn ausblendet, wird geleert. */
+      showListItem(name, id) {
+        const view = this.listView;
+        if (view.name !== name) return;
+        const getIndex = () => ListPage.search(this.store.sorted(name), view.query, (item) => this.getListText(name, item))
+          .findIndex((item) => item.id === id);
+        if (getIndex() < 0) view.query = '';
+        view.page = ListPage.getPageOf(Math.max(0, getIndex()), this.store.pageSize);
       }
     });
 
