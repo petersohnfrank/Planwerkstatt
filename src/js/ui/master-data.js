@@ -117,9 +117,9 @@ UI.addPart({
           onclick: () => this.openEdit(name)
         }, createIcon('add'), 'Hinzufügen')),
       ...(list.info ? [el('p', { class: 'hint' }, list.info())] : []),
-      items.length ? this.createListTable(name, items) : this.createEmptyState(
+      ...(items.length ? this.createPagedList(name, items) : [this.createEmptyState(
         `Noch keine ${name === 'kindTemplates' ? 'eigenen ' : ''}${list.title === 'Stundentafel' ? 'Stunden' : list.title} vorhanden.`,
-        list.csv ? 'Einträge lassen sich einzeln hinzufügen oder aus einer Datei importieren.' : '')
+        list.csv ? 'Einträge lassen sich einzeln hinzufügen oder aus einer Datei importieren.' : '')])
     );
   }
 
@@ -217,6 +217,7 @@ UI.addPart({
     if (!this.editForm.reportValidity()) return;
 
     const saved = this.store.saveItem(name, values, id);
+    this.showListItem(name, saved.id);
     this.render();
     if (addNext) this.openEdit(name);
     this.editing.lastId = saved.id;
@@ -250,6 +251,7 @@ UI.addPart({
       label: 'Rückgängig',
       run: () => {
         const isRestored = undo();
+        if (isRestored) this.showListItem(name, id);
         this.render();
         if (isRestored) this.notify(`${list.singular} „${label}“ ist wiederhergestellt.`);
         else this.notify(`„${label}“ wurde inzwischen neu angelegt und deshalb nicht wiederhergestellt.`, 'warning');

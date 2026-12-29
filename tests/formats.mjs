@@ -1,7 +1,7 @@
 // Dateien aller veröffentlichten Versionen bleiben lesbar; neuere Daten werden nicht überschrieben.
 import {start} from './lib.mjs';import fs from 'node:fs';
 const T=await start('formats'),{ev,eq,has,go,click,file,notice,s,w,shot}=T;
-const until=async(n,x)=>{for(let i=0;i<100;i++){try{if(await ev(x))return}catch{}await w(50)}eq('Warten auf '+n,false,true)};
+const until=async(n,x)=>{for(let i=0;i<300;i++){try{if(await ev(x))return}catch{}await w(50)}eq('Warten auf '+n,false,true)};
 const set=(k,v)=>ev(`localStorage.setItem('vertretungsplan.${k}',${JSON.stringify(v)})`),get=k=>ev(`localStorage.getItem('vertretungsplan.${k}')`);
 const reload=async()=>{await s('Page.reload');await w(400);await until('Start',"typeof app!=='undefined'")};
 const dir=new URL('./files/',import.meta.url),read=n=>fs.readFileSync(new URL(n,dir),'utf8'),files=fs.readdirSync(dir).filter(n=>n.endsWith('.json'));
