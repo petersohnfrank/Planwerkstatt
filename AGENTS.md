@@ -124,8 +124,9 @@ Aufbau von `src/` (Einzelheiten in `README.md`):
 - Gespeicherte Pläne, CSV- und PDF-Dateien gehören nicht ins Repository (`.gitignore`). In Tests nur erfundene Namen und Kürzel verwenden. Einzige Ausnahme sind die Beispieldateien mit erfundenen Daten in `tests/files/`.
 
 ## Geplante Projektziele (noch nicht umgesetzt)
+- **Kalender und Terminverwaltung** (nächstes Modul, in Planung): Schultermine verwalten, unterrichtsfreie Zeiten bei Fehlzeiten und Vertretungen berücksichtigen, Import aus dem Schulkalender des SPH (kein Export). Vorgaben, Vorschlag und offene Fragen in `docs/geplant.md`.
 - **Gemeinsame Plandatei** (zurückgestellt) und **Stundenplanmodul** (geplant, zuerst für Grundschulen): Beschreibung in `docs/geplant.md`.
-- Beide erst nach ausdrücklicher Freigabe durch den User beginnen, das Stundenplanmodul Stufe für Stufe mit Bestätigung.
+- Alle erst nach ausdrücklicher Freigabe durch den User beginnen, das Stundenplanmodul Stufe für Stufe mit Bestätigung.
 
 ## Anweisungen für die KI
 - Achte penibel darauf, dass der Code in `src/` und die erzeugte `planwerkstatt.html` nicht durch fehlende schließende Tags oder Syntaxfehler zerstört wird.
