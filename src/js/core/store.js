@@ -3,10 +3,12 @@ class Store {
   static LOCK_KEY = 'vertretungsplan.sphGesperrt';
   static THEME_KEY = 'vertretungsplan.theme';
   static THEMES = ['system', 'light', 'dark'];
+  static TABS_KEY = 'vertretungsplan.tabs';
 
   constructor() {
     this.data = Store.createEmptyData();
     this.theme = this.#loadTheme();
+    this.tabsBelow = this.#loadTabsBelow();
     this.storage = new BrowserStorage(() => JSON_Handler.serialize(this.data));
     // NewerVersionError, wenn die gespeicherten Daten neuer sind als diese App.
     this.newerVersion = null;
@@ -387,6 +389,24 @@ class Store {
       exportLog: [],
       settings: normalizeSettings()
     };
+  }
+
+  /** Lage der Reiter zum Menüband; gilt wie die Darstellung nur für diesen Browser. */
+  setTabsBelow(isBelow) {
+    this.tabsBelow = isBelow;
+    try {
+      localStorage.setItem(Store.TABS_KEY, isBelow ? 'below' : 'above');
+    } catch {
+      // Ohne Speicherzugriff gilt die Auswahl nur bis zum Schließen der Seite.
+    }
+  }
+
+  #loadTabsBelow() {
+    try {
+      return localStorage.getItem(Store.TABS_KEY) === 'below';
+    } catch {
+      return false;
+    }
   }
 
   setTheme(theme) {

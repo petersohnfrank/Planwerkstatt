@@ -8,8 +8,9 @@ html { scroll-padding-top: calc(var(--header-height, 0px) + var(--space-3)); }
   flex-wrap: wrap;
   row-gap: var(--space-1);
   padding: var(--space-1) var(--space-4);
-  border-top: 1px solid var(--border-color);
 }
+/* Die Reiter stehen je nach Einstellung über oder unter dem Menüband. */
+.app-header > * + * { border-top: 1px solid var(--border-color); }
 .ribbon-group {
   display: flex;
   flex-direction: column;

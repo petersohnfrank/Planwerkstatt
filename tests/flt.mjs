@@ -17,6 +17,6 @@ await click('#reset-filters');await rng('2099-01-13','2099-01-14');await click('
 await click('#reset-filters');await ev("app.defaultFrom='2020-01-01';app.planFrom.value='2020-01-01';app.renderPlan()");eq('Tageswechsel',await ev('app.planFrom.value===toIsoDate(new Date())'),true);
 await ev("app.columnFilters.teacher='Pa';app.renderPlan();document.activeElement.blur()");
 for(const[W,H,th]of[[1440,900,'light'],[1024,768,'light'],[768,1024,'dark'],[375,700,'light']]){await s('Emulation.setDeviceMetricsOverride',{width:W,height:H,deviceScaleFactor:1,mobile:false});await ev(`app.store.setTheme('${th}');app.applyTheme()`);await w();eq(W+' Ueberlauf',await ev('document.documentElement.scrollWidth>innerWidth'),false);
-if(W>700)eq(W+' Zeitraum links (px)',await ev("(()=>{const r=e=>e.getBoundingClientRect().left;return Math.abs(r(document.querySelector('.date-range'))-r(document.querySelector('.plan-table')))<=1})()"),true);
+if(W>700)eq(W+' Zeitraum mittig (px)',await ev("(()=>{const r=e=>{const b=e.getBoundingClientRect();return b.left+b.width/2};return Math.abs(r(document.querySelector('.date-range'))-r(document.querySelector('.plan-table')))<=1})()"),true);
 console.log(W,'Tabelle',await ev("(()=>{const t=document.querySelector('.plan-table');return t.scrollWidth+'/'+t.clientWidth})()"));await shot('f'+W)}
 await T.end();

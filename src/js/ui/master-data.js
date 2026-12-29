@@ -113,9 +113,9 @@ UI.addPart({
     this.masterContent.replaceChildren(
       el('div', { class: 'actions' }, el('h3', { style: 'margin:0' }, list.title),
         el('button', {
-          class: 'btn btn-icon', type: 'button', id: 'add-item-icon', title: addLabel, 'aria-label': addLabel,
+          class: 'btn btn-small', type: 'button', id: 'add-item-icon', title: addLabel, 'aria-label': addLabel,
           onclick: () => this.openEdit(name)
-        }, createIcon('add'))),
+        }, createIcon('add'), 'Hinzufügen')),
       ...(list.info ? [el('p', { class: 'hint' }, list.info())] : []),
       items.length ? this.createListTable(name, items) : this.createEmptyState(
         `Noch keine ${name === 'kindTemplates' ? 'eigenen ' : ''}${list.title === 'Stundentafel' ? 'Stunden' : list.title} vorhanden.`,

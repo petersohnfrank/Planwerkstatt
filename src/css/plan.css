@@ -1,16 +1,18 @@
 /* ===== Planansicht ===== */
+/* Der Zeitraum steht mittig über der Tabelle, links die Anzahl, rechts die Filter. */
 .plan-toolbar {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: var(--space-2) var(--space-3);
 }
-.date-range { grid-column: 2; }
+.plan-toolbar .date-range { grid-column: 2; }
 .plan-toolbar .actions { grid-column: 3; justify-content: flex-end; }
 .date-range {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
   margin: 0;
   padding: 0;
@@ -27,6 +29,11 @@
   border: 1px solid var(--control-border-color);
   border-radius: var(--radius);
 }
+@media (max-width: 700px) {
+  .plan-toolbar { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .plan-toolbar .date-range, .plan-toolbar .actions { grid-column: 1; justify-content: center; }
+}
+
 /* Spaltenfilter: Die Überschrift liegt sichtbar unter einer durchsichtigen Auswahlliste. */
 .column-filter {
   position: relative;

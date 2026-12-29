@@ -155,8 +155,9 @@
       flex-wrap: wrap;
       row-gap: var(--space-1);
       padding: var(--space-1) var(--space-4);
-      border-top: 1px solid var(--border-color);
     }
+    /* Die Reiter stehen je nach Einstellung über oder unter dem Menüband. */
+    .app-header > * + * { border-top: 1px solid var(--border-color); }
     .ribbon-group {
       display: flex;
       flex-direction: column;
@@ -262,6 +263,22 @@
       stroke-width: 2;
       stroke-linecap: round;
       stroke-linejoin: round;
+    }
+
+    .btn-small {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      min-height: 2rem;
+      padding: 0 var(--space-2);
+    }
+    .btn-small svg {
+      width: 1rem;
+      height: 1rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.5;
+      stroke-linecap: round;
     }
 
     .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
@@ -434,18 +451,20 @@
     dialog .actions { justify-content: flex-end; margin-top: var(--space-4); }
 
     /* ===== Planansicht ===== */
+    /* Der Zeitraum steht mittig über der Tabelle, links die Anzahl, rechts die Filter. */
     .plan-toolbar {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       align-items: center;
       gap: var(--space-2) var(--space-3);
     }
-    .date-range { grid-column: 2; }
+    .plan-toolbar .date-range { grid-column: 2; }
     .plan-toolbar .actions { grid-column: 3; justify-content: flex-end; }
     .date-range {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
+      justify-content: center;
       gap: var(--space-2);
       margin: 0;
       padding: 0;
@@ -462,6 +481,11 @@
       border: 1px solid var(--control-border-color);
       border-radius: var(--radius);
     }
+    @media (max-width: 700px) {
+      .plan-toolbar { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+      .plan-toolbar .date-range, .plan-toolbar .actions { grid-column: 1; justify-content: center; }
+    }
+
     /* Spaltenfilter: Die Überschrift liegt sichtbar unter einer durchsichtigen Auswahlliste. */
     .column-filter {
       position: relative;
@@ -835,13 +859,15 @@
     <section class="view" data-view="plan" aria-labelledby="plan-title">
       <h2 id="plan-title" class="visually-hidden">Vertretungen</h2>
       <form class="plan-toolbar" id="filters" role="search" aria-label="Einträge auswählen">
+        <p class="hint" id="plan-count" role="status"></p>
         <fieldset class="date-range" aria-label="Zeitraum">
           <label for="plan-from">Von</label><input type="date" id="plan-from" name="from">
           <label for="plan-to">bis</label><input type="date" id="plan-to" name="to">
         </fieldset>
-        <label class="check"><input type="checkbox" name="issues">Nur mit Warnungen</label>
-        <button class="btn" type="button" id="reset-filters">Zurücksetzen</button>
-        <p class="hint" id="plan-count" role="status"></p>
+        <div class="actions">
+          <label class="check"><input type="checkbox" name="issues">Nur mit Warnungen</label>
+          <button class="btn" type="button" id="reset-filters">Zurücksetzen</button>
+        </div>
       </form>
       <div id="plan-content"></div>
       <div class="selection-bar" id="selection-bar" role="group" aria-label="Markierte Einträge" hidden>
@@ -900,6 +926,14 @@
             <option value="dark">Dunkel</option>
           </select>
           <p class="hint" id="theme-hint">Gilt nur für diesen Browser.</p>
+        </div>
+        <div class="field">
+          <label for="setting-tabs">Reiter</label>
+          <select id="setting-tabs" aria-describedby="tabs-hint">
+            <option value="above">Über dem Menüband</option>
+            <option value="below">Unter dem Menüband</option>
+          </select>
+          <p class="hint" id="tabs-hint">Gilt nur für diesen Browser.</p>
         </div>
         <div class="field">
           <label for="setting-zoom">Schriftgröße und Zoom</label>
@@ -2679,10 +2713,12 @@
       static LOCK_KEY = 'vertretungsplan.sphGesperrt';
       static THEME_KEY = 'vertretungsplan.theme';
       static THEMES = ['system', 'light', 'dark'];
+      static TABS_KEY = 'vertretungsplan.tabs';
 
       constructor() {
         this.data = Store.createEmptyData();
         this.theme = this.#loadTheme();
+        this.tabsBelow = this.#loadTabsBelow();
         this.storage = new BrowserStorage(() => JSON_Handler.serialize(this.data));
         // NewerVersionError, wenn die gespeicherten Daten neuer sind als diese App.
         this.newerVersion = null;
@@ -3065,6 +3101,24 @@
         };
       }
 
+      /** Lage der Reiter zum Menüband; gilt wie die Darstellung nur für diesen Browser. */
+      setTabsBelow(isBelow) {
+        this.tabsBelow = isBelow;
+        try {
+          localStorage.setItem(Store.TABS_KEY, isBelow ? 'below' : 'above');
+        } catch {
+          // Ohne Speicherzugriff gilt die Auswahl nur bis zum Schließen der Seite.
+        }
+      }
+
+      #loadTabsBelow() {
+        try {
+          return localStorage.getItem(Store.TABS_KEY) === 'below';
+        } catch {
+          return false;
+        }
+      }
+
       setTheme(theme) {
         this.theme = Store.THEMES.includes(theme) ? theme : 'system';
         try {
@@ -3433,6 +3487,7 @@
       setup() {
         this.ribbon = document.getElementById('ribbon');
         this.header = document.querySelector('.app-header');
+        this.placeTabs();
         new ResizeObserver(() => this.placeHeader()).observe(this.header);
         window.addEventListener('resize', () => this.placeHeader());
       }
@@ -3446,6 +3501,13 @@
           button.classList.toggle('btn-primary', button.dataset.primary === this.activeView);
         }
         document.getElementById('open-sph').href = SPH_API.getPortalUrl(this.store.data.school.number);
+      }
+
+      /** Verschiebt die Reiter im Dokument, damit auch die Tab-Taste der sichtbaren Reihenfolge folgt. */
+      placeTabs() {
+        const bar = this.header.querySelector('.app-bar');
+        if (this.store.tabsBelow) this.ribbon.after(bar);
+        else this.ribbon.before(bar);
       }
 
       /** Der Kopf bleibt beim Scrollen stehen, solange er höchstens ein Viertel des Fensters einnimmt. */
@@ -4719,9 +4781,9 @@
         this.masterContent.replaceChildren(
           el('div', { class: 'actions' }, el('h3', { style: 'margin:0' }, list.title),
             el('button', {
-              class: 'btn btn-icon', type: 'button', id: 'add-item-icon', title: addLabel, 'aria-label': addLabel,
+              class: 'btn btn-small', type: 'button', id: 'add-item-icon', title: addLabel, 'aria-label': addLabel,
               onclick: () => this.openEdit(name)
-            }, createIcon('add'))),
+            }, createIcon('add'), 'Hinzufügen')),
           ...(list.info ? [el('p', { class: 'hint' }, list.info())] : []),
           items.length ? this.createListTable(name, items) : this.createEmptyState(
             `Noch keine ${name === 'kindTemplates' ? 'eigenen ' : ''}${list.title === 'Stundentafel' ? 'Stunden' : list.title} vorhanden.`,
@@ -5432,6 +5494,12 @@
         this.themeSelect.addEventListener('change', () => {
           this.store.setTheme(this.themeSelect.value);
           this.applyTheme();
+        });
+        const tabsSelect = byId('setting-tabs');
+        tabsSelect.value = this.store.tabsBelow ? 'below' : 'above';
+        tabsSelect.addEventListener('change', () => {
+          this.store.setTabsBelow(tabsSelect.value === 'below');
+          this.placeTabs();
         });
         this.darkQuery.addEventListener('change', () => this.applyTheme());
 

@@ -46,6 +46,22 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; }
   stroke-linejoin: round;
 }
 
+.btn-small {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 2rem;
+  padding: 0 var(--space-2);
+}
+.btn-small svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .section-head {
   display: flex;

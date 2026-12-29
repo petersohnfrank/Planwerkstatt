@@ -15,6 +15,12 @@ UI.addPart({
       this.store.setTheme(this.themeSelect.value);
       this.applyTheme();
     });
+    const tabsSelect = byId('setting-tabs');
+    tabsSelect.value = this.store.tabsBelow ? 'below' : 'above';
+    tabsSelect.addEventListener('change', () => {
+      this.store.setTabsBelow(tabsSelect.value === 'below');
+      this.placeTabs();
+    });
     this.darkQuery.addEventListener('change', () => this.applyTheme());
 
     this.zoomSelect.append(...ZOOM_LEVELS.map((zoom) =>
