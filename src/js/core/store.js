@@ -4,11 +4,15 @@ class Store {
   static THEME_KEY = 'vertretungsplan.theme';
   static THEMES = ['system', 'light', 'dark'];
   static TABS_KEY = 'vertretungsplan.tabs';
+  static PRINT_KEY = 'vertretungsplan.printGroups';
+  static PRINT_PAGES_KEY = 'vertretungsplan.printPages';
 
   constructor() {
     this.data = Store.createEmptyData();
     this.theme = this.#loadTheme();
     this.tabsBelow = this.#loadTabsBelow();
+    this.printKind = this.#loadPrintKind();
+    this.printPages = this.#loadPrintPages();
     this.storage = new BrowserStorage(() => JSON_Handler.serialize(this.data));
     // NewerVersionError, wenn die gespeicherten Daten neuer sind als diese App.
     this.newerVersion = null;
@@ -407,6 +411,49 @@ class Store {
     } catch {
       return false;
     }
+  }
+
+  /** Zuletzt gewählte Gruppierung des Ausdrucks; gilt nur für diesen Browser. */
+  setPrintKind(kind) {
+    this.printKind = Object.hasOwn(PrintGroups.KINDS, kind) ? kind : PrintGroups.DEFAULT_KIND;
+    try {
+      localStorage.setItem(Store.PRINT_KEY, this.printKind);
+    } catch {
+      // Ohne Speicherzugriff gilt die Auswahl nur bis zum Schließen der Seite.
+    }
+  }
+
+  #loadPrintKind() {
+    try {
+      const saved = localStorage.getItem(Store.PRINT_KEY);
+      return Object.hasOwn(PrintGroups.KINDS, saved) ? saved : PrintGroups.DEFAULT_KIND;
+    } catch {
+      return PrintGroups.DEFAULT_KIND;
+    }
+  }
+
+  /** Beginnt im Ausdruck jede Gruppe auf einer neuen Seite? Gilt nur für diesen Browser. */
+  setPrintPages(hasPages) {
+    this.printPages = hasPages;
+    try {
+      localStorage.setItem(Store.PRINT_PAGES_KEY, hasPages ? 'yes' : 'no');
+    } catch {
+      // Ohne Speicherzugriff gilt die Auswahl nur bis zum Schließen der Seite.
+    }
+  }
+
+  #loadPrintPages() {
+    try {
+      return localStorage.getItem(Store.PRINT_PAGES_KEY) === 'yes';
+    } catch {
+      return false;
+    }
+  }
+
+  /** Namen der Klassen, die einer Lerngruppe zugeordnet sind. */
+  getGroupClasses(groupName) {
+    const group = this.data.groups.find(({ name }) => name.toLowerCase() === groupName.toLowerCase());
+    return group ? this.sorted('classes').filter(({ id }) => group.classIds.includes(id)).map(({ name }) => name) : [];
   }
 
   setTheme(theme) {

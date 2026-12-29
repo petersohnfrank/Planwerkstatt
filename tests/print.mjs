@@ -1,0 +1,34 @@
+import {start,S} from './lib.mjs';import fs from 'node:fs';
+const T=await start('print'),{ev,eq,has,go,click,key,w,s,shot,notice}=T;
+const stub="window.print=()=>{dispatchEvent(new Event('beforeprint'));window.P=[...app.printArea.querySelectorAll('h2')].map(h=>[h.textContent,h.nextElementSibling.tBodies[0].rows.length]);window.H=app.printArea.textContent;window.C=[...app.printArea.querySelectorAll('table')[0].tHead.rows[0].cells].map(c=>c.textContent);dispatchEvent(new Event('afterprint'))};1";await ev(stub);
+await click('#print-plan');has('leer',await notice(),'keine Einträge zum Drucken');eq('kein Dialog',await ev('app.printDialog.open'),false);
+await ev(`(()=>{const c=app.store.saveItem('classes',{name:'7c'}),d=app.store.saveItem('classes',{name:'10a'});app.store.saveItem('groups',{name:'07REL-X',description:'',teachers:'',classIds:[c.id,d.id]});
+const a=x=>app.store.saveEntry({...Object.fromEntries(ENTRY_FIELDS.map(f=>[f.key,''])),...x});
+a({date:'2099-01-13',period:'1',class:'5a',teacher:'Pa',substitute:'Li',room:'R10'});
+a({date:'2099-01-12',period:'2',class:'5a, 6b',teacher:'pa',substitute:'Mo, Li',room:'R2',roomOld:'R10'});
+a({date:'2099-01-12',period:'1',group:'07REL-X',teacher:'Li',room:'R2'});
+a({date:'2099-01-12',period:'3',group:'UNBEKANNT',substitute:'Mo'});
+a({date:'2099-01-12',period:'4',class:'5a',classOld:'5a',kind:'Entfall'});app.render()})()`);
+const run=async k=>{await click('#print-plan');await click(`#print-kinds [value=${k}]`);await click('#print-form [type=submit]');return ev('P')};
+await click('#print-plan');eq('Vorgabe Tage',await ev("[app.printDialog.open,app.printForm.elements.kind.value,document.activeElement.value]"),[true,'day','day']);has('Umfang',await ev("document.getElementById('print-summary').textContent"),'5 Einträge');await shot('print-dialog');
+await click('#print-kinds [value=room]');has('Erklärung',await ev("document.getElementById('print-hint').textContent"),'wegfällt');await click('#print-cancel');eq('Abbrechen merkt nichts',await ev('[app.printDialog.open,app.store.printKind,typeof P]'),[false,'day','undefined']);
+eq('Tage',await run('day'),[['Montag, 12. Januar 2099',4],['Dienstag, 13. Januar 2099',1]]);eq('Tage ohne Spalte Tag',(await ev('C'))[0],'Stunde');
+eq('Lehrkraefte: fehlt oder vertritt',await run('teacher'),[['Li',3],['Mo',2],['pa',2],['Ohne Lehrkraft',1]]);eq('Spalte Tag',(await ev('C')).slice(0,2),['Tag','Stunde']);has('Kopfzeile',await ev('H'),'nach Lehrkräften');has('Tag in der Zeile',await ev('H'),'Mo., 12.01.2099');
+eq('Klassen, Lerngruppe zaehlt',await run('class'),[['5a',3],['6b',1],['7c',1],['10a',1],['Lerngruppe UNBEKANNT',1]]);
+eq('Raeume neu und alt',await run('room'),[['R2',2],['R10',2],['Ohne Raum',2]]);
+await ev("app.columnFilters.class='5a';app.render()");eq('Filter begrenzt Gruppen',await run('class'),[['5a',3]]);
+await ev("app.clearFilters();app.columnFilters.teacher='Li';app.render()");eq('Filter Lehrer',await run('teacher'),[['Li',1]]);await ev('app.clearFilters();app.render()');
+has('Log',await ev('app.store.data.exportLog.at(-1).target'),'nach Lehrkräften, Einträge: 1');
+await go('export');eq('auch in Export',(await run('room')).length,3);
+await s('Page.reload');await w(700);await go('plan');await ev("app.planTo.value='';app.render()");await click('#print-plan');eq('gemerkt nach Neuladen',await ev('app.printForm.elements.kind.value'),'room');await key('Escape',27);eq('Esc schliesst',await ev('app.printDialog.open'),false);
+await ev("localStorage.setItem('vertretungsplan.printGroups','toString')");await s('Page.reload');await w(700);eq('ungueltig wird Tage',await ev('app.store.printKind'),'day');
+await ev("app.clearFilters();app.planTo.value='';app.store.setPrintKind('teacher');app.render();1");
+const r=await s('Page.printToPDF',{preferCSSPageSize:true,printBackground:true});fs.writeFileSync(`${S}/print-teacher.pdf`,Buffer.from(r.data,'base64'));
+await s('Emulation.setDeviceMetricsOverride',{width:1032,height:700,deviceScaleFactor:1,mobile:false});await ev("dispatchEvent(new Event('beforeprint'));1");await s('Emulation.setEmulatedMedia',{media:'print'});await w();await shot('print-teacher');await s('Emulation.setEmulatedMedia',{media:''});await ev("document.body.classList.remove('print-plan')");
+// Jede Gruppe auf eine neue Seite, mit eigenem Kopf; gemerkt je Browser
+const pages=async n=>{const r=await s('Page.printToPDF',{preferCSSPageSize:true,printBackground:true}),b=Buffer.from(r.data,'base64');fs.writeFileSync(`${S}/${n}.pdf`,b);return(b.toString('latin1').match(/\/Type\s*\/Page\b(?!s)/g)??[]).length};
+eq('ohne Option fortlaufend',await pages('print-eine')<4,true);await ev(stub);
+await click('#print-plan');eq('Vorgabe aus',await ev('app.printForm.elements.pages.checked'),false);await click('#print-form [name=pages]');await click('#print-form [type=submit]');eq('vier Gruppen',(await ev('P')).length,4);eq('Kopf je Gruppe',await ev("(H.match(/Stand:/g)||[]).length"),4);
+eq('vier Seiten, keine leere',await pages('print-seiten'),4);await s('Page.reload');await w(700);eq('Option gemerkt',await ev('app.store.printPages'),true);await ev("app.planTo.value='';app.render()");await click('#print-plan');eq('angekreuzt',await ev('app.printForm.elements.pages.checked'),true);await shot('print-dialog2');await click('#print-cancel');
+for(const W of[375,768]){await s('Emulation.setDeviceMetricsOverride',{width:W,height:800,deviceScaleFactor:1,mobile:false});await click('#print-plan');eq(W+' Dialog ohne Ueberlauf',await ev('app.printDialog.scrollWidth>app.printDialog.clientWidth'),false);await click('#print-cancel')}
+await T.end();

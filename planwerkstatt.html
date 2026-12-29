@@ -715,6 +715,7 @@
       body.print-plan #print-area { display: block; }
 
       #print-area h1 { font-size: 16pt; }
+      #print-area .print-page + .print-page { break-before: page; }
       #print-area h2 { margin: 5mm 0 1.5mm; font-size: 12pt; break-after: avoid; }
       #print-area th, #print-area td {
         padding: 1mm 2mm;
@@ -1029,6 +1030,25 @@
       <div class="actions">
         <button class="btn" type="button" id="copy-cancel">Abbrechen</button>
         <button class="btn btn-primary" type="submit">Kopieren</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="print-dialog" aria-labelledby="print-title">
+    <h2 id="print-title">Drucken</h2>
+    <form id="print-form" method="dialog">
+      <div class="form-fields">
+        <p class="hint" id="print-summary"></p>
+        <fieldset class="checks">
+          <legend>Gruppieren nach</legend>
+          <div class="check-list" id="print-kinds"></div>
+        </fieldset>
+        <p class="hint" id="print-hint" role="status"></p>
+        <label class="check"><input type="checkbox" name="pages">Jede Gruppe auf eine neue Seite</label>
+      </div>
+      <div class="actions">
+        <button class="btn" type="button" id="print-cancel">Abbrechen</button>
+        <button class="btn btn-primary" type="submit">Drucken</button>
       </div>
     </form>
   </dialog>
@@ -1837,6 +1857,71 @@
           SPH_Export.escape(key === 'period' ? Validator.formatPeriod(entry.period) : entry[key])));
         return [ENTRY_FIELDS.map((field) => field.column), ...lines]
           .map((line) => `${line.join(SPH_Export.DELIMITER)}\r\n`).join('');
+      }
+    }
+
+    /* ===== Gruppierung des Ausdrucks nach Tag, Lehrkraft, Klasse oder Raum ===== */
+    class PrintGroups {
+      static DEFAULT_KIND = 'day';
+
+      /** label: ergänzt „nach …“. filters: Spaltenfilter (ENTRY_FILTERS), deren Werte die Gruppen bilden. */
+      static KINDS = {
+        day: { label: 'Tagen', hint: 'Ein Abschnitt je Tag, wie für den Aushang.' },
+        teacher: {
+          label: 'Lehrkräften', filters: ['teacher', 'substitute'], missing: 'Ohne Lehrkraft',
+          hint: 'Je Lehrkraft alle Einträge, in denen sie fehlt oder vertritt.'
+        },
+        class: {
+          label: 'Klassen', filters: ['class'], missing: 'Ohne Klasse',
+          hint: 'Ohne Klasse im Eintrag zählen die Klassen der Lerngruppe aus den Stammdaten.'
+        },
+        room: {
+          label: 'Räumen', filters: ['room'], missing: 'Ohne Raum',
+          hint: 'Je Raum alle Einträge, auch wenn der Unterricht dort wegfällt.'
+        }
+      };
+
+      /**
+       * Teilt sortierte Einträge auf: [{ title, entries }]. Mit mehreren Werten steht ein Eintrag in jeder Gruppe.
+       * columnFilters: aktive Spaltenfilter. Sie begrenzen auch die Gruppen, sonst erschienen
+       * neben der gewählten Klasse unvollständige Abschnitte anderer Klassen.
+       * getGroupClasses: liefert zum Namen einer Lerngruppe die Namen ihrer Klassen.
+       */
+      static split(entries, kind, columnFilters = {}, getGroupClasses = () => []) {
+        if (kind === 'day') return PrintGroups.#splitByDay(entries);
+        const { filters, missing } = PrintGroups.KINDS[kind];
+        const wanted = filters.map((name) => columnFilters[name]?.toLowerCase()).filter(Boolean);
+        const groups = new Map();
+        const ungrouped = [];
+        for (const entry of entries) {
+          let names = filters.flatMap((name) => ENTRY_FILTERS[name].values(entry));
+          if (kind === 'class' && !names.length) {
+            names = splitList(entry.group).flatMap((name) => {
+              const classes = getGroupClasses(name);
+              return classes.length ? classes : [`Lerngruppe ${name}`];
+            });
+          }
+          if (!names.length) ungrouped.push(entry);
+          // Groß- und Kleinschreibung trennt nicht: „Mus“ und „MUS“ sind dieselbe Lehrkraft.
+          for (const [key, title] of new Map(names.map((name) => [name.toLowerCase(), name]))) {
+            if (wanted.length && !wanted.includes(key)) continue;
+            if (!groups.has(key)) groups.set(key, { title, entries: [] });
+            groups.get(key).entries.push(entry);
+          }
+        }
+        const sorted = [...groups.values()].sort((a, b) => compareText(a.title, b.title));
+        return ungrouped.length ? [...sorted, { title: missing, entries: ungrouped }] : sorted;
+      }
+
+      static #splitByDay(entries) {
+        const days = new Map();
+        for (const entry of entries) {
+          const title = parseDate(entry.date).toLocaleDateString('de-DE',
+            { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+          if (!days.has(title)) days.set(title, { title, entries: [] });
+          days.get(title).entries.push(entry);
+        }
+        return [...days.values()];
       }
     }
 
@@ -2714,11 +2799,15 @@
       static THEME_KEY = 'vertretungsplan.theme';
       static THEMES = ['system', 'light', 'dark'];
       static TABS_KEY = 'vertretungsplan.tabs';
+      static PRINT_KEY = 'vertretungsplan.printGroups';
+      static PRINT_PAGES_KEY = 'vertretungsplan.printPages';
 
       constructor() {
         this.data = Store.createEmptyData();
         this.theme = this.#loadTheme();
         this.tabsBelow = this.#loadTabsBelow();
+        this.printKind = this.#loadPrintKind();
+        this.printPages = this.#loadPrintPages();
         this.storage = new BrowserStorage(() => JSON_Handler.serialize(this.data));
         // NewerVersionError, wenn die gespeicherten Daten neuer sind als diese App.
         this.newerVersion = null;
@@ -3117,6 +3206,49 @@
         } catch {
           return false;
         }
+      }
+
+      /** Zuletzt gewählte Gruppierung des Ausdrucks; gilt nur für diesen Browser. */
+      setPrintKind(kind) {
+        this.printKind = Object.hasOwn(PrintGroups.KINDS, kind) ? kind : PrintGroups.DEFAULT_KIND;
+        try {
+          localStorage.setItem(Store.PRINT_KEY, this.printKind);
+        } catch {
+          // Ohne Speicherzugriff gilt die Auswahl nur bis zum Schließen der Seite.
+        }
+      }
+
+      #loadPrintKind() {
+        try {
+          const saved = localStorage.getItem(Store.PRINT_KEY);
+          return Object.hasOwn(PrintGroups.KINDS, saved) ? saved : PrintGroups.DEFAULT_KIND;
+        } catch {
+          return PrintGroups.DEFAULT_KIND;
+        }
+      }
+
+      /** Beginnt im Ausdruck jede Gruppe auf einer neuen Seite? Gilt nur für diesen Browser. */
+      setPrintPages(hasPages) {
+        this.printPages = hasPages;
+        try {
+          localStorage.setItem(Store.PRINT_PAGES_KEY, hasPages ? 'yes' : 'no');
+        } catch {
+          // Ohne Speicherzugriff gilt die Auswahl nur bis zum Schließen der Seite.
+        }
+      }
+
+      #loadPrintPages() {
+        try {
+          return localStorage.getItem(Store.PRINT_PAGES_KEY) === 'yes';
+        } catch {
+          return false;
+        }
+      }
+
+      /** Namen der Klassen, die einer Lerngruppe zugeordnet sind. */
+      getGroupClasses(groupName) {
+        const group = this.data.groups.find(({ name }) => name.toLowerCase() === groupName.toLowerCase());
+        return group ? this.sorted('classes').filter(({ id }) => group.classIds.includes(id)).map(({ name }) => name) : [];
       }
 
       setTheme(theme) {
@@ -5387,7 +5519,20 @@
         this.printArea = byId('print-area');
         // Inhalt, der statt des Plans gedruckt wird.
         this.printNote = null;
-        byId('print-plan').addEventListener('click', () => this.print());
+        byId('print-plan').addEventListener('click', () => this.openPrint());
+        this.printDialog = byId('print-dialog');
+        this.printForm = byId('print-form');
+        byId('print-kinds').append(...Object.entries(PrintGroups.KINDS).map(([value, { label }]) =>
+          el('label', { class: 'check' }, el('input', { type: 'radio', name: 'kind', value }), label)));
+        this.printForm.addEventListener('change', () => this.updatePrintHint());
+        this.printForm.addEventListener('submit', (event) => {
+          event.preventDefault();
+          this.store.setPrintKind(this.printForm.elements.kind.value);
+          this.store.setPrintPages(this.printForm.elements.pages.checked);
+          this.printDialog.close();
+          window.print();
+        });
+        byId('print-cancel').addEventListener('click', () => this.printDialog.close());
         // Greift auch, wenn der Druck über Strg+P oder das Browsermenü startet.
         window.addEventListener('beforeprint', () => this.preparePrint());
         window.addEventListener('afterprint', () => {
@@ -5409,7 +5554,7 @@
           const range = this.describeRange(this.planFrom.value, this.planTo.value);
           // Undatierte Einträge stehen nur am Bildschirm, nicht auf dem Aushang.
           const visible = this.filterEntries(entries).visible.filter((entry) => parseDate(entry.date));
-          return { entries: visible, title: [range, ...parts].join(', ') };
+          return { entries: visible, title: [range, ...parts].join(', '), columnFilters: this.columnFilters };
         }
         if (active === 'export') {
           const [from, to] = [this.exportFrom.value, this.exportTo.value];
@@ -5418,9 +5563,22 @@
         return null;
       }
 
-      print() {
-        if (this.getPrintJob()?.entries.length) window.print();
-        else this.notify('Für diese Auswahl gibt es keine Einträge zum Drucken.', 'warning');
+      openPrint() {
+        const job = this.getPrintJob();
+        if (!job?.entries.length) {
+          this.notify('Für diese Auswahl gibt es keine Einträge zum Drucken.', 'warning');
+          return;
+        }
+        document.getElementById('print-summary').textContent = `${job.title} · ${this.countEntries(job.entries.length)}`;
+        this.printForm.elements.kind.value = this.store.printKind;
+        this.printForm.elements.pages.checked = this.store.printPages;
+        this.updatePrintHint();
+        this.printDialog.showModal();
+        this.printForm.querySelector(':checked').focus();
+      }
+
+      updatePrintHint() {
+        document.getElementById('print-hint').textContent = PrintGroups.KINDS[this.printForm.elements.kind.value].hint;
       }
 
       preparePrint() {
@@ -5435,27 +5593,37 @@
         // Der Seitentitel wird zum vorgeschlagenen Namen der PDF-Datei.
         document.title = 'Vertretungsplan';
 
-        const days = new Map();
-        for (const entry of job.entries) {
-          const day = parseDate(entry.date).toLocaleDateString('de-DE',
-            { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-          days.set(day, [...(days.get(day) ?? []), entry]);
-        }
+        const kind = this.store.printKind;
+        const isByDay = kind === 'day';
+        const title = isByDay ? job.title : `${job.title}, nach ${PrintGroups.KINDS[kind].label}`;
+        const groups = PrintGroups.split(job.entries, kind, job.columnFilters, (name) => this.store.getGroupClasses(name));
         const printedAt = new Date().toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
-        this.printArea.replaceChildren(
+        const createHead = () => [
           el('h1', {}, ['Vertretungsplan', this.store.data.school.name].filter(Boolean).join(' – ')),
-          el('p', {}, `${job.title} · Stand: ${printedAt}`),
-          ...[...days].flatMap(([day, entries]) => [el('h2', {}, day), this.createPrintTable(day, entries)]));
+          el('p', {}, `${title} · Stand: ${printedAt}`)
+        ];
+        const createGroup = (group) => [el('h2', {}, group.title), this.createPrintTable(group.title, group.entries, !isByDay)];
+        // Einzelne Blätter werden verteilt, daher trägt dann jede Gruppe den ganzen Kopf.
+        if (this.store.printPages && groups.length) {
+          this.printArea.replaceChildren(...groups.map((group) =>
+            el('section', { class: 'print-page' }, ...createHead(), ...createGroup(group))));
+        } else this.printArea.replaceChildren(...createHead(), ...groups.flatMap(createGroup));
         if (!job.entries.length) this.printArea.append(el('p', {}, 'Keine Einträge.'));
         else {
-          this.store.addLog('Druck / PDF', `${job.title}, Einträge: ${job.entries.length}`, 'Druckdialog geöffnet');
+          this.store.addLog('Druck / PDF', `${title}, Einträge: ${job.entries.length}`, 'Druckdialog geöffnet');
           this.renderLog();
         }
       }
 
-      createPrintTable(label, entries) {
-        const columns = [['Stunde', 7], ['Klasse / Lerngruppe', 14], ['Lehrer', 8], ['Vertreter', 9],
-          ['Fach', 8], ['Raum', 13], ['Art', 18], ['Hinweis', 23]];
+      /** hasDate: Spalte mit dem Tag, wenn die Tabelle nicht für einen einzelnen Tag gilt. */
+      createPrintTable(label, entries, hasDate) {
+        const columns = hasDate
+          ? [['Tag', 11], ['Stunde', 7], ['Klasse / Lerngruppe', 13], ['Lehrer', 7], ['Vertreter', 8],
+            ['Fach', 7], ['Raum', 12], ['Art', 15], ['Hinweis', 20]]
+          : [['Stunde', 7], ['Klasse / Lerngruppe', 14], ['Lehrer', 8], ['Vertreter', 9],
+            ['Fach', 8], ['Raum', 13], ['Art', 18], ['Hinweis', 23]];
+        const formatDay = (date) => parseDate(date).toLocaleDateString('de-DE',
+          { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
         const cell = (value, secondary) => {
           const node = el('td', {}, value || '–');
           if (secondary) node.append(el('span', { class: 'secondary' }, secondary));
@@ -5463,6 +5631,7 @@
         };
         const former = (value) => (value ? `statt ${value}` : '');
         const rows = entries.map((entry) => el('tr', {},
+          ...(hasDate ? [cell(formatDay(entry.date))] : []),
           cell(Validator.displayPeriod(entry.period)),
           cell(entry.class, [former(entry.classOld), entry.group].filter(Boolean).join(' · ')),
           cell(entry.teacher),
