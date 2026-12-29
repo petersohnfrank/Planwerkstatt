@@ -9,7 +9,8 @@ Die Nummern folgen dem Muster `Haupt.Neben.Fehler`:
 
 - Alle Buttons stehen jetzt links oben in einem Menüband unter den Reitern. Jeder Reiter zeigt nur, was dort gebraucht wird. Das Menüband bleibt beim Scrollen stehen.
 - Der Reiter „Plan“ heißt jetzt „Vertretungen“, der Button „Eintrag hinzufügen“ heißt „Vertretung hinzufügen“ und „Als Datei speichern“ heißt „Speichern“.
-- „Fehlzeit hinzufügen“ ist auch im Reiter „Vertretungen“ erreichbar, „Vertretung hinzufügen“ auch im Reiter „Fehlzeiten“.
+- „Fehlzeit hinzufügen“ ist auch im Reiter „Vertretungen“ erreichbar, „Vertretung hinzufügen“ auch im Reiter „Fehlzeiten“. Nach dem Speichern einer Fehlzeit wird der Reiter „Fehlzeiten“ angezeigt.
+- In den Stammdaten steht hinter dem Namen jeder Liste ein Plus-Symbol zum Hinzufügen. „Alle importieren (JSON)“ steht nur noch im Bereich „Schule“.
 - „Schulportal öffnen“ öffnet das Schulportal in einem neuen Tab.
 - „CSV exportieren“ und „Ansicht freigeben“ gibt es auch im Reiter „Vertretungen“. Die CSV-Datei enthält dort den angezeigten Zeitraum, Spaltenfilter gelten für sie nicht.
 - Die Auswahl zwischen heller und dunkler Darstellung steht jetzt unter „Einstellungen“.

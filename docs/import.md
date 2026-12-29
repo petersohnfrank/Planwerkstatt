@@ -30,7 +30,7 @@
 - **Zweck:** Ermöglicht das Übertragen der Stammdaten (Schule, Lehrkräfte, Fächer, Stundentafel, Klassen, Lerngruppen, Räume, Hinweisvorlagen, Arten, Bemerkungsvorlagen) aus einer vorherigen JSON-Datei in die aktuelle App, **ohne** die Vertretungsplan-Einträge zu übernehmen.
 - **Format:** Die JSON-Datei hat die gleiche Struktur wie der vollständige App-Export, enthält aber das Feld `entries` (Planeinträge) als leeres Array `[]`.
 - **Verhalten:** Beim Import werden nur die Stammdaten geladen und die bestehenden Stammdaten der aktuellen App **überschrieben**. Die aktuellen Planeinträge bleiben erhalten.
-- **UI:** Ein separater Button "Stammdaten importieren (JSON)" im Stammdaten-Bereich.
+- **UI:** Button „Alle importieren (JSON)“ im Menüband, nur im Bereich „Schule“ der Stammdaten.
 
 ## 4. CSV-Import: Lerngruppen
 - **Trennzeichen:** Komma (`,`), Zuordnung über den Header

@@ -53,6 +53,8 @@ UI.addPart({
     this.masterList = activeName ?? null;
     this.addItemButton.hidden = !list;
     this.importCsvButton.hidden = !list?.csv;
+    // Der Import ersetzt alle Bereiche und steht deshalb nur bei „Schule“.
+    document.getElementById('import-master').hidden = Boolean(list);
     if (list) this.addItemButton.querySelector('span').textContent = `${list.singular} hinzufügen`;
     if (list?.csv) this.importCsvButton.querySelector('span').textContent = list.csv.button;
 
@@ -107,8 +109,13 @@ UI.addPart({
   renderList(name) {
     const list = LISTS[name];
     const items = this.store.sorted(name);
+    const addLabel = `${list.singular} hinzufügen`;
     this.masterContent.replaceChildren(
-      el('h3', { style: 'margin:0' }, list.title),
+      el('div', { class: 'actions' }, el('h3', { style: 'margin:0' }, list.title),
+        el('button', {
+          class: 'btn btn-icon', type: 'button', id: 'add-item-icon', title: addLabel, 'aria-label': addLabel,
+          onclick: () => this.openEdit(name)
+        }, createIcon('add'))),
       ...(list.info ? [el('p', { class: 'hint' }, list.info())] : []),
       items.length ? this.createListTable(name, items) : this.createEmptyState(
         `Noch keine ${name === 'kindTemplates' ? 'eigenen ' : ''}${list.title === 'Stundentafel' ? 'Stunden' : list.title} vorhanden.`,

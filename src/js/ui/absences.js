@@ -185,16 +185,10 @@ UI.addPart({
     if (!this.absenceForm.reportValidity()) return;
     const saved = this.store.saveItem('absences', values, this.absenceId);
     this.absenceDialog.close();
+    // Aus anderen Ansichten geht es zu den Fehlzeiten. Ohne hashchange, das sonst neu aufbaut und den Fokus nimmt.
+    if (!this.isViewActive('fehlzeiten')) history.pushState(null, '', '#fehlzeiten');
     this.render();
-    if (this.isViewActive('fehlzeiten')) {
-      this.focusAbsence(saved.id);
-      return;
-    }
-    // In anderen Ansichten ist die neue Fehlzeit nicht zu sehen.
-    this.notify(`Die Fehlzeit „${Absences.TYPES[saved.type].label} ${saved.name}, ${Absences.describeSpan(saved)}“ ist gespeichert.`, 'info', {
-      label: 'Fehlzeiten ansehen', run: () => { location.hash = 'fehlzeiten'; }
-    });
-    document.getElementById('add-absence').focus();
+    this.focusAbsence(saved.id);
   }
 
   focusAbsence(id) {
