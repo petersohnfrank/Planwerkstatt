@@ -3,50 +3,39 @@
 ## Nächstes Modul: Kalender und Terminverwaltung (in Planung)
 **Status:** Wird gemeinsam mit dem User geplant. Noch nichts umsetzen, erst nach ausdrücklicher Freigabe.
 
-- **Ziel:** Schultermine in der App verwalten und als CSV-Datei für den Schulkalender im Schulportal ausgeben.
-
-**Vorgaben des Schulkalenders** (SPH-Knowledgebase Art. 531, 581, 605, 689, 701)
-- **Kein automatischer Upload beschrieben:** Die CSV-Datei lädt ein Tooladmin von Hand im Schulkalender hoch („Einstellungen“, „Import“). Eine Schnittstelle wie beim Vertretungsplan nennt die Knowledgebase nicht.
-- **Format:** UTF-8, Semikolon, Kopfzeile `Titel;Art;Von_Datum;Von_Uhrzeit;Bis_Datum;Bis_Uhrzeit;Beschreibung;Ort;Zielgruppe;Verantwortlich`
-- **Datum** `TT.MM.JJJJ`, **Uhrzeit** `SS:MM`. Fehlt der Beginn, gilt 00:00, fehlt das Ende, gilt 23:59. Fehlen beide, ist der Termin ganztägig.
-- **Alles oder nichts:** Bei einem einzigen Fehler wird kein Termin angelegt.
-- **Art** muss im Schulkalender schon angelegt sein. „Ferien“ gilt auch für Feiertage und bewegliche Ferientage. „Abitur“, „Arbeiten“, „Klausuren“, „Pausenaufsicht“, „Schulwochen“, „Stundenplan“ und „Vertretungen“ nutzt das SPH für eigene Einblendungen.
-- **Zielgruppe** (mehrere durch Komma): `alle`, `lul`, `sus`, `ö`, `Stufe 10`, `Klasse 10G3`, `KmL 10G3` (Klasse mit Lehrkräften; das Beispiel im Artikel schreibt abweichend „KuL“), manuelle Gruppen nur mit Abkürzung (`G-1`). Einzelne Lehrkräfte und Lerngruppen sind im Import nicht möglich.
-- Nur `ö` zeigt den Termin auf der Homepage, nicht aber angemeldeten Personen. Eltern sehen immer, was die Lernenden sehen.
-- **Verantwortlich:** Kürzel der Lehrkraft.
-- Tooladmins können die Termine eines Schuljahres exportieren, anpassen und wieder importieren. Der Export hat dieselben Spalten wie der Import (Angabe des Users).
-- Der Kalender lässt sich auch als iCal abrufen, über einen persönlichen Link mit Schulnummer und Schlüssel. An einer Testschule geprüft:
-  - Enthalten sind Titel (`SUMMARY`), Beginn und Ende, `DESCRIPTION`, `LOCATION`, Terminart (vermutlich `CATEGORIES`, dort „Termin“), `UID` und `LAST-MODIFIED`. **Zielgruppe und Verantwortlich fehlen.**
-  - Ganztägige Termine stehen als `VALUE=DATE`, das Ende ist der Tag **nach** dem letzten Termintag.
-  - Die `UID` endet auf eine laufende Nummer des Termins. Ob sie bei Änderungen gleich bleibt, ist noch zu prüfen.
-  - **Kein direkter Abruf aus der App:** Das SPH erteilt keine CORS-Freigabe, der Browser verweigert das Lesen (geprüft in Chrome aus der lokalen Datei).
+- **Ziel:** Schultermine in der App führen und unterrichtsfreie Zeiten bei Fehlzeiten und Vertretungen berücksichtigen.
 
 **Vom User festgelegt**
-- **Feld „Unterrichtsfrei“** je Termin: Findet an diesem Termin Unterricht statt? Gedacht für Ferien, Feiertage und andere freie Tage. Es gilt immer für die ganze Schule.
-- Unterrichtsfrei können auch **einzelne Stunden** sein (von Stunde bis Stunde), nicht nur ganze Tage.
-- **Wirkung:** An unterrichtsfreien Tagen ist keine Vertretung nötig. Fehlt eine Lehrkraft eine Woche und liegt darin ein Feiertag, zählt dieser Tag im Abgleich der Fehlzeiten nicht als offen.
-- **Quellen für Termine:** CSV-Export des Tooladmins und iCal.
+- **Zwei unabhängige Kalender:** App und Schulportal werden getrennt geführt. Es gibt **keinen Export** ins Schulportal, weil dort jeder erneute Import die Termine doppelt anlegt (vom User getestet).
+- **Import aus dem Schulportal** über die CSV-Datei, die der Tooladmin exportiert. Schon vorhandene Termine ignoriert die App.
+- **Feld „Unterrichtsfrei“** je Termin: Findet an diesem Termin Unterricht statt? Gedacht für Ferien, Feiertage und andere freie Zeiten. Es gilt immer für die ganze Schule, für ganze Tage oder von Stunde bis Stunde.
+- **Wirkung:** In unterrichtsfreien Zeiten ist keine Vertretung nötig. Fehlt eine Lehrkraft eine Woche und liegt darin ein Feiertag, zählt dieser Tag im Abgleich der Fehlzeiten nicht als offen.
+- **Ferien** lassen sich nach Bundesland importieren.
+
+**Vorgaben und Prüfergebnisse**
+- **CSV aus dem Schulportal:** Semikolon, Spalten `Titel;Art;Von_Datum;Von_Uhrzeit;Bis_Datum;Bis_Uhrzeit;Beschreibung;Ort;Zielgruppe;Verantwortlich`, Datum `TT.MM.JJJJ`, Uhrzeit `SS:MM` (SPH-Knowledgebase Art. 531). Für den Import dorthin gilt: ohne Beginn 00:00, ohne Ende 23:59, ohne beides ganztägig. Ob der Export ganztägige Termine leer oder mit 00:00 und 23:59 ausgibt, ist an einer echten Datei zu prüfen; die App soll beides verstehen. Zeichensatz UTF-8, die Beispieldatei des SPH ist aber nicht UTF-8-kodiert, also beides lesen.
+- **Kein Merkmal zum Wiedererkennen:** Die CSV-Datei enthält keine Kennung. Als gleich gilt ein Termin mit gleichem Titel, gleichem Beginn und gleichem Ende.
+- **iCal aus dem Schulportal:** Kein direkter Abruf aus der App, das SPH erteilt keine CORS-Freigabe (geprüft). Zielgruppe und Verantwortlich fehlen darin. Der Link enthält einen Schlüssel und gehört nicht ins Repository. Da der CSV-Export mehr enthält, ist iCal nicht vorgesehen.
+- **Ferien von schulferien.org:** Bietet iCal-Dateien je Bundesland und Jahr zum Herunterladen. Kein direkter Abruf aus der App (keine CORS-Freigabe, geprüft). Das Impressum untersagt Vervielfältigung, Weiterverbreitung und kommerzielle Nutzung ohne Zustimmung.
+- **Ferien von OpenHolidays API** (`openholidaysapi.org`): Ferien und Feiertage je Bundesland als JSON, ohne Anmeldung, **direkt aus der App abrufbar** (geprüft in Chrome aus der lokalen Datei). Daten unter ODbL 1.0, Quelle nennen. Für Hessen sind Ferien bis Sommer 2028 enthalten.
 
 **Vorschlag, noch nicht entschieden**
-- Eigener Reiter „Kalender“, abschaltbar in den Einstellungen. Termine als eigene Liste in der JSON-Datei, Terminarten und Zielgruppen als Stammdaten.
-- **Stufe 1:** Termine erfassen, bearbeiten, kopieren und löschen, Liste mit Von/Bis-Filter und Suche, Warnungen nach den Regeln oben, CSV-Export und -Import im Format des Schulkalenders. Dazu „Unterrichtsfrei“ mit Wirkung auf Fehlzeiten und Plan.
-- **Stufe 2:** Monatsansicht und Ausdruck.
-- **Stufe 3:** iCal-Import, Termine ins neue Schuljahr übernehmen (auswählen, neue Daten vergeben).
+- Eigener Reiter „Kalender“, abschaltbar in den Einstellungen. Termine als eigene Liste in der JSON-Datei (`optional`), Bundesland als neue Angabe bei „Schule“.
+- **Stufe 1:** Termine erfassen, bearbeiten, kopieren und löschen, Liste mit Von/Bis-Filter und Suche. „Unterrichtsfrei“ mit Wirkung auf Fehlzeiten und Plan. CSV-Import aus dem Schulportal.
+- **Stufe 2:** Ferien und Feiertage nach Bundesland abrufen.
+- **Stufe 3:** Monatsansicht und Ausdruck.
 - **Stufe 4:** Verknüpfung mit Vertretungen und Fehlzeiten, z. B. aus einer Klassenfahrt eine Fehlzeit anlegen.
-- Exportierte Termine merken, damit die nächste Datei nur neue enthält. Auf geänderte und gelöschte weist die App hin, sie sind im SPH von Hand anzupassen.
-- **Unterrichtsfrei und Schulportal:** Das CSV-Format hat dafür keine Spalte. Die App merkt sich die Angabe selbst und schlägt sie anhand der Terminart vor („Ferien“ und „Ferien & freie Tage“ vorausgewählt, weitere Arten einstellbar). Je Termin änderbar, ein erneuter Import überschreibt das nicht.
-- **Abgleich der Fehlzeiten:** Freie Tage bleiben sichtbar, aber als frei gekennzeichnet, z. B. „Do., 03.10. frei (Feiertag)“. Planeinträge an freien Tagen erhalten eine Warnung, gesperrt wird nichts.
-- **iCal als Datei:** Die App liest eine heruntergeladene `.ics`-Datei, da der direkte Abruf nicht möglich ist. Sie eignet sich für Ferien und freie Tage; für alles Weitere ist der CSV-Export vollständiger.
-- **Stunden und Uhrzeiten:** Das SPH kennt nur Uhrzeiten. Termine erhalten in der App wahlweise Uhrzeiten oder Stunden; umgerechnet wird über die Stundentafel. Fehlt sie, weist die App darauf hin.
-- **Teilweise freie Tage:** Betrifft die Fehlzeit an diesem Tag nur freie Stunden, zählt der Tag als frei. Sonst bleibt er offen, mit Hinweis wie „frei ab Stunde 5“. Die Warnung im Plan gilt nur für Einträge in den freien Stunden.
-- Den iCal-Link speichert die App nicht. Er enthält einen Schlüssel und gehört nicht ins Repository.
-- Unterrichtsfreie Tage gemeinsam mit dem Stundenplanmodul nutzen.
+- **Import mit Vorschau:** nennt neue, schon vorhandene und möglicherweise geänderte Termine (gleicher Titel am selben Tag, andere Uhrzeit). Letztere sind nicht vorausgewählt. Danach „Rückgängig“. Im Schulportal gelöschte Termine bleiben in der App.
+- **Unterrichtsfrei beim Import:** Das CSV-Format hat dafür keine Spalte. Vorschlag anhand der Terminart („Ferien“ und „Ferien & freie Tage“), in der Vorschau und je Termin änderbar.
+- **Ferienabruf:** Nur auf Knopfdruck, übertragen werden nur Bundesland und Zeitraum, keine Schuldaten. Technologie-Regel 3 ist dafür zu ergänzen. Ohne Internet lassen sich Ferien von Hand eintragen. Antworten nur als Text behandeln.
+- **Abgleich der Fehlzeiten:** Freie Tage bleiben sichtbar, aber als frei gekennzeichnet, z. B. „Do., 03.10. frei (Feiertag)“. Planeinträge in freien Zeiten erhalten eine Warnung, gesperrt wird nichts.
+- **Stunden und Uhrzeiten:** Termine erhalten wahlweise Uhrzeiten oder Stunden, umgerechnet wird über die Stundentafel. Fehlt sie, weist die App darauf hin.
+- **Teilweise freie Tage:** Betrifft die Fehlzeit an diesem Tag nur freie Stunden, zählt der Tag als frei. Sonst bleibt er offen, mit Hinweis wie „frei ab Stunde 5“.
+- Unterrichtsfreie Zeiten gemeinsam mit dem Stundenplanmodul nutzen.
 
 **Offene Fragen**
-- Legt ein zweiter Import derselben Datei Termine doppelt an? Die Knowledgebase sagt dazu nichts, der User testet es.
-- Ist die App oder das Schulportal die führende Stelle für Termine?
+- Ferien über die OpenHolidays API abrufen, über heruntergeladene iCal-Dateien oder beides?
 - Welche Ansicht ist die wichtigste: Liste, Monat oder Schuljahr?
-- Stehen Ferien und Feiertage schon im Schulkalender, sodass der Import genügt?
 
 ## Geplantes Projektziel: Gemeinsame Plandatei (noch nicht umgesetzt)
 **Status:** Zurückgestellt. Erst nach ausdrücklicher Freigabe durch den User beginnen.
