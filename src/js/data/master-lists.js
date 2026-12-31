@@ -99,7 +99,7 @@ const LISTS = {
   absenceNotes: {
     view: 'vorlagen', slug: 'bemerkungsvorlagen', title: 'Bemerkungsvorlagen', singular: 'Bemerkungsvorlage', key: 'text',
     optional: true,
-    info: () => 'Vorschläge für das Feld „Bemerkung“ bei den Fehlzeiten, getrennt nach Lehrkraft, Klasse und Raum. Bitte keine Krankheitsangaben hinterlegen.',
+    info: () => 'Vorschläge für das Feld „Bemerkung“ bei den Ausnahmen, getrennt nach Lehrkraft, Klasse und Raum. Bitte keine Krankheitsangaben hinterlegen.',
     fields: [
       { key: 'text', label: 'Bemerkung', required: true },
       { key: 'types', label: 'Gilt für (ohne Auswahl für alle)', type: 'absenceTypes' }

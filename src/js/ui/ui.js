@@ -87,6 +87,8 @@ class UI {
   render() {
     this.applySettings();
     this.renderProtection();
+    // Der Reiter „Ausnahmen“ hieß früher „Fehlzeiten“; gespeicherte Adressen gelten weiter.
+    if (location.hash === '#fehlzeiten') history.replaceState(null, '', '#ausnahmen');
     const [requested, area] = location.hash.slice(1).split('/');
     const isKnown = this.views.some((view) => view.dataset.view === requested);
     this.activeView = isKnown ? requested : UI.DEFAULT_VIEW;

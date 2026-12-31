@@ -1,6 +1,6 @@
-/* ===== Ansicht „Fehlzeiten“: Erfassung und Abgleich mit dem Plan. ===== */
+/* ===== Ansicht „Ausnahmen“: Erfassung und Abgleich mit dem Plan. ===== */
 UI.addPart({
-  view: 'fehlzeiten',
+  view: 'ausnahmen',
 
   setup() {
     const byId = (id) => document.getElementById(id);
@@ -54,7 +54,7 @@ UI.addPart({
     this.openAbsence();
   }
 }, class {
-  /** Standard: ab heute ohne Ende, damit auch spätere Fehlzeiten auffallen. */
+  /** Standard: ab heute ohne Ende, damit auch spätere Ausnahmen auffallen. */
   clearAbsenceFilters() {
     this.absencesDefaultFrom = toIsoDate(new Date());
     this.absencesFrom.value = this.absencesDefaultFrom;
@@ -65,7 +65,7 @@ UI.addPart({
     return Absences.isInRange(absence, this.absencesFrom.value, this.absencesTo.value);
   }
 
-  /** Erweitert den Zeitraum gerade so weit, dass die Fehlzeit erscheint. */
+  /** Erweitert den Zeitraum gerade so weit, dass die Ausnahme erscheint. */
   revealAbsence(absence) {
     const [from, to] = [this.absencesFrom, this.absencesTo];
     if (from.value && absence.to < from.value) from.value = absence.from;
@@ -88,20 +88,20 @@ UI.addPart({
     const outside = all.length - absences.length;
     this.absencesCount.textContent = all.length ? [
       from && to && to < from && 'Das Enddatum liegt vor dem Anfangsdatum.',
-      `${absences.length} von ${all.length} Fehlzeiten.`,
+      `${absences.length} von ${all.length} Ausnahmen.`,
       outside && `Außerhalb des Zeitraums: ${outside}.`
     ].filter(Boolean).join(' ') : '';
     if (!absences.length) {
       this.absencesContent.replaceChildren(all.length
-        ? this.createEmptyState('Keine Fehlzeiten in diesem Zeitraum.', 'Zeitraum ändern oder zurücksetzen.')
-        : this.createEmptyState('Noch keine Fehlzeiten vorhanden.',
-          'Über „Fehlzeit hinzufügen“ lassen sich Lehrkräfte, Klassen und Räume erfassen.'));
+        ? this.createEmptyState('Keine Ausnahmen in diesem Zeitraum.', 'Zeitraum ändern oder zurücksetzen.')
+        : this.createEmptyState('Noch keine Ausnahmen vorhanden.',
+          'Über „Ausnahme hinzufügen“ lassen sich Lehrkräfte, Klassen und Räume erfassen.'));
       this.absenceSelection.show([]);
       return;
     }
     const rows = absences.map((absence) => {
       const type = Absences.TYPES[absence.type].label;
-      const label = `Fehlzeit ${type} ${absence.name}`;
+      const label = `Ausnahme ${type} ${absence.name}`;
       return el('tr', {},
         this.createSelectCell(absence.id, `${label}, ${Absences.describeSpan(absence)}`),
         el('td', {}, `${type} `, el('strong', {}, absence.name || '–')),
@@ -111,8 +111,8 @@ UI.addPart({
         this.createRowActions(absence.id, label,
           () => this.openAbsence(absence.id), () => this.deleteAbsence(absence.id)));
     });
-    this.absencesContent.replaceChildren(this.createTable('Fehlzeiten',
-      [this.createSelectBox(absences.map((absence) => absence.id), 'Alle angezeigten Fehlzeiten markieren'),
+    this.absencesContent.replaceChildren(this.createTable('Ausnahmen',
+      [this.createSelectBox(absences.map((absence) => absence.id), 'Alle angezeigten Ausnahmen markieren'),
         'Wer oder was', 'Zeitraum', 'Bemerkung', 'Abgleich mit dem Plan', 'Aktionen'], rows));
     this.absenceSelection.show(absences);
   }
@@ -166,7 +166,7 @@ UI.addPart({
     const absence = id ? this.store.find('absences', id) : null;
     if (id && !absence) return;
     this.absenceId = id;
-    document.getElementById('absence-title').textContent = `Fehlzeit ${id ? 'bearbeiten' : 'hinzufügen'}`;
+    document.getElementById('absence-title').textContent = `Ausnahme ${id ? 'bearbeiten' : 'hinzufügen'}`;
     const values = absence ?? { type: 'teacher', from: toIsoDate(new Date()), to: toIsoDate(new Date()) };
     for (const key of ['type', 'name', 'from', 'to', 'periodFrom', 'periodTo', 'note']) {
       this.absenceForm.elements[key].value = values[key] ?? '';
@@ -253,12 +253,12 @@ UI.addPart({
     if (!this.absenceForm.reportValidity()) return;
     const saved = this.store.saveItem('absences', values, this.absenceId);
     this.absenceDialog.close();
-    // Aus anderen Ansichten geht es zu den Fehlzeiten. Ohne hashchange, das sonst neu aufbaut und den Fokus nimmt.
-    if (!this.isViewActive('fehlzeiten')) history.pushState(null, '', '#fehlzeiten');
+    // Aus anderen Ansichten geht es zu den Ausnahmen. Ohne hashchange, das sonst neu aufbaut und den Fokus nimmt.
+    if (!this.isViewActive('ausnahmen')) history.pushState(null, '', '#ausnahmen');
     this.render();
     this.focusAbsence(saved.id);
     if (!this.isAbsenceVisible(saved)) {
-      this.notify('Die Fehlzeit ist gespeichert, liegt aber außerhalb des angezeigten Zeitraums.', 'info', {
+      this.notify('Die Ausnahme ist gespeichert, liegt aber außerhalb des angezeigten Zeitraums.', 'info', {
         label: 'Anzeigen',
         run: () => {
           this.revealAbsence(saved);
@@ -274,7 +274,7 @@ UI.addPart({
   }
 
   countAbsences(count) {
-    return count === 1 ? '1 Fehlzeit' : `${count} Fehlzeiten`;
+    return count === 1 ? '1 Ausnahme' : `${count} Ausnahmen`;
   }
 
   async deleteSelectedAbsences() {
@@ -302,17 +302,17 @@ UI.addPart({
     const absence = this.store.find('absences', id);
     if (!absence) return;
     const label = `${Absences.TYPES[absence.type].label} ${absence.name}, ${Absences.describeSpan(absence)}`;
-    if (!await this.confirm('Fehlzeit löschen?',
+    if (!await this.confirm('Ausnahme löschen?',
       `„${label}“ wird entfernt. Planeinträge bleiben erhalten.`, 'Löschen')) return;
     const undo = this.store.deleteAbsence(id);
     this.render();
     document.getElementById('add-absence').focus();
-    this.notify(`Die Fehlzeit „${label}“ ist gelöscht.`, 'info', {
+    this.notify(`Die Ausnahme „${label}“ ist gelöscht.`, 'info', {
       label: 'Rückgängig',
       run: () => {
         undo();
         this.render();
-        this.notify(`Die Fehlzeit „${label}“ ist wiederhergestellt.`);
+        this.notify(`Die Ausnahme „${label}“ ist wiederhergestellt.`);
         this.focusAbsence(id);
       }
     });

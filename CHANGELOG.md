@@ -5,6 +5,10 @@ Die Nummern folgen dem Muster `Haupt.Neben.Fehler`:
 - **Neben:** neue Funktionen
 - **Fehler:** nur Korrekturen
 
+## Unveröffentlicht
+
+- Der Reiter „Fehlzeiten“ heißt jetzt „Ausnahmen“, der Button „Ausnahme hinzufügen“. Vorhandene Einträge, Dateien und Lesezeichen bleiben unverändert nutzbar.
+
 ## 0.12.1
 
 - Alle Tabellen sind kompakter: niedrigere Zeilen, Symbole ohne Rahmen und nur so breit, wie es der Inhalt erfordert. „statt …“, Lerngruppe und zweiter Hinweis stehen neben dem Wert statt darunter. Auf Tablets bleiben die Schaltflächen groß.

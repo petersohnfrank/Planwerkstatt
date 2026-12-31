@@ -99,7 +99,7 @@ dialog {
   border: 1px solid var(--border-color);
   border-radius: var(--radius);
 }
-/* Abgleich der Fehlzeiten: Wenige Tage stehen neben dem Text, viele darunter. */
+/* Abgleich der Ausnahmen: Wenige Tage stehen neben dem Text, viele darunter. */
 .plan-check, .day-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
 .plan-check .warning-text { margin-left: 0; }
 .data-table .check-cell { max-width: none; }

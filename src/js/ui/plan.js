@@ -248,7 +248,7 @@ UI.addPart({
 
   restoreEntryFocus(id) {
     if (!this.isFocusLost()) return;
-    if (this.isViewActive('fehlzeiten')) {
+    if (this.isViewActive('ausnahmen')) {
       document.getElementById('add-absence').focus();
       return;
     }

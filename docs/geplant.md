@@ -3,7 +3,7 @@
 ## Kalender: nächste Abschnitte
 **Status:** Abschnitt 1 (Liste, unterrichtsfreie Zeiten, Import, Ferienabruf) und 2 (Monatsansicht und Ausdruck) sind umgesetzt, siehe `docs/kalender.md`. Den dritten erst nach Freigabe durch den User beginnen.
 
-3. **Verknüpfung** mit Vertretungen und Fehlzeiten, z. B. aus einer Klassenfahrt eine Fehlzeit anlegen.
+3. **Verknüpfung** mit Vertretungen und Ausnahmen, z. B. aus einer Klassenfahrt eine Ausnahme anlegen.
 
 - Offen: Soll sich der Kalender in den Einstellungen ausblenden lassen?
 - Unterrichtsfreie Zeiten gemeinsam mit dem Stundenplanmodul nutzen.
@@ -36,7 +36,7 @@
 **Stufen**
 1. **Unterrichtsverteilung:** Festlegen, was unterrichtet wird: Klasse oder Lerngruppe, Fach, Lehrkraft (auch mehrere), Wochenstunden, Wunschraum. Dazu Zeiten, zu denen Lehrkräfte nicht verfügbar sind.
 2. **Planen im Raster:** Offene Stunden von Hand in den Wochenplan setzen und verschieben, per Maus und per Tastatur. Die App zeigt freie, ungünstige und belegte Zeiten mit Begründung (nicht nur durch Farbe) sowie die noch offenen Stunden. Überschneidungen sind Warnungen, keine Sperren. Ansicht und Ausdruck je Klasse, Lehrkraft und Raum.
-3. **Verknüpfung mit Fehlzeiten und Vertretung:** Betroffene Stunden einer Fehlzeit auflisten und als Planeinträge übernehmen, freie Lehrkräfte und Räume vorschlagen.
+3. **Verknüpfung mit Ausnahmen und Vertretung:** Betroffene Stunden einer Ausnahme auflisten und als Planeinträge übernehmen, freie Lehrkräfte und Räume vorschlagen.
 4. **Weitere Schulformen:** Funktionen für Berufsschulen und andere, siehe unten.
 
 **Von Anfang an im Datenmodell vorsehen** (Bedienung dafür erst, wenn sie gebraucht wird)
@@ -45,7 +45,7 @@
 - **Wochenrhythmus:** jede Woche, A/B-Wochen oder längere, frei definierbare Rhythmen.
 - **Blockunterricht:** Klassen sind nur in bestimmten Wochen oder Perioden anwesend.
 - **Unterrichtstage und Zeitraster:** frei wählbare Wochentage, Doppelstunden und bei Bedarf unterschiedliche Zeitraster.
-- **Ferien und Feiertage:** unterrichtsfreie Tage, auch für den Abgleich der Fehlzeiten.
+- **Ferien und Feiertage:** unterrichtsfreie Tage, auch für den Abgleich der Ausnahmen.
 
 **Umfang der ersten Version (Grundschule):** eine Periode, wöchentlich gleicher Plan, ein Zeitraster, überwiegend Klassenlehrkräfte, dazu klassenübergreifende Gruppen (z. B. Religion/Ethik, Förderunterricht).
 

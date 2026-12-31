@@ -1,6 +1,6 @@
 /* ===== Kalender: Termine und ihre unterrichtsfreien Zeiten ===== */
 /**
- * Ein Termin läuft wie eine Fehlzeit durchgehend vom Beginn bis zum Ende.
+ * Ein Termin läuft wie eine Ausnahme durchgehend vom Beginn bis zum Ende.
  * Zeiten stehen als Uhrzeit (timeFrom, timeTo) oder als Stunde (periodFrom, periodTo); leer = ganztägig.
  */
 class Calendar {
@@ -96,7 +96,7 @@ class FreeTimes {
     return day;
   }
 
-  /** Betrifft die Fehlzeit an diesem Tag nur freie Stunden? Rückgabe: { isFree, text } oder null. */
+  /** Betrifft die Ausnahme an diesem Tag nur freie Stunden? Rückgabe: { isFree, text } oder null. */
   checkAbsence(absence, date) {
     const day = this.getDay(date);
     if (!day) return null;

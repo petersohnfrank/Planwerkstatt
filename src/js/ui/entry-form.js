@@ -219,8 +219,8 @@ UI.addPart({
       this.entryEditing.lastId = saved.id;
       this.entryDialog.close();
     }
-    // Aus den Fehlzeiten heraus zeigt der Abgleich den neuen Eintrag.
-    if (isHidden && !this.isViewActive('fehlzeiten')) {
+    // Aus den Ausnahmen heraus zeigt der Abgleich den neuen Eintrag.
+    if (isHidden && !this.isViewActive('ausnahmen')) {
       this.notify('Der Eintrag ist gespeichert, liegt aber außerhalb des gewählten Zeitraums oder der Filter.', 'warning');
     }
   }

@@ -560,7 +560,7 @@
       border: 1px solid var(--border-color);
       border-radius: var(--radius);
     }
-    /* Abgleich der Fehlzeiten: Wenige Tage stehen neben dem Text, viele darunter. */
+    /* Abgleich der Ausnahmen: Wenige Tage stehen neben dem Text, viele darunter. */
     .plan-check, .day-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
     .plan-check .warning-text { margin-left: 0; }
     .data-table .check-cell { max-width: none; }
@@ -985,7 +985,7 @@
       <nav class="app-nav" aria-label="Hauptnavigation">
         <ul>
           <li><a href="#plan">Vertretungen</a></li>
-          <li><a href="#fehlzeiten">Fehlzeiten</a></li>
+          <li><a href="#ausnahmen">Ausnahmen</a></li>
           <li><a href="#kalender">Kalender</a></li>
           <li><a href="#stammdaten">Stammdaten</a></li>
           <li><a href="#vorlagen">Vorlagen</a></li>
@@ -1006,8 +1006,8 @@
       </div>
       <div class="ribbon-group" role="group" aria-labelledby="ribbon-add">
         <div>
-          <button class="btn" type="button" id="add-absence" data-views="plan fehlzeiten" data-primary="fehlzeiten"><svg aria-hidden="true"><use href="#icon-absence"></use></svg>Fehlzeit hinzufügen</button>
-          <button class="btn" type="button" id="add-entry" data-views="plan fehlzeiten" data-primary="plan" title="Alt+N oder Strg+N"><svg aria-hidden="true"><use href="#icon-add"></use></svg>Vertretung hinzufügen</button>
+          <button class="btn" type="button" id="add-absence" data-views="plan ausnahmen" data-primary="ausnahmen"><svg aria-hidden="true"><use href="#icon-absence"></use></svg>Ausnahme hinzufügen</button>
+          <button class="btn" type="button" id="add-entry" data-views="plan ausnahmen" data-primary="plan" title="Alt+N oder Strg+N"><svg aria-hidden="true"><use href="#icon-add"></use></svg>Vertretung hinzufügen</button>
         </div>
         <span class="ribbon-label" id="ribbon-add">Eintragen</span>
       </div>
@@ -1113,18 +1113,18 @@
       </div>
     </section>
 
-    <section class="view" data-view="fehlzeiten" aria-labelledby="absences-title" hidden>
-      <h2 id="absences-title">Fehlzeiten</h2>
-      <p class="hint">Abwesende Lehrkräfte und Klassen sowie gesperrte Räume. Der Abgleich zeigt je Schultag, wie viele Planeinträge es dazu gibt. Ein Klick auf einen Tag legt einen passenden Eintrag an. Fehlzeiten werden weder ins Schulportal übertragen noch gedruckt.</p>
+    <section class="view" data-view="ausnahmen" aria-labelledby="absences-title" hidden>
+      <h2 id="absences-title">Ausnahmen</h2>
+      <p class="hint">Lehrkräfte, Klassen und Räume, die nicht wie geplant zur Verfügung stehen. Der Abgleich zeigt je Schultag, wie viele Planeinträge es dazu gibt. Ein Klick auf einen Tag legt einen passenden Eintrag an. Ausnahmen werden weder ins Schulportal übertragen noch gedruckt.</p>
       <div class="table-area">
-        <form class="plan-toolbar" id="absence-filters" role="search" aria-label="Fehlzeiten auswählen">
+        <form class="plan-toolbar" id="absence-filters" role="search" aria-label="Ausnahmen auswählen">
           <p class="hint" id="absences-count" role="status"></p>
           <fieldset class="date-range" aria-label="Zeitraum">
             <label for="absences-from">Von</label><input type="date" id="absences-from">
             <label for="absences-to">bis</label><input type="date" id="absences-to">
           </fieldset>
           <div class="actions">
-            <button class="btn" type="button" id="reset-absence-filters" title="Alle Fehlzeiten ab heute">Zeitraum zurücksetzen</button>
+            <button class="btn" type="button" id="reset-absence-filters" title="Alle Ausnahmen ab heute">Zeitraum zurücksetzen</button>
           </div>
         </form>
         <div id="absences-content"></div>
@@ -1133,7 +1133,7 @@
 
     <section class="view" data-view="kalender" aria-labelledby="calendar-title" hidden>
       <h2 id="calendar-title">Kalender</h2>
-      <p class="hint">Termine der Schule. In unterrichtsfreien Zeiten ist keine Vertretung nötig, das berücksichtigen Fehlzeiten und Vertretungen. Termine werden nicht ins Schulportal übertragen.</p>
+      <p class="hint">Termine der Schule. In unterrichtsfreien Zeiten ist keine Vertretung nötig, das berücksichtigen Ausnahmen und Vertretungen. Termine werden nicht ins Schulportal übertragen.</p>
       <div class="table-area">
         <form class="plan-toolbar" id="calendar-filters" role="search" aria-label="Termine auswählen">
           <div class="calendar-search">
@@ -1260,13 +1260,13 @@
       <div class="view" data-settings="daten">
         <div class="panel form-fields">
           <h3 id="clear-title" tabindex="-1" style="margin:0">Kalender, Stammdaten und Vorlagen leeren</h3>
-          <p>Löscht jeweils den gesamten Inhalt einer Liste, zum Beispiel zum Beginn eines neuen Schuljahres. Vertretungen und Fehlzeiten bleiben erhalten.</p>
+          <p>Löscht jeweils den gesamten Inhalt einer Liste, zum Beispiel zum Beginn eines neuen Schuljahres. Vertretungen und Ausnahmen bleiben erhalten.</p>
           <p class="hint">Schon gespeicherte Dateien ändern sich dadurch nicht. Wer sichergehen will, klickt vorher auf „Speichern“.</p>
           <ul class="clear-lists" id="clear-lists" aria-labelledby="clear-title"></ul>
         </div>
         <div class="panel form-fields">
           <h3 style="margin:0">Daten in diesem Browser</h3>
-          <p>Die App speichert Plan, Fehlzeiten, Termine, Stammdaten, Vorlagen, API-Key, Export-Log und Einstellungen in diesem Browser zwischen. Hier lässt sich alles restlos entfernen, zum Beispiel an einem gemeinsam genutzten Rechner.</p>
+          <p>Die App speichert Plan, Ausnahmen, Termine, Stammdaten, Vorlagen, API-Key, Export-Log und Einstellungen in diesem Browser zwischen. Hier lässt sich alles restlos entfernen, zum Beispiel an einem gemeinsam genutzten Rechner.</p>
           <p class="hint">Gespeicherte Dateien im Download-Ordner und der Browserverlauf bleiben erhalten. Der Verlauf kann Adressen und Texte geöffneter Mails enthalten.</p>
           <div id="backup-row">
             <p>Vor der letzten Umstellung auf ein neues Datenformat hat die App den vorherigen Stand gesichert.</p>
@@ -1706,7 +1706,7 @@
       absenceNotes: {
         view: 'vorlagen', slug: 'bemerkungsvorlagen', title: 'Bemerkungsvorlagen', singular: 'Bemerkungsvorlage', key: 'text',
         optional: true,
-        info: () => 'Vorschläge für das Feld „Bemerkung“ bei den Fehlzeiten, getrennt nach Lehrkraft, Klasse und Raum. Bitte keine Krankheitsangaben hinterlegen.',
+        info: () => 'Vorschläge für das Feld „Bemerkung“ bei den Ausnahmen, getrennt nach Lehrkraft, Klasse und Raum. Bitte keine Krankheitsangaben hinterlegen.',
         fields: [
           { key: 'text', label: 'Bemerkung', required: true },
           { key: 'types', label: 'Gilt für (ohne Auswahl für alle)', type: 'absenceTypes' }
@@ -2744,10 +2744,10 @@
       }
     }
 
-    /* ===== Fehlzeiten: Abgleich mit dem Plan ===== */
-    /** Eine Fehlzeit läuft durchgehend von (Tag, Stunde) bis (Tag, Stunde); leere Stunden = ganztägig. */
+    /* ===== Ausnahmen: Abgleich mit dem Plan ===== */
+    /** Eine Ausnahme läuft durchgehend von (Tag, Stunde) bis (Tag, Stunde); leere Stunden = ganztägig. */
     class Absences {
-      // handled: Felder eines Eintrags, die zeigen, dass die Fehlzeit dort berücksichtigt ist.
+      // handled: Felder eines Eintrags, die zeigen, dass die Ausnahme dort berücksichtigt ist.
       static TYPES = {
         teacher: { label: 'Lehrkraft', nameLabel: 'Kürzel', list: 'teachers', handled: ['teacher'] },
         class: { label: 'Klasse', nameLabel: 'Klasse', list: 'classes', handled: ['class', 'classOld'] },
@@ -2755,14 +2755,14 @@
       };
       static MAX_DAYS = 400;
 
-      /** Gemeinsame Namen von Fehlzeit und Eintragsfeld. */
+      /** Gemeinsame Namen von Ausnahme und Eintragsfeld. */
       static hasName({ name }, text) {
         const names = splitList(name.toLowerCase());
         return splitList(text.toLowerCase()).some((item) => names.includes(item));
       }
 
       static covers(absence, entry) {
-        // Der schnelle Vergleich zuerst: Jeder Eintrag wird mit jeder Fehlzeit verglichen.
+        // Der schnelle Vergleich zuerst: Jeder Eintrag wird mit jeder Ausnahme verglichen.
         if (entry.date < absence.from || entry.date > absence.to || !parseDate(entry.date)) return false;
         const first = entry.date === absence.from && absence.periodFrom ? Number(absence.periodFrom) : 0;
         const last = entry.date === absence.to && absence.periodTo ? Number(absence.periodTo) : Infinity;
@@ -2776,25 +2776,25 @@
           && Absences.TYPES[absence.type].handled.some((field) => Absences.hasName(absence, entry[field]));
       }
 
-      /** Eintrag, der jemanden oder etwas trotz Fehlzeit einplant. Rückgabe: { field, text } oder null. */
+      /** Eintrag, der jemanden oder etwas trotz Ausnahme einplant. Rückgabe: { field, text } oder null. */
       static findConflict(absence, entry) {
         if (!Absences.covers(absence, entry)) return null;
         const isFree = Validator.ROOM_FREE_KINDS.includes(entry.kind);
         // Den Zeitraum erst bei einem Konflikt als Text aufbereiten, das dauert vergleichsweise lange.
         const span = () => Absences.describeSpan(absence);
         if (absence.type === 'teacher' && Absences.hasName(absence, entry.substitute)) {
-          return { field: 'substitute', text: `Vertreter ${absence.name} fehlt laut Fehlzeiten (${span()}).` };
+          return { field: 'substitute', text: `Vertreter ${absence.name} ist laut Ausnahmen abwesend (${span()}).` };
         }
         if (absence.type === 'class' && !isFree && Absences.hasName(absence, entry.class)) {
-          return { field: 'class', text: `Klasse ${absence.name} ist laut Fehlzeiten abwesend (${span()}).` };
+          return { field: 'class', text: `Klasse ${absence.name} ist laut Ausnahmen abwesend (${span()}).` };
         }
         if (absence.type === 'room' && !isFree && Absences.hasName(absence, entry.room)) {
-          return { field: 'room', text: `Raum ${absence.name} ist laut Fehlzeiten gesperrt (${span()}).` };
+          return { field: 'room', text: `Raum ${absence.name} ist laut Ausnahmen gesperrt (${span()}).` };
         }
         return null;
       }
 
-      /** Schultage ab heute (bei vergangenen Fehlzeiten alle); reine Wochenendtermine bleiben erhalten. */
+      /** Schultage ab heute (bei vergangenen Ausnahmen alle); reine Wochenendtermine bleiben erhalten. */
       static getDays({ from, to }, today) {
         const start = parseDate(to >= today && from < today ? today : from);
         if (!start || !parseDate(to)) return [];
@@ -2808,7 +2808,7 @@
         return (schoolDays.length ? schoolDays : days).map(toIsoDate);
       }
 
-      /** Überschneidet sich die Fehlzeit mit dem Zeitraum? Leere Grenzen sind offen, ungültige Daten bleiben sichtbar. */
+      /** Überschneidet sich die Ausnahme mit dem Zeitraum? Leere Grenzen sind offen, ungültige Daten bleiben sichtbar. */
       static isInRange(absence, from, to) {
         if (!parseDate(absence.from) || !parseDate(absence.to)) return true;
         return (!from || absence.to >= from) && (!to || absence.from <= to);
@@ -2841,7 +2841,7 @@
 
     /* ===== Kalender: Termine und ihre unterrichtsfreien Zeiten ===== */
     /**
-     * Ein Termin läuft wie eine Fehlzeit durchgehend vom Beginn bis zum Ende.
+     * Ein Termin läuft wie eine Ausnahme durchgehend vom Beginn bis zum Ende.
      * Zeiten stehen als Uhrzeit (timeFrom, timeTo) oder als Stunde (periodFrom, periodTo); leer = ganztägig.
      */
     class Calendar {
@@ -2937,7 +2937,7 @@
         return day;
       }
 
-      /** Betrifft die Fehlzeit an diesem Tag nur freie Stunden? Rückgabe: { isFree, text } oder null. */
+      /** Betrifft die Ausnahme an diesem Tag nur freie Stunden? Rückgabe: { isFree, text } oder null. */
       checkAbsence(absence, date) {
         const day = this.getDay(date);
         if (!day) return null;
@@ -4027,7 +4027,7 @@
           .map((item) => item.text);
       }
 
-      /** Gibt es den Text schon für andere Fehlzeiten, wird nur die Zuordnung ergänzt. */
+      /** Gibt es den Text schon für andere Ausnahmen, wird nur die Zuordnung ergänzt. */
       adoptAbsenceNote(text, type) {
         const existing = this.data.absenceNotes.find((item) => item.text.toLowerCase() === text.toLowerCase());
         if (existing) existing.types = [...existing.types, type];
@@ -4074,7 +4074,7 @@
         return copies;
       }
 
-      /** Prüft Einträge gegen Fehlzeiten und Kalender; siehe Validator.check(). */
+      /** Prüft Einträge gegen Ausnahmen und Kalender; siehe Validator.check(). */
       checkEntries(entries) {
         return Validator.check(entries, this.data.absences, undefined, this.getFreeTimes());
       }
@@ -4157,7 +4157,7 @@
         return this.storage.whenSaved();
       }
 
-      /** Übernimmt nur Stammdaten; Planeinträge, Fehlzeiten, Termine, Export-Log und Einstellungen bleiben erhalten. */
+      /** Übernimmt nur Stammdaten; Planeinträge, Ausnahmen, Termine, Export-Log und Einstellungen bleiben erhalten. */
       replaceMasterData(data) {
         this.#keepApiKey(data);
         const { entries, absences, events, notifications, exportLog, settings } = this.data;
@@ -4636,6 +4636,8 @@
       render() {
         this.applySettings();
         this.renderProtection();
+        // Der Reiter „Ausnahmen“ hieß früher „Fehlzeiten“; gespeicherte Adressen gelten weiter.
+        if (location.hash === '#fehlzeiten') history.replaceState(null, '', '#ausnahmen');
         const [requested, area] = location.hash.slice(1).split('/');
         const isKnown = this.views.some((view) => view.dataset.view === requested);
         this.activeView = isKnown ? requested : UI.DEFAULT_VIEW;
@@ -4914,7 +4916,7 @@
         const data = JSON_Handler.parse(content.text, { settings: this.store.data.settings },
           (appVersion) => { oldVersion = appVersion; });
         if (this.store.hasData() && !await this.confirm('Datei öffnen?',
-          `„${file.name}“ ersetzt alle aktuellen Stammdaten, Vorlagen, Planeinträge, Fehlzeiten, Termine, Einstellungen und das Export-Log.`, 'Ersetzen')) return;
+          `„${file.name}“ ersetzt alle aktuellen Stammdaten, Vorlagen, Planeinträge, Ausnahmen, Termine, Einstellungen und das Export-Log.`, 'Ersetzen')) return;
         const isSaved = await this.store.replaceAll(data, content.vault);
         if (content.vault && isSaved) {
           // Ein für die bisherigen Daten gemerktes Gerät kennt den neuen Schlüssel nicht.
@@ -5212,7 +5214,7 @@
 
       restoreEntryFocus(id) {
         if (!this.isFocusLost()) return;
-        if (this.isViewActive('fehlzeiten')) {
+        if (this.isViewActive('ausnahmen')) {
           document.getElementById('add-absence').focus();
           return;
         }
@@ -5548,8 +5550,8 @@
           this.entryEditing.lastId = saved.id;
           this.entryDialog.close();
         }
-        // Aus den Fehlzeiten heraus zeigt der Abgleich den neuen Eintrag.
-        if (isHidden && !this.isViewActive('fehlzeiten')) {
+        // Aus den Ausnahmen heraus zeigt der Abgleich den neuen Eintrag.
+        if (isHidden && !this.isViewActive('ausnahmen')) {
           this.notify('Der Eintrag ist gespeichert, liegt aber außerhalb des gewählten Zeitraums oder der Filter.', 'warning');
         }
       }
@@ -5743,9 +5745,9 @@
       }
     });
 
-    /* ===== Ansicht „Fehlzeiten“: Erfassung und Abgleich mit dem Plan. ===== */
+    /* ===== Ansicht „Ausnahmen“: Erfassung und Abgleich mit dem Plan. ===== */
     UI.addPart({
-      view: 'fehlzeiten',
+      view: 'ausnahmen',
 
       setup() {
         const byId = (id) => document.getElementById(id);
@@ -5799,7 +5801,7 @@
         this.openAbsence();
       }
     }, class {
-      /** Standard: ab heute ohne Ende, damit auch spätere Fehlzeiten auffallen. */
+      /** Standard: ab heute ohne Ende, damit auch spätere Ausnahmen auffallen. */
       clearAbsenceFilters() {
         this.absencesDefaultFrom = toIsoDate(new Date());
         this.absencesFrom.value = this.absencesDefaultFrom;
@@ -5810,7 +5812,7 @@
         return Absences.isInRange(absence, this.absencesFrom.value, this.absencesTo.value);
       }
 
-      /** Erweitert den Zeitraum gerade so weit, dass die Fehlzeit erscheint. */
+      /** Erweitert den Zeitraum gerade so weit, dass die Ausnahme erscheint. */
       revealAbsence(absence) {
         const [from, to] = [this.absencesFrom, this.absencesTo];
         if (from.value && absence.to < from.value) from.value = absence.from;
@@ -5833,20 +5835,20 @@
         const outside = all.length - absences.length;
         this.absencesCount.textContent = all.length ? [
           from && to && to < from && 'Das Enddatum liegt vor dem Anfangsdatum.',
-          `${absences.length} von ${all.length} Fehlzeiten.`,
+          `${absences.length} von ${all.length} Ausnahmen.`,
           outside && `Außerhalb des Zeitraums: ${outside}.`
         ].filter(Boolean).join(' ') : '';
         if (!absences.length) {
           this.absencesContent.replaceChildren(all.length
-            ? this.createEmptyState('Keine Fehlzeiten in diesem Zeitraum.', 'Zeitraum ändern oder zurücksetzen.')
-            : this.createEmptyState('Noch keine Fehlzeiten vorhanden.',
-              'Über „Fehlzeit hinzufügen“ lassen sich Lehrkräfte, Klassen und Räume erfassen.'));
+            ? this.createEmptyState('Keine Ausnahmen in diesem Zeitraum.', 'Zeitraum ändern oder zurücksetzen.')
+            : this.createEmptyState('Noch keine Ausnahmen vorhanden.',
+              'Über „Ausnahme hinzufügen“ lassen sich Lehrkräfte, Klassen und Räume erfassen.'));
           this.absenceSelection.show([]);
           return;
         }
         const rows = absences.map((absence) => {
           const type = Absences.TYPES[absence.type].label;
-          const label = `Fehlzeit ${type} ${absence.name}`;
+          const label = `Ausnahme ${type} ${absence.name}`;
           return el('tr', {},
             this.createSelectCell(absence.id, `${label}, ${Absences.describeSpan(absence)}`),
             el('td', {}, `${type} `, el('strong', {}, absence.name || '–')),
@@ -5856,8 +5858,8 @@
             this.createRowActions(absence.id, label,
               () => this.openAbsence(absence.id), () => this.deleteAbsence(absence.id)));
         });
-        this.absencesContent.replaceChildren(this.createTable('Fehlzeiten',
-          [this.createSelectBox(absences.map((absence) => absence.id), 'Alle angezeigten Fehlzeiten markieren'),
+        this.absencesContent.replaceChildren(this.createTable('Ausnahmen',
+          [this.createSelectBox(absences.map((absence) => absence.id), 'Alle angezeigten Ausnahmen markieren'),
             'Wer oder was', 'Zeitraum', 'Bemerkung', 'Abgleich mit dem Plan', 'Aktionen'], rows));
         this.absenceSelection.show(absences);
       }
@@ -5911,7 +5913,7 @@
         const absence = id ? this.store.find('absences', id) : null;
         if (id && !absence) return;
         this.absenceId = id;
-        document.getElementById('absence-title').textContent = `Fehlzeit ${id ? 'bearbeiten' : 'hinzufügen'}`;
+        document.getElementById('absence-title').textContent = `Ausnahme ${id ? 'bearbeiten' : 'hinzufügen'}`;
         const values = absence ?? { type: 'teacher', from: toIsoDate(new Date()), to: toIsoDate(new Date()) };
         for (const key of ['type', 'name', 'from', 'to', 'periodFrom', 'periodTo', 'note']) {
           this.absenceForm.elements[key].value = values[key] ?? '';
@@ -5998,12 +6000,12 @@
         if (!this.absenceForm.reportValidity()) return;
         const saved = this.store.saveItem('absences', values, this.absenceId);
         this.absenceDialog.close();
-        // Aus anderen Ansichten geht es zu den Fehlzeiten. Ohne hashchange, das sonst neu aufbaut und den Fokus nimmt.
-        if (!this.isViewActive('fehlzeiten')) history.pushState(null, '', '#fehlzeiten');
+        // Aus anderen Ansichten geht es zu den Ausnahmen. Ohne hashchange, das sonst neu aufbaut und den Fokus nimmt.
+        if (!this.isViewActive('ausnahmen')) history.pushState(null, '', '#ausnahmen');
         this.render();
         this.focusAbsence(saved.id);
         if (!this.isAbsenceVisible(saved)) {
-          this.notify('Die Fehlzeit ist gespeichert, liegt aber außerhalb des angezeigten Zeitraums.', 'info', {
+          this.notify('Die Ausnahme ist gespeichert, liegt aber außerhalb des angezeigten Zeitraums.', 'info', {
             label: 'Anzeigen',
             run: () => {
               this.revealAbsence(saved);
@@ -6019,7 +6021,7 @@
       }
 
       countAbsences(count) {
-        return count === 1 ? '1 Fehlzeit' : `${count} Fehlzeiten`;
+        return count === 1 ? '1 Ausnahme' : `${count} Ausnahmen`;
       }
 
       async deleteSelectedAbsences() {
@@ -6047,17 +6049,17 @@
         const absence = this.store.find('absences', id);
         if (!absence) return;
         const label = `${Absences.TYPES[absence.type].label} ${absence.name}, ${Absences.describeSpan(absence)}`;
-        if (!await this.confirm('Fehlzeit löschen?',
+        if (!await this.confirm('Ausnahme löschen?',
           `„${label}“ wird entfernt. Planeinträge bleiben erhalten.`, 'Löschen')) return;
         const undo = this.store.deleteAbsence(id);
         this.render();
         document.getElementById('add-absence').focus();
-        this.notify(`Die Fehlzeit „${label}“ ist gelöscht.`, 'info', {
+        this.notify(`Die Ausnahme „${label}“ ist gelöscht.`, 'info', {
           label: 'Rückgängig',
           run: () => {
             undo();
             this.render();
-            this.notify(`Die Fehlzeit „${label}“ ist wiederhergestellt.`);
+            this.notify(`Die Ausnahme „${label}“ ist wiederhergestellt.`);
             this.focusAbsence(id);
           }
         });
@@ -6900,7 +6902,7 @@
         this.renderMaster('vorlagen', area);
       }
     }, class {});
-    /* ===== Markieren von Tabellenzeilen: gemeinsam für Vertretungen, Fehlzeiten und Stammdaten. ===== */
+    /* ===== Markieren von Tabellenzeilen: gemeinsam für Vertretungen, Ausnahmen und Stammdaten. ===== */
     class TableSelection {
       /**
        * content: Bereich mit der Tabelle; bar: Leiste, die nur bei markierten Zeilen erscheint
@@ -7854,7 +7856,7 @@
         const lockHint = this.store.isSphLocked
           ? ' Achtung: Die Ansicht im Schulportal kann noch gesperrt sein. Bitte vorher unter „Export & Log“ freigeben.' : '';
         if (!await this.confirm('Alle Daten aus dem Browser löschen?',
-          `Plan, Fehlzeiten, Termine, Stammdaten, Vorlagen, API-Key, Export-Log und Einstellungen werden aus diesem Browser entfernt. Was nicht über „Speichern“ gesichert ist, geht endgültig verloren.${lockHint}`,
+          `Plan, Ausnahmen, Termine, Stammdaten, Vorlagen, API-Key, Export-Log und Einstellungen werden aus diesem Browser entfernt. Was nicht über „Speichern“ gesichert ist, geht endgültig verloren.${lockHint}`,
           'Endgültig löschen')) return;
         if (!await this.store.wipe()) {
           this.notify('Der Browser hat das Löschen nicht vollständig zugelassen. Bitte die Websitedaten in den Browsereinstellungen löschen.', 'error');
@@ -7908,7 +7910,7 @@
       async clearList(name, title) {
         const count = this.describeCount(this.store.data[name].length);
         const text = [`Entfernt wird der gesamte Inhalt (${count}).`, this.describeClearing(name),
-          'Vertretungen, Fehlzeiten und die übrigen Listen bleiben erhalten.'].filter(Boolean).join(' ');
+          'Vertretungen, Ausnahmen und die übrigen Listen bleiben erhalten.'].filter(Boolean).join(' ');
         if (!await this.confirm(`${title} leeren?`, text, 'Leeren')) return;
         const undo = this.store.clearList(name);
         this.render();

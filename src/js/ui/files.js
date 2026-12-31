@@ -61,7 +61,7 @@ UI.addPart({
     const data = JSON_Handler.parse(content.text, { settings: this.store.data.settings },
       (appVersion) => { oldVersion = appVersion; });
     if (this.store.hasData() && !await this.confirm('Datei öffnen?',
-      `„${file.name}“ ersetzt alle aktuellen Stammdaten, Vorlagen, Planeinträge, Fehlzeiten, Termine, Einstellungen und das Export-Log.`, 'Ersetzen')) return;
+      `„${file.name}“ ersetzt alle aktuellen Stammdaten, Vorlagen, Planeinträge, Ausnahmen, Termine, Einstellungen und das Export-Log.`, 'Ersetzen')) return;
     const isSaved = await this.store.replaceAll(data, content.vault);
     if (content.vault && isSaved) {
       // Ein für die bisherigen Daten gemerktes Gerät kennt den neuen Schlüssel nicht.
