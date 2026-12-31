@@ -5,7 +5,7 @@ Die Nummern folgen dem Muster `Haupt.Neben.Fehler`:
 - **Neben:** neue Funktionen
 - **Fehler:** nur Korrekturen
 
-## Unveröffentlicht
+## 0.12.1
 
 - Alle Tabellen sind kompakter: niedrigere Zeilen, Symbole ohne Rahmen und nur so breit, wie es der Inhalt erfordert. „statt …“, Lerngruppe und zweiter Hinweis stehen neben dem Wert statt darunter. Auf Tablets bleiben die Schaltflächen groß.
 - In den Stammdaten und bei den Fehlzeiten lassen sich Einträge einzeln oder alle zusammen markieren und gemeinsam löschen, mit Rückfrage und „Rückgängig“. In den Stammdaten bleibt die Markierung beim Blättern erhalten.
