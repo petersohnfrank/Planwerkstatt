@@ -57,18 +57,15 @@ Offen:
 Vom User festgelegt:
 - Ein Stundenplan enthält neben Unterricht auch Aufsichten. Sie liegen meist vor oder nach dem Unterricht und in den Pausen.
 - **Aufsichtsbereiche:** neue Liste in den Stammdaten, analog zu den Räumen, mit Kürzel und Bezeichnung.
+- **Aufsicht:** besteht aus der Zeit, einem Aufsichtsbereich und einer oder mehreren Lehrkräften. Wie viele Lehrkräfte ein Bereich braucht, wird nicht vorher festgelegt. Später bei den Unterrichtsstunden gilt dasselbe Prinzip.
+- **Zeit:** immer aus der Stundentafel. Geteilte Pausen gibt es nur, wenn sie dort als eigene Zeiten stehen.
+- **Lehrerstunden:** Aufsichten zählen nicht dazu. Eine Summe der Aufsichten ist nicht nötig.
 
 Vorschläge (noch nicht bestätigt):
-- **Aufsicht:** Bereich, Lehrkraft (auch mehrere), Wochentag, Zeit und Periode. Ohne Periode gilt wöchentlich.
-- **Zeit:** aus der Stundentafel, die Pausen wie „2/3“ schon enthält. Zeiten vor und nach dem Unterricht werden dort ebenso angelegt.
-- **Warnungen:** Lehrkraft hat zur selben Zeit eine andere Aufsicht, Bereich ist unbesetzt.
+- **Periode:** Eine Aufsicht kann wie eine Unterrichtsstunde eine Periode haben. Ohne Angabe gilt wöchentlich.
+- **Warnungen:** Lehrkraft hat zur selben Zeit eine andere Aufsicht oder Unterricht, Aufsicht ohne Lehrkraft.
 - **Vertretung:** Betroffene Aufsichten einer Ausnahme erscheinen wie Unterrichtsstunden und werden mit der Art „Pausenaufsichtsvertretung“ übernommen, der Bereich steht im Feld `Raum`.
 - **Interner Name:** `supervisionAreas`, als neue Liste mit `optional: true`. Das Kürzel ist eindeutig und ohne Komma, wie bei den Räumen.
-
-Offen:
-- Wie viele Lehrkräfte braucht ein Bereich gleichzeitig, immer eine oder je Bereich verschieden?
-- Werden Pausen geteilt, z. B. erste und zweite Hälfte mit verschiedenen Lehrkräften?
-- Zählen Aufsichten zur Belastung einer Lehrkraft, z. B. als Minuten je Woche?
 
 **Stufe 1: Perioden (umgesetzt: `js/core/cycles.js`, `js/core/school-year.js`, `js/ui/cycles.js`)**
 
