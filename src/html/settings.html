@@ -4,6 +4,7 @@
   <nav class="sub-nav" aria-label="Einstellungs-Bereiche">
     <ul id="settings-nav">
       <li><a href="#einstellungen/darstellung">Darstellung</a></li>
+      <li><a href="#einstellungen/planung">Planung</a></li>
       <li><a href="#einstellungen/funktionen">Funktionen</a></li>
       <li><a href="#einstellungen/sicherheit">Sicherheit</a></li>
       <li><a href="#einstellungen/daten">Daten</a></li>
@@ -39,6 +40,27 @@
         <select id="setting-zoom" aria-describedby="setting-zoom-hint"></select>
         <p class="hint" id="setting-zoom-hint">Vergrößert Schrift, Felder und Buttons gemeinsam. Der Ausdruck bleibt unverändert. Wird mit „Speichern“ in die Datei übernommen und beim Öffnen daraus geladen.</p>
       </div>
+    </div>
+  </div>
+  <div class="view" data-settings="planung">
+    <div class="panel form-fields">
+      <h3 id="school-year-title" style="margin:0">Schuljahr</h3>
+      <fieldset class="date-range" aria-labelledby="school-year-title" aria-describedby="school-year-hint">
+        <label for="school-year-from">Beginn</label><input type="date" id="school-year-from" min="2000-01-01" max="2999-12-31">
+        <label for="school-year-to">Ende</label><input type="date" id="school-year-to" min="2000-01-01" max="2999-12-31">
+      </fieldset>
+      <div class="date-range">
+        <label for="second-half-from">Beginn 2. Halbjahr</label><input type="date" id="second-half-from" min="2000-01-01" max="2999-12-31">
+      </div>
+      <p id="school-year-status" role="status"></p>
+      <p class="hint" id="school-year-hint">Grundlage für die Kalenderwochen der Perioden in den Stammdaten. Als Ferienwoche zählt eine Woche, in der laut Kalender an allen Unterrichtstagen Ferien sind (Terminart „Ferien“). Wird mit „Speichern“ in die Datei übernommen und beim Öffnen daraus geladen.</p>
+    </div>
+    <div class="panel form-fields">
+      <h3 id="school-days-title" style="margin:0">Unterrichtstage</h3>
+      <fieldset class="checks" aria-labelledby="school-days-title" aria-describedby="school-days-hint">
+        <div class="check-list" id="school-days"></div>
+      </fieldset>
+      <p class="hint" id="school-days-hint">Gilt für die Kalenderwochen, den Abgleich der Ausnahmen, den voreingestellten Zeitraum der Vertretungen und das Kopieren auf den nächsten Schultag. Mindestens ein Tag bleibt ausgewählt. Wird mit „Speichern“ in die Datei übernommen und beim Öffnen daraus geladen.</p>
     </div>
   </div>
   <div class="view" data-settings="funktionen">

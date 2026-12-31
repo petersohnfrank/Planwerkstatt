@@ -88,6 +88,12 @@
   max-height: 14rem;
   overflow-y: auto;
 }
+.week-presets { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: var(--space-1) 0; }
+.week-list { grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); max-height: 20rem; }
+.week-check { min-height: 2.25rem; }
+.week-check.is-holiday { color: var(--muted-color); }
+.week-holiday { display: block; font-size: 0.85rem; }
+.check input { flex: none; }
 .check { display: flex; align-items: center; gap: var(--space-2); min-height: 2.5rem; }
 .check input { width: 1.2rem; height: 1.2rem; accent-color: var(--accent-color); }
 
@@ -99,6 +105,8 @@ dialog {
   border: 1px solid var(--border-color);
   border-radius: var(--radius);
 }
+/* Zwei Spalten Kalenderwochen brauchen mehr Platz als die übrigen Formulare. */
+#edit-dialog:has(.week-list) { width: min(42rem, calc(100vw - 2rem)); }
 /* Abgleich der Ausnahmen: Wenige Tage stehen neben dem Text, viele darunter. */
 .plan-check, .day-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
 .plan-check .warning-text { margin-left: 0; }

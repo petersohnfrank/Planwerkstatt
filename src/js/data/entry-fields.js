@@ -37,10 +37,10 @@ const toIsoDate = (date) => [
   String(date.getDate()).padStart(2, '0')
 ].join('-');
 
-/** Freitag der laufenden Woche; am Wochenende der Freitag der kommenden Woche. */
-function getSchoolWeekEnd(date) {
-  const daysUntilFriday = (5 - date.getDay() + 7) % 7;
-  return toIsoDate(new Date(date.getFullYear(), date.getMonth(), date.getDate() + daysUntilFriday));
+/** Letzter Unterrichtstag der laufenden Woche, meist Freitag; ist er vorbei, der der kommenden Woche. */
+function getSchoolWeekEnd(date, schoolDays = DEFAULT_SCHOOL_DAYS) {
+  const daysLeft = (schoolDays.at(-1) - date.getDay() + 7) % 7;
+  return toIsoDate(new Date(date.getFullYear(), date.getMonth(), date.getDate() + daysLeft));
 }
 
 /** Liest jjjj-mm-tt oder tt.mm.jjjj; ungültige Angaben ergeben null. */

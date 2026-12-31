@@ -1,13 +1,13 @@
 // Einstellungen: Kalender und einzelne Stammdaten-Listen leeren.
 import {start} from './lib.mjs';
 const T=await start('clear'),{ev,eq,has,go,click,s,w,shot,notice,file}=T;
-const N=['events','teachers','subjects','periods','classes','groups','rooms','noteTemplates','kindTemplates','absenceNotes'];
+const N=['events','teachers','subjects','periods','cycles','classes','groups','rooms','noteTemplates','kindTemplates','absenceNotes'];
 const data=()=>ev("(()=>{const o={...app.store.data};delete o.exportLog;return JSON.stringify(o)})()"),sizes=()=>ev(`${JSON.stringify(N)}.map(n=>app.store.data[n].length)`);
 const undo=async()=>{await ev("[...document.querySelectorAll('#notices button')].find(b=>b.textContent==='Rückgängig').click()");await w()};
 const clear=async n=>{await click(`[data-clear=${n}]`);await click('#confirm-ok')};
 await go('einstellungen/daten');eq('alle Listen, leer nicht bedienbar',await ev("[...document.querySelectorAll('[data-clear]')].map(b=>[b.dataset.clear,b.disabled])"),N.map(n=>[n,true]));
 await ev(`(()=>{const a=(n,v)=>app.store.saveItem(n,v),c=a('classes',{name:'7c'}),d=a('classes',{name:'10a'});a('events',CalendarImport.createEvent({title:'Feiertag X',from:'2099-01-14',to:'2099-01-14',isFree:true}));a('events',CalendarImport.createEvent({title:'Fest',from:'2099-01-15',to:'2099-01-15'}));
-a('teachers',{short:'Pa',lastName:'P',firstName:'',email:''});a('subjects',{short:'Deu',name:''});a('periods',{short:'1',name:'',start:'08:00',end:'08:45'});a('groups',{name:'G1',subject:'',title:'',teachers:'',classIds:[c.id,d.id]});a('groups',{name:'G2',subject:'',title:'',teachers:'',classIds:[]});a('rooms',{name:'R1'});a('noteTemplates',{text:'H'});a('kindTemplates',{text:'K'});a('absenceNotes',{text:'B',types:[]});
+a('teachers',{short:'Pa',lastName:'P',firstName:'',email:''});a('subjects',{short:'Deu',name:''});a('periods',{short:'1',name:'',start:'08:00',end:'08:45'});a('cycles',{short:'V',name:'',weeks:['2099-W03'],factor:'0.250'});a('groups',{name:'G1',subject:'',title:'',teachers:'',classIds:[c.id,d.id]});a('groups',{name:'G2',subject:'',title:'',teachers:'',classIds:[]});a('rooms',{name:'R1'});a('noteTemplates',{text:'H'});a('kindTemplates',{text:'K'});a('absenceNotes',{text:'B',types:[]});
 a('absences',{type:'teacher',name:'Pa',from:'2099-01-14',to:'2099-01-14',periodFrom:'',periodTo:'',note:''});app.store.saveEntry({...Object.fromEntries(ENTRY_FIELDS.map(f=>[f.key,''])),date:'2099-01-14',period:'1',class:'7c'});app.render()})()`);
 const all=await data(),S0=await sizes();eq('Anzahlen',await ev("[...document.querySelectorAll('.clear-count')].slice(0,2).map(c=>c.textContent)"),['2 Einträge','1 Eintrag']);await shot('clear');
 await click('[data-clear=events]');has('Rückfrage',await ev('app.confirmDialog.textContent'),'keine unterrichtsfreien Zeiten');await click('#confirm-cancel');eq('Abbrechen',await data()===all,true);

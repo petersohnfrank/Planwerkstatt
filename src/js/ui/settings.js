@@ -42,6 +42,16 @@ UI.addPart({
       this.store.updateSetting('emailNotifications', this.emailCheckbox.checked);
       this.applySettings();
     });
+    this.schoolYearInputs = { schoolYearFrom: byId('school-year-from'), schoolYearTo: byId('school-year-to'),
+      secondHalfFrom: byId('second-half-from') };
+    for (const [key, input] of Object.entries(this.schoolYearInputs)) {
+      input.addEventListener('change', () => this.saveSchoolYear(key, input));
+    }
+    this.schoolDayBoxes = WEEKDAYS.map((name, index) => {
+      const input = el('input', { type: 'checkbox', value: index + 1, onchange: () => this.saveSchoolDays(input) });
+      byId('school-days').append(el('label', { class: 'check' }, input, name));
+      return input;
+    });
     byId('app-version').textContent = `${APP_NAME}, Version ${APP_VERSION}`;
     byId('wipe-data').addEventListener('click', () => this.wipeData());
   },
@@ -73,6 +83,33 @@ UI.addPart({
     document.getElementById('open-notify').hidden = !emailNotifications;
     this.zoomSelect.value = zoom;
     this.emailCheckbox.checked = emailNotifications;
+    for (const [key, input] of Object.entries(this.schoolYearInputs)) {
+      if (input.value !== this.store.data.settings[key]) input.value = this.store.data.settings[key];
+    }
+    for (const box of this.schoolDayBoxes) box.checked = this.store.data.settings.schoolDays.includes(Number(box.value));
+    this.renderSchoolYear();
+  }
+
+  /** Der letzte Unterrichtstag lässt sich nicht abwählen. */
+  saveSchoolDays(input) {
+    const days = this.schoolDayBoxes.filter((box) => box.checked).map((box) => Number(box.value));
+    if (!days.length) {
+      input.checked = true;
+      return;
+    }
+    this.store.updateSetting('schoolDays', days);
+    this.renderSchoolYear();
+  }
+
+  /** Halb eingetippte Daten überschreiben den gespeicherten Wert nicht. */
+  saveSchoolYear(key, input) {
+    const isComplete = input.value ? SchoolYear.isDate(input.value) : !input.validity.badInput;
+    if (isComplete) this.store.updateSetting(key, input.value);
+    this.renderSchoolYear(isComplete ? '' : 'Bitte das Datum vollständig eingeben.');
+  }
+
+  renderSchoolYear(problem = '') {
+    document.getElementById('school-year-status').textContent = problem || this.store.getSchoolYear().describe();
   }
 
   applyTheme() {

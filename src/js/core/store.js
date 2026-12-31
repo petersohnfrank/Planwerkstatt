@@ -154,6 +154,11 @@ class Store {
     this.persist();
   }
 
+  /** Schuljahr mit seinen Wochen nach Einstellungen und Kalender. */
+  getSchoolYear() {
+    return new SchoolYear(this.data.settings, this.data.events);
+  }
+
   updateSchool(key, value) {
     this.data.school[key] = value.trim();
     this.persist();
@@ -444,6 +449,7 @@ class Store {
       teachers: [],
       subjects: [],
       periods: [],
+      cycles: [],
       classes: [],
       groups: [],
       rooms: [],

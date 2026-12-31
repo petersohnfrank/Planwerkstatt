@@ -48,8 +48,8 @@ class Absences {
     return null;
   }
 
-  /** Schultage ab heute (bei vergangenen Ausnahmen alle); reine Wochenendtermine bleiben erhalten. */
-  static getDays({ from, to }, today) {
+  /** Schultage ab heute (bei vergangenen Ausnahmen alle); liegt keiner im Zeitraum, zählen alle Tage. */
+  static getDays({ from, to }, today, schoolDays = DEFAULT_SCHOOL_DAYS) {
     const start = parseDate(to >= today && from < today ? today : from);
     if (!start || !parseDate(to)) return [];
     const days = [];
@@ -58,8 +58,8 @@ class Absences {
       if (toIsoDate(day) > to) break;
       days.push(day);
     }
-    const schoolDays = days.filter((day) => day.getDay() % 6 !== 0);
-    return (schoolDays.length ? schoolDays : days).map(toIsoDate);
+    const found = days.filter((day) => isSchoolDay(day, schoolDays));
+    return (found.length ? found : days).map(toIsoDate);
   }
 
   /** Überschneidet sich die Ausnahme mit dem Zeitraum? Leere Grenzen sind offen, ungültige Daten bleiben sichtbar. */
