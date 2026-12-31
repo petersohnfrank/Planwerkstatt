@@ -62,6 +62,7 @@ Vom User festgelegt:
 - **Lehrerstunden:** Aufsichten zählen nicht dazu. Eine Summe der Aufsichten ist nicht nötig.
 - **Periode:** Eine Aufsicht kann wie eine Unterrichtsstunde eine Periode haben. Standard ist wöchentlich im ganzen Schuljahr.
 - **Warnung „Bereich ist unbesetzt“:** wenn weniger Lehrkräfte eingetragen sind, als der Bereich braucht.
+- **Besetzte Zeiten:** Beim Bereich lassen sich freiwillig die Zeiten der Stundentafel ankreuzen, zu denen er besetzt sein muss, für alle Unterrichtstage. Fehlt dort eine Aufsicht, warnt die App ebenso. Ohne Angabe prüft sie nur eingetragene Aufsichten.
 - **Vertretung:** Bei einer Ausnahme erscheinen auch die Aufsichten der Lehrkraft. Sie lassen sich mit der Art „Pausenaufsichtsvertretung“ in die Vertretungen übernehmen.
 
 Vorschläge (noch nicht bestätigt):
@@ -69,9 +70,6 @@ Vorschläge (noch nicht bestätigt):
 - **Übernahme in die Vertretungen:** Der Aufsichtsbereich steht im Feld `Raum`.
 - **Besetzung je Woche:** Gezählt wird je Kalenderwoche, damit sich Aufsichten mit verschiedenen Perioden (z. B. gerade und ungerade Wochen) ergänzen.
 - **Interner Name:** `supervisionAreas`, als neue Liste mit `optional: true`. Das Kürzel ist eindeutig und ohne Komma, wie bei den Räumen.
-
-Offen:
-- Woran erkennt die App, dass für einen Bereich zu einer Zeit noch gar keine Aufsicht eingetragen ist? Vorschlag: Beim Bereich lassen sich freiwillig die Zeiten der Stundentafel ankreuzen, zu denen er besetzt sein muss, für alle Unterrichtstage. Ohne Angabe prüft die App nur eingetragene Aufsichten.
 
 **Stufe 1: Perioden (umgesetzt: `js/core/cycles.js`, `js/core/school-year.js`, `js/ui/cycles.js`)**
 
