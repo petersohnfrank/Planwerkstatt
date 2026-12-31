@@ -34,20 +34,54 @@
 - **Optional:** Das Modul ist in den Einstellungen abschaltbar. Ohne Stundenplan arbeitet die App wie bisher.
 
 **Stufen**
-1. **Unterrichtsverteilung:** Festlegen, was unterrichtet wird: Klasse oder Lerngruppe, Fach, Lehrkraft (auch mehrere), Wochenstunden, Wunschraum. Dazu Zeiten, zu denen Lehrkräfte nicht verfügbar sind.
-2. **Planen im Raster:** Offene Stunden von Hand in den Wochenplan setzen und verschieben, per Maus und per Tastatur. Die App zeigt freie, ungünstige und belegte Zeiten mit Begründung (nicht nur durch Farbe) sowie die noch offenen Stunden. Überschneidungen sind Warnungen, keine Sperren. Ansicht und Ausdruck je Klasse, Lehrkraft und Raum.
-3. **Verknüpfung mit Ausnahmen und Vertretung:** Betroffene Stunden einer Ausnahme auflisten und als Planeinträge übernehmen, freie Lehrkräfte und Räume vorschlagen.
-4. **Weitere Schulformen:** Funktionen für Berufsschulen und andere, siehe unten.
+1. **Perioden:** Liste, in welchen Kalenderwochen Unterricht stattfindet, siehe unten. Vom User als erster Schritt festgelegt.
+2. **Unterrichtsverteilung:** Festlegen, was unterrichtet wird: Klasse oder Lerngruppe, Fach, Lehrkraft (auch mehrere), Wochenstunden, Periode, Wunschraum. Dazu Zeiten, zu denen Lehrkräfte nicht verfügbar sind.
+3. **Planen im Raster:** Offene Stunden von Hand in den Wochenplan setzen und verschieben, per Maus und per Tastatur. Die App zeigt freie, ungünstige und belegte Zeiten mit Begründung (nicht nur durch Farbe) sowie die noch offenen Stunden. Überschneidungen sind Warnungen, keine Sperren. Ansicht und Ausdruck je Klasse, Lehrkraft und Raum.
+4. **Verknüpfung mit Ausnahmen und Vertretung:** Betroffene Stunden einer Ausnahme auflisten und als Planeinträge übernehmen, freie Lehrkräfte und Räume vorschlagen.
+5. **Weitere Schulformen:** Funktionen für Berufsschulen und andere, siehe unten.
+
+**Stufe 1: Perioden**
+
+Unterricht findet nicht immer wöchentlich statt. Berufsschulklassen haben zum Beispiel einen wöchentlichen und einen vierzehntägigen Schultag oder alle vier Wochen eine ganze Woche Blockunterricht. Eine Periode beschreibt, in welchen Kalenderwochen ein Unterricht stattfindet.
+
+Vom User festgelegt:
+- **Felder:** Kürzel, Bezeichnung, Kalenderwochen, Faktor.
+- **Faktor:** Verhältnis zum wöchentlichen Unterricht, immer mit drei Nachkommastellen.
+- **Tabelle:** Eine Spalte zeigt die Anzahl der enthaltenen Kalenderwochen.
+- **Standard:** wöchentlich stattfindender Unterricht mit Faktor 1,000.
+
+| Beispiel | Kalenderwochen | Faktor |
+|---|---|---|
+| wöchentlich (Standard) | alle | 1,000 |
+| zweiwöchig | jede zweite | 0,500 |
+| Halbjahr | alle des Halbjahres | 0,500 |
+| vierwöchig, z. B. Blockwoche | jede vierte | 0,250 |
+
+Daraus folgt:
+- Die Periode gehört zum einzelnen Unterricht, nicht zur Klasse. Eine Klasse mit wöchentlichem und vierzehntägigem Schultag hat Unterrichte mit verschiedenen Perioden. Ohne Angabe gilt der Standard.
+- Wochenstunden × Faktor ergibt die durchschnittlichen Wochenstunden, z. B. 8 Stunden vierzehntägig = 4,000.
+- Zwei Unterrichte zur selben Zeit überschneiden sich nur, wenn ihre Perioden mindestens eine gemeinsame Kalenderwoche haben.
+
+Vorschläge (noch nicht bestätigt):
+- **Woche mit Jahr speichern** (nach ISO 8601, wie im Kalender), weil ein Schuljahr zwei Kalenderjahre berührt. „Gerade“ und „ungerade“ reichen für einen Rhythmus nicht: 2026 hat 53 Wochen, auf die ungerade KW 53 folgt die ungerade KW 1.
+- **Auswahl:** Wochen des Schuljahres in der Reihenfolge August bis Juli zum Ankreuzen, dazu Schnellauswahl (alle, jede zweite oder vierte ab einer Startwoche, von Woche bis Woche). Ferienwochen aus dem Kalender sind gekennzeichnet. Dafür muss das Schuljahr festgelegt sein.
+- **Neues Schuljahr:** Kürzel, Bezeichnung und Faktor bleiben, die Wochen werden neu gewählt. Der Standard umfasst immer alle Wochen und ist nicht löschbar.
+- **Faktor von Hand eintragen**, die Schnellauswahl schlägt ihn vor. Aus der Anzahl der Wochen berechnet ergäbe er selten glatte Werte, z. B. bei ungleich langen Halbjahren.
+- **Interner Name:** nicht `periods`, so heißt in der JSON-Datei bereits die Stundentafel. Vorschlag: `cycles`, als neue Liste mit `optional: true`.
+
+Offen:
+- Stehen die Perioden in den Stammdaten oder im künftigen Reiter „Stundenplan“?
+- Zählen Ferienwochen bei der Anzahl der Kalenderwochen mit?
+- Wird der Faktor von Hand eingetragen oder berechnet?
 
 **Von Anfang an im Datenmodell vorsehen** (Bedienung dafür erst, wenn sie gebraucht wird)
 - **Kurse aus verschiedenen Klassen:** Eine Stunde kann mehrere Klassen, Lerngruppen und Lehrkräfte haben (Doppelbesetzung, geteilte Klassen, parallele Kurse).
-- **Frei definierbare Perioden:** Benannte Zeiträume mit Beginn und Ende, z. B. Halbjahr, Quartal oder Blockphase. Jeder Stundenplan gilt für eine Periode, mehrere Pläne können nebeneinander bestehen.
-- **Wochenrhythmus:** jede Woche, A/B-Wochen oder längere, frei definierbare Rhythmen.
-- **Blockunterricht:** Klassen sind nur in bestimmten Wochen oder Perioden anwesend.
+- **Perioden:** decken Halbjahre, Wochenrhythmen und Blockunterricht ab, siehe Stufe 1.
+- **Mehrere Pläne:** Stundenpläne können nebeneinander bestehen, z. B. für einen Entwurf oder einen Wechsel im Schuljahr.
 - **Unterrichtstage und Zeitraster:** frei wählbare Wochentage, Doppelstunden und bei Bedarf unterschiedliche Zeitraster.
 - **Ferien und Feiertage:** unterrichtsfreie Tage, auch für den Abgleich der Ausnahmen.
 
-**Umfang der ersten Version (Grundschule):** eine Periode, wöchentlich gleicher Plan, ein Zeitraster, überwiegend Klassenlehrkräfte, dazu klassenübergreifende Gruppen (z. B. Religion/Ethik, Förderunterricht).
+**Umfang der ersten Version (Grundschule):** Es genügt die Standardperiode, also ein wöchentlich gleicher Plan, ein Zeitraster, überwiegend Klassenlehrkräfte, dazu klassenübergreifende Gruppen (z. B. Religion/Ethik, Förderunterricht).
 
 **Voraussetzungen**
 - Der Quellcode ist aufgeteilt (erledigt). Das Modul bekommt eigene Dateien in `src/`.
