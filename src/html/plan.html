@@ -1,23 +1,25 @@
 <section class="view" data-view="plan" aria-labelledby="plan-title">
   <h2 id="plan-title" class="visually-hidden">Vertretungen</h2>
-  <form class="plan-toolbar" id="filters" role="search" aria-label="Einträge auswählen">
-    <p class="hint" id="plan-count" role="status"></p>
-    <fieldset class="date-range" aria-label="Zeitraum">
-      <label for="plan-from">Von</label><input type="date" id="plan-from" name="from">
-      <label for="plan-to">bis</label><input type="date" id="plan-to" name="to">
-    </fieldset>
-    <div class="actions">
-      <label class="check"><input type="checkbox" name="issues">Nur mit Warnungen</label>
-      <button class="btn" type="button" id="reset-filters" title="Zeitraum heute bis Freitag, alle Filter aus">Filter zurücksetzen</button>
-    </div>
-  </form>
-  <div id="plan-content"></div>
-  <div class="selection-bar" id="selection-bar" role="group" aria-label="Markierte Einträge" hidden>
-    <p id="selection-status" role="status"></p>
-    <div class="actions">
-      <button class="btn" type="button" id="selection-clear">Markierung aufheben</button>
-      <button class="btn" type="button" id="selection-copy">Auf anderen Tag kopieren</button>
-      <button class="btn btn-danger" type="button" id="selection-delete">Markierte löschen</button>
+  <div class="table-area">
+    <form class="plan-toolbar" id="filters" role="search" aria-label="Einträge auswählen">
+      <p class="hint" id="plan-count" role="status"></p>
+      <fieldset class="date-range" aria-label="Zeitraum">
+        <label for="plan-from">Von</label><input type="date" id="plan-from" name="from">
+        <label for="plan-to">bis</label><input type="date" id="plan-to" name="to">
+      </fieldset>
+      <div class="actions">
+        <label class="check"><input type="checkbox" name="issues">Nur mit Warnungen</label>
+        <button class="btn" type="button" id="reset-filters" title="Zeitraum heute bis Freitag, alle Filter aus">Filter zurücksetzen</button>
+      </div>
+    </form>
+    <div id="plan-content"></div>
+    <div class="selection-bar" id="selection-bar" role="group" aria-label="Markierte Einträge" hidden>
+      <p id="selection-status" role="status"></p>
+      <div class="actions">
+        <button class="btn" type="button" id="selection-clear">Markierung aufheben</button>
+        <button class="btn" type="button" id="selection-copy">Auf anderen Tag kopieren</button>
+        <button class="btn btn-danger" type="button" id="selection-delete">Markierte löschen</button>
+      </div>
     </div>
   </div>
 </section>

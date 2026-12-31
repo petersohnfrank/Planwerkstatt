@@ -18,6 +18,8 @@ Die Anwendung verwaltet folgende Stammdaten (CRUD-Operationen):
 - **Klassen:** Bezeichnung.
 - **Lerngruppen:** Bezeichnung (LUSD-Name), Fach (Kürzel), Beschreibung, Lehrkräfte (Kürzel, durch Komma getrennt), zugeordnete Klasse(n).
 - **Räume:** Bezeichnung (eindeutig, z.B. "Nr. 28 (Bauteil C)").
+
+Im eigenen Reiter „Vorlagen“ (vom User so gewünscht, weil die Stammdaten mit dem Stundenplanmodul wachsen; `view: 'vorlagen'` in `LISTS`). Aufbau, Speicherung und JSON-Import sind dieselben wie bei den Stammdaten:
 - **Hinweisvorlagen:** Hinweistext (eindeutig), wird im Eintragsformular als Vorschlag für `Hinweis` und `Hinweis2` angeboten.
 - **Arten:** Bezeichnung (eindeutig), ergänzt die fest eingebauten SPH-Arten als Vorschlag für `Art`.
 - **Bemerkungsvorlagen:** Bemerkung (eindeutig), gilt für Lehrkraft, Klasse und/oder Raum (ohne Auswahl für alle). Vorschläge für die Bemerkung bei Fehlzeiten, gefiltert nach der gewählten Kategorie.
@@ -57,6 +59,9 @@ Der Aufbau eines Vertretungsplan-Eintrags orientiert sich zwingend an der SPH-CS
 - **Mehrere Werte:** Lehrer, Vertreter, Klasse, Raum sowie Klasse alt und Raum alt nehmen mehrere Werte auf, durch Komma getrennt (`isList` in `ADOPTABLE_FIELDS`). Neben dem Feld öffnet ein Button eine Liste zum Ankreuzen. Immer mit `splitList()` auswerten. Namen in den Stammdaten dürfen deshalb kein Komma enthalten.
 - **Mehrere Einträge nacheinander:** „Speichern und schließen“ oder „Speichern und offen lassen“ (alle Angaben bleiben stehen; unverändert wird nicht doppelt gespeichert). „Kopieren“ in der Planzeile öffnet das Formular mit den Angaben des Eintrags, das Speichern legt einen neuen an.
 - **Einträge markieren:** Kästchen je Eintrag, je Tag und für alle angezeigten. Die Leiste am unteren Rand löscht die markierten Einträge (mit Rückfrage und „Rückgängig“) oder kopiert sie auf einen anderen Tag, wenn alle vom selben Tag sind. Markiert sind nur angezeigte Einträge; Filter und Zeitraum heben die Markierung ausgeblendeter auf.
+- **Markieren in Stammdaten und Fehlzeiten:** wie im Plan, gemeinsame Logik in `js/ui/selection.js`, hier nur zum Löschen. In den Stammdaten markiert das Kästchen im Kopf die Seite, „Alle … markieren“ alle Treffer der Suche. Die Markierung bleibt beim Blättern erhalten, die Leiste nennt die Anzahl auf anderen Seiten.
+- **Markieren mit Tasten:** In allen Tabellen mit Kästchen schaltet Strg + Klick auf eine Zeile um, Umschalt + Klick markiert ab der zuletzt angeklickten Zeile, nur auf der angezeigten Seite. Ein einfacher Klick auf eine Zeile bewirkt nichts.
+- **Tabellen:** kompakt und nur so breit wie ihr Inhalt (vom User so gewünscht; Klasse `data-table`, `css/tables.css`). Zusatzangaben stehen neben dem Wert, Symbole haben keinen Rahmen, bei Bedienung mit dem Finger bleiben sie groß. Bereiche mit Filterleiste stehen in `.table-area`, damit der Zeitraum mittig über der Tabelle bleibt. „Jede zweite Tabellenzeile einfärben“ ist eine Einstellung nur für den Browser, Standard aus (`vertretungsplan.stripes`); je Tag oder Monat wird neu gezählt. Zeilenfarben immer über `--row-color` setzen.
 - **Ausdruck:** „Drucken“ fragt nach der Gruppierung (Tage, Lehrkräfte, Klassen, Räume; `js/core/print-groups.js`). Lehrkräfte zählen als `Lehrer` und als `Vertreter`, Klassen und Räume jeweils neu und alt. Einträge mit mehreren Werten stehen in jeder Gruppe. Auf Wunsch beginnt jede Gruppe auf einer neuen Seite und wiederholt den Kopf. Die letzte Wahl gilt nur für den Browser (`vertretungsplan.printGroups`, `vertretungsplan.printPages`) und auch für Strg+P.
 - **Stammdaten-Listen:** Jede Tabelle hat, unabhängig von ihrer Länge (vom User so gewünscht), eine Suche über alle Spalten und eine Seitenleiste am unteren Rand (25, 50, 100 oder alle Zeilen, Standard 50; `js/core/list-page.js`). Nach dem Speichern wird zur Seite des Eintrags geblättert. Die Zeilenzahl gilt nur für den Browser (`vertretungsplan.pageSize`).
 - **Schutz vor Datenverlust:** Nach dem Löschen von Planeinträgen und Stammdaten bietet die Meldung „Rückgängig“ an. `Esc` verwirft geänderte Formulare erst nach Rückfrage.
@@ -85,6 +90,7 @@ Der Aufbau eines Vertretungsplan-Eintrags orientiert sich zwingend an der SPH-CS
 
 ## Einstellungen der App
 - Eigener Reiter „Einstellungen“. Die Werte werden als `settings` in der JSON-Datei gespeichert und beim Öffnen übernommen; der Nur-Stammdaten-Import lässt sie unverändert.
+- **Bereiche** (vom User so gewünscht): Darstellung, Funktionen, Sicherheit, Daten, Über die App. Eigene Adressen, z. B. `#einstellungen/daten`. Neue Bereiche in `src/html/settings.html` ergänzen (Link und Element mit `data-settings`), erst wenn es dort etwas einzustellen gibt. Module zum Ein- und Ausschalten gehören zu „Funktionen“. Bei jeder Einstellung angeben, ob sie nur für den Browser gilt oder in der Datei steht.
 - **Schriftgröße und Zoom** (`zoom`, in Prozent): skaliert Schrift und alle Elemente gemeinsam, nicht den Ausdruck.
 - **E-Mail-Benachrichtigung** (`emailNotifications`): blendet die Benachrichtigung der Lehrkräfte ein oder aus.
 - **Verschlüsselung:** Passwort einrichten oder ändern, Gerät merken, sperren, ausschalten.

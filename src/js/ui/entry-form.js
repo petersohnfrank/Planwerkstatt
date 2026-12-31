@@ -236,16 +236,18 @@ UI.addPart({
     this.clearAdoptButtons(input);
     const values = this.store.getUnknownValues(input.name, input.value);
     if (!values.length) return;
-    const { singular } = LISTS[ADOPTABLE_FIELDS[input.name].list];
+    const { list } = ADOPTABLE_FIELDS[input.name];
+    const { singular } = LISTS[list];
+    const target = LIST_VIEWS[getListView(list)];
     input.parentElement.append(...values.map((value) => {
-      const text = `${singular} „${value}“ in die Stammdaten übernehmen`;
+      const text = `${singular} „${value}“ in die ${target} übernehmen`;
       // Bei mehreren Werten zeigt der Button, welcher gemeint ist.
       return el('button', {
         class: `btn btn-icon${values.length > 1 ? ' has-text' : ''}`, type: 'button', title: text, 'aria-label': text,
         onclick: () => this.adoptValue(input, value)
       }, createIcon('adopt'), values.length > 1 ? value : '');
     }));
-    this.adoptStatus.textContent = `Nicht in den Stammdaten: ${values.join(', ')}.`;
+    this.adoptStatus.textContent = `Nicht in den ${target}: ${values.join(', ')}.`;
   }
 
   adoptValue(input, value) {
@@ -260,7 +262,8 @@ UI.addPart({
       this.clearAdoptButtons(other);
       this.offerAdoption(other);
     }
-    const text = `${LISTS[ADOPTABLE_FIELDS[input.name].list].singular} „${value}“ ist in den Stammdaten.`;
+    const { list } = ADOPTABLE_FIELDS[input.name];
+    const text = `${LISTS[list].singular} „${value}“ ist in den ${LIST_VIEWS[getListView(list)]}.`;
     if (!input.parentElement.querySelector('.btn')) {
       input.parentElement.append(el('span', { class: 'adopt-done', title: text }, createIcon('done')));
     }

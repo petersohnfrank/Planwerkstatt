@@ -7,6 +7,9 @@
   --muted-color: #4d5b69;
   --border-color: #cdd5dc;
   --control-border-color: #74818d;
+  --stripe-color: #eff4f7;
+  --hover-color: #e4ecf1;
+  --group-color: #dfe6eb;
   --accent-color: #0b5c7a;
   --accent-soft-color: #e0eef4;
   --warning-color: #7a4b00;
@@ -31,6 +34,9 @@
   --muted-color: #a9b6c1;
   --border-color: #35424d;
   --control-border-color: #7f8e9b;
+  --stripe-color: #222e38;
+  --hover-color: #293641;
+  --group-color: #2e3c48;
   --accent-color: #7cc7e4;
   --accent-soft-color: #1d3a48;
   --warning-color: #f5c662;

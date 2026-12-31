@@ -22,7 +22,7 @@ await ev("app.store.updateSchool('apiKey','GEHEIM');app.store.saveItem('teachers
 eq('Hinweis mit Daten',await shown('#protection-hint'),true);await shot('vault-hint');
 await click('#protection-hint-later');eq('Später',await shown('#protection-hint'),false);
 // Einrichten
-await go('einstellungen');eq('Buttons ohne Schutz',[await shown('#setup-password'),await shown('#lock-app'),await shown('#remove-password'),await shown('#remember-row')],[true,false,false,false]);
+await go('einstellungen/sicherheit');eq('Buttons ohne Schutz',[await shown('#setup-password'),await shown('#lock-app'),await shown('#remove-password'),await shown('#remember-row')],[true,false,false,false]);
 await click('#setup-password');await set('protect-password','neunzeich');await set('protect-repeat','neunzeich');await click('#protect-submit');has('zu kurz',await ev("document.getElementById('protect-password').validationMessage"),'mindestens 10');
 await set('protect-password',PW);await set('protect-repeat',PW+'x');await click('#protect-submit');has('ungleich',await ev("document.getElementById('protect-repeat').validationMessage"),'nicht überein');
 await set('protect-repeat',PW);await click('#protect-submit');await until('Code','!!app.pendingVault');await shot('vault-code');
@@ -45,9 +45,9 @@ await unlock(PW);eq('entsperrt',[await ev('app.unlockDialog.open'),(await names(
 await set('setting-remember',true);await ev("app.rememberCheckbox.dispatchEvent(new Event('change'))");await until('gemerkt','app.isDeviceRemembered');eq('gemerkt: kein Sperren-Button',await shown('#lock-app'),false);
 await reload();eq('ohne Passwort offen',[await ev('app.unlockDialog.open'),(await names()).length],[false,21]);
 // Passwort ändern
-const old=await ev("localStorage.getItem('vertretungsplan.tresor')");await go('einstellungen');await click('#setup-password');const code2=await setup('zehnzeiche');
+const old=await ev("localStorage.getItem('vertretungsplan.tresor')");await go('einstellungen/sicherheit');await click('#setup-password');const code2=await setup('zehnzeiche');
 eq('neuer Schlüssel und Code',[code===code2,await ev(`Vault.parseDocument(${JSON.stringify(old)}).keyId===app.store.storage.vault.keyId`)],[false,false]);
-await reload();eq('Gerät bleibt gemerkt',(await names()).length,21);await go('einstellungen');
+await reload();eq('Gerät bleibt gemerkt',(await names()).length,21);await go('einstellungen/sicherheit');
 await ev("app.setRemembered(false)");await reload();await unlock(PW);eq('altes Passwort gilt nicht',await ev('app.store.isLocked'),true);await unlock(code);eq('alter Code gilt nicht',await ev('app.store.isLocked'),true);
 await unlock(code2.toLowerCase().replaceAll('-',' '));eq('Code öffnet',await ev('app.store.isLocked'),false);has('rät zu neuem Passwort',await notice(),'neues Passwort');
 // Änderungen aus einem anderen Tab
@@ -55,9 +55,9 @@ await ev("(async()=>{const d=JSON.parse(JSON_Handler.serialize(app.store.data));
 // Speicherfehler beim Ändern: bisheriger Schutz gilt weiter
 eq('Speicher voll',await ev("(async()=>{const o=Storage.prototype.setItem,k=app.store.storage.vault.keyId;Storage.prototype.setItem=()=>{throw Error('voll')};const{vault}=await Vault.create('y'.repeat(12));const r=await app.store.storage.protect(vault);Storage.prototype.setItem=o;return[r,app.store.storage.vault.keyId===k,Vault.parseDocument(localStorage.getItem('vertretungsplan.tresor')).keyId===k]})()"),[false,true,true]);
 // Ausschalten
-await go('einstellungen');await ev('app.store.persist()');await click('#remove-password');await click('#confirm-ok');await until('aus','!app.store.isProtected');eq('wieder lesbar',[await keys(),(await raw()).includes('Paulsen')],[['vertretungsplan.data'],true]);
+await go('einstellungen/sicherheit');await ev('app.store.persist()');await click('#remove-password');await click('#confirm-ok');await until('aus','!app.store.isProtected');eq('wieder lesbar',[await keys(),(await raw()).includes('Paulsen')],[['vertretungsplan.data'],true]);
 // Defekter Tresor wird gesichert, nicht überschrieben
 await ev("localStorage.setItem('vertretungsplan.tresor','{kaputt')");await reload();has('defekt gemeldet',await notice(),'nicht lesbar');eq('Sicherung',await ev("localStorage.getItem('vertretungsplan.tresor.defekt')"),'{kaputt');
 // Alles löschen vom Sperrbildschirm aus
-await go('einstellungen');await click('#setup-password');await setup(PW);await ev('app.setRemembered(true)');await ev('app.setRemembered(false)');await reload();await click('#unlock-wipe');await click('#confirm-ok');await w(900);await until('neu',"typeof app!=='undefined'");eq('alles gelöscht',[await keys(),await ev('app.unlockDialog.open'),await ev('app.store.hasData()')],[[],false,false]);
+await go('einstellungen/sicherheit');await click('#setup-password');await setup(PW);await ev('app.setRemembered(true)');await ev('app.setRemembered(false)');await reload();await click('#unlock-wipe');await click('#confirm-ok');await w(900);await until('neu',"typeof app!=='undefined'");eq('alles gelöscht',[await keys(),await ev('app.unlockDialog.open'),await ev('app.store.hasData()')],[[],false,false]);
 await T.end();

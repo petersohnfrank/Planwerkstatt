@@ -1,13 +1,26 @@
 /* ===== Tabellen ===== */
+/* Tabellen sind nur so breit, wie es ihr Inhalt erfordert. */
 .table-wrap {
+  width: fit-content;
+  max-width: 100%;
   overflow-x: auto;
   background: var(--surface-color);
   border: 1px solid var(--border-color);
   border-radius: var(--radius);
 }
+/* Die Leiste mit Zeitraum und Filtern ist so breit wie die Tabelle, damit der Zeitraum mittig darüber steht. */
+.table-area {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  width: fit-content;
+  max-width: 100%;
+}
+.table-area:has(.month-table) { width: 100%; }
+.table-area .table-wrap { width: 100%; }
 table { width: 100%; border-collapse: collapse; }
 th, td {
-  padding: var(--space-2) var(--space-3);
+  padding: 0.125rem 0.6rem;
   text-align: left;
   border-bottom: 1px solid var(--border-color);
 }
@@ -15,7 +28,61 @@ tbody tr:last-child td { border-bottom: 0; }
 th { color: var(--muted-color); font-size: 0.9rem; font-weight: 600; }
 td { font-variant-numeric: tabular-nums; }
 td.row-actions { width: 1%; white-space: nowrap; }
-td.row-actions .btn + .btn { margin-left: var(--space-2); }
+td.row-actions .btn + .btn { margin-left: var(--space-1); }
+
+.data-table thead th { padding-block: var(--space-1); }
+.data-table td { height: 2.25rem; max-width: 36rem; overflow-wrap: break-word; }
+.data-table .key-cell { font-weight: 600; }
+/* Zusatzangaben stehen neben dem Wert und brechen nur bei Platzmangel um. */
+.data-table .secondary { display: inline-block; margin-left: var(--space-2); font-weight: 400; }
+
+/* Symbole ohne Rahmen; kräftig werden sie in der Zeile unter dem Mauszeiger. */
+.data-table .row-actions .btn {
+  width: 2rem;
+  min-height: 2rem;
+  color: var(--muted-color);
+  background: none;
+  border-color: transparent;
+}
+.data-table .row-actions .btn:hover { background: var(--accent-soft-color); }
+.data-table .row-actions .btn-danger:hover { background: var(--error-soft-color); }
+.data-table tr:hover .row-actions .btn, .data-table .row-actions .btn:focus-visible { color: var(--text-color); }
+.data-table tr:hover .row-actions .btn-danger, .data-table .row-actions .btn-danger:focus-visible { color: var(--error-color); }
+
+/* Zeilenfarbe als Variable, damit auch feststehende Zellen sie übernehmen. Spätere Regeln haben Vorrang. */
+.data-table tbody tr { background: var(--row-color, transparent); }
+:where(:root[data-stripes]) .data-table tr:where(
+  :nth-child(even of :not(.day-row, .month-row, .issue-row)),
+  :nth-child(even of :not(.day-row, .month-row, .issue-row)) + .issue-row
+) { --row-color: var(--stripe-color); }
+@media (hover: hover) {
+  .data-table tbody tr:hover { --row-color: var(--hover-color); }
+}
+.data-table tbody tr.selected { --row-color: var(--accent-soft-color); }
+
+/* Markieren von Zeilen */
+.select-box { display: inline-flex; align-items: center; justify-content: center; min-width: 1.75rem; min-height: 2rem; vertical-align: middle; cursor: pointer; }
+.select-box input { width: 1.2rem; height: 1.2rem; margin: 0; accent-color: var(--accent-color); cursor: inherit; }
+.data-table .select-cell, .data-table thead th:has(> .select-box) { width: 1%; padding-right: 0; }
+.data-table .selected .select-cell { box-shadow: inset 4px 0 0 var(--accent-color); }
+.selection-bar {
+  position: sticky;
+  z-index: 2;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-color);
+  border: 2px solid var(--accent-color);
+  border-radius: var(--radius);
+}
+.selection-bar[hidden] { display: none; }
+.selection-bar p { margin: 0; }
+/* Die Leiste macht den Bereich nicht breiter als die Tabelle. */
+.table-area .selection-bar { width: 0; min-width: 100%; }
 .warning-text {
   display: inline-block;
   margin-left: var(--space-2);
@@ -30,7 +97,7 @@ td.row-actions .btn + .btn { margin-left: var(--space-2); }
 .list-head input {
   flex: 0 1 20rem;
   min-width: 0;
-  min-height: 2.75rem;
+  min-height: 2.25rem;
 }
 .list-head input, .list-size select {
   padding: 0 var(--space-2);
@@ -41,12 +108,20 @@ td.row-actions .btn + .btn { margin-left: var(--space-2); }
   border-radius: var(--radius);
 }
 .list-size select { min-height: 2rem; }
-.list-size { margin-left: auto; }
+.list-size { margin-left: var(--space-3); }
 /* Bleibt am unteren Rand sichtbar, damit zum Blättern nicht gescrollt werden muss. */
-.list-pages {
+.list-foot {
   position: sticky;
   bottom: 0;
   z-index: 1;
   padding: var(--space-2) 0;
   background: var(--bg-color);
+}
+.list-foot .selection-bar { position: static; width: fit-content; max-width: 100%; margin-bottom: var(--space-2); }
+
+/* Für die Bedienung mit dem Finger bleiben die Flächen groß. */
+@media (pointer: coarse) {
+  .data-table .row-actions .btn { width: 2.75rem; min-height: 2.75rem; }
+  .select-box { min-width: 2.25rem; min-height: 2.75rem; }
+  .list-head input { min-height: 2.75rem; }
 }

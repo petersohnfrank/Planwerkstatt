@@ -4,7 +4,7 @@ UI.addPart({}, class {
   createTable(label, headings, rows) {
     const bodies = rows[0]?.tagName === 'TBODY' ? rows : [el('tbody', {}, ...rows)];
     return el('div', { class: 'table-wrap' },
-      el('table', { 'aria-label': label },
+      el('table', { class: 'data-table', 'aria-label': label },
         el('thead', {}, el('tr', {}, ...headings.map((heading) =>
           el('th', { scope: 'col' }, ...[heading].flat())))),
         ...bodies));

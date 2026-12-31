@@ -8,6 +8,8 @@ UI.addPart({
     this.darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
     this.zoomSelect = byId('setting-zoom');
     this.emailCheckbox = byId('setting-email');
+    this.settingsLinks = [...byId('settings-nav').querySelectorAll('a')];
+    this.settingsAreas = [...document.querySelectorAll('[data-settings]')];
 
     this.themeSelect.value = this.store.theme;
     this.applyTheme();
@@ -20,6 +22,13 @@ UI.addPart({
     tabsSelect.addEventListener('change', () => {
       this.store.setTabsBelow(tabsSelect.value === 'below');
       this.placeTabs();
+    });
+    const stripesCheckbox = byId('setting-stripes');
+    stripesCheckbox.checked = this.store.hasStripes;
+    this.applyStripes();
+    stripesCheckbox.addEventListener('change', () => {
+      this.store.setStripes(stripesCheckbox.checked);
+      this.applyStripes();
     });
     this.darkQuery.addEventListener('change', () => this.applyTheme());
 
@@ -37,7 +46,8 @@ UI.addPart({
     byId('wipe-data').addEventListener('click', () => this.wipeData());
   },
 
-  render() {
+  render(area) {
+    this.showSettingsArea(area);
     this.renderClearLists();
   },
 
@@ -48,6 +58,15 @@ UI.addPart({
     }
   }
 }, class {
+  /** Ohne oder mit unbekanntem Bereich erscheint der erste. */
+  showSettingsArea(area) {
+    const active = this.settingsAreas.find((item) => item.dataset.settings === area) ?? this.settingsAreas[0];
+    for (const item of this.settingsAreas) item.hidden = item !== active;
+    for (const link of this.settingsLinks) {
+      this.markCurrent(link, link.hash === `#einstellungen/${active.dataset.settings}`);
+    }
+  }
+
   applySettings() {
     const { zoom, emailNotifications } = this.store.data.settings;
     document.documentElement.style.setProperty('--zoom', zoom / 100);
@@ -62,12 +81,16 @@ UI.addPart({
       this.store.theme === 'system' ? systemTheme : this.store.theme;
   }
 
+  applyStripes() {
+    document.documentElement.toggleAttribute('data-stripes', this.store.hasStripes);
+  }
+
   async wipeData() {
     if (this.isUploading) return;
     const lockHint = this.store.isSphLocked
       ? ' Achtung: Die Ansicht im Schulportal kann noch gesperrt sein. Bitte vorher unter „Export & Log“ freigeben.' : '';
     if (!await this.confirm('Alle Daten aus dem Browser löschen?',
-      `Plan, Fehlzeiten, Termine, Stammdaten, API-Key, Export-Log und Einstellungen werden aus diesem Browser entfernt. Was nicht über „Speichern“ gesichert ist, geht endgültig verloren.${lockHint}`,
+      `Plan, Fehlzeiten, Termine, Stammdaten, Vorlagen, API-Key, Export-Log und Einstellungen werden aus diesem Browser entfernt. Was nicht über „Speichern“ gesichert ist, geht endgültig verloren.${lockHint}`,
       'Endgültig löschen')) return;
     if (!await this.store.wipe()) {
       this.notify('Der Browser hat das Löschen nicht vollständig zugelassen. Bitte die Websitedaten in den Browsereinstellungen löschen.', 'error');

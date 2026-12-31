@@ -24,6 +24,9 @@
       --muted-color: #4d5b69;
       --border-color: #cdd5dc;
       --control-border-color: #74818d;
+      --stripe-color: #eff4f7;
+      --hover-color: #e4ecf1;
+      --group-color: #dfe6eb;
       --accent-color: #0b5c7a;
       --accent-soft-color: #e0eef4;
       --warning-color: #7a4b00;
@@ -48,6 +51,9 @@
       --muted-color: #a9b6c1;
       --border-color: #35424d;
       --control-border-color: #7f8e9b;
+      --stripe-color: #222e38;
+      --hover-color: #293641;
+      --group-color: #2e3c48;
       --accent-color: #7cc7e4;
       --accent-soft-color: #1d3a48;
       --warning-color: #f5c662;
@@ -326,15 +332,28 @@
     .count { font-size: 0.875rem; font-weight: 400; }
 
     /* ===== Tabellen ===== */
+    /* Tabellen sind nur so breit, wie es ihr Inhalt erfordert. */
     .table-wrap {
+      width: fit-content;
+      max-width: 100%;
       overflow-x: auto;
       background: var(--surface-color);
       border: 1px solid var(--border-color);
       border-radius: var(--radius);
     }
+    /* Die Leiste mit Zeitraum und Filtern ist so breit wie die Tabelle, damit der Zeitraum mittig darüber steht. */
+    .table-area {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2);
+      width: fit-content;
+      max-width: 100%;
+    }
+    .table-area:has(.month-table) { width: 100%; }
+    .table-area .table-wrap { width: 100%; }
     table { width: 100%; border-collapse: collapse; }
     th, td {
-      padding: var(--space-2) var(--space-3);
+      padding: 0.125rem 0.6rem;
       text-align: left;
       border-bottom: 1px solid var(--border-color);
     }
@@ -342,7 +361,61 @@
     th { color: var(--muted-color); font-size: 0.9rem; font-weight: 600; }
     td { font-variant-numeric: tabular-nums; }
     td.row-actions { width: 1%; white-space: nowrap; }
-    td.row-actions .btn + .btn { margin-left: var(--space-2); }
+    td.row-actions .btn + .btn { margin-left: var(--space-1); }
+
+    .data-table thead th { padding-block: var(--space-1); }
+    .data-table td { height: 2.25rem; max-width: 36rem; overflow-wrap: break-word; }
+    .data-table .key-cell { font-weight: 600; }
+    /* Zusatzangaben stehen neben dem Wert und brechen nur bei Platzmangel um. */
+    .data-table .secondary { display: inline-block; margin-left: var(--space-2); font-weight: 400; }
+
+    /* Symbole ohne Rahmen; kräftig werden sie in der Zeile unter dem Mauszeiger. */
+    .data-table .row-actions .btn {
+      width: 2rem;
+      min-height: 2rem;
+      color: var(--muted-color);
+      background: none;
+      border-color: transparent;
+    }
+    .data-table .row-actions .btn:hover { background: var(--accent-soft-color); }
+    .data-table .row-actions .btn-danger:hover { background: var(--error-soft-color); }
+    .data-table tr:hover .row-actions .btn, .data-table .row-actions .btn:focus-visible { color: var(--text-color); }
+    .data-table tr:hover .row-actions .btn-danger, .data-table .row-actions .btn-danger:focus-visible { color: var(--error-color); }
+
+    /* Zeilenfarbe als Variable, damit auch feststehende Zellen sie übernehmen. Spätere Regeln haben Vorrang. */
+    .data-table tbody tr { background: var(--row-color, transparent); }
+    :where(:root[data-stripes]) .data-table tr:where(
+      :nth-child(even of :not(.day-row, .month-row, .issue-row)),
+      :nth-child(even of :not(.day-row, .month-row, .issue-row)) + .issue-row
+    ) { --row-color: var(--stripe-color); }
+    @media (hover: hover) {
+      .data-table tbody tr:hover { --row-color: var(--hover-color); }
+    }
+    .data-table tbody tr.selected { --row-color: var(--accent-soft-color); }
+
+    /* Markieren von Zeilen */
+    .select-box { display: inline-flex; align-items: center; justify-content: center; min-width: 1.75rem; min-height: 2rem; vertical-align: middle; cursor: pointer; }
+    .select-box input { width: 1.2rem; height: 1.2rem; margin: 0; accent-color: var(--accent-color); cursor: inherit; }
+    .data-table .select-cell, .data-table thead th:has(> .select-box) { width: 1%; padding-right: 0; }
+    .data-table .selected .select-cell { box-shadow: inset 4px 0 0 var(--accent-color); }
+    .selection-bar {
+      position: sticky;
+      z-index: 2;
+      bottom: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2) var(--space-3);
+      padding: var(--space-2) var(--space-3);
+      background: var(--surface-color);
+      border: 2px solid var(--accent-color);
+      border-radius: var(--radius);
+    }
+    .selection-bar[hidden] { display: none; }
+    .selection-bar p { margin: 0; }
+    /* Die Leiste macht den Bereich nicht breiter als die Tabelle. */
+    .table-area .selection-bar { width: 0; min-width: 100%; }
     .warning-text {
       display: inline-block;
       margin-left: var(--space-2);
@@ -357,7 +430,7 @@
     .list-head input {
       flex: 0 1 20rem;
       min-width: 0;
-      min-height: 2.75rem;
+      min-height: 2.25rem;
     }
     .list-head input, .list-size select {
       padding: 0 var(--space-2);
@@ -368,14 +441,22 @@
       border-radius: var(--radius);
     }
     .list-size select { min-height: 2rem; }
-    .list-size { margin-left: auto; }
+    .list-size { margin-left: var(--space-3); }
     /* Bleibt am unteren Rand sichtbar, damit zum Blättern nicht gescrollt werden muss. */
-    .list-pages {
+    .list-foot {
       position: sticky;
       bottom: 0;
       z-index: 1;
       padding: var(--space-2) 0;
       background: var(--bg-color);
+    }
+    .list-foot .selection-bar { position: static; width: fit-content; max-width: 100%; margin-bottom: var(--space-2); }
+
+    /* Für die Bedienung mit dem Finger bleiben die Flächen groß. */
+    @media (pointer: coarse) {
+      .data-table .row-actions .btn { width: 2.75rem; min-height: 2.75rem; }
+      .select-box { min-width: 2.25rem; min-height: 2.75rem; }
+      .list-head input { min-height: 2.75rem; }
     }
 
     /* ===== Formulare und Dialoge ===== */
@@ -479,9 +560,15 @@
       border: 1px solid var(--border-color);
       border-radius: var(--radius);
     }
-    .day-chips { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-1); }
-    .day-chips .btn { min-height: 2.25rem; padding: 0 var(--space-2); font-weight: 400; }
+    /* Abgleich der Fehlzeiten: Wenige Tage stehen neben dem Text, viele darunter. */
+    .plan-check, .day-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+    .plan-check .warning-text { margin-left: 0; }
+    .data-table .check-cell { max-width: none; }
+    .day-chips .btn { min-height: 1.75rem; padding: 0 var(--space-2); font-weight: 400; }
     .day-chips .day-open { color: var(--warning-color); background: var(--warning-soft-color); border-color: currentColor; font-weight: 600; }
+    @media (pointer: coarse) {
+      .day-chips .btn { min-height: 2.75rem; }
+    }
     #import-dialog { width: min(40rem, calc(100vw - 2rem)); }
     #import-dialog .check input { flex: none; }
     #import-preview p + p { margin-top: var(--space-2); }
@@ -500,6 +587,8 @@
       align-items: center;
       gap: var(--space-2) var(--space-3);
     }
+    /* Die Anzahl bricht um, statt die Leiste breiter als die Tabelle zu machen. */
+    .plan-toolbar > .hint { width: 0; min-width: 100%; }
     .plan-toolbar .date-range { grid-column: 2; }
     .plan-toolbar .actions { grid-column: 3; justify-content: flex-end; }
     .date-range {
@@ -513,8 +602,11 @@
       border: 0;
       font-weight: 600;
     }
+    .date-range input, .plan-toolbar .btn { min-height: 2.25rem; }
+    @media (pointer: coarse) {
+      .date-range input, .plan-toolbar .btn { min-height: 2.75rem; }
+    }
     .date-range input {
-      min-height: 2.75rem;
       padding: 0 var(--space-2);
       font: inherit;
       font-weight: 400;
@@ -554,10 +646,8 @@
       opacity: 0;
       cursor: pointer;
     }
-    .plan-table td { vertical-align: middle; }
-    .plan-table .date { white-space: nowrap; }
-    .plan-table .note { min-width: 12rem; overflow-wrap: anywhere; }
-    .plan-table th, .plan-table td { padding-inline: 0.75rem; }
+    .plan-table .date { font-weight: 600; white-space: nowrap; }
+    .plan-table .note { min-width: 8rem; overflow-wrap: anywhere; }
     .secondary { display: block; color: var(--muted-color); font-size: 0.9rem; }
 
     .plan-table .cell-warning { background: var(--warning-soft-color); color: var(--warning-color); font-weight: 600; }
@@ -565,9 +655,8 @@
     .plan-table .issues-open td { border-bottom: 0; }
     .plan-table tbody:not(:last-child) tr:last-child td { border-bottom: 1px solid var(--border-color); }
     .plan-table .day-row th {
-      padding-block: var(--space-2);
       color: var(--text-color);
-      background: var(--bg-color);
+      background: var(--group-color);
       font-size: 1rem;
     }
     .plan-table .day-row span { position: sticky; left: 0.75rem; }
@@ -578,30 +667,7 @@
       box-shadow: inset 4px 0 0 var(--accent-color);
     }
     .plan-table .day-undated th { color: var(--error-color); background: var(--error-soft-color); }
-    /* Markieren von Einträgen */
-    .select-box { display: inline-flex; align-items: center; justify-content: center; min-width: 1.75rem; min-height: 2rem; vertical-align: middle; cursor: pointer; }
-    .select-box input { width: 1.2rem; height: 1.2rem; margin: 0; accent-color: var(--accent-color); cursor: inherit; }
-    .plan-table .select-cell, .plan-table thead th:first-child { width: 1%; padding-right: 0; }
     .plan-table .day-row .select-box { margin-right: var(--space-2); }
-    .plan-table .selected .select-cell { box-shadow: inset 4px 0 0 var(--accent-color); }
-    /* Ohne eigenes Gewicht, damit Warnfarben sichtbar bleiben. */
-    :where(.plan-table .selected td) { background: var(--accent-soft-color); }
-    .selection-bar {
-      position: sticky;
-      z-index: 2;
-      bottom: 0;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-2) var(--space-3);
-      padding: var(--space-2) var(--space-3);
-      background: var(--surface-color);
-      border: 2px solid var(--accent-color);
-      border-radius: var(--radius);
-    }
-    .selection-bar[hidden] { display: none; }
-    .selection-bar p { margin: 0; }
     .issue-toggle {
       display: inline-flex;
       align-items: center;
@@ -618,6 +684,7 @@
       border-radius: var(--radius);
       cursor: pointer;
     }
+    .plan-table .issue-toggle { min-height: 1.75rem; border-color: transparent; }
     .issue-toggle.has-error { color: var(--error-color); background: var(--error-soft-color); }
     .issue-toggle svg {
       width: 1.2rem;
@@ -664,7 +731,7 @@
       .plan-table thead th:last-child, .plan-table td.row-actions {
         position: sticky;
         right: 0;
-        background: var(--surface-color);
+        background: var(--row-color, var(--surface-color));
         box-shadow: -1px 0 0 var(--border-color), -10px 0 10px -6px rgb(0 0 0 / 0.35);
       }
     }
@@ -674,7 +741,7 @@
     .calendar-search input {
       flex: 0 1 14rem;
       min-width: 0;
-      min-height: 2.75rem;
+      min-height: 2.25rem;
       padding: 0 var(--space-2);
       font: inherit;
       color: var(--text-color);
@@ -682,7 +749,7 @@
       border: 1px solid var(--control-border-color);
       border-radius: var(--radius);
     }
-    #calendar-content .month-row th { color: var(--text-color); background: var(--bg-color); }
+    #calendar-content .month-row th { color: var(--text-color); background: var(--group-color); }
     .free-badge {
       display: inline-block;
       padding: 0 var(--space-2);
@@ -690,7 +757,10 @@
       background: var(--accent-soft-color);
       border-radius: var(--radius);
     }
-    .day-chips .free-badge { display: inline-flex; align-items: center; min-height: 2.25rem; }
+    .day-chips .free-badge { display: inline-flex; align-items: center; min-height: 1.75rem; }
+    @media (pointer: coarse) {
+      .calendar-search input { min-height: 2.75rem; }
+    }
     #event-dialog { width: min(48rem, calc(100vw - 2rem)); }
     #event-dialog [hidden] { display: none; }
     #event-import-dialog { width: min(60rem, calc(100vw - 2rem)); }
@@ -704,6 +774,7 @@
     .date-range[hidden] { display: none; }
     #month-title { min-width: 9.5rem; margin: 0; font-size: 1.2rem; text-align: center; }
     .month-table { min-width: 52rem; table-layout: fixed; }
+    .month-table thead th { padding: var(--space-2); }
     .month-table th:first-child { width: 2.75rem; padding: var(--space-2) var(--space-1); text-align: center; }
     .month-table tbody th { vertical-align: top; font-weight: 400; }
     .month-table td {
@@ -832,6 +903,8 @@
         --text-color: #000000;
         --muted-color: #333333;
         --border-color: #888888;
+        --stripe-color: transparent;
+        --group-color: #ffffff;
       }
       /* Der Ausdruck behält seine Größe, unabhängig von der Bildschirmskalierung. */
       html { font-size: 100%; }
@@ -915,6 +988,7 @@
           <li><a href="#fehlzeiten">Fehlzeiten</a></li>
           <li><a href="#kalender">Kalender</a></li>
           <li><a href="#stammdaten">Stammdaten</a></li>
+          <li><a href="#vorlagen">Vorlagen</a></li>
           <li><a href="#export">Export &amp; Log</a></li>
           <li><a href="#einstellungen">Einstellungen</a></li>
         </ul>
@@ -954,9 +1028,9 @@
       </div>
       <div class="ribbon-group" role="group" aria-labelledby="ribbon-master">
         <div>
-          <button class="btn" type="button" id="add-item" data-views="stammdaten" data-primary="stammdaten"><svg aria-hidden="true"><use href="#icon-add"></use></svg><span></span></button>
+          <button class="btn" type="button" id="add-item" data-views="stammdaten vorlagen" data-primary="stammdaten vorlagen"><svg aria-hidden="true"><use href="#icon-add"></use></svg><span></span></button>
           <button class="btn" type="button" id="import-csv" data-views="stammdaten"><svg aria-hidden="true"><use href="#icon-csv"></use></svg><span></span></button>
-          <button class="btn" type="button" id="import-master" data-views="stammdaten"><svg aria-hidden="true"><use href="#icon-import"></use></svg>Alle importieren (JSON)</button>
+          <button class="btn" type="button" id="import-master" data-views="stammdaten" title="Stammdaten und Vorlagen aus einer gespeicherten Datei"><svg aria-hidden="true"><use href="#icon-import"></use></svg>Alle importieren (JSON)</button>
         </div>
         <span class="ribbon-label" id="ribbon-master">Stammdaten</span>
       </div>
@@ -1015,24 +1089,26 @@
 
     <section class="view" data-view="plan" aria-labelledby="plan-title">
       <h2 id="plan-title" class="visually-hidden">Vertretungen</h2>
-      <form class="plan-toolbar" id="filters" role="search" aria-label="Einträge auswählen">
-        <p class="hint" id="plan-count" role="status"></p>
-        <fieldset class="date-range" aria-label="Zeitraum">
-          <label for="plan-from">Von</label><input type="date" id="plan-from" name="from">
-          <label for="plan-to">bis</label><input type="date" id="plan-to" name="to">
-        </fieldset>
-        <div class="actions">
-          <label class="check"><input type="checkbox" name="issues">Nur mit Warnungen</label>
-          <button class="btn" type="button" id="reset-filters" title="Zeitraum heute bis Freitag, alle Filter aus">Filter zurücksetzen</button>
-        </div>
-      </form>
-      <div id="plan-content"></div>
-      <div class="selection-bar" id="selection-bar" role="group" aria-label="Markierte Einträge" hidden>
-        <p id="selection-status" role="status"></p>
-        <div class="actions">
-          <button class="btn" type="button" id="selection-clear">Markierung aufheben</button>
-          <button class="btn" type="button" id="selection-copy">Auf anderen Tag kopieren</button>
-          <button class="btn btn-danger" type="button" id="selection-delete">Markierte löschen</button>
+      <div class="table-area">
+        <form class="plan-toolbar" id="filters" role="search" aria-label="Einträge auswählen">
+          <p class="hint" id="plan-count" role="status"></p>
+          <fieldset class="date-range" aria-label="Zeitraum">
+            <label for="plan-from">Von</label><input type="date" id="plan-from" name="from">
+            <label for="plan-to">bis</label><input type="date" id="plan-to" name="to">
+          </fieldset>
+          <div class="actions">
+            <label class="check"><input type="checkbox" name="issues">Nur mit Warnungen</label>
+            <button class="btn" type="button" id="reset-filters" title="Zeitraum heute bis Freitag, alle Filter aus">Filter zurücksetzen</button>
+          </div>
+        </form>
+        <div id="plan-content"></div>
+        <div class="selection-bar" id="selection-bar" role="group" aria-label="Markierte Einträge" hidden>
+          <p id="selection-status" role="status"></p>
+          <div class="actions">
+            <button class="btn" type="button" id="selection-clear">Markierung aufheben</button>
+            <button class="btn" type="button" id="selection-copy">Auf anderen Tag kopieren</button>
+            <button class="btn btn-danger" type="button" id="selection-delete">Markierte löschen</button>
+          </div>
         </div>
       </div>
     </section>
@@ -1040,49 +1116,58 @@
     <section class="view" data-view="fehlzeiten" aria-labelledby="absences-title" hidden>
       <h2 id="absences-title">Fehlzeiten</h2>
       <p class="hint">Abwesende Lehrkräfte und Klassen sowie gesperrte Räume. Der Abgleich zeigt je Schultag, wie viele Planeinträge es dazu gibt. Ein Klick auf einen Tag legt einen passenden Eintrag an. Fehlzeiten werden weder ins Schulportal übertragen noch gedruckt.</p>
-      <form class="plan-toolbar" id="absence-filters" role="search" aria-label="Fehlzeiten auswählen">
-        <p class="hint" id="absences-count" role="status"></p>
-        <fieldset class="date-range" aria-label="Zeitraum">
-          <label for="absences-from">Von</label><input type="date" id="absences-from">
-          <label for="absences-to">bis</label><input type="date" id="absences-to">
-        </fieldset>
-        <div class="actions">
-          <button class="btn" type="button" id="reset-absence-filters" title="Alle Fehlzeiten ab heute">Zeitraum zurücksetzen</button>
-        </div>
-      </form>
-      <div id="absences-content"></div>
+      <div class="table-area">
+        <form class="plan-toolbar" id="absence-filters" role="search" aria-label="Fehlzeiten auswählen">
+          <p class="hint" id="absences-count" role="status"></p>
+          <fieldset class="date-range" aria-label="Zeitraum">
+            <label for="absences-from">Von</label><input type="date" id="absences-from">
+            <label for="absences-to">bis</label><input type="date" id="absences-to">
+          </fieldset>
+          <div class="actions">
+            <button class="btn" type="button" id="reset-absence-filters" title="Alle Fehlzeiten ab heute">Zeitraum zurücksetzen</button>
+          </div>
+        </form>
+        <div id="absences-content"></div>
+      </div>
     </section>
 
     <section class="view" data-view="kalender" aria-labelledby="calendar-title" hidden>
       <h2 id="calendar-title">Kalender</h2>
       <p class="hint">Termine der Schule. In unterrichtsfreien Zeiten ist keine Vertretung nötig, das berücksichtigen Fehlzeiten und Vertretungen. Termine werden nicht ins Schulportal übertragen.</p>
-      <form class="plan-toolbar" id="calendar-filters" role="search" aria-label="Termine auswählen">
-        <div class="calendar-search">
-          <input type="search" id="calendar-search" placeholder="Suchen" aria-label="Termine durchsuchen" autocomplete="off">
-          <p class="hint" id="calendar-count" role="status"></p>
-        </div>
-        <fieldset class="date-range" id="calendar-range" aria-label="Zeitraum">
-          <label for="calendar-from">Von</label><input type="date" id="calendar-from">
-          <label for="calendar-to">bis</label><input type="date" id="calendar-to">
-        </fieldset>
-        <div class="date-range" id="month-nav" role="group" aria-label="Monat wählen" hidden>
-          <button class="btn" type="button" id="month-back" aria-label="Vorheriger Monat" title="Vorheriger Monat">‹</button>
-          <h3 id="month-title" aria-live="polite"></h3>
-          <button class="btn" type="button" id="month-next" aria-label="Nächster Monat" title="Nächster Monat">›</button>
-          <button class="btn" type="button" id="month-today">Heute</button>
-        </div>
-        <div class="actions">
-          <label class="check"><input type="checkbox" id="calendar-free">Nur unterrichtsfrei</label>
-          <button class="btn" type="button" id="reset-calendar-filters" title="Suche leeren, alle Termine ab heute">Auswahl zurücksetzen</button>
-        </div>
-      </form>
-      <div id="calendar-content"></div>
+      <div class="table-area">
+        <form class="plan-toolbar" id="calendar-filters" role="search" aria-label="Termine auswählen">
+          <div class="calendar-search">
+            <input type="search" id="calendar-search" placeholder="Suchen" aria-label="Termine durchsuchen" autocomplete="off">
+            <p class="hint" id="calendar-count" role="status"></p>
+          </div>
+          <fieldset class="date-range" id="calendar-range" aria-label="Zeitraum">
+            <label for="calendar-from">Von</label><input type="date" id="calendar-from">
+            <label for="calendar-to">bis</label><input type="date" id="calendar-to">
+          </fieldset>
+          <div class="date-range" id="month-nav" role="group" aria-label="Monat wählen" hidden>
+            <button class="btn" type="button" id="month-back" aria-label="Vorheriger Monat" title="Vorheriger Monat">‹</button>
+            <h3 id="month-title" aria-live="polite"></h3>
+            <button class="btn" type="button" id="month-next" aria-label="Nächster Monat" title="Nächster Monat">›</button>
+            <button class="btn" type="button" id="month-today">Heute</button>
+          </div>
+          <div class="actions">
+            <label class="check"><input type="checkbox" id="calendar-free">Nur unterrichtsfrei</label>
+            <button class="btn" type="button" id="reset-calendar-filters" title="Suche leeren, alle Termine ab heute">Auswahl zurücksetzen</button>
+          </div>
+        </form>
+        <div id="calendar-content"></div>
+      </div>
     </section>
 
     <section class="view" data-view="stammdaten" aria-labelledby="stammdaten-title" hidden>
       <h2 id="stammdaten-title">Stammdaten</h2>
       <nav class="sub-nav" aria-label="Stammdaten-Bereiche"><ul id="master-nav"></ul></nav>
       <div class="view" id="master-content"></div>
+    </section>
+
+    <!-- Bereichsleiste und Tabelle kommen aus master-data.html und werden beim Wechsel der Ansicht hierher verschoben. -->
+    <section class="view" data-view="vorlagen" aria-labelledby="vorlagen-title" hidden>
+      <h2 id="vorlagen-title">Vorlagen</h2>
     </section>
 
     <section class="view" data-view="export" aria-labelledby="export-title" hidden>
@@ -1107,78 +1192,105 @@
 
     <section class="view" data-view="einstellungen" aria-labelledby="settings-title" hidden>
       <h2 id="settings-title">Einstellungen</h2>
-      <div class="panel form-fields">
-        <div class="field">
-          <label for="theme-select">Darstellung</label>
-          <select id="theme-select" aria-describedby="theme-hint">
-            <option value="system">System</option>
-            <option value="light">Hell</option>
-            <option value="dark">Dunkel</option>
-          </select>
-          <p class="hint" id="theme-hint">Gilt nur für diesen Browser.</p>
-        </div>
-        <div class="field">
-          <label for="setting-tabs">Reiter</label>
-          <select id="setting-tabs" aria-describedby="tabs-hint">
-            <option value="above">Über dem Menüband</option>
-            <option value="below">Unter dem Menüband</option>
-          </select>
-          <p class="hint" id="tabs-hint">Gilt nur für diesen Browser.</p>
-        </div>
-        <div class="field">
-          <label for="setting-zoom">Schriftgröße und Zoom</label>
-          <select id="setting-zoom" aria-describedby="setting-zoom-hint"></select>
-          <p class="hint" id="setting-zoom-hint">Vergrößert Schrift, Felder und Buttons gemeinsam. Der Ausdruck bleibt unverändert.</p>
-        </div>
-        <div class="field">
-          <label class="check"><input type="checkbox" id="setting-email" aria-describedby="setting-email-hint">E-Mail-Benachrichtigung</label>
-          <p class="hint" id="setting-email-hint">Zeigt im Reiter „Vertretungen“ den Button „Benachrichtigen“.</p>
-        </div>
-      </div>
-      <p class="hint">Änderungen gelten sofort. Mit „Speichern“ werden sie in der JSON-Datei mitgespeichert und beim Öffnen der Datei übernommen.</p>
-      <div class="panel form-fields">
-        <h3 style="margin:0">Verschlüsselung</h3>
-        <p id="protection-status"></p>
-        <div id="remember-row">
-          <label class="check"><input type="checkbox" id="setting-remember" aria-describedby="setting-remember-hint">Auf diesem Gerät merken</label>
-          <p class="hint" id="setting-remember-hint">Die App öffnet sich dann ohne Passwort. Nur verwenden, wenn kein Unbefugter dieses Benutzerkonto des Rechners nutzt.</p>
-        </div>
-        <p class="hint">Ausdrucke, CSV-Dateien, Mails und der Upload ins Schulportal sind nicht verschlüsselt.</p>
-        <div class="actions">
-          <button class="btn btn-primary" type="button" id="setup-password"></button>
-          <button class="btn btn-danger" type="button" id="remove-password">Verschlüsselung ausschalten</button>
-        </div>
-      </div>
-      <div class="panel form-fields">
-        <h3 id="clear-title" tabindex="-1" style="margin:0">Kalender und Stammdaten leeren</h3>
-        <p>Löscht jeweils den gesamten Inhalt einer Liste, zum Beispiel zum Beginn eines neuen Schuljahres. Vertretungen und Fehlzeiten bleiben erhalten.</p>
-        <p class="hint">Schon gespeicherte Dateien ändern sich dadurch nicht. Wer sichergehen will, klickt vorher auf „Speichern“.</p>
-        <ul class="clear-lists" id="clear-lists" aria-labelledby="clear-title"></ul>
-      </div>
-      <div class="panel form-fields">
-        <h3 style="margin:0">Daten in diesem Browser</h3>
-        <p>Die App speichert Plan, Fehlzeiten, Termine, Stammdaten, API-Key, Export-Log und Einstellungen in diesem Browser zwischen. Hier lässt sich alles restlos entfernen, zum Beispiel an einem gemeinsam genutzten Rechner.</p>
-        <p class="hint">Gespeicherte Dateien im Download-Ordner und der Browserverlauf bleiben erhalten. Der Verlauf kann Adressen und Texte geöffneter Mails enthalten.</p>
-        <div id="backup-row">
-          <p>Vor der letzten Umstellung auf ein neues Datenformat hat die App den vorherigen Stand gesichert.</p>
-          <div class="actions"><button class="btn" type="button" id="save-backup">Sicherung als Datei speichern</button></div>
-        </div>
-        <div class="actions">
-          <button class="btn btn-danger" type="button" id="wipe-data">Alle Daten aus dem Browser löschen</button>
+      <!-- Jeder Bereich braucht einen Link hier und unten ein Element mit gleichem data-settings. -->
+      <nav class="sub-nav" aria-label="Einstellungs-Bereiche">
+        <ul id="settings-nav">
+          <li><a href="#einstellungen/darstellung">Darstellung</a></li>
+          <li><a href="#einstellungen/funktionen">Funktionen</a></li>
+          <li><a href="#einstellungen/sicherheit">Sicherheit</a></li>
+          <li><a href="#einstellungen/daten">Daten</a></li>
+          <li><a href="#einstellungen/app">Über die App</a></li>
+        </ul>
+      </nav>
+      <div class="view" data-settings="darstellung">
+        <div class="panel form-fields">
+          <h3 style="margin:0">Darstellung</h3>
+          <div class="field">
+            <label for="theme-select">Hell oder dunkel</label>
+            <select id="theme-select" aria-describedby="theme-hint">
+              <option value="system">System</option>
+              <option value="light">Hell</option>
+              <option value="dark">Dunkel</option>
+            </select>
+            <p class="hint" id="theme-hint">Gilt nur für diesen Browser.</p>
+          </div>
+          <div class="field">
+            <label for="setting-tabs">Reiter</label>
+            <select id="setting-tabs" aria-describedby="tabs-hint">
+              <option value="above">Über dem Menüband</option>
+              <option value="below">Unter dem Menüband</option>
+            </select>
+            <p class="hint" id="tabs-hint">Gilt nur für diesen Browser.</p>
+          </div>
+          <div class="field">
+            <label class="check"><input type="checkbox" id="setting-stripes" aria-describedby="stripes-hint">Jede zweite Tabellenzeile einfärben</label>
+            <p class="hint" id="stripes-hint">Erleichtert das Lesen langer Tabellen. Der Ausdruck bleibt unverändert. Gilt nur für diesen Browser.</p>
+          </div>
+          <div class="field">
+            <label for="setting-zoom">Schriftgröße und Zoom</label>
+            <select id="setting-zoom" aria-describedby="setting-zoom-hint"></select>
+            <p class="hint" id="setting-zoom-hint">Vergrößert Schrift, Felder und Buttons gemeinsam. Der Ausdruck bleibt unverändert. Wird mit „Speichern“ in die Datei übernommen und beim Öffnen daraus geladen.</p>
+          </div>
         </div>
       </div>
-      <div class="panel form-fields">
-        <h3 style="margin:0">Über die App</h3>
-        <p id="app-version"></p>
-        <p id="update-status" role="status"></p>
-        <div>
-          <label class="check"><input type="checkbox" id="setting-updates" aria-describedby="setting-updates-hint">Einmal pro Woche nach Updates suchen</label>
-          <p class="hint" id="setting-updates-hint">Die App fragt dafür bei GitHub nach. Übertragen wird die IP-Adresse, aber keine Schuldaten. Gilt nur für diesen Browser.</p>
+      <div class="view" data-settings="funktionen">
+        <div class="panel form-fields">
+          <h3 style="margin:0">Funktionen</h3>
+          <div class="field">
+            <label class="check"><input type="checkbox" id="setting-email" aria-describedby="setting-email-hint">E-Mail-Benachrichtigung</label>
+            <p class="hint" id="setting-email-hint">Zeigt im Reiter „Vertretungen“ den Button „Benachrichtigen“. Wird mit „Speichern“ in die Datei übernommen und beim Öffnen daraus geladen.</p>
+          </div>
         </div>
-        <div class="actions">
-          <button class="btn btn-primary" type="button" id="show-update">Update ansehen</button>
+      </div>
+      <div class="view" data-settings="sicherheit">
+        <div class="panel form-fields">
+          <h3 style="margin:0">Verschlüsselung</h3>
+          <p id="protection-status"></p>
+          <div id="remember-row">
+            <label class="check"><input type="checkbox" id="setting-remember" aria-describedby="setting-remember-hint">Auf diesem Gerät merken</label>
+            <p class="hint" id="setting-remember-hint">Die App öffnet sich dann ohne Passwort. Nur verwenden, wenn kein Unbefugter dieses Benutzerkonto des Rechners nutzt.</p>
+          </div>
+          <p class="hint">Ausdrucke, CSV-Dateien, Mails und der Upload ins Schulportal sind nicht verschlüsselt.</p>
+          <div class="actions">
+            <button class="btn btn-primary" type="button" id="setup-password"></button>
+            <button class="btn btn-danger" type="button" id="remove-password">Verschlüsselung ausschalten</button>
+          </div>
         </div>
-        <p class="hint">Freie Software unter der GNU General Public License, Version 3 (GPL-3.0), ohne jede Gewährleistung. <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">Lizenztext</a> und <a href="https://github.com/petersohnfrank/Planwerkstatt" target="_blank" rel="noopener noreferrer">Quellcode</a> stehen im Internet.</p>
+      </div>
+      <div class="view" data-settings="daten">
+        <div class="panel form-fields">
+          <h3 id="clear-title" tabindex="-1" style="margin:0">Kalender, Stammdaten und Vorlagen leeren</h3>
+          <p>Löscht jeweils den gesamten Inhalt einer Liste, zum Beispiel zum Beginn eines neuen Schuljahres. Vertretungen und Fehlzeiten bleiben erhalten.</p>
+          <p class="hint">Schon gespeicherte Dateien ändern sich dadurch nicht. Wer sichergehen will, klickt vorher auf „Speichern“.</p>
+          <ul class="clear-lists" id="clear-lists" aria-labelledby="clear-title"></ul>
+        </div>
+        <div class="panel form-fields">
+          <h3 style="margin:0">Daten in diesem Browser</h3>
+          <p>Die App speichert Plan, Fehlzeiten, Termine, Stammdaten, Vorlagen, API-Key, Export-Log und Einstellungen in diesem Browser zwischen. Hier lässt sich alles restlos entfernen, zum Beispiel an einem gemeinsam genutzten Rechner.</p>
+          <p class="hint">Gespeicherte Dateien im Download-Ordner und der Browserverlauf bleiben erhalten. Der Verlauf kann Adressen und Texte geöffneter Mails enthalten.</p>
+          <div id="backup-row">
+            <p>Vor der letzten Umstellung auf ein neues Datenformat hat die App den vorherigen Stand gesichert.</p>
+            <div class="actions"><button class="btn" type="button" id="save-backup">Sicherung als Datei speichern</button></div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-danger" type="button" id="wipe-data">Alle Daten aus dem Browser löschen</button>
+          </div>
+        </div>
+      </div>
+      <div class="view" data-settings="app">
+        <div class="panel form-fields">
+          <h3 style="margin:0">Über die App</h3>
+          <p id="app-version"></p>
+          <p id="update-status" role="status"></p>
+          <div>
+            <label class="check"><input type="checkbox" id="setting-updates" aria-describedby="setting-updates-hint">Einmal pro Woche nach Updates suchen</label>
+            <p class="hint" id="setting-updates-hint">Die App fragt dafür bei GitHub nach. Übertragen wird die IP-Adresse, aber keine Schuldaten. Gilt nur für diesen Browser.</p>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" type="button" id="show-update">Update ansehen</button>
+          </div>
+          <p class="hint">Freie Software unter der GNU General Public License, Version 3 (GPL-3.0), ohne jede Gewährleistung. <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">Lizenztext</a> und <a href="https://github.com/petersohnfrank/Planwerkstatt" target="_blank" rel="noopener noreferrer">Quellcode</a> stehen im Internet.</p>
+        </div>
       </div>
     </section>
   </main>
@@ -1491,7 +1603,7 @@
     const APP_NAME = 'Planwerkstatt';
     const PROJECT_URL = 'https://github.com/petersohnfrank/Planwerkstatt';
     /** Bei jeder Veröffentlichung zusammen mit CHANGELOG.md erhöhen. */
-    const APP_VERSION = '0.12.0';
+    const APP_VERSION = '0.12.1';
 
     /* ===== Beschreibung der Stammdaten-Listen ===== */
     const compareText = (a, b) => a.localeCompare(b, 'de', { numeric: true });
@@ -1573,7 +1685,7 @@
         compare: (a, b) => compareText(a.name, b.name)
       },
       noteTemplates: {
-        slug: 'hinweisvorlagen', title: 'Hinweisvorlagen', singular: 'Vorlage', key: 'text',
+        view: 'vorlagen', slug: 'hinweisvorlagen', title: 'Hinweisvorlagen', singular: 'Vorlage', key: 'text',
         optional: true,
         fields: [{
           key: 'text', label: 'Hinweistext', required: true,
@@ -1582,7 +1694,7 @@
         compare: (a, b) => compareText(a.text, b.text)
       },
       kindTemplates: {
-        slug: 'arten', title: 'Arten', singular: 'Art', key: 'text',
+        view: 'vorlagen', slug: 'arten', title: 'Arten', singular: 'Art', key: 'text',
         optional: true,
         info: () => `Schon eingebaut und immer vorgeschlagen: ${ENTRY_KINDS.join(', ')}. Hier stehen zusätzliche eigene Arten.`,
         fields: [{
@@ -1592,7 +1704,7 @@
         compare: (a, b) => compareText(a.text, b.text)
       },
       absenceNotes: {
-        slug: 'bemerkungsvorlagen', title: 'Bemerkungsvorlagen', singular: 'Bemerkungsvorlage', key: 'text',
+        view: 'vorlagen', slug: 'bemerkungsvorlagen', title: 'Bemerkungsvorlagen', singular: 'Bemerkungsvorlage', key: 'text',
         optional: true,
         info: () => 'Vorschläge für das Feld „Bemerkung“ bei den Fehlzeiten, getrennt nach Lehrkraft, Klasse und Raum. Bitte keine Krankheitsangaben hinterlegen.',
         fields: [
@@ -1602,6 +1714,10 @@
         compare: (a, b) => compareText(a.text, b.text)
       }
     };
+
+    /** Reiter mit Listen. Ohne Angabe bei der Liste gehört sie zu den Stammdaten. */
+    const LIST_VIEWS = { stammdaten: 'Stammdaten', vorlagen: 'Vorlagen' };
+    const getListView = (name) => LISTS[name].view ?? 'stammdaten';
 
     /** Feldtypen, deren Wert eine Liste ist. */
     const isMultiField = (field) => ['classes', 'absenceTypes'].includes(field.type);
@@ -3633,6 +3749,7 @@
       static THEME_KEY = 'vertretungsplan.theme';
       static THEMES = ['system', 'light', 'dark'];
       static TABS_KEY = 'vertretungsplan.tabs';
+      static STRIPES_KEY = 'vertretungsplan.stripes';
       static PRINT_KEY = 'vertretungsplan.printGroups';
       static PRINT_PAGES_KEY = 'vertretungsplan.printPages';
       static PAGE_SIZE_KEY = 'vertretungsplan.pageSize';
@@ -3643,6 +3760,7 @@
         this.data = Store.createEmptyData();
         this.theme = this.#loadTheme();
         this.tabsBelow = this.#loadTabsBelow();
+        this.hasStripes = this.#loadStripes();
         this.printKind = this.#loadPrintKind();
         this.printPages = this.#loadPrintPages();
         this.pageSize = this.#loadPageSize();
@@ -3804,20 +3922,37 @@
 
       /** Rückgabe: Funktion zum Rückgängigmachen; sie liefert false, wenn der Schlüssel neu vergeben ist. */
       deleteItem(name, id) {
-        const key = this.find(name, id)?.[LISTS[name].key];
-        const restore = this.#remove(name, id);
-        const groups = name === 'classes'
-          ? this.data.groups.filter((group) => group.classIds.includes(id)) : [];
-        for (const group of groups) {
-          group.classIds = group.classIds.filter((classId) => classId !== id);
+        const undo = this.deleteItems(name, [id]);
+        return () => undo().length > 0;
+      }
+
+      /**
+       * Löscht mehrere Einträge einer Stammdaten-Liste.
+       * Rückgabe: Funktion zum Rückgängigmachen; sie liefert die Kennungen der wiederhergestellten
+       * Einträge. Ausgelassen werden solche, deren Schlüssel inzwischen neu vergeben ist.
+       */
+      deleteItems(name, ids) {
+        const removed = ids.map((id) => {
+          const key = this.find(name, id)?.[LISTS[name].key];
+          const groups = name === 'classes'
+            ? this.data.groups.filter((group) => group.classIds.includes(id)) : [];
+          return { id, key, groups, restore: this.#remove(name, id) };
+        });
+        if (name === 'classes') {
+          for (const group of new Set(removed.flatMap(({ groups }) => groups))) {
+            group.classIds = group.classIds.filter((classId) => !ids.includes(classId));
+          }
         }
         this.persist();
         return () => {
-          if (this.isKeyTaken(name, key, id)) return false;
-          restore();
-          for (const group of groups) group.classIds = [...group.classIds, id];
-          this.persist();
-          return true;
+          const free = removed.filter(({ id, key }) => !this.isKeyTaken(name, key, id));
+          // Rückwärts wiederherstellen, damit jede gemerkte Stelle stimmt.
+          for (const { restore } of [...free].reverse()) restore();
+          for (const { id, groups } of free) {
+            for (const group of groups) group.classIds = [...group.classIds, id];
+          }
+          if (free.length) this.persist();
+          return free.map(({ id }) => id);
         };
       }
 
@@ -3954,7 +4089,11 @@
       }
 
       deleteAbsence(id) {
-        return this.#deleteWithUndo('absences', [id]);
+        return this.deleteAbsences([id]);
+      }
+
+      deleteAbsences(ids) {
+        return this.#deleteWithUndo('absences', ids);
       }
 
       /** Rückgabe: Funktion zum Rückgängigmachen. */
@@ -4078,6 +4217,24 @@
       #loadTabsBelow() {
         try {
           return localStorage.getItem(Store.TABS_KEY) === 'below';
+        } catch {
+          return false;
+        }
+      }
+
+      /** Jede zweite Tabellenzeile einfärben; gilt wie die Darstellung nur für diesen Browser. */
+      setStripes(hasStripes) {
+        this.hasStripes = hasStripes;
+        try {
+          localStorage.setItem(Store.STRIPES_KEY, hasStripes ? 'on' : 'off');
+        } catch {
+          // Ohne Speicherzugriff gilt die Auswahl nur bis zum Schließen der Seite.
+        }
+      }
+
+      #loadStripes() {
+        try {
+          return localStorage.getItem(Store.STRIPES_KEY) === 'on';
         } catch {
           return false;
         }
@@ -4576,7 +4733,7 @@
       createTable(label, headings, rows) {
         const bodies = rows[0]?.tagName === 'TBODY' ? rows : [el('tbody', {}, ...rows)];
         return el('div', { class: 'table-wrap' },
-          el('table', { 'aria-label': label },
+          el('table', { class: 'data-table', 'aria-label': label },
             el('thead', {}, el('tr', {}, ...headings.map((heading) =>
               el('th', { scope: 'col' }, ...[heading].flat())))),
             ...bodies));
@@ -4667,13 +4824,13 @@
         window.addEventListener('resize', () => this.placeHeader());
       }
     }, class {
-      /** data-views: Ansichten mit diesem Button; data-primary: Ansicht, in der er hervorgehoben ist. */
+      /** data-views: Ansichten mit diesem Button; data-primary: Ansichten, in denen er hervorgehoben ist. */
       renderRibbon() {
         // Im gesperrten Zustand gibt es noch keine Daten zum Bearbeiten.
         this.ribbon.hidden = this.store.isLocked;
         for (const button of this.ribbon.querySelectorAll('[data-views]')) {
           button.classList.toggle('other-view', !button.dataset.views.split(' ').includes(this.activeView));
-          button.classList.toggle('btn-primary', button.dataset.primary === this.activeView);
+          button.classList.toggle('btn-primary', Boolean(button.dataset.primary?.split(' ').includes(this.activeView)));
         }
         document.getElementById('open-sph').href = SPH_API.getPortalUrl(this.store.data.school.number);
       }
@@ -4757,7 +4914,7 @@
         const data = JSON_Handler.parse(content.text, { settings: this.store.data.settings },
           (appVersion) => { oldVersion = appVersion; });
         if (this.store.hasData() && !await this.confirm('Datei öffnen?',
-          `„${file.name}“ ersetzt alle aktuellen Stammdaten, Planeinträge, Fehlzeiten, Termine, Einstellungen und das Export-Log.`, 'Ersetzen')) return;
+          `„${file.name}“ ersetzt alle aktuellen Stammdaten, Vorlagen, Planeinträge, Fehlzeiten, Termine, Einstellungen und das Export-Log.`, 'Ersetzen')) return;
         const isSaved = await this.store.replaceAll(data, content.vault);
         if (content.vault && isSaved) {
           // Ein für die bisherigen Daten gemerktes Gerät kennt den neuen Schlüssel nicht.
@@ -4774,11 +4931,11 @@
         if (!content) return;
         const data = JSON_Handler.parse(content.text, this.store.data);
         if (this.store.hasMasterData() && !await this.confirm('Stammdaten ersetzen?',
-          `Die Stammdaten aus „${file.name}“ ersetzen alle aktuellen Stammdaten einschließlich Schule und API-Key. Planeinträge bleiben erhalten.`,
+          `Die Stammdaten aus „${file.name}“ ersetzen alle aktuellen Stammdaten einschließlich Schule, API-Key und Vorlagen. Planeinträge bleiben erhalten.`,
           'Ersetzen')) return;
         this.store.replaceMasterData(data);
         this.render();
-        this.notify(`Die Stammdaten aus „${file.name}“ wurden übernommen. Planeinträge sind unverändert.`);
+        this.notify(`Stammdaten und Vorlagen aus „${file.name}“ wurden übernommen. Planeinträge sind unverändert.`);
       }
 
       downloadFile(fileName, text, type) {
@@ -4878,7 +5035,7 @@
         if (!entries.length) {
           this.planContent.replaceChildren(this.createEmptyState('Noch keine Einträge vorhanden.',
             'Über „Vertretung hinzufügen“ wird die erste Vertretung angelegt.'));
-          this.showSelection([]);
+          this.planSelection.show([]);
           return;
         }
         const emptyText = 'Keine Einträge für diese Auswahl. Zeitraum oder Spaltenfilter ändern oder zurücksetzen.';
@@ -4886,7 +5043,7 @@
         const focused = this.planContent.contains(document.activeElement)
           ? document.activeElement.dataset.filter : null;
         this.planContent.replaceChildren(this.createPlanTable(visible, entries, emptyText));
-        this.showSelection(visible);
+        this.planSelection.show(visible);
         if (focused) this.planContent.querySelector(`[data-filter="${focused}"]`).focus();
       }
 
@@ -4946,7 +5103,7 @@
           const cell = (...args) => createCell(issues, ...args);
           const label = `Eintrag ${this.describeEntry(entry)}`;
           const row = el('tr', {},
-            el('td', { class: 'select-cell' }, this.createSelectBox([entry.id], `${label} markieren`)),
+            this.createSelectCell(entry.id, label),
             cell('period', Validator.displayPeriod(entry.period), '', 'date'),
             cell('class', entry.class, [former(entry.classOld), entry.group].filter(Boolean).join(' · ')),
             cell('teacher', entry.teacher),
@@ -5067,17 +5224,14 @@
     UI.addPart({
       setup() {
         const byId = (id) => document.getElementById(id);
-        this.selectedIds = new Set();
-        this.shownEntries = [];
-        this.selectionBar = byId('selection-bar');
+        this.planSelection = new TableSelection({
+          content: this.planContent, bar: byId('selection-bar'), onUpdate: (count) => this.updatePlanSelection(count)
+        });
         this.copyDialog = byId('copy-dialog');
         this.copyForm = byId('copy-form');
         this.copyDate = byId('copy-date');
-        this.planContent.addEventListener('change', ({ target }) => {
-          if (target.dataset.select) this.selectEntries(target.dataset.select.split(' '), target.checked);
-        });
         byId('selection-clear').addEventListener('click', () => {
-          this.selectEntries([...this.selectedIds], false);
+          this.planSelection.clear();
           this.restoreEntryFocus();
         });
         byId('selection-delete').addEventListener('click', () => this.deleteSelected());
@@ -5091,62 +5245,26 @@
         });
       }
     }, class {
-      /** Kästchen für einen Eintrag, einen Tag oder alle angezeigten Einträge. */
-      createSelectBox(ids, label) {
-        return el('label', { class: 'select-box', title: label }, el('input', {
-          type: 'checkbox', 'aria-label': label, 'data-select': ids.join(' '), disabled: !ids.length
-        }));
+      get selectedIds() {
+        return this.planSelection.ids;
       }
 
-      /** Ausgeblendete Einträge verlieren ihre Markierung, damit nichts Unsichtbares gelöscht wird. */
-      showSelection(entries) {
-        this.shownEntries = entries;
-        this.selectedIds = new Set(entries.map((entry) => entry.id).filter((id) => this.selectedIds.has(id)));
-        this.updateSelection();
-      }
-
-      selectEntries(ids, isSelected) {
-        for (const id of ids) {
-          if (isSelected) this.selectedIds.add(id);
-          else this.selectedIds.delete(id);
-        }
-        this.updateSelection();
-      }
-
-      /** Aktualisiert Kästchen und Leiste, ohne die Tabelle neu aufzubauen. */
-      updateSelection() {
-        for (const box of this.planContent.querySelectorAll('[data-select]')) {
-          const ids = box.dataset.select.split(' ');
-          const count = ids.filter((id) => this.selectedIds.has(id)).length;
-          box.checked = count === ids.length;
-          box.indeterminate = count > 0 && count < ids.length;
-          box.closest('.select-cell')?.parentElement.classList.toggle('selected', box.checked);
-        }
-        const count = this.selectedIds.size;
-        this.selectionBar.hidden = !count;
+      updatePlanSelection(count) {
         const canCopy = Boolean(this.getSelectedDay());
         document.getElementById('selection-copy').disabled = !canCopy;
         document.getElementById('selection-status').textContent = !count ? ''
           : `${this.countEntries(count)} markiert.${canCopy ? '' : ' Kopieren geht nur mit Einträgen eines Tages.'}`;
       }
 
-      countEntries(count) {
-        return count === 1 ? '1 Eintrag' : `${count} Einträge`;
-      }
-
-      getSelectedEntries() {
-        return this.shownEntries.filter((entry) => this.selectedIds.has(entry.id));
-      }
-
       /** Gemeinsamer gültiger Tag der markierten Einträge, sonst ein leerer Text. */
       getSelectedDay() {
-        const days = new Set(this.getSelectedEntries().map((entry) => entry.date));
+        const days = new Set(this.planSelection.getItems().map((entry) => entry.date));
         const [day] = days;
         return days.size === 1 && parseDate(day) ? day : '';
       }
 
       async deleteSelected() {
-        const entries = this.getSelectedEntries();
+        const entries = this.planSelection.getItems();
         if (!entries.length) return;
         const days = Map.groupBy(entries, (entry) => (parseDate(entry.date) ? this.formatDate(entry.date) : 'ohne gültiges Datum'));
         const summary = [...days].map(([day, items]) => `${day} (${items.length})`).join('; ');
@@ -5197,7 +5315,7 @@
       submitCopyDay() {
         if (!this.copyForm.reportValidity()) return;
         const date = this.copyDate.value;
-        const copies = this.store.copyEntries(this.getSelectedEntries().map((entry) => entry.id), date);
+        const copies = this.store.copyEntries(this.planSelection.getItems().map((entry) => entry.id), date);
         this.copyDialog.close();
         // Die Vorlagen bleiben markiert und lassen sich gleich auf weitere Tage kopieren.
         this.render();
@@ -5447,16 +5565,18 @@
         this.clearAdoptButtons(input);
         const values = this.store.getUnknownValues(input.name, input.value);
         if (!values.length) return;
-        const { singular } = LISTS[ADOPTABLE_FIELDS[input.name].list];
+        const { list } = ADOPTABLE_FIELDS[input.name];
+        const { singular } = LISTS[list];
+        const target = LIST_VIEWS[getListView(list)];
         input.parentElement.append(...values.map((value) => {
-          const text = `${singular} „${value}“ in die Stammdaten übernehmen`;
+          const text = `${singular} „${value}“ in die ${target} übernehmen`;
           // Bei mehreren Werten zeigt der Button, welcher gemeint ist.
           return el('button', {
             class: `btn btn-icon${values.length > 1 ? ' has-text' : ''}`, type: 'button', title: text, 'aria-label': text,
             onclick: () => this.adoptValue(input, value)
           }, createIcon('adopt'), values.length > 1 ? value : '');
         }));
-        this.adoptStatus.textContent = `Nicht in den Stammdaten: ${values.join(', ')}.`;
+        this.adoptStatus.textContent = `Nicht in den ${target}: ${values.join(', ')}.`;
       }
 
       adoptValue(input, value) {
@@ -5471,7 +5591,8 @@
           this.clearAdoptButtons(other);
           this.offerAdoption(other);
         }
-        const text = `${LISTS[ADOPTABLE_FIELDS[input.name].list].singular} „${value}“ ist in den Stammdaten.`;
+        const { list } = ADOPTABLE_FIELDS[input.name];
+        const text = `${LISTS[list].singular} „${value}“ ist in den ${LIST_VIEWS[getListView(list)]}.`;
         if (!input.parentElement.querySelector('.btn')) {
           input.parentElement.append(el('span', { class: 'adopt-done', title: text }, createIcon('done')));
         }
@@ -5632,6 +5753,13 @@
         this.absencesFrom = byId('absences-from');
         this.absencesTo = byId('absences-to');
         this.absencesCount = byId('absences-count');
+        this.absenceSelection = this.createSelection({
+          content: this.absencesContent,
+          countLabel: (count) => this.countAbsences(count),
+          onClear: () => byId('add-absence').focus(),
+          onDelete: () => this.deleteSelectedAbsences()
+        });
+        this.absencesContent.after(this.absenceSelection.bar);
         this.clearAbsenceFilters();
         this.absenceDialog = byId('absence-dialog');
         this.absenceForm = byId('absence-form');
@@ -5713,20 +5841,25 @@
             ? this.createEmptyState('Keine Fehlzeiten in diesem Zeitraum.', 'Zeitraum ändern oder zurücksetzen.')
             : this.createEmptyState('Noch keine Fehlzeiten vorhanden.',
               'Über „Fehlzeit hinzufügen“ lassen sich Lehrkräfte, Klassen und Räume erfassen.'));
+          this.absenceSelection.show([]);
           return;
         }
         const rows = absences.map((absence) => {
           const type = Absences.TYPES[absence.type].label;
+          const label = `Fehlzeit ${type} ${absence.name}`;
           return el('tr', {},
+            this.createSelectCell(absence.id, `${label}, ${Absences.describeSpan(absence)}`),
             el('td', {}, `${type} `, el('strong', {}, absence.name || '–')),
             el('td', {}, Absences.describeSpan(absence)),
             el('td', {}, absence.note || '–'),
             this.createAbsenceCheck(absence, today, freeTimes),
-            this.createRowActions(absence.id, `Fehlzeit ${type} ${absence.name}`,
+            this.createRowActions(absence.id, label,
               () => this.openAbsence(absence.id), () => this.deleteAbsence(absence.id)));
         });
         this.absencesContent.replaceChildren(this.createTable('Fehlzeiten',
-          ['Wer oder was', 'Zeitraum', 'Bemerkung', 'Abgleich mit dem Plan', 'Aktionen'], rows));
+          [this.createSelectBox(absences.map((absence) => absence.id), 'Alle angezeigten Fehlzeiten markieren'),
+            'Wer oder was', 'Zeitraum', 'Bemerkung', 'Abgleich mit dem Plan', 'Aktionen'], rows));
+        this.absenceSelection.show(absences);
       }
 
       createAbsenceCheck(absence, today, freeTimes) {
@@ -5739,8 +5872,8 @@
         const needed = days.filter((day) => !day.free?.isFree);
         const open = needed.filter((day) => !day.count).length;
         const conflicts = entries.filter((entry) => Absences.findConflict(absence, entry)).length;
-        const cell = el('td', {}, open ? `Tage ohne Eintrag: ${open} von ${needed.length}`
-          : needed.length || !days.length ? 'Für jeden Tag gibt es Einträge.' : 'Unterrichtsfrei, keine Vertretung nötig.');
+        const cell = el('div', { class: 'plan-check' }, el('span', {}, open ? `Tage ohne Eintrag: ${open} von ${needed.length}`
+          : needed.length || !days.length ? 'Für jeden Tag gibt es Einträge.' : 'Unterrichtsfrei, keine Vertretung nötig.'));
         if (conflicts) {
           cell.append(el('span', { class: 'warning-text' },
             `Trotzdem eingeplant: ${conflicts === 1 ? '1 Eintrag' : `${conflicts} Einträge`}. Siehe Warnungen im Plan.`));
@@ -5771,7 +5904,7 @@
           const hidden = days.filter(({ date }) => date > shown.at(-1).end).length;
           cell.append(el('p', { class: 'hint' }, `und ${hidden} weitere Schultage`));
         }
-        return cell;
+        return el('td', { class: 'check-cell' }, cell);
       }
 
       openAbsence(id = null) {
@@ -5883,6 +6016,31 @@
       focusAbsence(id) {
         (this.absencesContent.querySelector(`[data-edit="${CSS.escape(id)}"]`)
           || document.getElementById('add-absence')).focus();
+      }
+
+      countAbsences(count) {
+        return count === 1 ? '1 Fehlzeit' : `${count} Fehlzeiten`;
+      }
+
+      async deleteSelectedAbsences() {
+        const absences = this.absenceSelection.getItems();
+        if (!absences.length) return;
+        const label = this.countAbsences(absences.length);
+        const names = absences.map((absence) => `${absence.name}, ${Absences.describeSpan(absence)}`);
+        if (!await this.confirm(`${label} löschen?`,
+          `Entfernt werden: ${this.summarize(names)}. Planeinträge bleiben erhalten.`, 'Löschen')) return;
+        const undo = this.store.deleteAbsences(absences.map((absence) => absence.id));
+        this.render();
+        document.getElementById('add-absence').focus();
+        this.notify(`${label} gelöscht.`, 'info', {
+          label: 'Rückgängig',
+          run: () => {
+            undo();
+            this.render();
+            this.notify(`${label} wiederhergestellt.`);
+            this.focusAbsence(absences[0].id);
+          }
+        });
       }
 
       async deleteAbsence(id) {
@@ -6403,7 +6561,7 @@
       }
     });
 
-    /* ===== Ansicht „Stammdaten“: Listen anzeigen, bearbeiten, löschen und aus CSV einlesen. ===== */
+    /* ===== Ansichten „Stammdaten“ und „Vorlagen“: Listen anzeigen, bearbeiten, löschen und aus CSV einlesen. ===== */
     UI.addPart({
       view: 'stammdaten',
 
@@ -6417,6 +6575,12 @@
         this.editing = null;
         // Bereich, für den die Buttons im Menüband gelten; null bei „Schule“.
         this.masterList = null;
+        this.masterSelection = this.createSelection({
+          content: this.masterContent,
+          countLabel: (count) => this.countEntries(count),
+          onClear: () => this.restoreFocus(),
+          onDelete: () => this.deleteSelectedItems()
+        });
         this.addItemButton = byId('add-item');
         this.importCsvButton = byId('import-csv');
         this.addItemButton.addEventListener('click', () => this.openEdit(this.masterList));
@@ -6433,13 +6597,22 @@
       },
 
       render(area) {
-        this.renderMaster(area);
+        this.renderMaster('stammdaten', area);
       }
     }, class {
-      renderMaster(area) {
-        const activeName = Object.keys(LISTS).find((name) => LISTS[name].slug === area);
+      renderMaster(view, area) {
+        const requested = Object.keys(LISTS).find((name) => LISTS[name].slug === area);
+        // Adressen aus der Zeit, als die Vorlagen noch zu den Stammdaten gehörten.
+        if (requested && getListView(requested) !== view) {
+          location.replace(`#${getListView(requested)}/${area}`);
+          return;
+        }
+        const names = Object.keys(LISTS).filter((name) => getListView(name) === view);
+        // Die Stammdaten beginnen mit „Schule“, die Vorlagen mit ihrer ersten Liste.
+        const activeName = requested ?? (view === 'stammdaten' ? undefined : names[0]);
+        this.moveMasterArea(view);
         const createLink = (slug, title, isCurrent, count) => {
-          const link = el('a', { href: `#stammdaten/${slug}` }, title);
+          const link = el('a', { href: `#${view}/${slug}` }, title);
           if (count !== undefined) link.append(el('span', { class: 'count' }, `(${count})`));
           this.markCurrent(link, isCurrent);
           return el('li', {}, link);
@@ -6448,9 +6621,9 @@
         const focusedHref = this.masterNav.contains(document.activeElement)
           ? document.activeElement.getAttribute('href') : null;
         this.masterNav.replaceChildren(
-          createLink(UI.SCHOOL_SLUG, 'Schule', !activeName),
-          ...Object.entries(LISTS).map(([name, list]) =>
-            createLink(list.slug, list.title, name === activeName, this.store.data[name].length))
+          ...(view === 'stammdaten' ? [createLink(UI.SCHOOL_SLUG, 'Schule', !activeName)] : []),
+          ...names.map((name) =>
+            createLink(LISTS[name].slug, LISTS[name].title, name === activeName, this.store.data[name].length))
         );
         if (focusedHref) this.masterNav.querySelector(`[href="${focusedHref}"]`)?.focus();
 
@@ -6465,6 +6638,15 @@
 
         if (activeName) this.renderList(activeName);
         else this.renderSchool();
+      }
+
+      /** Beide Ansichten nutzen dieselbe Bereichsleiste und Tabelle; sie stehen immer in der angezeigten. */
+      moveMasterArea(view) {
+        const nav = this.masterNav.parentElement;
+        const section = this.views.find((item) => item.dataset.view === view);
+        if (nav.parentElement !== section) section.append(nav, this.masterContent);
+        nav.setAttribute('aria-label', `${LIST_VIEWS[view]}-Bereiche`);
+        document.getElementById('ribbon-master').textContent = LIST_VIEWS[view];
       }
 
       renderSchool() {
@@ -6489,7 +6671,8 @@
           el('label', { class: 'check' }, showKey, 'API-Key anzeigen'),
           el('p', { class: 'hint', id: 'api-key-hint' },
             this.store.isProtected ? 'Der Key wird verschlüsselt gespeichert, im Browser und in Dateien.'
-              : 'Der Key steht unverschlüsselt in diesem Browser. In gespeicherten Dateien fehlt er, solange unter „Einstellungen“ kein Passwort eingerichtet ist.')
+              : 'Der Key steht unverschlüsselt in diesem Browser. In gespeicherten Dateien fehlt er, solange kein Passwort eingerichtet ist. ',
+            this.store.isProtected ? '' : el('a', { href: '#einstellungen/sicherheit' }, 'Zur Verschlüsselung'))
         );
         const mailField = createField('mailUrl', 'Adresse des Webmail-Postfachs', {
           type: 'url', placeholder: 'https://…/owa/', 'aria-describedby': 'mail-url-hint'
@@ -6526,19 +6709,24 @@
             `Noch keine ${name === 'kindTemplates' ? 'eigenen ' : ''}${list.title === 'Stundentafel' ? 'Stunden' : list.title} vorhanden.`,
             list.csv ? 'Einträge lassen sich einzeln hinzufügen oder aus einer Datei importieren.' : '')])
         );
+        // Erst jetzt stehen die Kästchen im Bereich.
+        if (items.length) this.masterSelection.update();
+        else this.masterSelection.show([]);
       }
 
       createListTable(name, items) {
         const list = LISTS[name];
         const rows = items.map((item) => {
-          const cells = list.fields.map((field) => el('td', {}, this.formatValue(item, field)));
+          const cells = list.fields.map((field) => el('td', { class: field.key === list.key ? 'key-cell' : null }, this.formatValue(item, field)));
           const warning = list.warning?.(item);
           if (warning) cells.at(-1).append(el('span', { class: 'warning-text' }, warning));
           const label = item[list.key] || 'ohne Bezeichnung';
-          return el('tr', {}, ...cells, this.createRowActions(item.id, label,
+          return el('tr', {}, this.createSelectCell(item.id, `${list.singular} ${label}`), ...cells, this.createRowActions(item.id, label,
             () => this.openEdit(name, item.id), () => this.deleteItem(name, item.id)));
         });
-        return this.createTable(list.title, [...list.fields.map((field) => field.label), 'Aktionen'], rows);
+        return this.createTable(list.title, [
+          this.createSelectBox(items.map((item) => item.id), 'Alle Einträge dieser Seite markieren'),
+          ...list.fields.map((field) => field.label), 'Aktionen'], rows);
       }
 
       formatValue(item, field) {
@@ -6641,7 +6829,7 @@
         const item = this.store.find(name, id);
         if (!item) return;
         const label = item[list.key] || 'ohne Bezeichnung';
-        let text = `„${label}“ wird aus den Stammdaten entfernt.`;
+        let text = `„${label}“ wird aus den ${LIST_VIEWS[getListView(name)]} entfernt.`;
         if (name === 'classes') {
           const groups = this.store.sorted('groups').filter((group) => group.classIds.includes(id));
           if (groups.length) {
@@ -6665,6 +6853,34 @@
         });
       }
 
+      async deleteSelectedItems() {
+        const name = this.masterList;
+        const list = LISTS[name];
+        const items = this.masterSelection.getItems();
+        if (!items.length) return;
+        const ids = items.map((item) => item.id);
+        const label = this.countEntries(items.length);
+        let text = `Aus „${list.title}“ entfernt werden: ${this.summarize(items.map((item) => item[list.key] || 'ohne Bezeichnung'))}.`;
+        const groups = name === 'classes'
+          ? this.store.data.groups.filter((group) => group.classIds.some((id) => ids.includes(id))).length : 0;
+        if (groups) text += ` Die Zuordnung entfällt in ${groups === 1 ? '1 Lerngruppe' : `${groups} Lerngruppen`}.`;
+        if (!await this.confirm(`${label} löschen?`, text, 'Löschen')) return;
+        const undo = this.store.deleteItems(name, ids);
+        this.render();
+        this.restoreFocus();
+        this.notify(`${label} gelöscht.`, 'info', {
+          label: 'Rückgängig',
+          run: () => {
+            const restored = undo();
+            if (restored.length) this.showListItem(name, restored[0]);
+            this.render();
+            if (restored.length === ids.length) this.notify(`${label} wiederhergestellt.`);
+            else this.notify(`${restored.length} von ${ids.length} Einträgen wiederhergestellt. Die übrigen wurden inzwischen neu angelegt.`, 'warning');
+            this.restoreFocus(restored[0]);
+          }
+        });
+      }
+
       async importCsvFile(name, file) {
         const result = this.store.importCsv(name, await this.readText(file));
         this.render();
@@ -6676,6 +6892,179 @@
           isEmpty || result.skipped || result.badTimes ? 'warning' : 'info');
       }
     });
+
+    UI.addPart({
+      view: 'vorlagen',
+
+      render(area) {
+        this.renderMaster('vorlagen', area);
+      }
+    }, class {});
+    /* ===== Markieren von Tabellenzeilen: gemeinsam für Vertretungen, Fehlzeiten und Stammdaten. ===== */
+    class TableSelection {
+      /**
+       * content: Bereich mit der Tabelle; bar: Leiste, die nur bei markierten Zeilen erscheint
+       * onUpdate: erhält die Anzahl markierter Zeilen und wie viele davon auf anderen Seiten stehen
+       */
+      constructor({ content, bar, onUpdate }) {
+        Object.assign(this, { content, bar, onUpdate, ids: new Set(), items: [], anchor: null, range: [] });
+        content.addEventListener('change', ({ target }) => {
+          if (target.dataset.select) this.select(target.dataset.select.split(' '), target.checked);
+        });
+        // Sonst markiert der Browser beim Klick mit Strg oder Umschalt auch Text.
+        content.addEventListener('mousedown', (event) => {
+          if (TableSelection.hasModifier(event) && this.findRowId(event.target)) event.preventDefault();
+        });
+        content.addEventListener('click', (event) => this.handleClick(event));
+      }
+
+      static hasModifier({ shiftKey, ctrlKey, metaKey }) {
+        return shiftKey || ctrlKey || metaKey;
+      }
+
+      static getRowId(row) {
+        return row?.querySelector('.select-cell [data-select]')?.dataset.select;
+      }
+
+      /** Kennung der angeklickten Zeile; Buttons, Links und andere Felder darin behalten ihre eigene Bedeutung. */
+      findRowId(target) {
+        if (!target.matches('.select-cell input') && target.closest('button, a, input, select')) return undefined;
+        return TableSelection.getRowId(target.closest('tbody tr'));
+      }
+
+      /** Strg + Klick markiert eine weitere Zeile, Umschalt + Klick alle ab der zuletzt angeklickten. */
+      handleClick(event) {
+        const id = this.findRowId(event.target);
+        if (!id) return;
+        const isBox = event.target.matches('input');
+        if (!isBox && !TableSelection.hasModifier(event)) return;
+        // Sonst schaltet die Fläche um das Kästchen dieses gleich noch einmal um.
+        if (!isBox) event.preventDefault();
+        if (event.shiftKey && this.selectRange(id, isBox ? event.target.checked : true)) return;
+        // Das Kästchen meldet seine Änderung selbst.
+        if (!isBox) this.select([id], !this.ids.has(id));
+        this.anchor = id;
+        this.range = [];
+      }
+
+      /** Rückgabe: false, wenn die zuletzt angeklickte Zeile nicht auf dieser Seite steht. */
+      selectRange(id, isSelected) {
+        const rowIds = [...this.content.querySelectorAll('tbody tr')].map(TableSelection.getRowId).filter(Boolean);
+        const [start, end] = [rowIds.indexOf(this.anchor), rowIds.indexOf(id)].sort((a, b) => a - b);
+        if (start < 0) return false;
+        // Ein weiterer Klick mit Umschalt ersetzt den vorigen Bereich und kann ihn so auch verkleinern.
+        if (isSelected) this.select(this.range, false);
+        const ids = rowIds.slice(start, end + 1);
+        this.range = isSelected ? ids.filter((rowId) => !this.ids.has(rowId)) : [];
+        this.select(ids, isSelected);
+        return true;
+      }
+
+      /** Durch Filter oder Suche Ausgeblendetes verliert die Markierung, damit nichts Unsichtbares gelöscht wird. */
+      show(items) {
+        this.items = items;
+        this.ids = new Set(items.map((item) => item.id).filter((id) => this.ids.has(id)));
+        this.update();
+      }
+
+      select(ids, isSelected) {
+        for (const id of ids) {
+          if (isSelected) this.ids.add(id);
+          else this.ids.delete(id);
+        }
+        this.update();
+      }
+
+      clear() {
+        this.anchor = null;
+        this.range = [];
+        this.select([...this.ids], false);
+      }
+
+      getItems() {
+        return this.items.filter((item) => this.ids.has(item.id));
+      }
+
+      /** Aktualisiert Kästchen und Leiste, ohne die Tabelle neu aufzubauen. */
+      update() {
+        let onPage = 0;
+        for (const box of this.content.querySelectorAll('[data-select]')) {
+          const ids = box.dataset.select.split(' ');
+          const count = ids.filter((id) => this.ids.has(id)).length;
+          box.checked = count === ids.length;
+          box.indeterminate = count > 0 && count < ids.length;
+          const row = box.closest('.select-cell')?.parentElement;
+          row?.classList.toggle('selected', box.checked);
+          if (row && box.checked) onPage++;
+        }
+        this.bar.hidden = !this.ids.size;
+        this.onUpdate(this.ids.size, this.ids.size - onPage);
+      }
+    }
+
+    UI.addPart({}, class {
+      /** Kästchen für eine Zeile, eine Gruppe oder alle angezeigten Zeilen. */
+      createSelectBox(ids, label) {
+        return el('label', { class: 'select-box', title: label }, el('input', {
+          type: 'checkbox', 'aria-label': label, 'data-select': ids.join(' '), disabled: !ids.length
+        }));
+      }
+
+      createSelectCell(id, label) {
+        const box = this.createSelectBox([id], `${label} markieren`);
+        box.title += '\nMehrere: Strg + Klick auf weitere Zeilen, Umschalt + Klick für einen Bereich';
+        return el('td', { class: 'select-cell' }, box);
+      }
+
+      /** Markierung mit eigener Leiste zum Aufheben und Löschen. Die Leiste steht danach in selection.bar. */
+      createSelection({ content, countLabel, onClear, onDelete }) {
+        const status = el('p', { role: 'status' });
+        const all = el('button', {
+          class: 'btn', type: 'button', 'data-selection': 'all',
+          onclick: () => {
+            selection.select(selection.items.map((item) => item.id), true);
+            // Der Button ist danach ausgeblendet und verliert den Fokus.
+            clear.focus();
+          }
+        });
+        const clear = el('button', {
+          class: 'btn', type: 'button', 'data-selection': 'clear',
+          onclick: () => {
+            selection.clear();
+            onClear();
+          }
+        }, 'Markierung aufheben');
+        const bar = el('div', { class: 'selection-bar', role: 'group', 'aria-label': 'Markierte Einträge', hidden: true },
+          status, el('div', { class: 'actions' }, all, clear, el('button', {
+            class: 'btn btn-danger', type: 'button', 'data-selection': 'delete', onclick: onDelete
+          }, 'Markierte löschen')));
+        const selection = new TableSelection({
+          content,
+          bar,
+          onUpdate: (count, elsewhere) => {
+            const total = selection.items.length;
+            status.textContent = !count ? ''
+              : `${countLabel(count)} markiert${elsewhere ? `, davon auf anderen Seiten: ${elsewhere}` : ''}.`;
+            all.textContent = `Alle ${total} markieren`;
+            // Nur nötig, wenn nicht alle Zeilen auf der angezeigten Seite stehen.
+            all.hidden = count === total || content.querySelectorAll('.select-cell').length >= total;
+          }
+        });
+        return selection;
+      }
+
+      /** Nennt höchstens zehn Namen, damit die Rückfrage lesbar bleibt. */
+      summarize(names) {
+        const MAX_NAMES = 10;
+        const rest = names.length - MAX_NAMES;
+        return names.slice(0, MAX_NAMES).join('; ') + (rest > 0 ? ` und ${rest} weitere` : '');
+      }
+
+      countEntries(count) {
+        return count === 1 ? '1 Eintrag' : `${count} Einträge`;
+      }
+    });
+
     /* ===== Stammdaten: Suche und Seiten für alle Listen. ===== */
     UI.addPart({
       setup() {
@@ -6708,6 +7097,8 @@
           view.page = part.page;
           content.replaceChildren(found.length ? this.createListTable(name, part.items)
             : this.createEmptyState('Nichts gefunden.', 'Die Suche findet Teile von Wörtern in allen Spalten.'));
+          // Die Markierung bleibt beim Blättern erhalten, bei einer Suche nur für die Treffer.
+          this.masterSelection.show(found);
           const range = part.pageCount > 1 ? `${part.start + 1}–${part.start + part.items.length} von ` : '';
           status.textContent = view.query.trim()
             ? `${range}${found.length} gefunden (insgesamt ${items.length})` : `${range}${items.length} ${range ? 'Einträgen' : items.length === 1 ? 'Eintrag' : 'Einträge'}`;
@@ -6748,8 +7139,9 @@
 
         const head = el('div', { class: 'list-head' }, search, status);
         update();
-        return [head, content, el('nav', { class: 'list-pages', 'aria-label': `Seiten: ${LISTS[name].title}` },
-          back, pageText, next, el('label', { class: 'list-size' }, 'Zeilen je Seite', size))];
+        const pages = el('nav', { class: 'list-pages', 'aria-label': `Seiten: ${LISTS[name].title}` },
+          back, pageText, next, el('label', { class: 'list-size' }, 'Zeilen je Seite', size));
+        return [head, content, el('div', { class: 'list-foot' }, this.masterSelection.bar, pages)];
       }
 
       getListText(name, item) {
@@ -7380,6 +7772,8 @@
         this.darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
         this.zoomSelect = byId('setting-zoom');
         this.emailCheckbox = byId('setting-email');
+        this.settingsLinks = [...byId('settings-nav').querySelectorAll('a')];
+        this.settingsAreas = [...document.querySelectorAll('[data-settings]')];
 
         this.themeSelect.value = this.store.theme;
         this.applyTheme();
@@ -7392,6 +7786,13 @@
         tabsSelect.addEventListener('change', () => {
           this.store.setTabsBelow(tabsSelect.value === 'below');
           this.placeTabs();
+        });
+        const stripesCheckbox = byId('setting-stripes');
+        stripesCheckbox.checked = this.store.hasStripes;
+        this.applyStripes();
+        stripesCheckbox.addEventListener('change', () => {
+          this.store.setStripes(stripesCheckbox.checked);
+          this.applyStripes();
         });
         this.darkQuery.addEventListener('change', () => this.applyTheme());
 
@@ -7409,7 +7810,8 @@
         byId('wipe-data').addEventListener('click', () => this.wipeData());
       },
 
-      render() {
+      render(area) {
+        this.showSettingsArea(area);
         this.renderClearLists();
       },
 
@@ -7420,6 +7822,15 @@
         }
       }
     }, class {
+      /** Ohne oder mit unbekanntem Bereich erscheint der erste. */
+      showSettingsArea(area) {
+        const active = this.settingsAreas.find((item) => item.dataset.settings === area) ?? this.settingsAreas[0];
+        for (const item of this.settingsAreas) item.hidden = item !== active;
+        for (const link of this.settingsLinks) {
+          this.markCurrent(link, link.hash === `#einstellungen/${active.dataset.settings}`);
+        }
+      }
+
       applySettings() {
         const { zoom, emailNotifications } = this.store.data.settings;
         document.documentElement.style.setProperty('--zoom', zoom / 100);
@@ -7434,12 +7845,16 @@
           this.store.theme === 'system' ? systemTheme : this.store.theme;
       }
 
+      applyStripes() {
+        document.documentElement.toggleAttribute('data-stripes', this.store.hasStripes);
+      }
+
       async wipeData() {
         if (this.isUploading) return;
         const lockHint = this.store.isSphLocked
           ? ' Achtung: Die Ansicht im Schulportal kann noch gesperrt sein. Bitte vorher unter „Export & Log“ freigeben.' : '';
         if (!await this.confirm('Alle Daten aus dem Browser löschen?',
-          `Plan, Fehlzeiten, Termine, Stammdaten, API-Key, Export-Log und Einstellungen werden aus diesem Browser entfernt. Was nicht über „Speichern“ gesichert ist, geht endgültig verloren.${lockHint}`,
+          `Plan, Fehlzeiten, Termine, Stammdaten, Vorlagen, API-Key, Export-Log und Einstellungen werden aus diesem Browser entfernt. Was nicht über „Speichern“ gesichert ist, geht endgültig verloren.${lockHint}`,
           'Endgültig löschen')) return;
         if (!await this.store.wipe()) {
           this.notify('Der Browser hat das Löschen nicht vollständig zugelassen. Bitte die Websitedaten in den Browsereinstellungen löschen.', 'error');
@@ -7450,7 +7865,7 @@
         location.reload();
       }
     });
-    /* ===== Einstellungen: Kalender und einzelne Stammdaten-Listen leeren. ===== */
+    /* ===== Einstellungen: Kalender und einzelne Listen der Stammdaten und Vorlagen leeren. ===== */
     UI.addPart({
       setup() {
         this.clearLists = document.getElementById('clear-lists');
@@ -7512,7 +7927,7 @@
 
       /** Eine geleerte Liste hat keinen bedienbaren Button mehr, dann erhält die Überschrift den Fokus. */
       focusClearList(name) {
-        if (!this.isViewActive('einstellungen')) return;
+        if (!this.clearLists.offsetParent) return;
         const button = this.clearLists.querySelector(`[data-clear="${name}"]:not(:disabled)`);
         (button ?? document.getElementById('clear-title')).focus();
       }
@@ -7847,7 +8262,11 @@
         this.isUpdateDismissed = false;
         this.isCheckingUpdates = false;
         this.updateProblem = '';
-        byId('check-updates').addEventListener('click', () => this.checkUpdates());
+        byId('check-updates').addEventListener('click', () => {
+          // Dort steht das Ergebnis.
+          location.hash = 'einstellungen/app';
+          this.checkUpdates();
+        });
         byId('setting-updates').addEventListener('change', (event) => this.setAutoUpdates(event.target.checked));
         for (const id of ['update-hint-open', 'show-update']) byId(id).addEventListener('click', () => this.openUpdate());
         byId('update-hint-later').addEventListener('click', () => {
@@ -7903,7 +8322,7 @@
         }
         // Die Warnung vor einer gesperrten Ansicht im Schulportal ist wichtiger.
         if (this.store.isSphLocked) return;
-        if (upgrade) texts.push('Die Daten wurden auf das neue Format umgestellt. Der vorherige Stand liegt als Sicherung unter „Einstellungen“.');
+        if (upgrade) texts.push('Die Daten wurden auf das neue Format umgestellt. Der vorherige Stand liegt als Sicherung unter „Einstellungen“, Bereich „Daten“.');
         this.notify(texts.join(' '), 'info', isUpdated ? {
           label: 'Neuerungen ansehen', run: () => window.open(Updater.getReleaseUrl(APP_VERSION), '_blank', 'noopener,noreferrer')
         } : null);
@@ -7957,7 +8376,7 @@
         this.renderProtection();
         if (isSilent) return;
         if (available) this.openUpdate();
-        // Der Status steht weiter unten in den Einstellungen und ist vom Menüband aus oft nicht zu sehen.
+        // Der Status in den Einstellungen ist nicht zu sehen, wenn inzwischen ein anderer Bereich offen ist.
         else this.notify(document.getElementById('update-status').textContent, this.updateProblem ? 'warning' : 'info');
       }
 

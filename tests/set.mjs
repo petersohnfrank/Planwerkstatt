@@ -4,7 +4,7 @@ const size=()=>ev("getComputedStyle(document.body).fontSize"),btn=()=>ev("docume
 const zoom=async v=>{await ev(`(()=>{const z=app.zoomSelect;z.value='${v}';z.dispatchEvent(new Event('change',{bubbles:true}))})()`);await w()};
 eq('Standard',[await size(),await btn(),await ev('app.zoomSelect.value')],['12px',true,'100']);
 await click('.app-nav [href="#einstellungen"]');eq('Reiter',await ev("[...document.querySelectorAll('[data-view]')].filter(v=>!v.hidden).map(v=>v.dataset.view)"),['einstellungen']);
-await zoom(125);eq('Zoom Schrift und Button',[await size(),await ev("document.getElementById('wipe-data').offsetHeight")],['15px',41]);await shot('set');
+await zoom(125);eq('Zoom Schrift und Button',[await size(),await ev("document.getElementById('setting-zoom').offsetHeight")],['15px',41]);await shot('set');
 await click('#setting-email');await go('plan');eq('Benachrichtigung aus',await btn(),false);
 await s('Page.reload');await w(700);eq('nach Neuladen',[await size(),await btn()],['15px',false]);
 await key('s',83,2);let f;for(let i=0;i<100&&!(f=fs.readdirSync(T.dl).find(n=>/^vertretungsplan_.*\.json$/.test(n)));i++)await w(50);await w(100);

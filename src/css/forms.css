@@ -99,9 +99,15 @@ dialog {
   border: 1px solid var(--border-color);
   border-radius: var(--radius);
 }
-.day-chips { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-1); }
-.day-chips .btn { min-height: 2.25rem; padding: 0 var(--space-2); font-weight: 400; }
+/* Abgleich der Fehlzeiten: Wenige Tage stehen neben dem Text, viele darunter. */
+.plan-check, .day-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.plan-check .warning-text { margin-left: 0; }
+.data-table .check-cell { max-width: none; }
+.day-chips .btn { min-height: 1.75rem; padding: 0 var(--space-2); font-weight: 400; }
 .day-chips .day-open { color: var(--warning-color); background: var(--warning-soft-color); border-color: currentColor; font-weight: 600; }
+@media (pointer: coarse) {
+  .day-chips .btn { min-height: 2.75rem; }
+}
 #import-dialog { width: min(40rem, calc(100vw - 2rem)); }
 #import-dialog .check input { flex: none; }
 #import-preview p + p { margin-top: var(--space-2); }

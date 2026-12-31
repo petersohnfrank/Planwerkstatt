@@ -1,4 +1,4 @@
-/* ===== Ansicht „Stammdaten“: Listen anzeigen, bearbeiten, löschen und aus CSV einlesen. ===== */
+/* ===== Ansichten „Stammdaten“ und „Vorlagen“: Listen anzeigen, bearbeiten, löschen und aus CSV einlesen. ===== */
 UI.addPart({
   view: 'stammdaten',
 
@@ -12,6 +12,12 @@ UI.addPart({
     this.editing = null;
     // Bereich, für den die Buttons im Menüband gelten; null bei „Schule“.
     this.masterList = null;
+    this.masterSelection = this.createSelection({
+      content: this.masterContent,
+      countLabel: (count) => this.countEntries(count),
+      onClear: () => this.restoreFocus(),
+      onDelete: () => this.deleteSelectedItems()
+    });
     this.addItemButton = byId('add-item');
     this.importCsvButton = byId('import-csv');
     this.addItemButton.addEventListener('click', () => this.openEdit(this.masterList));
@@ -28,13 +34,22 @@ UI.addPart({
   },
 
   render(area) {
-    this.renderMaster(area);
+    this.renderMaster('stammdaten', area);
   }
 }, class {
-  renderMaster(area) {
-    const activeName = Object.keys(LISTS).find((name) => LISTS[name].slug === area);
+  renderMaster(view, area) {
+    const requested = Object.keys(LISTS).find((name) => LISTS[name].slug === area);
+    // Adressen aus der Zeit, als die Vorlagen noch zu den Stammdaten gehörten.
+    if (requested && getListView(requested) !== view) {
+      location.replace(`#${getListView(requested)}/${area}`);
+      return;
+    }
+    const names = Object.keys(LISTS).filter((name) => getListView(name) === view);
+    // Die Stammdaten beginnen mit „Schule“, die Vorlagen mit ihrer ersten Liste.
+    const activeName = requested ?? (view === 'stammdaten' ? undefined : names[0]);
+    this.moveMasterArea(view);
     const createLink = (slug, title, isCurrent, count) => {
-      const link = el('a', { href: `#stammdaten/${slug}` }, title);
+      const link = el('a', { href: `#${view}/${slug}` }, title);
       if (count !== undefined) link.append(el('span', { class: 'count' }, `(${count})`));
       this.markCurrent(link, isCurrent);
       return el('li', {}, link);
@@ -43,9 +58,9 @@ UI.addPart({
     const focusedHref = this.masterNav.contains(document.activeElement)
       ? document.activeElement.getAttribute('href') : null;
     this.masterNav.replaceChildren(
-      createLink(UI.SCHOOL_SLUG, 'Schule', !activeName),
-      ...Object.entries(LISTS).map(([name, list]) =>
-        createLink(list.slug, list.title, name === activeName, this.store.data[name].length))
+      ...(view === 'stammdaten' ? [createLink(UI.SCHOOL_SLUG, 'Schule', !activeName)] : []),
+      ...names.map((name) =>
+        createLink(LISTS[name].slug, LISTS[name].title, name === activeName, this.store.data[name].length))
     );
     if (focusedHref) this.masterNav.querySelector(`[href="${focusedHref}"]`)?.focus();
 
@@ -60,6 +75,15 @@ UI.addPart({
 
     if (activeName) this.renderList(activeName);
     else this.renderSchool();
+  }
+
+  /** Beide Ansichten nutzen dieselbe Bereichsleiste und Tabelle; sie stehen immer in der angezeigten. */
+  moveMasterArea(view) {
+    const nav = this.masterNav.parentElement;
+    const section = this.views.find((item) => item.dataset.view === view);
+    if (nav.parentElement !== section) section.append(nav, this.masterContent);
+    nav.setAttribute('aria-label', `${LIST_VIEWS[view]}-Bereiche`);
+    document.getElementById('ribbon-master').textContent = LIST_VIEWS[view];
   }
 
   renderSchool() {
@@ -84,7 +108,8 @@ UI.addPart({
       el('label', { class: 'check' }, showKey, 'API-Key anzeigen'),
       el('p', { class: 'hint', id: 'api-key-hint' },
         this.store.isProtected ? 'Der Key wird verschlüsselt gespeichert, im Browser und in Dateien.'
-          : 'Der Key steht unverschlüsselt in diesem Browser. In gespeicherten Dateien fehlt er, solange unter „Einstellungen“ kein Passwort eingerichtet ist.')
+          : 'Der Key steht unverschlüsselt in diesem Browser. In gespeicherten Dateien fehlt er, solange kein Passwort eingerichtet ist. ',
+        this.store.isProtected ? '' : el('a', { href: '#einstellungen/sicherheit' }, 'Zur Verschlüsselung'))
     );
     const mailField = createField('mailUrl', 'Adresse des Webmail-Postfachs', {
       type: 'url', placeholder: 'https://…/owa/', 'aria-describedby': 'mail-url-hint'
@@ -121,19 +146,24 @@ UI.addPart({
         `Noch keine ${name === 'kindTemplates' ? 'eigenen ' : ''}${list.title === 'Stundentafel' ? 'Stunden' : list.title} vorhanden.`,
         list.csv ? 'Einträge lassen sich einzeln hinzufügen oder aus einer Datei importieren.' : '')])
     );
+    // Erst jetzt stehen die Kästchen im Bereich.
+    if (items.length) this.masterSelection.update();
+    else this.masterSelection.show([]);
   }
 
   createListTable(name, items) {
     const list = LISTS[name];
     const rows = items.map((item) => {
-      const cells = list.fields.map((field) => el('td', {}, this.formatValue(item, field)));
+      const cells = list.fields.map((field) => el('td', { class: field.key === list.key ? 'key-cell' : null }, this.formatValue(item, field)));
       const warning = list.warning?.(item);
       if (warning) cells.at(-1).append(el('span', { class: 'warning-text' }, warning));
       const label = item[list.key] || 'ohne Bezeichnung';
-      return el('tr', {}, ...cells, this.createRowActions(item.id, label,
+      return el('tr', {}, this.createSelectCell(item.id, `${list.singular} ${label}`), ...cells, this.createRowActions(item.id, label,
         () => this.openEdit(name, item.id), () => this.deleteItem(name, item.id)));
     });
-    return this.createTable(list.title, [...list.fields.map((field) => field.label), 'Aktionen'], rows);
+    return this.createTable(list.title, [
+      this.createSelectBox(items.map((item) => item.id), 'Alle Einträge dieser Seite markieren'),
+      ...list.fields.map((field) => field.label), 'Aktionen'], rows);
   }
 
   formatValue(item, field) {
@@ -236,7 +266,7 @@ UI.addPart({
     const item = this.store.find(name, id);
     if (!item) return;
     const label = item[list.key] || 'ohne Bezeichnung';
-    let text = `„${label}“ wird aus den Stammdaten entfernt.`;
+    let text = `„${label}“ wird aus den ${LIST_VIEWS[getListView(name)]} entfernt.`;
     if (name === 'classes') {
       const groups = this.store.sorted('groups').filter((group) => group.classIds.includes(id));
       if (groups.length) {
@@ -260,6 +290,34 @@ UI.addPart({
     });
   }
 
+  async deleteSelectedItems() {
+    const name = this.masterList;
+    const list = LISTS[name];
+    const items = this.masterSelection.getItems();
+    if (!items.length) return;
+    const ids = items.map((item) => item.id);
+    const label = this.countEntries(items.length);
+    let text = `Aus „${list.title}“ entfernt werden: ${this.summarize(items.map((item) => item[list.key] || 'ohne Bezeichnung'))}.`;
+    const groups = name === 'classes'
+      ? this.store.data.groups.filter((group) => group.classIds.some((id) => ids.includes(id))).length : 0;
+    if (groups) text += ` Die Zuordnung entfällt in ${groups === 1 ? '1 Lerngruppe' : `${groups} Lerngruppen`}.`;
+    if (!await this.confirm(`${label} löschen?`, text, 'Löschen')) return;
+    const undo = this.store.deleteItems(name, ids);
+    this.render();
+    this.restoreFocus();
+    this.notify(`${label} gelöscht.`, 'info', {
+      label: 'Rückgängig',
+      run: () => {
+        const restored = undo();
+        if (restored.length) this.showListItem(name, restored[0]);
+        this.render();
+        if (restored.length === ids.length) this.notify(`${label} wiederhergestellt.`);
+        else this.notify(`${restored.length} von ${ids.length} Einträgen wiederhergestellt. Die übrigen wurden inzwischen neu angelegt.`, 'warning');
+        this.restoreFocus(restored[0]);
+      }
+    });
+  }
+
   async importCsvFile(name, file) {
     const result = this.store.importCsv(name, await this.readText(file));
     this.render();
@@ -271,3 +329,11 @@ UI.addPart({
       isEmpty || result.skipped || result.badTimes ? 'warning' : 'info');
   }
 });
+
+UI.addPart({
+  view: 'vorlagen',
+
+  render(area) {
+    this.renderMaster('vorlagen', area);
+  }
+}, class {});

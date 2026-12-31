@@ -1,15 +1,17 @@
 <section class="view" data-view="fehlzeiten" aria-labelledby="absences-title" hidden>
   <h2 id="absences-title">Fehlzeiten</h2>
   <p class="hint">Abwesende Lehrkräfte und Klassen sowie gesperrte Räume. Der Abgleich zeigt je Schultag, wie viele Planeinträge es dazu gibt. Ein Klick auf einen Tag legt einen passenden Eintrag an. Fehlzeiten werden weder ins Schulportal übertragen noch gedruckt.</p>
-  <form class="plan-toolbar" id="absence-filters" role="search" aria-label="Fehlzeiten auswählen">
-    <p class="hint" id="absences-count" role="status"></p>
-    <fieldset class="date-range" aria-label="Zeitraum">
-      <label for="absences-from">Von</label><input type="date" id="absences-from">
-      <label for="absences-to">bis</label><input type="date" id="absences-to">
-    </fieldset>
-    <div class="actions">
-      <button class="btn" type="button" id="reset-absence-filters" title="Alle Fehlzeiten ab heute">Zeitraum zurücksetzen</button>
-    </div>
-  </form>
-  <div id="absences-content"></div>
+  <div class="table-area">
+    <form class="plan-toolbar" id="absence-filters" role="search" aria-label="Fehlzeiten auswählen">
+      <p class="hint" id="absences-count" role="status"></p>
+      <fieldset class="date-range" aria-label="Zeitraum">
+        <label for="absences-from">Von</label><input type="date" id="absences-from">
+        <label for="absences-to">bis</label><input type="date" id="absences-to">
+      </fieldset>
+      <div class="actions">
+        <button class="btn" type="button" id="reset-absence-filters" title="Alle Fehlzeiten ab heute">Zeitraum zurücksetzen</button>
+      </div>
+    </form>
+    <div id="absences-content"></div>
+  </div>
 </section>

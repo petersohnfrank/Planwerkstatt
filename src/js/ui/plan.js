@@ -71,7 +71,7 @@ UI.addPart({
     if (!entries.length) {
       this.planContent.replaceChildren(this.createEmptyState('Noch keine Einträge vorhanden.',
         'Über „Vertretung hinzufügen“ wird die erste Vertretung angelegt.'));
-      this.showSelection([]);
+      this.planSelection.show([]);
       return;
     }
     const emptyText = 'Keine Einträge für diese Auswahl. Zeitraum oder Spaltenfilter ändern oder zurücksetzen.';
@@ -79,7 +79,7 @@ UI.addPart({
     const focused = this.planContent.contains(document.activeElement)
       ? document.activeElement.dataset.filter : null;
     this.planContent.replaceChildren(this.createPlanTable(visible, entries, emptyText));
-    this.showSelection(visible);
+    this.planSelection.show(visible);
     if (focused) this.planContent.querySelector(`[data-filter="${focused}"]`).focus();
   }
 
@@ -139,7 +139,7 @@ UI.addPart({
       const cell = (...args) => createCell(issues, ...args);
       const label = `Eintrag ${this.describeEntry(entry)}`;
       const row = el('tr', {},
-        el('td', { class: 'select-cell' }, this.createSelectBox([entry.id], `${label} markieren`)),
+        this.createSelectCell(entry.id, label),
         cell('period', Validator.displayPeriod(entry.period), '', 'date'),
         cell('class', entry.class, [former(entry.classOld), entry.group].filter(Boolean).join(' · ')),
         cell('teacher', entry.teacher),

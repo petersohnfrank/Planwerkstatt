@@ -11,6 +11,8 @@
     --text-color: #000000;
     --muted-color: #333333;
     --border-color: #888888;
+    --stripe-color: transparent;
+    --group-color: #ffffff;
   }
   /* Der Ausdruck behält seine Größe, unabhängig von der Bildschirmskalierung. */
   html { font-size: 100%; }

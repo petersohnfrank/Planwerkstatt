@@ -61,6 +61,8 @@
 
 Die Bereiche der Stammdaten sind bereits zahlreich. Zu klären ist, ob jeder Bereich ein eigenes Feld im Menüband bekommt, statt der zweiten Reiterleiste.
 
+Die Vorlagen (Hinweise, Arten, Bemerkungen) stehen inzwischen in einem eigenen Reiter. Die Entwürfe sind älter.
+
 Drei Entwürfe lagen vor, entschieden ist nichts:
 - **A (Empfehlung):** Bereiche als Felder im Menüband, davor „Hinzufügen“ und „Importieren“ an festen Plätzen (ausgegraut, wenn nicht möglich).
 - **B:** Nur die Bereiche im Menüband, die Aktionen an der Tabelle.

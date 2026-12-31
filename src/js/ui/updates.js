@@ -13,7 +13,11 @@ UI.addPart({
     this.isUpdateDismissed = false;
     this.isCheckingUpdates = false;
     this.updateProblem = '';
-    byId('check-updates').addEventListener('click', () => this.checkUpdates());
+    byId('check-updates').addEventListener('click', () => {
+      // Dort steht das Ergebnis.
+      location.hash = 'einstellungen/app';
+      this.checkUpdates();
+    });
     byId('setting-updates').addEventListener('change', (event) => this.setAutoUpdates(event.target.checked));
     for (const id of ['update-hint-open', 'show-update']) byId(id).addEventListener('click', () => this.openUpdate());
     byId('update-hint-later').addEventListener('click', () => {
@@ -69,7 +73,7 @@ UI.addPart({
     }
     // Die Warnung vor einer gesperrten Ansicht im Schulportal ist wichtiger.
     if (this.store.isSphLocked) return;
-    if (upgrade) texts.push('Die Daten wurden auf das neue Format umgestellt. Der vorherige Stand liegt als Sicherung unter „Einstellungen“.');
+    if (upgrade) texts.push('Die Daten wurden auf das neue Format umgestellt. Der vorherige Stand liegt als Sicherung unter „Einstellungen“, Bereich „Daten“.');
     this.notify(texts.join(' '), 'info', isUpdated ? {
       label: 'Neuerungen ansehen', run: () => window.open(Updater.getReleaseUrl(APP_VERSION), '_blank', 'noopener,noreferrer')
     } : null);
@@ -123,7 +127,7 @@ UI.addPart({
     this.renderProtection();
     if (isSilent) return;
     if (available) this.openUpdate();
-    // Der Status steht weiter unten in den Einstellungen und ist vom Menüband aus oft nicht zu sehen.
+    // Der Status in den Einstellungen ist nicht zu sehen, wenn inzwischen ein anderer Bereich offen ist.
     else this.notify(document.getElementById('update-status').textContent, this.updateProblem ? 'warning' : 'info');
   }
 
