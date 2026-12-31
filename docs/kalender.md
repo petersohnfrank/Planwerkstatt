@@ -12,7 +12,7 @@
 
 ## Unterrichtsfreie Zeiten (`FreeTimes` in `js/core/calendar.js`)
 - Uhrzeiten werden über die Stundentafel den Stunden zugeordnet. Frei ist eine Stunde nur, wenn sie ganz in der freien Zeit liegt. Ohne Uhrzeiten in der Stundentafel ist keine Zuordnung möglich, der Tag bleibt offen.
-- **Fehlzeiten:** Tage, an denen die Fehlzeit nur freie Stunden betrifft, zählen nicht mit und stehen als „frei“ im Abgleich, aufeinanderfolgende zusammengefasst. Teilweise freie Tage bleiben offen, mit Hinweis.
+- **Ausnahmen:** Tage, an denen die Ausnahme nur freie Stunden betrifft, zählen nicht mit und stehen als „frei“ im Abgleich, aufeinanderfolgende zusammengefasst. Teilweise freie Tage bleiben offen, mit Hinweis.
 - **Plan:** Warnung für Einträge in freien Stunden, keine Sperre.
 
 ## Monatsansicht und Ausdruck

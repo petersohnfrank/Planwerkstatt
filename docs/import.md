@@ -49,4 +49,4 @@
 ## 5. Manuelle Erfassung: Fächer, Klassen, Räume, Hinweisvorlagen, Arten, Bemerkungsvorlagen
 - Diese sechs Stammdaten-Typen werden **ausschließlich manuell** über die UI erfasst (kein CSV-Import).
 - CRUD-Operationen (Erstellen, Bearbeiten, Löschen) müssen für alle Stammdaten-Typen verfügbar sein.
-- **Übernahme nur nach Bestätigung:** Unbekannte Lehrkräfte (Kürzel), Fächer, Räume, Klassen, Lerngruppen, Hinweise und Arten werden nach dem Verlassen des Felds im Eintragsformular mit einem Icon-Button daneben angeboten. Nur ein Klick darauf übernimmt sie in die Stammdaten oder Vorlagen, das Speichern des Eintrags nicht. Für die Bemerkung bei Fehlzeiten gilt dasselbe.
+- **Übernahme nur nach Bestätigung:** Unbekannte Lehrkräfte (Kürzel), Fächer, Räume, Klassen, Lerngruppen, Hinweise und Arten werden nach dem Verlassen des Felds im Eintragsformular mit einem Icon-Button daneben angeboten. Nur ein Klick darauf übernimmt sie in die Stammdaten oder Vorlagen, das Speichern des Eintrags nicht. Für die Bemerkung bei Ausnahmen gilt dasselbe.

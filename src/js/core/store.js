@@ -282,7 +282,7 @@ class Store {
       .map((item) => item.text);
   }
 
-  /** Gibt es den Text schon für andere Fehlzeiten, wird nur die Zuordnung ergänzt. */
+  /** Gibt es den Text schon für andere Ausnahmen, wird nur die Zuordnung ergänzt. */
   adoptAbsenceNote(text, type) {
     const existing = this.data.absenceNotes.find((item) => item.text.toLowerCase() === text.toLowerCase());
     if (existing) existing.types = [...existing.types, type];
@@ -329,7 +329,7 @@ class Store {
     return copies;
   }
 
-  /** Prüft Einträge gegen Fehlzeiten und Kalender; siehe Validator.check(). */
+  /** Prüft Einträge gegen Ausnahmen und Kalender; siehe Validator.check(). */
   checkEntries(entries) {
     return Validator.check(entries, this.data.absences, undefined, this.getFreeTimes());
   }
@@ -412,7 +412,7 @@ class Store {
     return this.storage.whenSaved();
   }
 
-  /** Übernimmt nur Stammdaten; Planeinträge, Fehlzeiten, Termine, Export-Log und Einstellungen bleiben erhalten. */
+  /** Übernimmt nur Stammdaten; Planeinträge, Ausnahmen, Termine, Export-Log und Einstellungen bleiben erhalten. */
   replaceMasterData(data) {
     this.#keepApiKey(data);
     const { entries, absences, events, notifications, exportLog, settings } = this.data;

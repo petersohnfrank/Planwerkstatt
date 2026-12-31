@@ -22,7 +22,7 @@ Die Anwendung verwaltet folgende Stammdaten (CRUD-Operationen):
 Im eigenen Reiter „Vorlagen“ (vom User so gewünscht, weil die Stammdaten mit dem Stundenplanmodul wachsen; `view: 'vorlagen'` in `LISTS`). Aufbau, Speicherung und JSON-Import sind dieselben wie bei den Stammdaten:
 - **Hinweisvorlagen:** Hinweistext (eindeutig), wird im Eintragsformular als Vorschlag für `Hinweis` und `Hinweis2` angeboten.
 - **Arten:** Bezeichnung (eindeutig), ergänzt die fest eingebauten SPH-Arten als Vorschlag für `Art`.
-- **Bemerkungsvorlagen:** Bemerkung (eindeutig), gilt für Lehrkraft, Klasse und/oder Raum (ohne Auswahl für alle). Vorschläge für die Bemerkung bei Fehlzeiten, gefiltert nach der gewählten Kategorie.
+- **Bemerkungsvorlagen:** Bemerkung (eindeutig), gilt für Lehrkraft, Klasse und/oder Raum (ohne Auswahl für alle). Vorschläge für die Bemerkung bei Ausnahmen, gefiltert nach der gewählten Kategorie.
 
 ## Stammdaten: Import und Erfassung
 - Vor Arbeiten an CSV-, JSON- oder Lerngruppen-Import und an der Übernahme in die Stammdaten `docs/import.md` lesen (Spalten, Trennzeichen, Besonderheiten der Dateien).
@@ -59,7 +59,7 @@ Der Aufbau eines Vertretungsplan-Eintrags orientiert sich zwingend an der SPH-CS
 - **Mehrere Werte:** Lehrer, Vertreter, Klasse, Raum sowie Klasse alt und Raum alt nehmen mehrere Werte auf, durch Komma getrennt (`isList` in `ADOPTABLE_FIELDS`). Neben dem Feld öffnet ein Button eine Liste zum Ankreuzen. Immer mit `splitList()` auswerten. Namen in den Stammdaten dürfen deshalb kein Komma enthalten.
 - **Mehrere Einträge nacheinander:** „Speichern und schließen“ oder „Speichern und offen lassen“ (alle Angaben bleiben stehen; unverändert wird nicht doppelt gespeichert). „Kopieren“ in der Planzeile öffnet das Formular mit den Angaben des Eintrags, das Speichern legt einen neuen an.
 - **Einträge markieren:** Kästchen je Eintrag, je Tag und für alle angezeigten. Die Leiste am unteren Rand löscht die markierten Einträge (mit Rückfrage und „Rückgängig“) oder kopiert sie auf einen anderen Tag, wenn alle vom selben Tag sind. Markiert sind nur angezeigte Einträge; Filter und Zeitraum heben die Markierung ausgeblendeter auf.
-- **Markieren in Stammdaten und Fehlzeiten:** wie im Plan, gemeinsame Logik in `js/ui/selection.js`, hier nur zum Löschen. In den Stammdaten markiert das Kästchen im Kopf die Seite, „Alle … markieren“ alle Treffer der Suche. Die Markierung bleibt beim Blättern erhalten, die Leiste nennt die Anzahl auf anderen Seiten.
+- **Markieren in Stammdaten und Ausnahmen:** wie im Plan, gemeinsame Logik in `js/ui/selection.js`, hier nur zum Löschen. In den Stammdaten markiert das Kästchen im Kopf die Seite, „Alle … markieren“ alle Treffer der Suche. Die Markierung bleibt beim Blättern erhalten, die Leiste nennt die Anzahl auf anderen Seiten.
 - **Markieren mit Tasten:** In allen Tabellen mit Kästchen schaltet Strg + Klick auf eine Zeile um, Umschalt + Klick markiert ab der zuletzt angeklickten Zeile, nur auf der angezeigten Seite. Ein einfacher Klick auf eine Zeile bewirkt nichts.
 - **Tabellen:** kompakt und nur so breit wie ihr Inhalt (vom User so gewünscht; Klasse `data-table`, `css/tables.css`). Zusatzangaben stehen neben dem Wert, Symbole haben keinen Rahmen, bei Bedienung mit dem Finger bleiben sie groß. Bereiche mit Filterleiste stehen in `.table-area`, damit der Zeitraum mittig über der Tabelle bleibt. „Jede zweite Tabellenzeile einfärben“ ist eine Einstellung nur für den Browser, Standard aus (`vertretungsplan.stripes`); je Tag oder Monat wird neu gezählt. Zeilenfarben immer über `--row-color` setzen.
 - **Ausdruck:** „Drucken“ fragt nach der Gruppierung (Tage, Lehrkräfte, Klassen, Räume; `js/core/print-groups.js`). Lehrkräfte zählen als `Lehrer` und als `Vertreter`, Klassen und Räume jeweils neu und alt. Einträge mit mehreren Werten stehen in jeder Gruppe. Auf Wunsch beginnt jede Gruppe auf einer neuen Seite und wiederholt den Kopf. Die letzte Wahl gilt nur für den Browser (`vertretungsplan.printGroups`, `vertretungsplan.printPages`) und auch für Strg+P.
@@ -73,18 +73,18 @@ Der Aufbau eines Vertretungsplan-Eintrags orientiert sich zwingend an der SPH-CS
   - Doppelbuchungen (gleicher Lehrer oder gleicher Raum zur gleichen Zeit). Auch bei verschiedenen Lerngruppen derselben Lehrkraft wird gewarnt (vom User so gewünscht).
   - Ungültige Datumsformate oder Datumsangaben in der Vergangenheit.
 
-## Fehlzeiten
-- Eigener Reiter „Fehlzeiten“ für abwesende Lehrkräfte, abwesende Klassen und gesperrte Räume. Gespeichert als `absences` in der JSON-Datei: `{ id, type: teacher|class|room, name, from, to, periodFrom, periodTo, note }`.
-- Eine Fehlzeit läuft durchgehend von (Tag, Stunde) bis (Tag, Stunde). Leere Stunden bedeuten ganztägig. Das Bis-Datum ist mit dem Von-Datum vorbelegt und wandert mit, solange beide gleich sind.
-- **Zeitraumfilter:** Von/Bis mittig über der Tabelle wie im Plan. Es zählen alle Fehlzeiten, die sich mit dem Zeitraum überschneiden. Standard ist ab heute ohne Ende, damit spätere Fehlzeiten nicht übersehen werden.
-- **Abgleich:** Je Schultag wird gezählt, wie viele Planeinträge die Fehlzeit berücksichtigen (`Lehrer`, `Klasse`/`Klasse_alt`, `Raum_alt`). Ein Klick auf den Tag legt einen vorbelegten Eintrag an.
+## Ausnahmen
+- Eigener Reiter „Ausnahmen“ (früher „Fehlzeiten“; vom User umbenannt, weil der Begriff zu negativ klang; `#fehlzeiten` leitet weiter) für abwesende Lehrkräfte, abwesende Klassen und gesperrte Räume. Gespeichert als `absences` in der JSON-Datei: `{ id, type: teacher|class|room, name, from, to, periodFrom, periodTo, note }`.
+- Eine Ausnahme läuft durchgehend von (Tag, Stunde) bis (Tag, Stunde). Leere Stunden bedeuten ganztägig. Das Bis-Datum ist mit dem Von-Datum vorbelegt und wandert mit, solange beide gleich sind.
+- **Zeitraumfilter:** Von/Bis mittig über der Tabelle wie im Plan. Es zählen alle Ausnahmen, die sich mit dem Zeitraum überschneiden. Standard ist ab heute ohne Ende, damit spätere Ausnahmen nicht übersehen werden.
+- **Abgleich:** Je Schultag wird gezählt, wie viele Planeinträge die Ausnahme berücksichtigen (`Lehrer`, `Klasse`/`Klasse_alt`, `Raum_alt`). Ein Klick auf den Tag legt einen vorbelegten Eintrag an.
 - **Warnungen im Plan:** fehlende Lehrkraft als Vertreter, abwesende Klasse (außer bei „Entfall“ und „Freisetzung“), gesperrter Raum.
 - Die App kennt keinen Stundenplan und kann deshalb nicht prüfen, ob jede betroffene Stunde vertreten ist.
-- Fehlzeiten gehen weder an das SPH noch in Ausdruck oder E-Mails. Krankheitsangaben sollen nicht erfasst werden.
+- Ausnahmen gehen weder an das SPH noch in Ausdruck oder E-Mails. Krankheitsangaben sollen nicht erfasst werden.
 
 ## Kalender
 - Vor Arbeiten am Kalender, an unterrichtsfreien Zeiten, am Terminimport oder Ferienabruf `docs/kalender.md` lesen.
-- Eigener Reiter „Kalender“ mit Schulterminen (`events` in der JSON-Datei). „Unterrichtsfrei“ gilt für die ganze Schule, ganztägig oder für Teile des Tages. Dort zählt der Abgleich der Fehlzeiten keine offenen Tage, und Planeinträge erhalten eine Warnung.
+- Eigener Reiter „Kalender“ mit Schulterminen (`events` in der JSON-Datei). „Unterrichtsfrei“ gilt für die ganze Schule, ganztägig oder für Teile des Tages. Dort zählt der Abgleich der Ausnahmen keine offenen Tage, und Planeinträge erhalten eine Warnung.
 - App und Schulportal führen getrennte Kalender: Import aus dem Schulportal ja, **Export nein** (vom User so entschieden). Vorhandene Termine werden beim Import übersprungen.
 - Anzeige als Liste oder Monat (`vertretungsplan.calendarView`, gilt nur für den Browser). „Drucken“ und Strg+P drucken im Kalender, was gerade angezeigt wird.
 
@@ -94,7 +94,7 @@ Der Aufbau eines Vertretungsplan-Eintrags orientiert sich zwingend an der SPH-CS
 - **Schriftgröße und Zoom** (`zoom`, in Prozent): skaliert Schrift und alle Elemente gemeinsam, nicht den Ausdruck.
 - **E-Mail-Benachrichtigung** (`emailNotifications`): blendet die Benachrichtigung der Lehrkräfte ein oder aus.
 - **Verschlüsselung:** Passwort einrichten oder ändern, Gerät merken, sperren, ausschalten.
-- **Einzelne Listen leeren:** Kalender und jede Stammdaten-Liste (`Store.clearList()`), mit Rückfrage und „Rückgängig“. Vertretungen und Fehlzeiten bleiben unverändert. Beim Leeren der Klassen entfallen die Zuordnungen in den Lerngruppen.
+- **Einzelne Listen leeren:** Kalender und jede Stammdaten-Liste (`Store.clearList()`), mit Rückfrage und „Rückgängig“. Vertretungen und Ausnahmen bleiben unverändert. Beim Leeren der Klassen entfallen die Zuordnungen in den Lerngruppen.
 - **Daten löschen:** Entfernt nach Rückfrage alle `localStorage`-Schlüssel mit dem Präfix `vertretungsplan.` und die Datenbank `vertretungsplan` in `IndexedDB`. Neue Schlüssel müssen dieses Präfix verwenden. Das Export-Log lässt sich unter „Export & Log“ einzeln löschen.
 
 ## Verschlüsselung
@@ -137,7 +137,7 @@ Aufbau von `src/` (Einzelheiten in `README.md`):
 - Gespeicherte Pläne, CSV- und PDF-Dateien gehören nicht ins Repository (`.gitignore`). In Tests nur erfundene Namen und Kürzel verwenden. Einzige Ausnahme sind die Beispieldateien mit erfundenen Daten in `tests/files/`.
 
 ## Geplante Projektziele (noch nicht umgesetzt)
-- **Kalender:** Verknüpfung mit Fehlzeiten (`docs/geplant.md`).
+- **Kalender:** Verknüpfung mit Ausnahmen (`docs/geplant.md`).
 - **Gemeinsame Plandatei** (zurückgestellt) und **Stundenplanmodul** (geplant, zuerst für Grundschulen): Beschreibung in `docs/geplant.md`.
 - Alle erst nach ausdrücklicher Freigabe durch den User beginnen, das Stundenplanmodul Stufe für Stufe mit Bestätigung.
 

@@ -17,6 +17,6 @@ await box(1,CTRL);await box(2,CTRL,'.select-box');eq('Kästchen mit Strg',await 
 await ev("(()=>{const l=document.querySelectorAll('#master-content .select-box')[7];l.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,shiftKey:true}))})()");eq('Fläche um das Kästchen',await sel(),'K03 K04 K05 K06 K07'.replace('K03','K02 K03'));
 await click('#master-content [data-selection=clear]');await row(20,CTRL);await click('#list-next');await row(1,SHIFT);eq('Bereich nur auf der Seite',[await sel(),await ev('app.masterSelection.ids.size')],['K27',2]);
 await at("document.querySelector('#master-content [data-edit]')",CTRL);eq('Button bleibt Button',[await ev('app.editDialog.open'),await ev('app.masterSelection.ids.size')],[true,2]);await click('#edit-cancel');
-view='#absences-content';await go('fehlzeiten');await row(0,CTRL);await row(2,SHIFT);eq('Fehlzeiten',await ev('app.absenceSelection.ids.size'),3);
+view='#absences-content';await go('ausnahmen');await row(0,CTRL);await row(2,SHIFT);eq('Ausnahmen',await ev('app.absenceSelection.ids.size'),3);
 view='#plan-content';await go('plan');await row(1,CTRL);await row(2,SHIFT);eq('Vertretungen über Tage',await sel(),'P122 P131');eq('Leiste',await ev("document.getElementById('selection-status').textContent"),'2 Einträge markiert. Kopieren geht nur mit Einträgen eines Tages.');
 await T.end();

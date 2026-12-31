@@ -1,4 +1,4 @@
-/* ===== Markieren von Tabellenzeilen: gemeinsam für Vertretungen, Fehlzeiten und Stammdaten. ===== */
+/* ===== Markieren von Tabellenzeilen: gemeinsam für Vertretungen, Ausnahmen und Stammdaten. ===== */
 class TableSelection {
   /**
    * content: Bereich mit der Tabelle; bar: Leiste, die nur bei markierten Zeilen erscheint

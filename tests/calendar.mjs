@@ -1,4 +1,4 @@
-// Kalender: Termine, unterrichtsfreie Zeiten bei Fehlzeiten und Vertretungen, Import, Ferienabruf (nachgebildet).
+// Kalender: Termine, unterrichtsfreie Zeiten bei Ausnahmen und Vertretungen, Import, Ferienabruf (nachgebildet).
 import {start} from './lib.mjs';
 const T=await start('calendar'),{ev,eq,has,go,click,key,w,s,shot,notice,file}=T;
 const set=(k,v)=>ev(`(()=>{const i=document.getElementById('event-${k}');if(i.type==='checkbox')i.checked=${JSON.stringify(v)};else i.value=${JSON.stringify(v)};i.dispatchEvent(new Event('input',{bubbles:true}))})()`);
@@ -21,10 +21,10 @@ await click('#calendar-content [data-copy]');await set('from','2099-02-02');awai
 await filter('free',true);eq('nur frei',await rows(),['Feiertag X','Zeugnisse']);await filter('free',false);await filter('search','konf pa');eq('Suche',(await rows()).length,2);eq('Anzahl',await count(),'2 von 4 Terminen');await click('#reset-calendar-filters');await filter('from','2099-01-15');await filter('to','2099-01-31');eq('Zeitraum',await rows(),['Zeugnisse']);
 await click('#add-event');await set('title','Alt');await set('from','2020-01-06');await key('s',83,2);has('außerhalb',await notice(),'außerhalb des Zeitraums');await ev("[...document.querySelectorAll('#notices button')].find(b=>b.textContent==='Anzeigen').click()");await w();eq('Anzeigen',(await rows())[0],'Alt');
 await click('#calendar-content [data-delete]');await click('#confirm-ok');eq('gelöscht',(await E()).length,4);await undo();eq('zurück',(await E()).length,5);await ev("app.store.deleteEvent(app.store.data.events.find(e=>e.title==='Alt').id);1");await click('#reset-calendar-filters');
-// Fehlzeit über die Woche: Mittwoch frei, Donnerstag ab Stunde 5 frei
+// Ausnahme über die Woche: Mittwoch frei, Donnerstag ab Stunde 5 frei
 const chips=()=>ev("[...document.querySelectorAll('#absences-content tbody tr:first-child .day-chips > *')].map(b=>b.tagName+' '+b.textContent)"),check=()=>ev("document.querySelector('#absences-content tbody tr .plan-check').firstChild.textContent");
 const absence=x=>ev(`(()=>{app.store.data.absences=[];app.store.saveItem('absences',{type:'teacher',name:'Pa',from:'2099-01-12',to:'2099-01-16',periodFrom:'',periodTo:'',note:'',...${JSON.stringify(x)}});app.render()})()`);
-await go('fehlzeiten');await absence({});eq('Abgleich ohne freien Tag',await check(),'Tage ohne Eintrag: 4 von 4');eq('Tage',await chips(),['BUTTON Mo., 12.01. offen','BUTTON Di., 13.01. offen','SPAN Mi., 14.01. frei: Feiertag X','BUTTON Do., 15.01. offen, frei ab Stunde 5 (Zeugnisse)','BUTTON Fr., 16.01. offen']);await shot('calendar-fehlzeiten');
+await go('ausnahmen');await absence({});eq('Abgleich ohne freien Tag',await check(),'Tage ohne Eintrag: 4 von 4');eq('Tage',await chips(),['BUTTON Mo., 12.01. offen','BUTTON Di., 13.01. offen','SPAN Mi., 14.01. frei: Feiertag X','BUTTON Do., 15.01. offen, frei ab Stunde 5 (Zeugnisse)','BUTTON Fr., 16.01. offen']);await shot('calendar-ausnahmen');
 await absence({from:'2099-01-15',to:'2099-01-15',periodFrom:'5',periodTo:'6'});eq('nur freie Stunden',[await check(),await chips()],['Unterrichtsfrei, keine Vertretung nötig.',['SPAN Do., 15.01. frei: ab Stunde 5 (Zeugnisse)']]);await absence({from:'2099-01-15',to:'2099-01-15',periodFrom:'4',periodTo:'6'});eq('teils betroffen',await check(),'Tage ohne Eintrag: 1 von 1');
 await ev("app.store.saveItem('events',CalendarImport.createEvent({title:'Winterferien',kind:'Ferien',from:'2099-03-02',to:'2099-03-20',isFree:true}));1");await absence({from:'2099-02-27',to:'2099-03-24'});eq('Ferien stehen zusammen',await chips(),['BUTTON Fr., 27.02. offen','SPAN Mo., 02.03. bis Fr., 20.03. frei: Winterferien','BUTTON Mo., 23.03. offen','BUTTON Di., 24.03. offen']);
 // Uhrzeiten über die Stundentafel
