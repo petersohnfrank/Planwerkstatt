@@ -5,10 +5,57 @@ class TableSelection {
    * onUpdate: erhält die Anzahl markierter Zeilen und wie viele davon auf anderen Seiten stehen
    */
   constructor({ content, bar, onUpdate }) {
-    Object.assign(this, { content, bar, onUpdate, ids: new Set(), items: [] });
+    Object.assign(this, { content, bar, onUpdate, ids: new Set(), items: [], anchor: null, range: [] });
     content.addEventListener('change', ({ target }) => {
       if (target.dataset.select) this.select(target.dataset.select.split(' '), target.checked);
     });
+    // Sonst markiert der Browser beim Klick mit Strg oder Umschalt auch Text.
+    content.addEventListener('mousedown', (event) => {
+      if (TableSelection.hasModifier(event) && this.findRowId(event.target)) event.preventDefault();
+    });
+    content.addEventListener('click', (event) => this.handleClick(event));
+  }
+
+  static hasModifier({ shiftKey, ctrlKey, metaKey }) {
+    return shiftKey || ctrlKey || metaKey;
+  }
+
+  static getRowId(row) {
+    return row?.querySelector('.select-cell [data-select]')?.dataset.select;
+  }
+
+  /** Kennung der angeklickten Zeile; Buttons, Links und andere Felder darin behalten ihre eigene Bedeutung. */
+  findRowId(target) {
+    if (!target.matches('.select-cell input') && target.closest('button, a, input, select')) return undefined;
+    return TableSelection.getRowId(target.closest('tbody tr'));
+  }
+
+  /** Strg + Klick markiert eine weitere Zeile, Umschalt + Klick alle ab der zuletzt angeklickten. */
+  handleClick(event) {
+    const id = this.findRowId(event.target);
+    if (!id) return;
+    const isBox = event.target.matches('input');
+    if (!isBox && !TableSelection.hasModifier(event)) return;
+    // Sonst schaltet die Fläche um das Kästchen dieses gleich noch einmal um.
+    if (!isBox) event.preventDefault();
+    if (event.shiftKey && this.selectRange(id, isBox ? event.target.checked : true)) return;
+    // Das Kästchen meldet seine Änderung selbst.
+    if (!isBox) this.select([id], !this.ids.has(id));
+    this.anchor = id;
+    this.range = [];
+  }
+
+  /** Rückgabe: false, wenn die zuletzt angeklickte Zeile nicht auf dieser Seite steht. */
+  selectRange(id, isSelected) {
+    const rowIds = [...this.content.querySelectorAll('tbody tr')].map(TableSelection.getRowId).filter(Boolean);
+    const [start, end] = [rowIds.indexOf(this.anchor), rowIds.indexOf(id)].sort((a, b) => a - b);
+    if (start < 0) return false;
+    // Ein weiterer Klick mit Umschalt ersetzt den vorigen Bereich und kann ihn so auch verkleinern.
+    if (isSelected) this.select(this.range, false);
+    const ids = rowIds.slice(start, end + 1);
+    this.range = isSelected ? ids.filter((rowId) => !this.ids.has(rowId)) : [];
+    this.select(ids, isSelected);
+    return true;
   }
 
   /** Durch Filter oder Suche Ausgeblendetes verliert die Markierung, damit nichts Unsichtbares gelöscht wird. */
@@ -27,6 +74,8 @@ class TableSelection {
   }
 
   clear() {
+    this.anchor = null;
+    this.range = [];
     this.select([...this.ids], false);
   }
 
@@ -60,7 +109,9 @@ UI.addPart({}, class {
   }
 
   createSelectCell(id, label) {
-    return el('td', { class: 'select-cell' }, this.createSelectBox([id], `${label} markieren`));
+    const box = this.createSelectBox([id], `${label} markieren`);
+    box.title += '\nMehrere: Strg + Klick auf weitere Zeilen, Umschalt + Klick für einen Bereich';
+    return el('td', { class: 'select-cell' }, box);
   }
 
   /** Markierung mit eigener Leiste zum Aufheben und Löschen. Die Leiste steht danach in selection.bar. */
