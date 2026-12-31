@@ -36,7 +36,7 @@
 **Stufen**
 1. **Perioden:** Liste, in welchen Kalenderwochen Unterricht stattfindet, siehe unten. Umgesetzt.
 2. **Unterrichtsverteilung:** Festlegen, was unterrichtet wird: Klasse (auch mehrere), Fach, Lehrkraft (auch mehrere), Wochenstunden, Periode, Wunschraum. Dazu Zeiten, zu denen Lehrkräfte nicht verfügbar sind.
-3. **Planen im Raster:** Offene Stunden von Hand in den Wochenplan setzen und verschieben, per Maus und per Tastatur. Die App zeigt freie, ungünstige und belegte Zeiten mit Begründung (nicht nur durch Farbe) sowie die noch offenen Stunden. Überschneidungen sind Warnungen, keine Sperren. Ansicht und Ausdruck je Klasse, Lehrkraft und Raum.
+3. **Planen im Raster:** Offene Stunden und Aufsichten von Hand in den Wochenplan setzen und verschieben, per Maus und per Tastatur. Die App zeigt freie, ungünstige und belegte Zeiten mit Begründung (nicht nur durch Farbe) sowie die noch offenen Stunden. Überschneidungen sind Warnungen, keine Sperren. Ansicht und Ausdruck je Klasse, Lehrkraft und Raum.
 4. **Verknüpfung mit Ausnahmen und Vertretung:** Betroffene Stunden einer Ausnahme auflisten und als Planeinträge übernehmen, freie Lehrkräfte und Räume vorschlagen.
 5. **Weitere Schulformen:** Funktionen für Berufsschulen und andere, siehe unten.
 
@@ -51,6 +51,24 @@ Offen:
 - Sollen sich Lerngruppen später aus dem fertigen Stundenplan anlegen lassen?
 - Steht die Verteilung im neuen Reiter „Stundenplan“? (Vorschlag)
 - Zeigt die App je Lehrkraft und Klasse die Summe aus Wochenstunden × Faktor? (Vorschlag)
+
+**Aufsichten (in Planung)**
+
+Vom User festgelegt:
+- Ein Stundenplan enthält neben Unterricht auch Aufsichten. Sie liegen meist vor oder nach dem Unterricht und in den Pausen.
+- **Aufsichtsbereiche:** neue Liste in den Stammdaten, analog zu den Räumen, mit Kürzel und Bezeichnung.
+
+Vorschläge (noch nicht bestätigt):
+- **Aufsicht:** Bereich, Lehrkraft (auch mehrere), Wochentag, Zeit und Periode. Ohne Periode gilt wöchentlich.
+- **Zeit:** aus der Stundentafel, die Pausen wie „2/3“ schon enthält. Zeiten vor und nach dem Unterricht werden dort ebenso angelegt.
+- **Warnungen:** Lehrkraft hat zur selben Zeit eine andere Aufsicht, Bereich ist unbesetzt.
+- **Vertretung:** Betroffene Aufsichten einer Ausnahme erscheinen wie Unterrichtsstunden und werden mit der Art „Pausenaufsichtsvertretung“ übernommen, der Bereich steht im Feld `Raum`.
+- **Interner Name:** `supervisionAreas`, als neue Liste mit `optional: true`. Das Kürzel ist eindeutig und ohne Komma, wie bei den Räumen.
+
+Offen:
+- Wie viele Lehrkräfte braucht ein Bereich gleichzeitig, immer eine oder je Bereich verschieden?
+- Werden Pausen geteilt, z. B. erste und zweite Hälfte mit verschiedenen Lehrkräften?
+- Zählen Aufsichten zur Belastung einer Lehrkraft, z. B. als Minuten je Woche?
 
 **Stufe 1: Perioden (umgesetzt: `js/core/cycles.js`, `js/core/school-year.js`, `js/ui/cycles.js`)**
 
