@@ -1,0 +1,39 @@
+// Stammdaten und Fehlzeiten: Zeilen markieren und gemeinsam löschen; eingefärbte Zeilen, Breite der Tabellen.
+import {start} from './lib.mjs';
+const T=await start('marks'),{ev,eq,has,go,click,w,s,shot,notice}=T;
+const area=a=>`[data-view="${a}"]`,bar=a=>ev(`(b=>!b||b.hidden?null:b.querySelector('p').textContent)(document.querySelector('${area(a)} .selection-bar'))`),btn=(a,n)=>click(`${area(a)} [data-selection=${n}]`);
+const undo=async()=>{await ev("[...document.querySelectorAll('#notices button')].find(b=>b.textContent==='Rückgängig').click()");await w()},text=()=>ev("document.getElementById('confirm-dialog').textContent"),box=id=>click(`[data-select="${id}"]`),names=n=>ev(`app.store.data.${n}.map(x=>x.name)`);
+const search=async q=>{await ev(`(()=>{const i=document.getElementById('list-search');i.value='${q}';i.dispatchEvent(new Event('input'))})()`);await w()};
+await ev("(()=>{const d=app.store.data,p=n=>String(n).padStart(3,'0');for(let i=1;i<=60;i++)d.classes.push({id:'c'+i,name:'K'+p(i)});d.groups.push({id:'g1',name:'G1',subject:'',title:'',teachers:'',classIds:['c1','c2','c3']},{id:'g2',name:'G2',subject:'',title:'',teachers:'',classIds:['c9']});for(const[n,t]of[['MUS','teacher'],['5a','class'],['R1','room']])d.absences.push({id:'a-'+n,type:t,name:n,from:'2099-01-12',to:'2099-01-13',periodFrom:'',periodTo:'',note:''});app.store.persist();app.render()})()");
+// Stammdaten
+await go('stammdaten/klassen');eq('anfangs nichts',await bar('stammdaten'),null);
+await box('c1');eq('einzeln',await bar('stammdaten'),'1 Eintrag markiert.');eq('Kopf teilweise',await ev("document.querySelector('#master-content thead input').indeterminate"),true);
+await click('#master-content thead input');eq('ganze Seite',await bar('stammdaten'),'50 Einträge markiert.');await click('#list-next');eq('andere Seite genannt',await bar('stammdaten'),'50 Einträge markiert, davon auf anderen Seiten: 50.');
+await btn('stammdaten','all');eq('alle Seiten',[await bar('stammdaten'),await ev("document.querySelector('#master-content [data-selection=all]').hidden"),await ev('document.activeElement.dataset.selection')],['60 Einträge markiert, davon auf anderen Seiten: 50.',true,'clear']);
+await search('K00');eq('Suche hebt Ausgeblendetes auf',await bar('stammdaten'),'9 Einträge markiert.');await search('');eq('bleibt aufgehoben',await bar('stammdaten'),'9 Einträge markiert.');await shot('marks-klassen');
+await go('stammdaten/raeume');eq('andere Liste ohne Markierung',await bar('stammdaten'),null);await go('stammdaten/klassen');eq('Rückkehr ohne Markierung',await bar('stammdaten'),null);
+await box('c1');await btn('stammdaten','clear');eq('aufgehoben',await bar('stammdaten'),null);eq('Fokus nicht verloren',await ev('document.activeElement!==document.body'),true);
+const before=await ev('[app.store.data.classes,app.store.data.groups]');for(const c of['c1','c3','c9'])await box(c);
+await btn('stammdaten','delete');has('Rückfrage',await text(),'3 Einträge löschen?');has('Namen',await text(),'K001; K003; K009.');has('Zuordnungen',await text(),'in 2 Lerngruppen');
+await click('#confirm-cancel');eq('Abbruch',[(await names('classes')).length,await bar('stammdaten')],[60,'3 Einträge markiert.']);
+await btn('stammdaten','delete');await click('#confirm-ok');eq('gelöscht',[(await names('classes')).length,await ev('app.store.data.groups.map(g=>g.classIds)'),await bar('stammdaten'),await notice()],[57,[['c2'],[]],null,'3 Einträge gelöscht.']);
+await undo();eq('zurück an derselben Stelle',await ev('app.store.data.classes'),before[0]);eq('Zuordnungen zurück',await ev('app.store.data.groups.map(g=>g.classIds.toSorted())'),[['c1','c2','c3'],['c9']]);eq('gespeichert',await ev("JSON.parse(localStorage.getItem('vertretungsplan.data')).classes.length"),60);
+await box('c1');await box('c2');await btn('stammdaten','delete');await click('#confirm-ok');await ev("app.store.saveItem('classes',{name:'K001'})");await undo();has('neu Angelegtes bleibt',await notice(),'1 von 2');eq('kein Doppel',(await names('classes')).filter(n=>n==='K001').length,1);
+await click('#master-content thead input');await btn('stammdaten','delete');has('lange Liste gekürzt',await text(),'und 40 weitere');await click('#confirm-cancel');
+// Fehlzeiten
+await go('fehlzeiten');await click('#absences-content thead input');eq('alle Fehlzeiten',await bar('fehlzeiten'),'3 Fehlzeiten markiert.');await box('a-MUS');await shot('marks-fehlzeiten');
+await btn('fehlzeiten','delete');has('Fehlzeiten genannt',await text(),'5a, ');await click('#confirm-ok');eq('Fehlzeiten gelöscht',[await names('absences'),await bar('fehlzeiten')],[['MUS'],null]);await undo();eq('Fehlzeiten zurück',await names('absences'),['MUS','5a','R1']);
+await box('a-R1');await ev("(()=>{const t=document.getElementById('absences-to');t.value='2098-01-01';t.dispatchEvent(new Event('change',{bubbles:true}))})()");eq('Zeitraum hebt auf',[await ev('app.absenceSelection.ids.size'),await bar('fehlzeiten')],[0,null]);await click('#reset-absence-filters');
+// Eingefärbte Zeilen
+const tints=()=>ev("[...document.querySelectorAll('#absences-content tbody tr')].map(r=>getComputedStyle(r).backgroundColor!=='rgba(0, 0, 0, 0)')"),toggle=()=>click('#setting-stripes');
+eq('Standard ohne Farbe',await tints(),[false,false,false]);await go('einstellungen');await toggle();await go('fehlzeiten');eq('jede zweite',await tints(),[false,true,false]);eq('gemerkt',[await ev('new Store().hasStripes'),await ev("localStorage.getItem('vertretungsplan.stripes')")],[true,'on']);
+await ev("for(const[p,d]of[['1','12'],['2','12'],['3','12'],['1','13'],['2','13']])app.store.saveEntry({...Object.fromEntries(ENTRY_FIELDS.map(f=>[f.key,''])),date:'2099-01-'+d,period:p,class:'5a',teacher:'T'+p+d,substitute:'V'+p+d,note:'Aufgaben',subject:'Mat',subjectOld:p==='1'?'Deu':'',group:p==='3'?'05MAT01-GYM':''})");await go('plan');
+eq('je Tag neu gezählt, Warnzeile wie ihr Eintrag',await ev("[...document.querySelectorAll('.plan-table tbody')].map(b=>[...b.rows].filter(r=>!r.matches('.day-row')).map(r=>r.className.includes('issue')===false?getComputedStyle(r).backgroundColor!=='rgba(0, 0, 0, 0)':getComputedStyle(r).backgroundColor===getComputedStyle(r.previousElementSibling).backgroundColor))"),[[false,true,true,true,false,true],[false,true,true,true]]);
+// Breite
+await s('Emulation.setDeviceMetricsOverride',{width:1600,height:900,deviceScaleFactor:1,mobile:false});
+for(const[a,h]of[['stammdaten','stammdaten/klassen'],['fehlzeiten','fehlzeiten'],['plan','plan']]){await go(h);eq(a+' schmaler als das Fenster',await ev(`document.querySelector('${area(a)} .table-wrap').offsetWidth<1400`),true);eq(a+' niedrige Zeilen',await ev(`Math.min(...[...document.querySelectorAll('${area(a)} tbody tr:not(.issue-row)')].map(r=>r.offsetHeight))<=30`),true);await shot('marks-1600-'+a)}
+for(const[W,th]of[[375,'light'],[768,'dark'],[1440,'dark']]){await s('Emulation.setDeviceMetricsOverride',{width:W,height:800,deviceScaleFactor:1,mobile:false});await ev(`app.store.setTheme('${th}');app.applyTheme()`);for(const h of['stammdaten/klassen','fehlzeiten','plan','kalender']){await go(h);if(h!=='kalender')await ev(`document.querySelector('[data-view]:not([hidden]) tbody .select-cell input').click()`);eq(`${W} ${h} Überlauf`,await ev('document.documentElement.scrollWidth>innerWidth'),false);await shot(`marks-${W}-${h.split('/')[0]}`)}}
+// Mit dem Finger bedient bleiben die Flächen groß
+await s('Emulation.setDeviceMetricsOverride',{width:1024,height:768,deviceScaleFactor:1,mobile:true});await s('Emulation.setTouchEmulationEnabled',{enabled:true});
+for(const h of['stammdaten/klassen','fehlzeiten','plan']){await go(h);eq('Tablet '+h,await ev("[matchMedia('(pointer: coarse)').matches,...['.row-actions .btn','.select-cell .select-box'].map(q=>document.querySelector('[data-view]:not([hidden]) '+q).offsetHeight>=33)]"),[true,true,true])}await shot('marks-tablet');
+await T.end();

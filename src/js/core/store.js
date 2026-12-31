@@ -4,6 +4,7 @@ class Store {
   static THEME_KEY = 'vertretungsplan.theme';
   static THEMES = ['system', 'light', 'dark'];
   static TABS_KEY = 'vertretungsplan.tabs';
+  static STRIPES_KEY = 'vertretungsplan.stripes';
   static PRINT_KEY = 'vertretungsplan.printGroups';
   static PRINT_PAGES_KEY = 'vertretungsplan.printPages';
   static PAGE_SIZE_KEY = 'vertretungsplan.pageSize';
@@ -14,6 +15,7 @@ class Store {
     this.data = Store.createEmptyData();
     this.theme = this.#loadTheme();
     this.tabsBelow = this.#loadTabsBelow();
+    this.hasStripes = this.#loadStripes();
     this.printKind = this.#loadPrintKind();
     this.printPages = this.#loadPrintPages();
     this.pageSize = this.#loadPageSize();
@@ -175,20 +177,37 @@ class Store {
 
   /** Rückgabe: Funktion zum Rückgängigmachen; sie liefert false, wenn der Schlüssel neu vergeben ist. */
   deleteItem(name, id) {
-    const key = this.find(name, id)?.[LISTS[name].key];
-    const restore = this.#remove(name, id);
-    const groups = name === 'classes'
-      ? this.data.groups.filter((group) => group.classIds.includes(id)) : [];
-    for (const group of groups) {
-      group.classIds = group.classIds.filter((classId) => classId !== id);
+    const undo = this.deleteItems(name, [id]);
+    return () => undo().length > 0;
+  }
+
+  /**
+   * Löscht mehrere Einträge einer Stammdaten-Liste.
+   * Rückgabe: Funktion zum Rückgängigmachen; sie liefert die Kennungen der wiederhergestellten
+   * Einträge. Ausgelassen werden solche, deren Schlüssel inzwischen neu vergeben ist.
+   */
+  deleteItems(name, ids) {
+    const removed = ids.map((id) => {
+      const key = this.find(name, id)?.[LISTS[name].key];
+      const groups = name === 'classes'
+        ? this.data.groups.filter((group) => group.classIds.includes(id)) : [];
+      return { id, key, groups, restore: this.#remove(name, id) };
+    });
+    if (name === 'classes') {
+      for (const group of new Set(removed.flatMap(({ groups }) => groups))) {
+        group.classIds = group.classIds.filter((classId) => !ids.includes(classId));
+      }
     }
     this.persist();
     return () => {
-      if (this.isKeyTaken(name, key, id)) return false;
-      restore();
-      for (const group of groups) group.classIds = [...group.classIds, id];
-      this.persist();
-      return true;
+      const free = removed.filter(({ id, key }) => !this.isKeyTaken(name, key, id));
+      // Rückwärts wiederherstellen, damit jede gemerkte Stelle stimmt.
+      for (const { restore } of [...free].reverse()) restore();
+      for (const { id, groups } of free) {
+        for (const group of groups) group.classIds = [...group.classIds, id];
+      }
+      if (free.length) this.persist();
+      return free.map(({ id }) => id);
     };
   }
 
@@ -325,7 +344,11 @@ class Store {
   }
 
   deleteAbsence(id) {
-    return this.#deleteWithUndo('absences', [id]);
+    return this.deleteAbsences([id]);
+  }
+
+  deleteAbsences(ids) {
+    return this.#deleteWithUndo('absences', ids);
   }
 
   /** Rückgabe: Funktion zum Rückgängigmachen. */
@@ -449,6 +472,24 @@ class Store {
   #loadTabsBelow() {
     try {
       return localStorage.getItem(Store.TABS_KEY) === 'below';
+    } catch {
+      return false;
+    }
+  }
+
+  /** Jede zweite Tabellenzeile einfärben; gilt wie die Darstellung nur für diesen Browser. */
+  setStripes(hasStripes) {
+    this.hasStripes = hasStripes;
+    try {
+      localStorage.setItem(Store.STRIPES_KEY, hasStripes ? 'on' : 'off');
+    } catch {
+      // Ohne Speicherzugriff gilt die Auswahl nur bis zum Schließen der Seite.
+    }
+  }
+
+  #loadStripes() {
+    try {
+      return localStorage.getItem(Store.STRIPES_KEY) === 'on';
     } catch {
       return false;
     }

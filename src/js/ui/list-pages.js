@@ -30,6 +30,8 @@ UI.addPart({
       view.page = part.page;
       content.replaceChildren(found.length ? this.createListTable(name, part.items)
         : this.createEmptyState('Nichts gefunden.', 'Die Suche findet Teile von Wörtern in allen Spalten.'));
+      // Die Markierung bleibt beim Blättern erhalten, bei einer Suche nur für die Treffer.
+      this.masterSelection.show(found);
       const range = part.pageCount > 1 ? `${part.start + 1}–${part.start + part.items.length} von ` : '';
       status.textContent = view.query.trim()
         ? `${range}${found.length} gefunden (insgesamt ${items.length})` : `${range}${items.length} ${range ? 'Einträgen' : items.length === 1 ? 'Eintrag' : 'Einträge'}`;
@@ -70,8 +72,9 @@ UI.addPart({
 
     const head = el('div', { class: 'list-head' }, search, status);
     update();
-    return [head, content, el('nav', { class: 'list-pages', 'aria-label': `Seiten: ${LISTS[name].title}` },
-      back, pageText, next, el('label', { class: 'list-size' }, 'Zeilen je Seite', size))];
+    const pages = el('nav', { class: 'list-pages', 'aria-label': `Seiten: ${LISTS[name].title}` },
+      back, pageText, next, el('label', { class: 'list-size' }, 'Zeilen je Seite', size));
+    return [head, content, el('div', { class: 'list-foot' }, this.masterSelection.bar, pages)];
   }
 
   getListText(name, item) {

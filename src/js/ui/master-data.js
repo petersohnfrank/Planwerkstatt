@@ -12,6 +12,12 @@ UI.addPart({
     this.editing = null;
     // Bereich, für den die Buttons im Menüband gelten; null bei „Schule“.
     this.masterList = null;
+    this.masterSelection = this.createSelection({
+      content: this.masterContent,
+      countLabel: (count) => this.countEntries(count),
+      onClear: () => this.restoreFocus(),
+      onDelete: () => this.deleteSelectedItems()
+    });
     this.addItemButton = byId('add-item');
     this.importCsvButton = byId('import-csv');
     this.addItemButton.addEventListener('click', () => this.openEdit(this.masterList));
@@ -121,19 +127,24 @@ UI.addPart({
         `Noch keine ${name === 'kindTemplates' ? 'eigenen ' : ''}${list.title === 'Stundentafel' ? 'Stunden' : list.title} vorhanden.`,
         list.csv ? 'Einträge lassen sich einzeln hinzufügen oder aus einer Datei importieren.' : '')])
     );
+    // Erst jetzt stehen die Kästchen im Bereich.
+    if (items.length) this.masterSelection.update();
+    else this.masterSelection.show([]);
   }
 
   createListTable(name, items) {
     const list = LISTS[name];
     const rows = items.map((item) => {
-      const cells = list.fields.map((field) => el('td', {}, this.formatValue(item, field)));
+      const cells = list.fields.map((field) => el('td', { class: field.key === list.key ? 'key-cell' : null }, this.formatValue(item, field)));
       const warning = list.warning?.(item);
       if (warning) cells.at(-1).append(el('span', { class: 'warning-text' }, warning));
       const label = item[list.key] || 'ohne Bezeichnung';
-      return el('tr', {}, ...cells, this.createRowActions(item.id, label,
+      return el('tr', {}, this.createSelectCell(item.id, `${list.singular} ${label}`), ...cells, this.createRowActions(item.id, label,
         () => this.openEdit(name, item.id), () => this.deleteItem(name, item.id)));
     });
-    return this.createTable(list.title, [...list.fields.map((field) => field.label), 'Aktionen'], rows);
+    return this.createTable(list.title, [
+      this.createSelectBox(items.map((item) => item.id), 'Alle Einträge dieser Seite markieren'),
+      ...list.fields.map((field) => field.label), 'Aktionen'], rows);
   }
 
   formatValue(item, field) {
@@ -256,6 +267,34 @@ UI.addPart({
         if (isRestored) this.notify(`${list.singular} „${label}“ ist wiederhergestellt.`);
         else this.notify(`„${label}“ wurde inzwischen neu angelegt und deshalb nicht wiederhergestellt.`, 'warning');
         this.restoreFocus(id);
+      }
+    });
+  }
+
+  async deleteSelectedItems() {
+    const name = this.masterList;
+    const list = LISTS[name];
+    const items = this.masterSelection.getItems();
+    if (!items.length) return;
+    const ids = items.map((item) => item.id);
+    const label = this.countEntries(items.length);
+    let text = `Aus „${list.title}“ entfernt werden: ${this.summarize(items.map((item) => item[list.key] || 'ohne Bezeichnung'))}.`;
+    const groups = name === 'classes'
+      ? this.store.data.groups.filter((group) => group.classIds.some((id) => ids.includes(id))).length : 0;
+    if (groups) text += ` Die Zuordnung entfällt in ${groups === 1 ? '1 Lerngruppe' : `${groups} Lerngruppen`}.`;
+    if (!await this.confirm(`${label} löschen?`, text, 'Löschen')) return;
+    const undo = this.store.deleteItems(name, ids);
+    this.render();
+    this.restoreFocus();
+    this.notify(`${label} gelöscht.`, 'info', {
+      label: 'Rückgängig',
+      run: () => {
+        const restored = undo();
+        if (restored.length) this.showListItem(name, restored[0]);
+        this.render();
+        if (restored.length === ids.length) this.notify(`${label} wiederhergestellt.`);
+        else this.notify(`${restored.length} von ${ids.length} Einträgen wiederhergestellt. Die übrigen wurden inzwischen neu angelegt.`, 'warning');
+        this.restoreFocus(restored[0]);
       }
     });
   }

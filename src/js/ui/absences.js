@@ -8,6 +8,13 @@ UI.addPart({
     this.absencesFrom = byId('absences-from');
     this.absencesTo = byId('absences-to');
     this.absencesCount = byId('absences-count');
+    this.absenceSelection = this.createSelection({
+      content: this.absencesContent,
+      countLabel: (count) => this.countAbsences(count),
+      onClear: () => byId('add-absence').focus(),
+      onDelete: () => this.deleteSelectedAbsences()
+    });
+    this.absencesContent.after(this.absenceSelection.bar);
     this.clearAbsenceFilters();
     this.absenceDialog = byId('absence-dialog');
     this.absenceForm = byId('absence-form');
@@ -89,20 +96,25 @@ UI.addPart({
         ? this.createEmptyState('Keine Fehlzeiten in diesem Zeitraum.', 'Zeitraum ändern oder zurücksetzen.')
         : this.createEmptyState('Noch keine Fehlzeiten vorhanden.',
           'Über „Fehlzeit hinzufügen“ lassen sich Lehrkräfte, Klassen und Räume erfassen.'));
+      this.absenceSelection.show([]);
       return;
     }
     const rows = absences.map((absence) => {
       const type = Absences.TYPES[absence.type].label;
+      const label = `Fehlzeit ${type} ${absence.name}`;
       return el('tr', {},
+        this.createSelectCell(absence.id, `${label}, ${Absences.describeSpan(absence)}`),
         el('td', {}, `${type} `, el('strong', {}, absence.name || '–')),
         el('td', {}, Absences.describeSpan(absence)),
         el('td', {}, absence.note || '–'),
         this.createAbsenceCheck(absence, today, freeTimes),
-        this.createRowActions(absence.id, `Fehlzeit ${type} ${absence.name}`,
+        this.createRowActions(absence.id, label,
           () => this.openAbsence(absence.id), () => this.deleteAbsence(absence.id)));
     });
     this.absencesContent.replaceChildren(this.createTable('Fehlzeiten',
-      ['Wer oder was', 'Zeitraum', 'Bemerkung', 'Abgleich mit dem Plan', 'Aktionen'], rows));
+      [this.createSelectBox(absences.map((absence) => absence.id), 'Alle angezeigten Fehlzeiten markieren'),
+        'Wer oder was', 'Zeitraum', 'Bemerkung', 'Abgleich mit dem Plan', 'Aktionen'], rows));
+    this.absenceSelection.show(absences);
   }
 
   createAbsenceCheck(absence, today, freeTimes) {
@@ -115,8 +127,8 @@ UI.addPart({
     const needed = days.filter((day) => !day.free?.isFree);
     const open = needed.filter((day) => !day.count).length;
     const conflicts = entries.filter((entry) => Absences.findConflict(absence, entry)).length;
-    const cell = el('td', {}, open ? `Tage ohne Eintrag: ${open} von ${needed.length}`
-      : needed.length || !days.length ? 'Für jeden Tag gibt es Einträge.' : 'Unterrichtsfrei, keine Vertretung nötig.');
+    const cell = el('div', { class: 'plan-check' }, el('span', {}, open ? `Tage ohne Eintrag: ${open} von ${needed.length}`
+      : needed.length || !days.length ? 'Für jeden Tag gibt es Einträge.' : 'Unterrichtsfrei, keine Vertretung nötig.'));
     if (conflicts) {
       cell.append(el('span', { class: 'warning-text' },
         `Trotzdem eingeplant: ${conflicts === 1 ? '1 Eintrag' : `${conflicts} Einträge`}. Siehe Warnungen im Plan.`));
@@ -147,7 +159,7 @@ UI.addPart({
       const hidden = days.filter(({ date }) => date > shown.at(-1).end).length;
       cell.append(el('p', { class: 'hint' }, `und ${hidden} weitere Schultage`));
     }
-    return cell;
+    return el('td', { class: 'check-cell' }, cell);
   }
 
   openAbsence(id = null) {
@@ -259,6 +271,31 @@ UI.addPart({
   focusAbsence(id) {
     (this.absencesContent.querySelector(`[data-edit="${CSS.escape(id)}"]`)
       || document.getElementById('add-absence')).focus();
+  }
+
+  countAbsences(count) {
+    return count === 1 ? '1 Fehlzeit' : `${count} Fehlzeiten`;
+  }
+
+  async deleteSelectedAbsences() {
+    const absences = this.absenceSelection.getItems();
+    if (!absences.length) return;
+    const label = this.countAbsences(absences.length);
+    const names = absences.map((absence) => `${absence.name}, ${Absences.describeSpan(absence)}`);
+    if (!await this.confirm(`${label} löschen?`,
+      `Entfernt werden: ${this.summarize(names)}. Planeinträge bleiben erhalten.`, 'Löschen')) return;
+    const undo = this.store.deleteAbsences(absences.map((absence) => absence.id));
+    this.render();
+    document.getElementById('add-absence').focus();
+    this.notify(`${label} gelöscht.`, 'info', {
+      label: 'Rückgängig',
+      run: () => {
+        undo();
+        this.render();
+        this.notify(`${label} wiederhergestellt.`);
+        this.focusAbsence(absences[0].id);
+      }
+    });
   }
 
   async deleteAbsence(id) {

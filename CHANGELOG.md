@@ -5,6 +5,12 @@ Die Nummern folgen dem Muster `Haupt.Neben.Fehler`:
 - **Neben:** neue Funktionen
 - **Fehler:** nur Korrekturen
 
+## Unveröffentlicht
+
+- Alle Tabellen sind kompakter: niedrigere Zeilen, Symbole ohne Rahmen und nur so breit, wie es der Inhalt erfordert. „statt …“, Lerngruppe und zweiter Hinweis stehen neben dem Wert statt darunter. Auf Tablets bleiben die Schaltflächen groß.
+- In den Stammdaten und bei den Fehlzeiten lassen sich Einträge einzeln oder alle zusammen markieren und gemeinsam löschen, mit Rückfrage und „Rückgängig“. In den Stammdaten bleibt die Markierung beim Blättern erhalten.
+- Neue Einstellung „Jede zweite Tabellenzeile einfärben“. Sie ist zunächst ausgeschaltet und gilt nur für den Browser.
+
 ## 0.12.0
 
 - Alle Buttons stehen jetzt links oben in einem Menüband unter den Reitern. Jeder Reiter zeigt nur, was dort gebraucht wird. Das Menüband bleibt beim Scrollen stehen.

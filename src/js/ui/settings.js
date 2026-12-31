@@ -21,6 +21,13 @@ UI.addPart({
       this.store.setTabsBelow(tabsSelect.value === 'below');
       this.placeTabs();
     });
+    const stripesCheckbox = byId('setting-stripes');
+    stripesCheckbox.checked = this.store.hasStripes;
+    this.applyStripes();
+    stripesCheckbox.addEventListener('change', () => {
+      this.store.setStripes(stripesCheckbox.checked);
+      this.applyStripes();
+    });
     this.darkQuery.addEventListener('change', () => this.applyTheme());
 
     this.zoomSelect.append(...ZOOM_LEVELS.map((zoom) =>
@@ -60,6 +67,10 @@ UI.addPart({
     const systemTheme = this.darkQuery.matches ? 'dark' : 'light';
     document.documentElement.dataset.theme =
       this.store.theme === 'system' ? systemTheme : this.store.theme;
+  }
+
+  applyStripes() {
+    document.documentElement.toggleAttribute('data-stripes', this.store.hasStripes);
   }
 
   async wipeData() {
