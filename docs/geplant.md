@@ -35,10 +35,22 @@
 
 **Stufen**
 1. **Perioden:** Liste, in welchen Kalenderwochen Unterricht stattfindet, siehe unten. Umgesetzt.
-2. **Unterrichtsverteilung:** Festlegen, was unterrichtet wird: Klasse oder Lerngruppe, Fach, Lehrkraft (auch mehrere), Wochenstunden, Periode, Wunschraum. Dazu Zeiten, zu denen Lehrkräfte nicht verfügbar sind.
+2. **Unterrichtsverteilung:** Festlegen, was unterrichtet wird: Klasse (auch mehrere), Fach, Lehrkraft (auch mehrere), Wochenstunden, Periode, Wunschraum. Dazu Zeiten, zu denen Lehrkräfte nicht verfügbar sind.
 3. **Planen im Raster:** Offene Stunden von Hand in den Wochenplan setzen und verschieben, per Maus und per Tastatur. Die App zeigt freie, ungünstige und belegte Zeiten mit Begründung (nicht nur durch Farbe) sowie die noch offenen Stunden. Überschneidungen sind Warnungen, keine Sperren. Ansicht und Ausdruck je Klasse, Lehrkraft und Raum.
 4. **Verknüpfung mit Ausnahmen und Vertretung:** Betroffene Stunden einer Ausnahme auflisten und als Planeinträge übernehmen, freie Lehrkräfte und Räume vorschlagen.
 5. **Weitere Schulformen:** Funktionen für Berufsschulen und andere, siehe unten.
+
+**Stufe 2: Unterrichtsverteilung (in Planung)**
+
+Vom User festgelegt:
+- **Keine Übernahme aus den Lerngruppen:** Lerngruppen werden in der Regel erst gebildet, wenn der Stundenplan feststeht. Die Verteilung muss deshalb ohne sie auskommen.
+- Vor der weiteren Entwicklung wird zuerst weiter geplant.
+
+Offen:
+- Wie werden Teilgruppen und klassenübergreifender Unterricht (z. B. Religion/Ethik) benannt, solange es keine Lerngruppen gibt?
+- Sollen sich Lerngruppen später aus dem fertigen Stundenplan anlegen lassen?
+- Steht die Verteilung im neuen Reiter „Stundenplan“? (Vorschlag)
+- Zeigt die App je Lehrkraft und Klasse die Summe aus Wochenstunden × Faktor? (Vorschlag)
 
 **Stufe 1: Perioden (umgesetzt: `js/core/cycles.js`, `js/core/school-year.js`, `js/ui/cycles.js`)**
 
