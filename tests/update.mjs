@@ -15,7 +15,7 @@ await ev("app.store.saveItem('teachers',{short:'Pa',lastName:'Paul',firstName:''
 await click('#protection-hint-later');eq('dann die Frage',await bars(),['update-question']);await click('#update-question-no');eq('Nein',[await bars(),await ev('CALLS.length')],[[],0]);
 await reload();eq('Nein bleibt gemerkt',[await bars(),await ev('CALLS.length')],[['protection-hint'],0]);
 // Von Hand
-await go('einstellungen');eq('noch nie geprüft',[await status(),await shown('show-update')],['Noch nicht nach Updates gesucht.',false]);
+await go('einstellungen/app');eq('noch nie geprüft',[await status(),await shown('show-update')],['Noch nicht nach Updates gesucht.',false]);
 await answer({offline:true});await check();has('offline',await status(),'nicht erreichbar');
 await answer({status:403});await check();has('zu viele Abfragen',await status(),'in einer Stunde');
 for(const[n,r]of[['404',{status:404}],['kein JSON',{raw:'<html>'}],['falsche Nummer',rel('v1.0.0-beta')],['leer',{raw:'null'}]]){await answer(r);await check();eq(n+' ist kein Erfolg',/lesbare|erreichbar/.test(await status()),true)}
@@ -27,15 +27,15 @@ eq('Link fest auf das Projekt',await ev("document.getElementById('update-downloa
 await ev("document.getElementById('update-download').addEventListener('click',e=>e.preventDefault())");await click('#update-download');let f;for(let i=0;i<100&&!(f=fs.readdirSync(T.dl).find(n=>/^vertretungsplan_.*\.json$/.test(n)));i++)await w(50);eq('Sicherung geladen',!!f,true);
 await click('#update-close');eq('Leiste hat Vorrang',await bars(),['update-hint']);await click('#update-hint-later');eq('Später',await bars(),['protection-hint']);
 await reload();eq('nach Neustart ohne Abfrage wieder da',[await bars(),await ev('CALLS.length')],[['update-hint'],0]);
-await answer(rel('v99.2.0',[]));await go('einstellungen');await check();eq('ohne Anhang zur Projektseite',[await ev("document.getElementById('update-download').href"),await shown('update-steps'),await shown('update-no-file')],['https://github.com/petersohnfrank/Planwerkstatt/releases/tag/v99.2.0',false,true]);await click('#update-close');
+await answer(rel('v99.2.0',[]));await go('einstellungen/app');await check();eq('ohne Anhang zur Projektseite',[await ev("document.getElementById('update-download').href"),await shown('update-steps'),await shown('update-no-file')],['https://github.com/petersohnfrank/Planwerkstatt/releases/tag/v99.2.0',false,true]);await click('#update-close');
 // Wöchentlich nach Zustimmung
 await click('#setting-updates');eq('gerade geprüft: keine neue Abfrage',await ev('[app.updater.state.auto,app.updater.isDue(),app.updater.isDue(Date.now()+8*864e5),app.updater.isDue(Date.now()-864e5)]'),[true,false,true,true]);
 const old=()=>ev("(()=>{const k='vertretungsplan.updates',s=JSON.parse(localStorage.getItem(k));s.lastCheck='2020-01-01T00:00:00.000Z';s.latest=null;localStorage.setItem(k,JSON.stringify(s))})()");
-await old();await answer({offline:true});await reload();await until('Prüfung','CALLS.length===1&&!app.isCheckingUpdates');await go('einstellungen');eq('still ohne Internet',[(await status()).includes('erreichbar'),await ev("document.querySelectorAll('.notice').length")],[false,0]);
+await old();await answer({offline:true});await reload();await until('Prüfung','CALLS.length===1&&!app.isCheckingUpdates');await go('einstellungen/app');eq('still ohne Internet',[(await status()).includes('erreichbar'),await ev("document.querySelectorAll('.notice').length")],[false,0]);
 await old();await answer(rel('v99.3.0'));await reload();await until('Prüfung',"!!app.updater.available");eq('Leiste, kein Dialog',[await bars(),await ev('app.updateDialog.open')],[['update-hint'],false]);
 await reload();await w(200);eq('erst nach einer Woche wieder',await ev('CALLS.length'),0);
 await ev("localStorage.setItem('vertretungsplan.updates','{\"auto\":1,\"latest\":{\"version\":\"<b>\"}}')");await reload();eq('unbrauchbarer Stand wird Standard',await ev('app.updater.state'),{auto:null,lastCheck:'',latest:null});
 // Nach dem Wechsel
 await ev("localStorage.setItem('vertretungsplan.data',localStorage.getItem('vertretungsplan.data').replace(/\"appVersion\": \"[^\"]*\"/,'\"appVersion\": \"0.1.0\"'))");await reload();has('Wechsel bestätigt',await notice(),'von Version 0.1.0 auf');await reload();eq('nur einmal',await ev("document.querySelectorAll('.notice').length"),0);
-for(const W of[375,1440]){await s('Emulation.setDeviceMetricsOverride',{width:W,height:800,deviceScaleFactor:1,mobile:false});await answer(rel('v99.1.0'));await go('einstellungen');await check();eq(W+' Überlauf',await ev('document.documentElement.scrollWidth>innerWidth||app.updateDialog.scrollWidth>app.updateDialog.clientWidth'),false);await shot('update'+W);await click('#update-close')}
+for(const W of[375,1440]){await s('Emulation.setDeviceMetricsOverride',{width:W,height:800,deviceScaleFactor:1,mobile:false});await answer(rel('v99.1.0'));await go('einstellungen/app');await check();eq(W+' Überlauf',await ev('document.documentElement.scrollWidth>innerWidth||app.updateDialog.scrollWidth>app.updateDialog.clientWidth'),false);await shot('update'+W);await click('#update-close')}
 await T.end();

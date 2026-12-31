@@ -8,6 +8,8 @@ UI.addPart({
     this.darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
     this.zoomSelect = byId('setting-zoom');
     this.emailCheckbox = byId('setting-email');
+    this.settingsLinks = [...byId('settings-nav').querySelectorAll('a')];
+    this.settingsAreas = [...document.querySelectorAll('[data-settings]')];
 
     this.themeSelect.value = this.store.theme;
     this.applyTheme();
@@ -44,7 +46,8 @@ UI.addPart({
     byId('wipe-data').addEventListener('click', () => this.wipeData());
   },
 
-  render() {
+  render(area) {
+    this.showSettingsArea(area);
     this.renderClearLists();
   },
 
@@ -55,6 +58,15 @@ UI.addPart({
     }
   }
 }, class {
+  /** Ohne oder mit unbekanntem Bereich erscheint der erste. */
+  showSettingsArea(area) {
+    const active = this.settingsAreas.find((item) => item.dataset.settings === area) ?? this.settingsAreas[0];
+    for (const item of this.settingsAreas) item.hidden = item !== active;
+    for (const link of this.settingsLinks) {
+      this.markCurrent(link, link.hash === `#einstellungen/${active.dataset.settings}`);
+    }
+  }
+
   applySettings() {
     const { zoom, emailNotifications } = this.store.data.settings;
     document.documentElement.style.setProperty('--zoom', zoom / 100);

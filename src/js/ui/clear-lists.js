@@ -60,7 +60,7 @@ UI.addPart({
 
   /** Eine geleerte Liste hat keinen bedienbaren Button mehr, dann erhält die Überschrift den Fokus. */
   focusClearList(name) {
-    if (!this.isViewActive('einstellungen')) return;
+    if (!this.clearLists.offsetParent) return;
     const button = this.clearLists.querySelector(`[data-clear="${name}"]:not(:disabled)`);
     (button ?? document.getElementById('clear-title')).focus();
   }

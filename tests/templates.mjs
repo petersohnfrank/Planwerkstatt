@@ -15,6 +15,6 @@ await click('[data-view=vorlagen] .sub-nav [href="#vorlagen/arten"]');eq('Bereic
 await go('stammdaten/bemerkungsvorlagen');await w(200);eq('alte Adresse führt zu den Vorlagen',[await ev('location.hash'),await tab(),await title()],['#vorlagen/bemerkungsvorlagen','Vorlagen','Bemerkungsvorlagen']);
 await go('stammdaten');eq('zurück zu Schule',[await title(),(await nav()).length,await label(),await shown()],['Schule',7,'Stammdaten',['Alle importieren (JSON)']]);
 await go('vorlagen/unbekannt');eq('unbekannter Bereich',await title(),'Hinweisvorlagen');
-await go('einstellungen');eq('Listen lassen sich weiter leeren',await ev("['noteTemplates','kindTemplates','absenceNotes'].every(n=>document.querySelector(`[data-clear=${n}]`))"),true);
+await go('einstellungen/daten');eq('Listen lassen sich weiter leeren',await ev("['noteTemplates','kindTemplates','absenceNotes'].every(n=>document.querySelector(`[data-clear=${n}]`))"),true);
 for(const W of[375,768,1440]){await s('Emulation.setDeviceMetricsOverride',{width:W,height:900,deviceScaleFactor:1,mobile:false});await go('vorlagen');eq(W+' Überlauf',await ev('document.documentElement.scrollWidth>innerWidth'),false);await shot('templates-'+W)}
 await T.end();

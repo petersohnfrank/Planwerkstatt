@@ -90,6 +90,7 @@ Der Aufbau eines Vertretungsplan-Eintrags orientiert sich zwingend an der SPH-CS
 
 ## Einstellungen der App
 - Eigener Reiter „Einstellungen“. Die Werte werden als `settings` in der JSON-Datei gespeichert und beim Öffnen übernommen; der Nur-Stammdaten-Import lässt sie unverändert.
+- **Bereiche** (vom User so gewünscht): Darstellung, Funktionen, Sicherheit, Daten, Über die App. Eigene Adressen, z. B. `#einstellungen/daten`. Neue Bereiche in `src/html/settings.html` ergänzen (Link und Element mit `data-settings`), erst wenn es dort etwas einzustellen gibt. Module zum Ein- und Ausschalten gehören zu „Funktionen“. Bei jeder Einstellung angeben, ob sie nur für den Browser gilt oder in der Datei steht.
 - **Schriftgröße und Zoom** (`zoom`, in Prozent): skaliert Schrift und alle Elemente gemeinsam, nicht den Ausdruck.
 - **E-Mail-Benachrichtigung** (`emailNotifications`): blendet die Benachrichtigung der Lehrkräfte ein oder aus.
 - **Verschlüsselung:** Passwort einrichten oder ändern, Gerät merken, sperren, ausschalten.

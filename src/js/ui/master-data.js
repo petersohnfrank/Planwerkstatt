@@ -108,7 +108,8 @@ UI.addPart({
       el('label', { class: 'check' }, showKey, 'API-Key anzeigen'),
       el('p', { class: 'hint', id: 'api-key-hint' },
         this.store.isProtected ? 'Der Key wird verschlüsselt gespeichert, im Browser und in Dateien.'
-          : 'Der Key steht unverschlüsselt in diesem Browser. In gespeicherten Dateien fehlt er, solange unter „Einstellungen“ kein Passwort eingerichtet ist.')
+          : 'Der Key steht unverschlüsselt in diesem Browser. In gespeicherten Dateien fehlt er, solange kein Passwort eingerichtet ist. ',
+        this.store.isProtected ? '' : el('a', { href: '#einstellungen/sicherheit' }, 'Zur Verschlüsselung'))
     );
     const mailField = createField('mailUrl', 'Adresse des Webmail-Postfachs', {
       type: 'url', placeholder: 'https://…/owa/', 'aria-describedby': 'mail-url-hint'

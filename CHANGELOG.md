@@ -11,6 +11,7 @@ Die Nummern folgen dem Muster `Haupt.Neben.Fehler`:
 - In den Stammdaten und bei den Fehlzeiten lassen sich Einträge einzeln oder alle zusammen markieren und gemeinsam löschen, mit Rückfrage und „Rückgängig“. In den Stammdaten bleibt die Markierung beim Blättern erhalten.
 - In diesen Tabellen und bei den Vertretungen markiert Strg + Klick auf eine Zeile weitere Einträge, Umschalt + Klick einen ganzen Bereich.
 - Hinweisvorlagen, Arten und Bemerkungsvorlagen stehen jetzt im eigenen Reiter „Vorlagen“ statt in den Stammdaten. Vorhandene Einträge und Dateien bleiben unverändert nutzbar.
+- Die Einstellungen sind in fünf Bereiche aufgeteilt: Darstellung, Funktionen, Sicherheit, Daten und Über die App. Bei jeder Einstellung steht, ob sie nur für den Browser gilt oder in der Datei mitgespeichert wird.
 - Neue Einstellung „Jede zweite Tabellenzeile einfärben“. Sie ist zunächst ausgeschaltet und gilt nur für den Browser.
 
 ## 0.12.0

@@ -1192,82 +1192,105 @@
 
     <section class="view" data-view="einstellungen" aria-labelledby="settings-title" hidden>
       <h2 id="settings-title">Einstellungen</h2>
-      <div class="panel form-fields">
-        <div class="field">
-          <label for="theme-select">Darstellung</label>
-          <select id="theme-select" aria-describedby="theme-hint">
-            <option value="system">System</option>
-            <option value="light">Hell</option>
-            <option value="dark">Dunkel</option>
-          </select>
-          <p class="hint" id="theme-hint">Gilt nur für diesen Browser.</p>
-        </div>
-        <div class="field">
-          <label for="setting-tabs">Reiter</label>
-          <select id="setting-tabs" aria-describedby="tabs-hint">
-            <option value="above">Über dem Menüband</option>
-            <option value="below">Unter dem Menüband</option>
-          </select>
-          <p class="hint" id="tabs-hint">Gilt nur für diesen Browser.</p>
-        </div>
-        <div class="field">
-          <label class="check"><input type="checkbox" id="setting-stripes" aria-describedby="stripes-hint">Jede zweite Tabellenzeile einfärben</label>
-          <p class="hint" id="stripes-hint">Erleichtert das Lesen langer Tabellen. Der Ausdruck bleibt unverändert. Gilt nur für diesen Browser.</p>
-        </div>
-        <div class="field">
-          <label for="setting-zoom">Schriftgröße und Zoom</label>
-          <select id="setting-zoom" aria-describedby="setting-zoom-hint"></select>
-          <p class="hint" id="setting-zoom-hint">Vergrößert Schrift, Felder und Buttons gemeinsam. Der Ausdruck bleibt unverändert.</p>
-        </div>
-        <div class="field">
-          <label class="check"><input type="checkbox" id="setting-email" aria-describedby="setting-email-hint">E-Mail-Benachrichtigung</label>
-          <p class="hint" id="setting-email-hint">Zeigt im Reiter „Vertretungen“ den Button „Benachrichtigen“.</p>
-        </div>
-      </div>
-      <p class="hint">Änderungen gelten sofort. Mit „Speichern“ werden sie in der JSON-Datei mitgespeichert und beim Öffnen der Datei übernommen.</p>
-      <div class="panel form-fields">
-        <h3 style="margin:0">Verschlüsselung</h3>
-        <p id="protection-status"></p>
-        <div id="remember-row">
-          <label class="check"><input type="checkbox" id="setting-remember" aria-describedby="setting-remember-hint">Auf diesem Gerät merken</label>
-          <p class="hint" id="setting-remember-hint">Die App öffnet sich dann ohne Passwort. Nur verwenden, wenn kein Unbefugter dieses Benutzerkonto des Rechners nutzt.</p>
-        </div>
-        <p class="hint">Ausdrucke, CSV-Dateien, Mails und der Upload ins Schulportal sind nicht verschlüsselt.</p>
-        <div class="actions">
-          <button class="btn btn-primary" type="button" id="setup-password"></button>
-          <button class="btn btn-danger" type="button" id="remove-password">Verschlüsselung ausschalten</button>
+      <!-- Jeder Bereich braucht einen Link hier und unten ein Element mit gleichem data-settings. -->
+      <nav class="sub-nav" aria-label="Einstellungs-Bereiche">
+        <ul id="settings-nav">
+          <li><a href="#einstellungen/darstellung">Darstellung</a></li>
+          <li><a href="#einstellungen/funktionen">Funktionen</a></li>
+          <li><a href="#einstellungen/sicherheit">Sicherheit</a></li>
+          <li><a href="#einstellungen/daten">Daten</a></li>
+          <li><a href="#einstellungen/app">Über die App</a></li>
+        </ul>
+      </nav>
+      <div class="view" data-settings="darstellung">
+        <div class="panel form-fields">
+          <h3 style="margin:0">Darstellung</h3>
+          <div class="field">
+            <label for="theme-select">Hell oder dunkel</label>
+            <select id="theme-select" aria-describedby="theme-hint">
+              <option value="system">System</option>
+              <option value="light">Hell</option>
+              <option value="dark">Dunkel</option>
+            </select>
+            <p class="hint" id="theme-hint">Gilt nur für diesen Browser.</p>
+          </div>
+          <div class="field">
+            <label for="setting-tabs">Reiter</label>
+            <select id="setting-tabs" aria-describedby="tabs-hint">
+              <option value="above">Über dem Menüband</option>
+              <option value="below">Unter dem Menüband</option>
+            </select>
+            <p class="hint" id="tabs-hint">Gilt nur für diesen Browser.</p>
+          </div>
+          <div class="field">
+            <label class="check"><input type="checkbox" id="setting-stripes" aria-describedby="stripes-hint">Jede zweite Tabellenzeile einfärben</label>
+            <p class="hint" id="stripes-hint">Erleichtert das Lesen langer Tabellen. Der Ausdruck bleibt unverändert. Gilt nur für diesen Browser.</p>
+          </div>
+          <div class="field">
+            <label for="setting-zoom">Schriftgröße und Zoom</label>
+            <select id="setting-zoom" aria-describedby="setting-zoom-hint"></select>
+            <p class="hint" id="setting-zoom-hint">Vergrößert Schrift, Felder und Buttons gemeinsam. Der Ausdruck bleibt unverändert. Wird mit „Speichern“ in die Datei übernommen und beim Öffnen daraus geladen.</p>
+          </div>
         </div>
       </div>
-      <div class="panel form-fields">
-        <h3 id="clear-title" tabindex="-1" style="margin:0">Kalender, Stammdaten und Vorlagen leeren</h3>
-        <p>Löscht jeweils den gesamten Inhalt einer Liste, zum Beispiel zum Beginn eines neuen Schuljahres. Vertretungen und Fehlzeiten bleiben erhalten.</p>
-        <p class="hint">Schon gespeicherte Dateien ändern sich dadurch nicht. Wer sichergehen will, klickt vorher auf „Speichern“.</p>
-        <ul class="clear-lists" id="clear-lists" aria-labelledby="clear-title"></ul>
-      </div>
-      <div class="panel form-fields">
-        <h3 style="margin:0">Daten in diesem Browser</h3>
-        <p>Die App speichert Plan, Fehlzeiten, Termine, Stammdaten, Vorlagen, API-Key, Export-Log und Einstellungen in diesem Browser zwischen. Hier lässt sich alles restlos entfernen, zum Beispiel an einem gemeinsam genutzten Rechner.</p>
-        <p class="hint">Gespeicherte Dateien im Download-Ordner und der Browserverlauf bleiben erhalten. Der Verlauf kann Adressen und Texte geöffneter Mails enthalten.</p>
-        <div id="backup-row">
-          <p>Vor der letzten Umstellung auf ein neues Datenformat hat die App den vorherigen Stand gesichert.</p>
-          <div class="actions"><button class="btn" type="button" id="save-backup">Sicherung als Datei speichern</button></div>
-        </div>
-        <div class="actions">
-          <button class="btn btn-danger" type="button" id="wipe-data">Alle Daten aus dem Browser löschen</button>
+      <div class="view" data-settings="funktionen">
+        <div class="panel form-fields">
+          <h3 style="margin:0">Funktionen</h3>
+          <div class="field">
+            <label class="check"><input type="checkbox" id="setting-email" aria-describedby="setting-email-hint">E-Mail-Benachrichtigung</label>
+            <p class="hint" id="setting-email-hint">Zeigt im Reiter „Vertretungen“ den Button „Benachrichtigen“. Wird mit „Speichern“ in die Datei übernommen und beim Öffnen daraus geladen.</p>
+          </div>
         </div>
       </div>
-      <div class="panel form-fields">
-        <h3 style="margin:0">Über die App</h3>
-        <p id="app-version"></p>
-        <p id="update-status" role="status"></p>
-        <div>
-          <label class="check"><input type="checkbox" id="setting-updates" aria-describedby="setting-updates-hint">Einmal pro Woche nach Updates suchen</label>
-          <p class="hint" id="setting-updates-hint">Die App fragt dafür bei GitHub nach. Übertragen wird die IP-Adresse, aber keine Schuldaten. Gilt nur für diesen Browser.</p>
+      <div class="view" data-settings="sicherheit">
+        <div class="panel form-fields">
+          <h3 style="margin:0">Verschlüsselung</h3>
+          <p id="protection-status"></p>
+          <div id="remember-row">
+            <label class="check"><input type="checkbox" id="setting-remember" aria-describedby="setting-remember-hint">Auf diesem Gerät merken</label>
+            <p class="hint" id="setting-remember-hint">Die App öffnet sich dann ohne Passwort. Nur verwenden, wenn kein Unbefugter dieses Benutzerkonto des Rechners nutzt.</p>
+          </div>
+          <p class="hint">Ausdrucke, CSV-Dateien, Mails und der Upload ins Schulportal sind nicht verschlüsselt.</p>
+          <div class="actions">
+            <button class="btn btn-primary" type="button" id="setup-password"></button>
+            <button class="btn btn-danger" type="button" id="remove-password">Verschlüsselung ausschalten</button>
+          </div>
         </div>
-        <div class="actions">
-          <button class="btn btn-primary" type="button" id="show-update">Update ansehen</button>
+      </div>
+      <div class="view" data-settings="daten">
+        <div class="panel form-fields">
+          <h3 id="clear-title" tabindex="-1" style="margin:0">Kalender, Stammdaten und Vorlagen leeren</h3>
+          <p>Löscht jeweils den gesamten Inhalt einer Liste, zum Beispiel zum Beginn eines neuen Schuljahres. Vertretungen und Fehlzeiten bleiben erhalten.</p>
+          <p class="hint">Schon gespeicherte Dateien ändern sich dadurch nicht. Wer sichergehen will, klickt vorher auf „Speichern“.</p>
+          <ul class="clear-lists" id="clear-lists" aria-labelledby="clear-title"></ul>
         </div>
-        <p class="hint">Freie Software unter der GNU General Public License, Version 3 (GPL-3.0), ohne jede Gewährleistung. <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">Lizenztext</a> und <a href="https://github.com/petersohnfrank/Planwerkstatt" target="_blank" rel="noopener noreferrer">Quellcode</a> stehen im Internet.</p>
+        <div class="panel form-fields">
+          <h3 style="margin:0">Daten in diesem Browser</h3>
+          <p>Die App speichert Plan, Fehlzeiten, Termine, Stammdaten, Vorlagen, API-Key, Export-Log und Einstellungen in diesem Browser zwischen. Hier lässt sich alles restlos entfernen, zum Beispiel an einem gemeinsam genutzten Rechner.</p>
+          <p class="hint">Gespeicherte Dateien im Download-Ordner und der Browserverlauf bleiben erhalten. Der Verlauf kann Adressen und Texte geöffneter Mails enthalten.</p>
+          <div id="backup-row">
+            <p>Vor der letzten Umstellung auf ein neues Datenformat hat die App den vorherigen Stand gesichert.</p>
+            <div class="actions"><button class="btn" type="button" id="save-backup">Sicherung als Datei speichern</button></div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-danger" type="button" id="wipe-data">Alle Daten aus dem Browser löschen</button>
+          </div>
+        </div>
+      </div>
+      <div class="view" data-settings="app">
+        <div class="panel form-fields">
+          <h3 style="margin:0">Über die App</h3>
+          <p id="app-version"></p>
+          <p id="update-status" role="status"></p>
+          <div>
+            <label class="check"><input type="checkbox" id="setting-updates" aria-describedby="setting-updates-hint">Einmal pro Woche nach Updates suchen</label>
+            <p class="hint" id="setting-updates-hint">Die App fragt dafür bei GitHub nach. Übertragen wird die IP-Adresse, aber keine Schuldaten. Gilt nur für diesen Browser.</p>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" type="button" id="show-update">Update ansehen</button>
+          </div>
+          <p class="hint">Freie Software unter der GNU General Public License, Version 3 (GPL-3.0), ohne jede Gewährleistung. <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">Lizenztext</a> und <a href="https://github.com/petersohnfrank/Planwerkstatt" target="_blank" rel="noopener noreferrer">Quellcode</a> stehen im Internet.</p>
+        </div>
       </div>
     </section>
   </main>
@@ -6648,7 +6671,8 @@
           el('label', { class: 'check' }, showKey, 'API-Key anzeigen'),
           el('p', { class: 'hint', id: 'api-key-hint' },
             this.store.isProtected ? 'Der Key wird verschlüsselt gespeichert, im Browser und in Dateien.'
-              : 'Der Key steht unverschlüsselt in diesem Browser. In gespeicherten Dateien fehlt er, solange unter „Einstellungen“ kein Passwort eingerichtet ist.')
+              : 'Der Key steht unverschlüsselt in diesem Browser. In gespeicherten Dateien fehlt er, solange kein Passwort eingerichtet ist. ',
+            this.store.isProtected ? '' : el('a', { href: '#einstellungen/sicherheit' }, 'Zur Verschlüsselung'))
         );
         const mailField = createField('mailUrl', 'Adresse des Webmail-Postfachs', {
           type: 'url', placeholder: 'https://…/owa/', 'aria-describedby': 'mail-url-hint'
@@ -7748,6 +7772,8 @@
         this.darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
         this.zoomSelect = byId('setting-zoom');
         this.emailCheckbox = byId('setting-email');
+        this.settingsLinks = [...byId('settings-nav').querySelectorAll('a')];
+        this.settingsAreas = [...document.querySelectorAll('[data-settings]')];
 
         this.themeSelect.value = this.store.theme;
         this.applyTheme();
@@ -7784,7 +7810,8 @@
         byId('wipe-data').addEventListener('click', () => this.wipeData());
       },
 
-      render() {
+      render(area) {
+        this.showSettingsArea(area);
         this.renderClearLists();
       },
 
@@ -7795,6 +7822,15 @@
         }
       }
     }, class {
+      /** Ohne oder mit unbekanntem Bereich erscheint der erste. */
+      showSettingsArea(area) {
+        const active = this.settingsAreas.find((item) => item.dataset.settings === area) ?? this.settingsAreas[0];
+        for (const item of this.settingsAreas) item.hidden = item !== active;
+        for (const link of this.settingsLinks) {
+          this.markCurrent(link, link.hash === `#einstellungen/${active.dataset.settings}`);
+        }
+      }
+
       applySettings() {
         const { zoom, emailNotifications } = this.store.data.settings;
         document.documentElement.style.setProperty('--zoom', zoom / 100);
@@ -7891,7 +7927,7 @@
 
       /** Eine geleerte Liste hat keinen bedienbaren Button mehr, dann erhält die Überschrift den Fokus. */
       focusClearList(name) {
-        if (!this.isViewActive('einstellungen')) return;
+        if (!this.clearLists.offsetParent) return;
         const button = this.clearLists.querySelector(`[data-clear="${name}"]:not(:disabled)`);
         (button ?? document.getElementById('clear-title')).focus();
       }
@@ -8226,7 +8262,11 @@
         this.isUpdateDismissed = false;
         this.isCheckingUpdates = false;
         this.updateProblem = '';
-        byId('check-updates').addEventListener('click', () => this.checkUpdates());
+        byId('check-updates').addEventListener('click', () => {
+          // Dort steht das Ergebnis.
+          location.hash = 'einstellungen/app';
+          this.checkUpdates();
+        });
         byId('setting-updates').addEventListener('change', (event) => this.setAutoUpdates(event.target.checked));
         for (const id of ['update-hint-open', 'show-update']) byId(id).addEventListener('click', () => this.openUpdate());
         byId('update-hint-later').addEventListener('click', () => {
@@ -8282,7 +8322,7 @@
         }
         // Die Warnung vor einer gesperrten Ansicht im Schulportal ist wichtiger.
         if (this.store.isSphLocked) return;
-        if (upgrade) texts.push('Die Daten wurden auf das neue Format umgestellt. Der vorherige Stand liegt als Sicherung unter „Einstellungen“.');
+        if (upgrade) texts.push('Die Daten wurden auf das neue Format umgestellt. Der vorherige Stand liegt als Sicherung unter „Einstellungen“, Bereich „Daten“.');
         this.notify(texts.join(' '), 'info', isUpdated ? {
           label: 'Neuerungen ansehen', run: () => window.open(Updater.getReleaseUrl(APP_VERSION), '_blank', 'noopener,noreferrer')
         } : null);
@@ -8336,7 +8376,7 @@
         this.renderProtection();
         if (isSilent) return;
         if (available) this.openUpdate();
-        // Der Status steht weiter unten in den Einstellungen und ist vom Menüband aus oft nicht zu sehen.
+        // Der Status in den Einstellungen ist nicht zu sehen, wenn inzwischen ein anderer Bereich offen ist.
         else this.notify(document.getElementById('update-status').textContent, this.updateProblem ? 'warning' : 'info');
       }
 
