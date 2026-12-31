@@ -56,16 +56,22 @@ Offen:
 
 Vom User festgelegt:
 - Ein Stundenplan enthält neben Unterricht auch Aufsichten. Sie liegen meist vor oder nach dem Unterricht und in den Pausen.
-- **Aufsichtsbereiche:** neue Liste in den Stammdaten, analog zu den Räumen, mit Kürzel und Bezeichnung.
-- **Aufsicht:** besteht aus der Zeit, einem Aufsichtsbereich und einer oder mehreren Lehrkräften. Wie viele Lehrkräfte ein Bereich braucht, wird nicht vorher festgelegt. Später bei den Unterrichtsstunden gilt dasselbe Prinzip.
+- **Aufsichtsbereiche:** neue Liste in den Stammdaten, analog zu den Räumen, mit Kürzel und Bezeichnung. Dazu die Anzahl der benötigten Lehrkräfte (freiwillig); ohne Angabe reicht eine.
+- **Aufsicht:** besteht aus der Zeit, einem Aufsichtsbereich und einer oder mehreren Lehrkräften. Später bei den Unterrichtsstunden gilt dasselbe Prinzip.
 - **Zeit:** immer aus der Stundentafel. Geteilte Pausen gibt es nur, wenn sie dort als eigene Zeiten stehen.
 - **Lehrerstunden:** Aufsichten zählen nicht dazu. Eine Summe der Aufsichten ist nicht nötig.
+- **Periode:** Eine Aufsicht kann wie eine Unterrichtsstunde eine Periode haben. Standard ist wöchentlich im ganzen Schuljahr.
+- **Warnung „Bereich ist unbesetzt“:** wenn weniger Lehrkräfte eingetragen sind, als der Bereich braucht.
+- **Vertretung:** Bei einer Ausnahme erscheinen auch die Aufsichten der Lehrkraft. Sie lassen sich mit der Art „Pausenaufsichtsvertretung“ in die Vertretungen übernehmen.
 
 Vorschläge (noch nicht bestätigt):
-- **Periode:** Eine Aufsicht kann wie eine Unterrichtsstunde eine Periode haben. Ohne Angabe gilt wöchentlich.
-- **Warnungen:** Lehrkraft hat zur selben Zeit eine andere Aufsicht oder Unterricht, Aufsicht ohne Lehrkraft.
-- **Vertretung:** Betroffene Aufsichten einer Ausnahme erscheinen wie Unterrichtsstunden und werden mit der Art „Pausenaufsichtsvertretung“ übernommen, der Bereich steht im Feld `Raum`.
+- **Weitere Warnung:** Lehrkraft hat zur selben Zeit eine andere Aufsicht oder Unterricht.
+- **Übernahme in die Vertretungen:** Der Aufsichtsbereich steht im Feld `Raum`.
+- **Besetzung je Woche:** Gezählt wird je Kalenderwoche, damit sich Aufsichten mit verschiedenen Perioden (z. B. gerade und ungerade Wochen) ergänzen.
 - **Interner Name:** `supervisionAreas`, als neue Liste mit `optional: true`. Das Kürzel ist eindeutig und ohne Komma, wie bei den Räumen.
+
+Offen:
+- Woran erkennt die App, dass für einen Bereich zu einer Zeit noch gar keine Aufsicht eingetragen ist? Vorschlag: Beim Bereich lassen sich freiwillig die Zeiten der Stundentafel ankreuzen, zu denen er besetzt sein muss, für alle Unterrichtstage. Ohne Angabe prüft die App nur eingetragene Aufsichten.
 
 **Stufe 1: Perioden (umgesetzt: `js/core/cycles.js`, `js/core/school-year.js`, `js/ui/cycles.js`)**
 
