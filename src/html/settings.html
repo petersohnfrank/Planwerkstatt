@@ -4,6 +4,7 @@
   <nav class="sub-nav" aria-label="Einstellungs-Bereiche">
     <ul id="settings-nav">
       <li><a href="#einstellungen/darstellung">Darstellung</a></li>
+      <li><a href="#einstellungen/planung">Planung</a></li>
       <li><a href="#einstellungen/funktionen">Funktionen</a></li>
       <li><a href="#einstellungen/sicherheit">Sicherheit</a></li>
       <li><a href="#einstellungen/daten">Daten</a></li>
@@ -39,6 +40,17 @@
         <select id="setting-zoom" aria-describedby="setting-zoom-hint"></select>
         <p class="hint" id="setting-zoom-hint">Vergrößert Schrift, Felder und Buttons gemeinsam. Der Ausdruck bleibt unverändert. Wird mit „Speichern“ in die Datei übernommen und beim Öffnen daraus geladen.</p>
       </div>
+    </div>
+  </div>
+  <div class="view" data-settings="planung">
+    <div class="panel form-fields">
+      <h3 id="school-year-title" style="margin:0">Schuljahr</h3>
+      <fieldset class="date-range" aria-labelledby="school-year-title" aria-describedby="school-year-hint">
+        <label for="school-year-from">Beginn</label><input type="date" id="school-year-from" min="2000-01-01" max="2999-12-31">
+        <label for="school-year-to">Ende</label><input type="date" id="school-year-to" min="2000-01-01" max="2999-12-31">
+      </fieldset>
+      <p id="school-year-status" role="status"></p>
+      <p class="hint" id="school-year-hint">Grundlage für die Kalenderwochen im geplanten Stundenplan. Vertretungen, Ausnahmen und Kalender ändern sich dadurch nicht. Wird mit „Speichern“ in die Datei übernommen und beim Öffnen daraus geladen.</p>
     </div>
   </div>
   <div class="view" data-settings="funktionen">

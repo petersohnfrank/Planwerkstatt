@@ -7,6 +7,7 @@ Die Nummern folgen dem Muster `Haupt.Neben.Fehler`:
 
 ## Unveröffentlicht
 
+- Neuer Bereich „Planung“ in den Einstellungen: Dort lassen sich Beginn und Ende des Schuljahres festlegen. Die App nennt dazu die Kalenderwochen. Das ist die Grundlage für den geplanten Stundenplan.
 - Der Reiter „Fehlzeiten“ heißt jetzt „Ausnahmen“, der Button „Ausnahme hinzufügen“. Vorhandene Einträge, Dateien und Lesezeichen bleiben unverändert nutzbar.
 
 ## 0.12.1

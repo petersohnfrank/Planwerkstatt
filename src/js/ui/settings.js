@@ -42,6 +42,10 @@ UI.addPart({
       this.store.updateSetting('emailNotifications', this.emailCheckbox.checked);
       this.applySettings();
     });
+    this.schoolYearInputs = { schoolYearFrom: byId('school-year-from'), schoolYearTo: byId('school-year-to') };
+    for (const [key, input] of Object.entries(this.schoolYearInputs)) {
+      input.addEventListener('change', () => this.saveSchoolYear(key, input));
+    }
     byId('app-version').textContent = `${APP_NAME}, Version ${APP_VERSION}`;
     byId('wipe-data').addEventListener('click', () => this.wipeData());
   },
@@ -73,6 +77,23 @@ UI.addPart({
     document.getElementById('open-notify').hidden = !emailNotifications;
     this.zoomSelect.value = zoom;
     this.emailCheckbox.checked = emailNotifications;
+    for (const [key, input] of Object.entries(this.schoolYearInputs)) {
+      if (input.value !== this.store.data.settings[key]) input.value = this.store.data.settings[key];
+    }
+    this.renderSchoolYear();
+  }
+
+  /** Halb eingetippte Daten überschreiben den gespeicherten Wert nicht. */
+  saveSchoolYear(key, input) {
+    const isComplete = input.value ? SchoolYear.isDate(input.value) : !input.validity.badInput;
+    if (isComplete) this.store.updateSetting(key, input.value);
+    this.renderSchoolYear(isComplete ? '' : 'Bitte das Datum vollständig eingeben.');
+  }
+
+  renderSchoolYear(problem = '') {
+    const { schoolYearFrom, schoolYearTo } = this.store.data.settings;
+    const status = document.getElementById('school-year-status');
+    status.textContent = problem || SchoolYear.describe(schoolYearFrom, schoolYearTo);
   }
 
   applyTheme() {

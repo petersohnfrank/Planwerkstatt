@@ -602,6 +602,7 @@
       border: 0;
       font-weight: 600;
     }
+    .form-fields .date-range { justify-content: flex-start; }
     .date-range input, .plan-toolbar .btn { min-height: 2.25rem; }
     @media (pointer: coarse) {
       .date-range input, .plan-toolbar .btn { min-height: 2.75rem; }
@@ -1196,6 +1197,7 @@
       <nav class="sub-nav" aria-label="Einstellungs-Bereiche">
         <ul id="settings-nav">
           <li><a href="#einstellungen/darstellung">Darstellung</a></li>
+          <li><a href="#einstellungen/planung">Planung</a></li>
           <li><a href="#einstellungen/funktionen">Funktionen</a></li>
           <li><a href="#einstellungen/sicherheit">Sicherheit</a></li>
           <li><a href="#einstellungen/daten">Daten</a></li>
@@ -1231,6 +1233,17 @@
             <select id="setting-zoom" aria-describedby="setting-zoom-hint"></select>
             <p class="hint" id="setting-zoom-hint">Vergrößert Schrift, Felder und Buttons gemeinsam. Der Ausdruck bleibt unverändert. Wird mit „Speichern“ in die Datei übernommen und beim Öffnen daraus geladen.</p>
           </div>
+        </div>
+      </div>
+      <div class="view" data-settings="planung">
+        <div class="panel form-fields">
+          <h3 id="school-year-title" style="margin:0">Schuljahr</h3>
+          <fieldset class="date-range" aria-labelledby="school-year-title" aria-describedby="school-year-hint">
+            <label for="school-year-from">Beginn</label><input type="date" id="school-year-from" min="2000-01-01" max="2999-12-31">
+            <label for="school-year-to">Ende</label><input type="date" id="school-year-to" min="2000-01-01" max="2999-12-31">
+          </fieldset>
+          <p id="school-year-status" role="status"></p>
+          <p class="hint" id="school-year-hint">Grundlage für die Kalenderwochen im geplanten Stundenplan. Vertretungen, Ausnahmen und Kalender ändern sich dadurch nicht. Wird mit „Speichern“ in die Datei übernommen und beim Öffnen daraus geladen.</p>
         </div>
       </div>
       <div class="view" data-settings="funktionen">
@@ -1837,11 +1850,14 @@
 
     /** Ergänzt fehlende und ersetzt ungültige Einstellungen durch Standardwerte. */
     function normalizeSettings(settings) {
+      const toDate = (value) => SchoolYear.isDate(value) ? value : '';
       return {
         // Einstellungen neuerer App-Versionen bleiben erhalten.
-        ...Migrations.getUnknown(settings ?? {}, ['zoom', 'emailNotifications']),
+        ...Migrations.getUnknown(settings ?? {}, ['zoom', 'emailNotifications', 'schoolYearFrom', 'schoolYearTo']),
         zoom: ZOOM_LEVELS.includes(settings?.zoom) ? settings.zoom : 100,
-        emailNotifications: settings?.emailNotifications !== false
+        emailNotifications: settings?.emailNotifications !== false,
+        schoolYearFrom: toDate(settings?.schoolYearFrom),
+        schoolYearTo: toDate(settings?.schoolYearTo)
       };
     }
 
@@ -3044,6 +3060,63 @@
         if (periodTo) return `bis Std. ${periodTo}`;
         if (isFirst && event.timeFrom) return event.timeFrom;
         return isLast && event.timeTo ? `bis ${event.timeTo}` : '';
+      }
+    }
+
+    /* ===== Schuljahr: Beginn und Ende aus den Einstellungen, eingeteilt in Kalenderwochen ===== */
+    class SchoolYear {
+      // Mehr ist ein Tippfehler. Die Grenze verhindert zugleich endlose Wochenlisten.
+      static MAX_DAYS = 400;
+
+      /** Vollständiges Datum ab dem Jahr 2000. Beim Eintippen liefert der Browser zwischendurch Jahre wie 0002. */
+      static isDate(value) {
+        return typeof value === 'string' && /^2\d{3}-\d{2}-\d{2}$/.test(value) && parseDate(value) !== null;
+      }
+
+      /** Verständlicher Hinweis, wenn sich aus den Angaben kein Schuljahr ergibt, sonst ''. */
+      static getProblem(from, to) {
+        if (!from && !to) return 'Noch nicht festgelegt.';
+        if (!from) return 'Der Beginn fehlt noch.';
+        if (!to) return 'Das Ende fehlt noch.';
+        if (to <= from) return 'Das Ende liegt nicht nach dem Beginn.';
+        const days = Math.round((parseDate(to) - parseDate(from)) / 86400000);
+        return days > SchoolYear.MAX_DAYS ? 'Das Schuljahr ist länger als 13 Monate. Bitte Beginn und Ende prüfen.' : '';
+      }
+
+      /**
+       * Kalenderwochen nach ISO 8601 mit mindestens einem Tag von Montag bis Freitag im Schuljahr.
+       * Rückgabe: [{ year, number, from, to }], from ist der Montag, to der Sonntag.
+       */
+      static getWeeks(from, to) {
+        if (SchoolYear.getProblem(from, to)) return [];
+        const start = parseDate(from);
+        const offset = (start.getDay() + 6) % 7;
+        const weeks = [];
+        for (let day = start.getDate() - offset; ; day += 7) {
+          const getDay = (index) => new Date(start.getFullYear(), start.getMonth(), day + index);
+          const monday = getDay(0);
+          if (toIsoDate(monday) > to) return weeks;
+          if (toIsoDate(getDay(4)) < from) continue;
+          weeks.push({
+            // Zum Jahreswechsel zählt das Jahr, in dem der Donnerstag liegt.
+            year: getDay(3).getFullYear(), number: CalendarMonth.getWeekNumber(monday),
+            from: toIsoDate(monday), to: toIsoDate(getDay(6))
+          });
+        }
+      }
+
+      /** Zum Beispiel "2026/27", innerhalb eines Kalenderjahres "2026". */
+      static getName(from, to) {
+        const [first, last] = [from.slice(0, 4), to.slice(0, 4)];
+        return first === last ? first : `${first}/${last.slice(-2)}`;
+      }
+
+      static describe(from, to) {
+        const weeks = SchoolYear.getWeeks(from, to);
+        if (!weeks.length) return SchoolYear.getProblem(from, to) || 'Der Zeitraum enthält keinen Schultag.';
+        const format = ({ number, year }) => `KW ${number}/${year}`;
+        const count = weeks.length === 1 ? '1 Kalenderwoche' : `${weeks.length} Kalenderwochen`;
+        return `Schuljahr ${SchoolYear.getName(from, to)}: ${count}, ${format(weeks[0])} bis ${format(weeks.at(-1))}, einschließlich Ferien.`;
       }
     }
 
@@ -7808,6 +7881,10 @@
           this.store.updateSetting('emailNotifications', this.emailCheckbox.checked);
           this.applySettings();
         });
+        this.schoolYearInputs = { schoolYearFrom: byId('school-year-from'), schoolYearTo: byId('school-year-to') };
+        for (const [key, input] of Object.entries(this.schoolYearInputs)) {
+          input.addEventListener('change', () => this.saveSchoolYear(key, input));
+        }
         byId('app-version').textContent = `${APP_NAME}, Version ${APP_VERSION}`;
         byId('wipe-data').addEventListener('click', () => this.wipeData());
       },
@@ -7839,6 +7916,23 @@
         document.getElementById('open-notify').hidden = !emailNotifications;
         this.zoomSelect.value = zoom;
         this.emailCheckbox.checked = emailNotifications;
+        for (const [key, input] of Object.entries(this.schoolYearInputs)) {
+          if (input.value !== this.store.data.settings[key]) input.value = this.store.data.settings[key];
+        }
+        this.renderSchoolYear();
+      }
+
+      /** Halb eingetippte Daten überschreiben den gespeicherten Wert nicht. */
+      saveSchoolYear(key, input) {
+        const isComplete = input.value ? SchoolYear.isDate(input.value) : !input.validity.badInput;
+        if (isComplete) this.store.updateSetting(key, input.value);
+        this.renderSchoolYear(isComplete ? '' : 'Bitte das Datum vollständig eingeben.');
+      }
+
+      renderSchoolYear(problem = '') {
+        const { schoolYearFrom, schoolYearTo } = this.store.data.settings;
+        const status = document.getElementById('school-year-status');
+        status.textContent = problem || SchoolYear.describe(schoolYearFrom, schoolYearTo);
       }
 
       applyTheme() {

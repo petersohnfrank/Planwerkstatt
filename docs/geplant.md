@@ -49,6 +49,11 @@ Vom User festgelegt:
 - **Faktor:** Verhältnis zum wöchentlichen Unterricht, immer mit drei Nachkommastellen.
 - **Tabelle:** Eine Spalte zeigt die Anzahl der enthaltenen Kalenderwochen.
 - **Standard:** wöchentlich stattfindender Unterricht mit Faktor 1,000.
+- **Platz:** eigene Liste in den Stammdaten.
+- **Auswahl der Wochen:** Beim Anlegen erscheinen alle Kalenderwochen des Schuljahres mit Datum von bis als Kästchen. Ferienwochen sind deaktiviert.
+- **Schnellauswahl:** gerade Wochen, ungerade Wochen, erstes Halbjahr, zweites Halbjahr, alle Wochen, Auswahl aufheben.
+- **Faktor:** wird eingetragen, die Schnellauswahl schlägt ihn vor (alle 1,000, sonst 0,500).
+- **Schuljahr:** Beginn und Ende stehen in den Einstellungen, Bereich „Planung“ (umgesetzt, `SchoolYear.getWeeks()`).
 
 | Beispiel | Kalenderwochen | Faktor |
 |---|---|---|
@@ -61,18 +66,17 @@ Daraus folgt:
 - Die Periode gehört zum einzelnen Unterricht, nicht zur Klasse. Eine Klasse mit wöchentlichem und vierzehntägigem Schultag hat Unterrichte mit verschiedenen Perioden. Ohne Angabe gilt der Standard.
 - Wochenstunden × Faktor ergibt die durchschnittlichen Wochenstunden, z. B. 8 Stunden vierzehntägig = 4,000.
 - Zwei Unterrichte zur selben Zeit überschneiden sich nur, wenn ihre Perioden mindestens eine gemeinsame Kalenderwoche haben.
+- Ferienwochen lassen sich nicht auswählen und zählen deshalb nicht mit.
 
 Vorschläge (noch nicht bestätigt):
-- **Woche mit Jahr speichern** (nach ISO 8601, wie im Kalender), weil ein Schuljahr zwei Kalenderjahre berührt. „Gerade“ und „ungerade“ reichen für einen Rhythmus nicht: 2026 hat 53 Wochen, auf die ungerade KW 53 folgt die ungerade KW 1.
-- **Auswahl:** Wochen des Schuljahres in der Reihenfolge August bis Juli zum Ankreuzen, dazu Schnellauswahl (alle, jede zweite oder vierte ab einer Startwoche, von Woche bis Woche). Ferienwochen aus dem Kalender sind gekennzeichnet. Dafür muss das Schuljahr festgelegt sein.
+- **Ferienwoche** ist eine Woche, in der laut Kalender Montag bis Freitag ganztägig unterrichtsfrei sind. Teilweise freie Wochen bleiben wählbar, mit Hinweis.
+- **Woche mit Jahr speichern** (nach ISO 8601, wie im Kalender), weil ein Schuljahr zwei Kalenderjahre berührt.
+- **Jahreswechsel bei 53 Wochen:** 2026 folgt auf die ungerade KW 53 die ungerade KW 1, der vierzehntägige Rhythmus verschiebt sich. Die Schnellauswahl richtet sich nach der Wochennummer, die App weist darauf hin, einzelne Wochen lassen sich ändern.
 - **Neues Schuljahr:** Kürzel, Bezeichnung und Faktor bleiben, die Wochen werden neu gewählt. Der Standard umfasst immer alle Wochen und ist nicht löschbar.
-- **Faktor von Hand eintragen**, die Schnellauswahl schlägt ihn vor. Aus der Anzahl der Wochen berechnet ergäbe er selten glatte Werte, z. B. bei ungleich langen Halbjahren.
 - **Interner Name:** nicht `periods`, so heißt in der JSON-Datei bereits die Stundentafel. Vorschlag: `cycles`, als neue Liste mit `optional: true`.
 
 Offen:
-- Stehen die Perioden in den Stammdaten oder im künftigen Reiter „Stundenplan“?
-- Zählen Ferienwochen bei der Anzahl der Kalenderwochen mit?
-- Wird der Faktor von Hand eingetragen oder berechnet?
+- Wann beginnt das zweite Halbjahr? Vorschlag: eigenes Datum in den Einstellungen neben Beginn und Ende.
 
 **Von Anfang an im Datenmodell vorsehen** (Bedienung dafür erst, wenn sie gebraucht wird)
 - **Kurse aus verschiedenen Klassen:** Eine Stunde kann mehrere Klassen, Lerngruppen und Lehrkräfte haben (Doppelbesetzung, geteilte Klassen, parallele Kurse).
