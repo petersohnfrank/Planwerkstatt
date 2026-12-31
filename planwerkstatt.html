@@ -988,6 +988,7 @@
           <li><a href="#fehlzeiten">Fehlzeiten</a></li>
           <li><a href="#kalender">Kalender</a></li>
           <li><a href="#stammdaten">Stammdaten</a></li>
+          <li><a href="#vorlagen">Vorlagen</a></li>
           <li><a href="#export">Export &amp; Log</a></li>
           <li><a href="#einstellungen">Einstellungen</a></li>
         </ul>
@@ -1027,9 +1028,9 @@
       </div>
       <div class="ribbon-group" role="group" aria-labelledby="ribbon-master">
         <div>
-          <button class="btn" type="button" id="add-item" data-views="stammdaten" data-primary="stammdaten"><svg aria-hidden="true"><use href="#icon-add"></use></svg><span></span></button>
+          <button class="btn" type="button" id="add-item" data-views="stammdaten vorlagen" data-primary="stammdaten vorlagen"><svg aria-hidden="true"><use href="#icon-add"></use></svg><span></span></button>
           <button class="btn" type="button" id="import-csv" data-views="stammdaten"><svg aria-hidden="true"><use href="#icon-csv"></use></svg><span></span></button>
-          <button class="btn" type="button" id="import-master" data-views="stammdaten"><svg aria-hidden="true"><use href="#icon-import"></use></svg>Alle importieren (JSON)</button>
+          <button class="btn" type="button" id="import-master" data-views="stammdaten" title="Stammdaten und Vorlagen aus einer gespeicherten Datei"><svg aria-hidden="true"><use href="#icon-import"></use></svg>Alle importieren (JSON)</button>
         </div>
         <span class="ribbon-label" id="ribbon-master">Stammdaten</span>
       </div>
@@ -1164,6 +1165,11 @@
       <div class="view" id="master-content"></div>
     </section>
 
+    <!-- Bereichsleiste und Tabelle kommen aus master-data.html und werden beim Wechsel der Ansicht hierher verschoben. -->
+    <section class="view" data-view="vorlagen" aria-labelledby="vorlagen-title" hidden>
+      <h2 id="vorlagen-title">Vorlagen</h2>
+    </section>
+
     <section class="view" data-view="export" aria-labelledby="export-title" hidden>
       <h2 id="export-title">Export &amp; Log</h2>
       <div class="panel form-fields">
@@ -1233,14 +1239,14 @@
         </div>
       </div>
       <div class="panel form-fields">
-        <h3 id="clear-title" tabindex="-1" style="margin:0">Kalender und Stammdaten leeren</h3>
+        <h3 id="clear-title" tabindex="-1" style="margin:0">Kalender, Stammdaten und Vorlagen leeren</h3>
         <p>Löscht jeweils den gesamten Inhalt einer Liste, zum Beispiel zum Beginn eines neuen Schuljahres. Vertretungen und Fehlzeiten bleiben erhalten.</p>
         <p class="hint">Schon gespeicherte Dateien ändern sich dadurch nicht. Wer sichergehen will, klickt vorher auf „Speichern“.</p>
         <ul class="clear-lists" id="clear-lists" aria-labelledby="clear-title"></ul>
       </div>
       <div class="panel form-fields">
         <h3 style="margin:0">Daten in diesem Browser</h3>
-        <p>Die App speichert Plan, Fehlzeiten, Termine, Stammdaten, API-Key, Export-Log und Einstellungen in diesem Browser zwischen. Hier lässt sich alles restlos entfernen, zum Beispiel an einem gemeinsam genutzten Rechner.</p>
+        <p>Die App speichert Plan, Fehlzeiten, Termine, Stammdaten, Vorlagen, API-Key, Export-Log und Einstellungen in diesem Browser zwischen. Hier lässt sich alles restlos entfernen, zum Beispiel an einem gemeinsam genutzten Rechner.</p>
         <p class="hint">Gespeicherte Dateien im Download-Ordner und der Browserverlauf bleiben erhalten. Der Verlauf kann Adressen und Texte geöffneter Mails enthalten.</p>
         <div id="backup-row">
           <p>Vor der letzten Umstellung auf ein neues Datenformat hat die App den vorherigen Stand gesichert.</p>
@@ -1656,7 +1662,7 @@
         compare: (a, b) => compareText(a.name, b.name)
       },
       noteTemplates: {
-        slug: 'hinweisvorlagen', title: 'Hinweisvorlagen', singular: 'Vorlage', key: 'text',
+        view: 'vorlagen', slug: 'hinweisvorlagen', title: 'Hinweisvorlagen', singular: 'Vorlage', key: 'text',
         optional: true,
         fields: [{
           key: 'text', label: 'Hinweistext', required: true,
@@ -1665,7 +1671,7 @@
         compare: (a, b) => compareText(a.text, b.text)
       },
       kindTemplates: {
-        slug: 'arten', title: 'Arten', singular: 'Art', key: 'text',
+        view: 'vorlagen', slug: 'arten', title: 'Arten', singular: 'Art', key: 'text',
         optional: true,
         info: () => `Schon eingebaut und immer vorgeschlagen: ${ENTRY_KINDS.join(', ')}. Hier stehen zusätzliche eigene Arten.`,
         fields: [{
@@ -1675,7 +1681,7 @@
         compare: (a, b) => compareText(a.text, b.text)
       },
       absenceNotes: {
-        slug: 'bemerkungsvorlagen', title: 'Bemerkungsvorlagen', singular: 'Bemerkungsvorlage', key: 'text',
+        view: 'vorlagen', slug: 'bemerkungsvorlagen', title: 'Bemerkungsvorlagen', singular: 'Bemerkungsvorlage', key: 'text',
         optional: true,
         info: () => 'Vorschläge für das Feld „Bemerkung“ bei den Fehlzeiten, getrennt nach Lehrkraft, Klasse und Raum. Bitte keine Krankheitsangaben hinterlegen.',
         fields: [
@@ -1685,6 +1691,10 @@
         compare: (a, b) => compareText(a.text, b.text)
       }
     };
+
+    /** Reiter mit Listen. Ohne Angabe bei der Liste gehört sie zu den Stammdaten. */
+    const LIST_VIEWS = { stammdaten: 'Stammdaten', vorlagen: 'Vorlagen' };
+    const getListView = (name) => LISTS[name].view ?? 'stammdaten';
 
     /** Feldtypen, deren Wert eine Liste ist. */
     const isMultiField = (field) => ['classes', 'absenceTypes'].includes(field.type);
@@ -4791,13 +4801,13 @@
         window.addEventListener('resize', () => this.placeHeader());
       }
     }, class {
-      /** data-views: Ansichten mit diesem Button; data-primary: Ansicht, in der er hervorgehoben ist. */
+      /** data-views: Ansichten mit diesem Button; data-primary: Ansichten, in denen er hervorgehoben ist. */
       renderRibbon() {
         // Im gesperrten Zustand gibt es noch keine Daten zum Bearbeiten.
         this.ribbon.hidden = this.store.isLocked;
         for (const button of this.ribbon.querySelectorAll('[data-views]')) {
           button.classList.toggle('other-view', !button.dataset.views.split(' ').includes(this.activeView));
-          button.classList.toggle('btn-primary', button.dataset.primary === this.activeView);
+          button.classList.toggle('btn-primary', Boolean(button.dataset.primary?.split(' ').includes(this.activeView)));
         }
         document.getElementById('open-sph').href = SPH_API.getPortalUrl(this.store.data.school.number);
       }
@@ -4881,7 +4891,7 @@
         const data = JSON_Handler.parse(content.text, { settings: this.store.data.settings },
           (appVersion) => { oldVersion = appVersion; });
         if (this.store.hasData() && !await this.confirm('Datei öffnen?',
-          `„${file.name}“ ersetzt alle aktuellen Stammdaten, Planeinträge, Fehlzeiten, Termine, Einstellungen und das Export-Log.`, 'Ersetzen')) return;
+          `„${file.name}“ ersetzt alle aktuellen Stammdaten, Vorlagen, Planeinträge, Fehlzeiten, Termine, Einstellungen und das Export-Log.`, 'Ersetzen')) return;
         const isSaved = await this.store.replaceAll(data, content.vault);
         if (content.vault && isSaved) {
           // Ein für die bisherigen Daten gemerktes Gerät kennt den neuen Schlüssel nicht.
@@ -4898,11 +4908,11 @@
         if (!content) return;
         const data = JSON_Handler.parse(content.text, this.store.data);
         if (this.store.hasMasterData() && !await this.confirm('Stammdaten ersetzen?',
-          `Die Stammdaten aus „${file.name}“ ersetzen alle aktuellen Stammdaten einschließlich Schule und API-Key. Planeinträge bleiben erhalten.`,
+          `Die Stammdaten aus „${file.name}“ ersetzen alle aktuellen Stammdaten einschließlich Schule, API-Key und Vorlagen. Planeinträge bleiben erhalten.`,
           'Ersetzen')) return;
         this.store.replaceMasterData(data);
         this.render();
-        this.notify(`Die Stammdaten aus „${file.name}“ wurden übernommen. Planeinträge sind unverändert.`);
+        this.notify(`Stammdaten und Vorlagen aus „${file.name}“ wurden übernommen. Planeinträge sind unverändert.`);
       }
 
       downloadFile(fileName, text, type) {
@@ -5532,16 +5542,18 @@
         this.clearAdoptButtons(input);
         const values = this.store.getUnknownValues(input.name, input.value);
         if (!values.length) return;
-        const { singular } = LISTS[ADOPTABLE_FIELDS[input.name].list];
+        const { list } = ADOPTABLE_FIELDS[input.name];
+        const { singular } = LISTS[list];
+        const target = LIST_VIEWS[getListView(list)];
         input.parentElement.append(...values.map((value) => {
-          const text = `${singular} „${value}“ in die Stammdaten übernehmen`;
+          const text = `${singular} „${value}“ in die ${target} übernehmen`;
           // Bei mehreren Werten zeigt der Button, welcher gemeint ist.
           return el('button', {
             class: `btn btn-icon${values.length > 1 ? ' has-text' : ''}`, type: 'button', title: text, 'aria-label': text,
             onclick: () => this.adoptValue(input, value)
           }, createIcon('adopt'), values.length > 1 ? value : '');
         }));
-        this.adoptStatus.textContent = `Nicht in den Stammdaten: ${values.join(', ')}.`;
+        this.adoptStatus.textContent = `Nicht in den ${target}: ${values.join(', ')}.`;
       }
 
       adoptValue(input, value) {
@@ -5556,7 +5568,8 @@
           this.clearAdoptButtons(other);
           this.offerAdoption(other);
         }
-        const text = `${LISTS[ADOPTABLE_FIELDS[input.name].list].singular} „${value}“ ist in den Stammdaten.`;
+        const { list } = ADOPTABLE_FIELDS[input.name];
+        const text = `${LISTS[list].singular} „${value}“ ist in den ${LIST_VIEWS[getListView(list)]}.`;
         if (!input.parentElement.querySelector('.btn')) {
           input.parentElement.append(el('span', { class: 'adopt-done', title: text }, createIcon('done')));
         }
@@ -6525,7 +6538,7 @@
       }
     });
 
-    /* ===== Ansicht „Stammdaten“: Listen anzeigen, bearbeiten, löschen und aus CSV einlesen. ===== */
+    /* ===== Ansichten „Stammdaten“ und „Vorlagen“: Listen anzeigen, bearbeiten, löschen und aus CSV einlesen. ===== */
     UI.addPart({
       view: 'stammdaten',
 
@@ -6561,13 +6574,22 @@
       },
 
       render(area) {
-        this.renderMaster(area);
+        this.renderMaster('stammdaten', area);
       }
     }, class {
-      renderMaster(area) {
-        const activeName = Object.keys(LISTS).find((name) => LISTS[name].slug === area);
+      renderMaster(view, area) {
+        const requested = Object.keys(LISTS).find((name) => LISTS[name].slug === area);
+        // Adressen aus der Zeit, als die Vorlagen noch zu den Stammdaten gehörten.
+        if (requested && getListView(requested) !== view) {
+          location.replace(`#${getListView(requested)}/${area}`);
+          return;
+        }
+        const names = Object.keys(LISTS).filter((name) => getListView(name) === view);
+        // Die Stammdaten beginnen mit „Schule“, die Vorlagen mit ihrer ersten Liste.
+        const activeName = requested ?? (view === 'stammdaten' ? undefined : names[0]);
+        this.moveMasterArea(view);
         const createLink = (slug, title, isCurrent, count) => {
-          const link = el('a', { href: `#stammdaten/${slug}` }, title);
+          const link = el('a', { href: `#${view}/${slug}` }, title);
           if (count !== undefined) link.append(el('span', { class: 'count' }, `(${count})`));
           this.markCurrent(link, isCurrent);
           return el('li', {}, link);
@@ -6576,9 +6598,9 @@
         const focusedHref = this.masterNav.contains(document.activeElement)
           ? document.activeElement.getAttribute('href') : null;
         this.masterNav.replaceChildren(
-          createLink(UI.SCHOOL_SLUG, 'Schule', !activeName),
-          ...Object.entries(LISTS).map(([name, list]) =>
-            createLink(list.slug, list.title, name === activeName, this.store.data[name].length))
+          ...(view === 'stammdaten' ? [createLink(UI.SCHOOL_SLUG, 'Schule', !activeName)] : []),
+          ...names.map((name) =>
+            createLink(LISTS[name].slug, LISTS[name].title, name === activeName, this.store.data[name].length))
         );
         if (focusedHref) this.masterNav.querySelector(`[href="${focusedHref}"]`)?.focus();
 
@@ -6593,6 +6615,15 @@
 
         if (activeName) this.renderList(activeName);
         else this.renderSchool();
+      }
+
+      /** Beide Ansichten nutzen dieselbe Bereichsleiste und Tabelle; sie stehen immer in der angezeigten. */
+      moveMasterArea(view) {
+        const nav = this.masterNav.parentElement;
+        const section = this.views.find((item) => item.dataset.view === view);
+        if (nav.parentElement !== section) section.append(nav, this.masterContent);
+        nav.setAttribute('aria-label', `${LIST_VIEWS[view]}-Bereiche`);
+        document.getElementById('ribbon-master').textContent = LIST_VIEWS[view];
       }
 
       renderSchool() {
@@ -6774,7 +6805,7 @@
         const item = this.store.find(name, id);
         if (!item) return;
         const label = item[list.key] || 'ohne Bezeichnung';
-        let text = `„${label}“ wird aus den Stammdaten entfernt.`;
+        let text = `„${label}“ wird aus den ${LIST_VIEWS[getListView(name)]} entfernt.`;
         if (name === 'classes') {
           const groups = this.store.sorted('groups').filter((group) => group.classIds.includes(id));
           if (groups.length) {
@@ -6837,6 +6868,14 @@
           isEmpty || result.skipped || result.badTimes ? 'warning' : 'info');
       }
     });
+
+    UI.addPart({
+      view: 'vorlagen',
+
+      render(area) {
+        this.renderMaster('vorlagen', area);
+      }
+    }, class {});
     /* ===== Markieren von Tabellenzeilen: gemeinsam für Vertretungen, Fehlzeiten und Stammdaten. ===== */
     class TableSelection {
       /**
@@ -7779,7 +7818,7 @@
         const lockHint = this.store.isSphLocked
           ? ' Achtung: Die Ansicht im Schulportal kann noch gesperrt sein. Bitte vorher unter „Export & Log“ freigeben.' : '';
         if (!await this.confirm('Alle Daten aus dem Browser löschen?',
-          `Plan, Fehlzeiten, Termine, Stammdaten, API-Key, Export-Log und Einstellungen werden aus diesem Browser entfernt. Was nicht über „Speichern“ gesichert ist, geht endgültig verloren.${lockHint}`,
+          `Plan, Fehlzeiten, Termine, Stammdaten, Vorlagen, API-Key, Export-Log und Einstellungen werden aus diesem Browser entfernt. Was nicht über „Speichern“ gesichert ist, geht endgültig verloren.${lockHint}`,
           'Endgültig löschen')) return;
         if (!await this.store.wipe()) {
           this.notify('Der Browser hat das Löschen nicht vollständig zugelassen. Bitte die Websitedaten in den Browsereinstellungen löschen.', 'error');
@@ -7790,7 +7829,7 @@
         location.reload();
       }
     });
-    /* ===== Einstellungen: Kalender und einzelne Stammdaten-Listen leeren. ===== */
+    /* ===== Einstellungen: Kalender und einzelne Listen der Stammdaten und Vorlagen leeren. ===== */
     UI.addPart({
       setup() {
         this.clearLists = document.getElementById('clear-lists');

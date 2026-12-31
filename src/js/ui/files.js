@@ -61,7 +61,7 @@ UI.addPart({
     const data = JSON_Handler.parse(content.text, { settings: this.store.data.settings },
       (appVersion) => { oldVersion = appVersion; });
     if (this.store.hasData() && !await this.confirm('Datei öffnen?',
-      `„${file.name}“ ersetzt alle aktuellen Stammdaten, Planeinträge, Fehlzeiten, Termine, Einstellungen und das Export-Log.`, 'Ersetzen')) return;
+      `„${file.name}“ ersetzt alle aktuellen Stammdaten, Vorlagen, Planeinträge, Fehlzeiten, Termine, Einstellungen und das Export-Log.`, 'Ersetzen')) return;
     const isSaved = await this.store.replaceAll(data, content.vault);
     if (content.vault && isSaved) {
       // Ein für die bisherigen Daten gemerktes Gerät kennt den neuen Schlüssel nicht.
@@ -78,11 +78,11 @@ UI.addPart({
     if (!content) return;
     const data = JSON_Handler.parse(content.text, this.store.data);
     if (this.store.hasMasterData() && !await this.confirm('Stammdaten ersetzen?',
-      `Die Stammdaten aus „${file.name}“ ersetzen alle aktuellen Stammdaten einschließlich Schule und API-Key. Planeinträge bleiben erhalten.`,
+      `Die Stammdaten aus „${file.name}“ ersetzen alle aktuellen Stammdaten einschließlich Schule, API-Key und Vorlagen. Planeinträge bleiben erhalten.`,
       'Ersetzen')) return;
     this.store.replaceMasterData(data);
     this.render();
-    this.notify(`Die Stammdaten aus „${file.name}“ wurden übernommen. Planeinträge sind unverändert.`);
+    this.notify(`Stammdaten und Vorlagen aus „${file.name}“ wurden übernommen. Planeinträge sind unverändert.`);
   }
 
   downloadFile(fileName, text, type) {

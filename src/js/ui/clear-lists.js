@@ -1,4 +1,4 @@
-/* ===== Einstellungen: Kalender und einzelne Stammdaten-Listen leeren. ===== */
+/* ===== Einstellungen: Kalender und einzelne Listen der Stammdaten und Vorlagen leeren. ===== */
 UI.addPart({
   setup() {
     this.clearLists = document.getElementById('clear-lists');

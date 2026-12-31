@@ -1,4 +1,4 @@
-/* ===== Ansicht „Stammdaten“: Listen anzeigen, bearbeiten, löschen und aus CSV einlesen. ===== */
+/* ===== Ansichten „Stammdaten“ und „Vorlagen“: Listen anzeigen, bearbeiten, löschen und aus CSV einlesen. ===== */
 UI.addPart({
   view: 'stammdaten',
 
@@ -34,13 +34,22 @@ UI.addPart({
   },
 
   render(area) {
-    this.renderMaster(area);
+    this.renderMaster('stammdaten', area);
   }
 }, class {
-  renderMaster(area) {
-    const activeName = Object.keys(LISTS).find((name) => LISTS[name].slug === area);
+  renderMaster(view, area) {
+    const requested = Object.keys(LISTS).find((name) => LISTS[name].slug === area);
+    // Adressen aus der Zeit, als die Vorlagen noch zu den Stammdaten gehörten.
+    if (requested && getListView(requested) !== view) {
+      location.replace(`#${getListView(requested)}/${area}`);
+      return;
+    }
+    const names = Object.keys(LISTS).filter((name) => getListView(name) === view);
+    // Die Stammdaten beginnen mit „Schule“, die Vorlagen mit ihrer ersten Liste.
+    const activeName = requested ?? (view === 'stammdaten' ? undefined : names[0]);
+    this.moveMasterArea(view);
     const createLink = (slug, title, isCurrent, count) => {
-      const link = el('a', { href: `#stammdaten/${slug}` }, title);
+      const link = el('a', { href: `#${view}/${slug}` }, title);
       if (count !== undefined) link.append(el('span', { class: 'count' }, `(${count})`));
       this.markCurrent(link, isCurrent);
       return el('li', {}, link);
@@ -49,9 +58,9 @@ UI.addPart({
     const focusedHref = this.masterNav.contains(document.activeElement)
       ? document.activeElement.getAttribute('href') : null;
     this.masterNav.replaceChildren(
-      createLink(UI.SCHOOL_SLUG, 'Schule', !activeName),
-      ...Object.entries(LISTS).map(([name, list]) =>
-        createLink(list.slug, list.title, name === activeName, this.store.data[name].length))
+      ...(view === 'stammdaten' ? [createLink(UI.SCHOOL_SLUG, 'Schule', !activeName)] : []),
+      ...names.map((name) =>
+        createLink(LISTS[name].slug, LISTS[name].title, name === activeName, this.store.data[name].length))
     );
     if (focusedHref) this.masterNav.querySelector(`[href="${focusedHref}"]`)?.focus();
 
@@ -66,6 +75,15 @@ UI.addPart({
 
     if (activeName) this.renderList(activeName);
     else this.renderSchool();
+  }
+
+  /** Beide Ansichten nutzen dieselbe Bereichsleiste und Tabelle; sie stehen immer in der angezeigten. */
+  moveMasterArea(view) {
+    const nav = this.masterNav.parentElement;
+    const section = this.views.find((item) => item.dataset.view === view);
+    if (nav.parentElement !== section) section.append(nav, this.masterContent);
+    nav.setAttribute('aria-label', `${LIST_VIEWS[view]}-Bereiche`);
+    document.getElementById('ribbon-master').textContent = LIST_VIEWS[view];
   }
 
   renderSchool() {
@@ -247,7 +265,7 @@ UI.addPart({
     const item = this.store.find(name, id);
     if (!item) return;
     const label = item[list.key] || 'ohne Bezeichnung';
-    let text = `„${label}“ wird aus den Stammdaten entfernt.`;
+    let text = `„${label}“ wird aus den ${LIST_VIEWS[getListView(name)]} entfernt.`;
     if (name === 'classes') {
       const groups = this.store.sorted('groups').filter((group) => group.classIds.includes(id));
       if (groups.length) {
@@ -310,3 +328,11 @@ UI.addPart({
       isEmpty || result.skipped || result.badTimes ? 'warning' : 'info');
   }
 });
+
+UI.addPart({
+  view: 'vorlagen',
+
+  render(area) {
+    this.renderMaster('vorlagen', area);
+  }
+}, class {});

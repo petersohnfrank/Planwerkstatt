@@ -78,7 +78,7 @@ const LISTS = {
     compare: (a, b) => compareText(a.name, b.name)
   },
   noteTemplates: {
-    slug: 'hinweisvorlagen', title: 'Hinweisvorlagen', singular: 'Vorlage', key: 'text',
+    view: 'vorlagen', slug: 'hinweisvorlagen', title: 'Hinweisvorlagen', singular: 'Vorlage', key: 'text',
     optional: true,
     fields: [{
       key: 'text', label: 'Hinweistext', required: true,
@@ -87,7 +87,7 @@ const LISTS = {
     compare: (a, b) => compareText(a.text, b.text)
   },
   kindTemplates: {
-    slug: 'arten', title: 'Arten', singular: 'Art', key: 'text',
+    view: 'vorlagen', slug: 'arten', title: 'Arten', singular: 'Art', key: 'text',
     optional: true,
     info: () => `Schon eingebaut und immer vorgeschlagen: ${ENTRY_KINDS.join(', ')}. Hier stehen zusätzliche eigene Arten.`,
     fields: [{
@@ -97,7 +97,7 @@ const LISTS = {
     compare: (a, b) => compareText(a.text, b.text)
   },
   absenceNotes: {
-    slug: 'bemerkungsvorlagen', title: 'Bemerkungsvorlagen', singular: 'Bemerkungsvorlage', key: 'text',
+    view: 'vorlagen', slug: 'bemerkungsvorlagen', title: 'Bemerkungsvorlagen', singular: 'Bemerkungsvorlage', key: 'text',
     optional: true,
     info: () => 'Vorschläge für das Feld „Bemerkung“ bei den Fehlzeiten, getrennt nach Lehrkraft, Klasse und Raum. Bitte keine Krankheitsangaben hinterlegen.',
     fields: [
@@ -107,6 +107,10 @@ const LISTS = {
     compare: (a, b) => compareText(a.text, b.text)
   }
 };
+
+/** Reiter mit Listen. Ohne Angabe bei der Liste gehört sie zu den Stammdaten. */
+const LIST_VIEWS = { stammdaten: 'Stammdaten', vorlagen: 'Vorlagen' };
+const getListView = (name) => LISTS[name].view ?? 'stammdaten';
 
 /** Feldtypen, deren Wert eine Liste ist. */
 const isMultiField = (field) => ['classes', 'absenceTypes'].includes(field.type);

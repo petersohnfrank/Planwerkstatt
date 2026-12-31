@@ -10,6 +10,7 @@ Die Nummern folgen dem Muster `Haupt.Neben.Fehler`:
 - Alle Tabellen sind kompakter: niedrigere Zeilen, Symbole ohne Rahmen und nur so breit, wie es der Inhalt erfordert. „statt …“, Lerngruppe und zweiter Hinweis stehen neben dem Wert statt darunter. Auf Tablets bleiben die Schaltflächen groß.
 - In den Stammdaten und bei den Fehlzeiten lassen sich Einträge einzeln oder alle zusammen markieren und gemeinsam löschen, mit Rückfrage und „Rückgängig“. In den Stammdaten bleibt die Markierung beim Blättern erhalten.
 - In diesen Tabellen und bei den Vertretungen markiert Strg + Klick auf eine Zeile weitere Einträge, Umschalt + Klick einen ganzen Bereich.
+- Hinweisvorlagen, Arten und Bemerkungsvorlagen stehen jetzt im eigenen Reiter „Vorlagen“ statt in den Stammdaten. Vorhandene Einträge und Dateien bleiben unverändert nutzbar.
 - Neue Einstellung „Jede zweite Tabellenzeile einfärben“. Sie ist zunächst ausgeschaltet und gilt nur für den Browser.
 
 ## 0.12.0

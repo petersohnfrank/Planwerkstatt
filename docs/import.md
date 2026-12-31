@@ -30,6 +30,7 @@
 - **Zweck:** Ermöglicht das Übertragen der Stammdaten (Schule, Lehrkräfte, Fächer, Stundentafel, Klassen, Lerngruppen, Räume, Hinweisvorlagen, Arten, Bemerkungsvorlagen) aus einer vorherigen JSON-Datei in die aktuelle App, **ohne** die Vertretungsplan-Einträge zu übernehmen.
 - **Format:** Die JSON-Datei hat die gleiche Struktur wie der vollständige App-Export, enthält aber das Feld `entries` (Planeinträge) als leeres Array `[]`.
 - **Verhalten:** Beim Import werden nur die Stammdaten geladen und die bestehenden Stammdaten der aktuellen App **überschrieben**. Die aktuellen Planeinträge bleiben erhalten.
+- **Vorlagen:** Der Reiter „Vorlagen“ (Hinweisvorlagen, Arten, Bemerkungsvorlagen) gehört beim Import zu den Stammdaten.
 - **UI:** Button „Alle importieren (JSON)“ im Menüband, nur im Bereich „Schule“ der Stammdaten.
 
 ## 4. Import: Lerngruppen (Excel oder CSV)
@@ -48,4 +49,4 @@
 ## 5. Manuelle Erfassung: Fächer, Klassen, Räume, Hinweisvorlagen, Arten, Bemerkungsvorlagen
 - Diese sechs Stammdaten-Typen werden **ausschließlich manuell** über die UI erfasst (kein CSV-Import).
 - CRUD-Operationen (Erstellen, Bearbeiten, Löschen) müssen für alle Stammdaten-Typen verfügbar sein.
-- **Übernahme nur nach Bestätigung:** Unbekannte Lehrkräfte (Kürzel), Fächer, Räume, Klassen, Lerngruppen, Hinweise und Arten werden nach dem Verlassen des Felds im Eintragsformular mit einem Icon-Button daneben angeboten. Nur ein Klick darauf übernimmt sie in die Stammdaten, das Speichern des Eintrags nicht. Für die Bemerkung bei Fehlzeiten gilt dasselbe.
+- **Übernahme nur nach Bestätigung:** Unbekannte Lehrkräfte (Kürzel), Fächer, Räume, Klassen, Lerngruppen, Hinweise und Arten werden nach dem Verlassen des Felds im Eintragsformular mit einem Icon-Button daneben angeboten. Nur ein Klick darauf übernimmt sie in die Stammdaten oder Vorlagen, das Speichern des Eintrags nicht. Für die Bemerkung bei Fehlzeiten gilt dasselbe.

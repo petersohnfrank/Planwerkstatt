@@ -18,6 +18,8 @@ Die Anwendung verwaltet folgende Stammdaten (CRUD-Operationen):
 - **Klassen:** Bezeichnung.
 - **Lerngruppen:** Bezeichnung (LUSD-Name), Fach (Kürzel), Beschreibung, Lehrkräfte (Kürzel, durch Komma getrennt), zugeordnete Klasse(n).
 - **Räume:** Bezeichnung (eindeutig, z.B. "Nr. 28 (Bauteil C)").
+
+Im eigenen Reiter „Vorlagen“ (vom User so gewünscht, weil die Stammdaten mit dem Stundenplanmodul wachsen; `view: 'vorlagen'` in `LISTS`). Aufbau, Speicherung und JSON-Import sind dieselben wie bei den Stammdaten:
 - **Hinweisvorlagen:** Hinweistext (eindeutig), wird im Eintragsformular als Vorschlag für `Hinweis` und `Hinweis2` angeboten.
 - **Arten:** Bezeichnung (eindeutig), ergänzt die fest eingebauten SPH-Arten als Vorschlag für `Art`.
 - **Bemerkungsvorlagen:** Bemerkung (eindeutig), gilt für Lehrkraft, Klasse und/oder Raum (ohne Auswahl für alle). Vorschläge für die Bemerkung bei Fehlzeiten, gefiltert nach der gewählten Kategorie.

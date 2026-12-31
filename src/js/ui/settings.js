@@ -78,7 +78,7 @@ UI.addPart({
     const lockHint = this.store.isSphLocked
       ? ' Achtung: Die Ansicht im Schulportal kann noch gesperrt sein. Bitte vorher unter „Export & Log“ freigeben.' : '';
     if (!await this.confirm('Alle Daten aus dem Browser löschen?',
-      `Plan, Fehlzeiten, Termine, Stammdaten, API-Key, Export-Log und Einstellungen werden aus diesem Browser entfernt. Was nicht über „Speichern“ gesichert ist, geht endgültig verloren.${lockHint}`,
+      `Plan, Fehlzeiten, Termine, Stammdaten, Vorlagen, API-Key, Export-Log und Einstellungen werden aus diesem Browser entfernt. Was nicht über „Speichern“ gesichert ist, geht endgültig verloren.${lockHint}`,
       'Endgültig löschen')) return;
     if (!await this.store.wipe()) {
       this.notify('Der Browser hat das Löschen nicht vollständig zugelassen. Bitte die Websitedaten in den Browsereinstellungen löschen.', 'error');

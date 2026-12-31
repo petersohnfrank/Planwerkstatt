@@ -2,7 +2,7 @@ import {start} from './lib.mjs';
 const T=await start('absnote'),{ev,eq,has,go,click,key,type,w,s,shot,file}=T;
 const set=(k,v)=>ev(`(()=>{const i=document.getElementById('absence-${k}');i.value=${JSON.stringify(v)};i.dispatchEvent(new Event('input',{bubbles:true}))})()`);
 const O=()=>ev("[...document.querySelectorAll('#absence-notes option')].map(o=>o.value)"),N=()=>ev('app.store.data.absenceNotes.map(({id,...n})=>n)'),leave=()=>ev("document.getElementById('absence-note').focus();document.getElementById('absence-from').focus()"),btn=()=>ev("[...document.querySelectorAll('#absence-form .adopt-row .btn')].map(b=>b.title)");
-await go('stammdaten/bemerkungsvorlagen');has('leer',await ev('app.masterContent.textContent'),'Noch keine Bemerkungsvorlagen');
+await go('vorlagen/bemerkungsvorlagen');has('leer',await ev('app.masterContent.textContent'),'Noch keine Bemerkungsvorlagen');
 const add=async(text,...types)=>{await click('#add-item');await ev("document.getElementById('edit-text').focus()");await type(text);for(const t of types)await click(`#edit-fields [value=${t}]`);await key('s',83,2)};
 await add('Fortbildung','teacher');await add('Klassenfahrt','class','teacher');await add('Wasserschaden','room');await add('Sonstiges');
 eq('gespeichert',await N(),[{text:'Fortbildung',types:['teacher']},{text:'Klassenfahrt',types:['teacher','class']},{text:'Wasserschaden',types:['room']},{text:'Sonstiges',types:[]}]);eq('Anzeige',await ev("[...document.querySelectorAll('#master-content tbody tr')].map(r=>r.cells[2].textContent)"),['Lehrkraft','Lehrkraft, Klasse','Alle','Raum']);await shot('absnote1');
@@ -17,5 +17,5 @@ const full=await ev('JSON_Handler.serialize(app.store.data)'),before=await N(),J
 await file('#open-file','v.json',full);await click('#confirm-ok');eq('Datei-Rundlauf',await N(),before);const old={...J};delete old.absenceNotes;
 await file('#import-master','alt.json',JSON.stringify(old));await click('#confirm-ok');eq('alte Stammdaten lassen Vorlagen stehen',await N(),before);await file('#open-file','alt2.json',JSON.stringify(old));await click('#confirm-ok');eq('alte Datei lesbar',await N(),[]);
 await file('#open-file','b.json',JSON.stringify({...J,absenceNotes:[{text:'A',types:['room','x','room']},{text:'B',types:'room'}]}));await click('#confirm-ok');eq('ungueltige Kategorien entfernt',await N(),[{text:'A',types:['room']},{text:'B',types:[]}]);
-for(const W of[375,768,1440]){await s('Emulation.setDeviceMetricsOverride',{width:W,height:900,deviceScaleFactor:1,mobile:false});await go('stammdaten/bemerkungsvorlagen');eq(W+' Ueberlauf',await ev('document.documentElement.scrollWidth>innerWidth'),false)}
+for(const W of[375,768,1440]){await s('Emulation.setDeviceMetricsOverride',{width:W,height:900,deviceScaleFactor:1,mobile:false});await go('vorlagen/bemerkungsvorlagen');eq(W+' Ueberlauf',await ev('document.documentElement.scrollWidth>innerWidth'),false)}
 await T.end();

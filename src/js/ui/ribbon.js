@@ -8,13 +8,13 @@ UI.addPart({
     window.addEventListener('resize', () => this.placeHeader());
   }
 }, class {
-  /** data-views: Ansichten mit diesem Button; data-primary: Ansicht, in der er hervorgehoben ist. */
+  /** data-views: Ansichten mit diesem Button; data-primary: Ansichten, in denen er hervorgehoben ist. */
   renderRibbon() {
     // Im gesperrten Zustand gibt es noch keine Daten zum Bearbeiten.
     this.ribbon.hidden = this.store.isLocked;
     for (const button of this.ribbon.querySelectorAll('[data-views]')) {
       button.classList.toggle('other-view', !button.dataset.views.split(' ').includes(this.activeView));
-      button.classList.toggle('btn-primary', button.dataset.primary === this.activeView);
+      button.classList.toggle('btn-primary', Boolean(button.dataset.primary?.split(' ').includes(this.activeView)));
     }
     document.getElementById('open-sph').href = SPH_API.getPortalUrl(this.store.data.school.number);
   }
