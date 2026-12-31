@@ -141,7 +141,7 @@ UI.addPart({
           class: 'btn btn-small', type: 'button', id: 'add-item-icon', title: addLabel, 'aria-label': addLabel,
           onclick: () => this.openEdit(name)
         }, createIcon('add'), 'Hinzufügen')),
-      ...(list.info ? [el('p', { class: 'hint' }, list.info())] : []),
+      ...(list.info ? [el('p', { class: 'hint' }, list.info(this.store))] : []),
       ...(items.length ? this.createPagedList(name, items) : [this.createEmptyState(
         `Noch keine ${name === 'kindTemplates' ? 'eigenen ' : ''}${list.title === 'Stundentafel' ? 'Stunden' : list.title} vorhanden.`,
         list.csv ? 'Einträge lassen sich einzeln hinzufügen oder aus einer Datei importieren.' : '')])
@@ -155,7 +155,7 @@ UI.addPart({
     const list = LISTS[name];
     const rows = items.map((item) => {
       const cells = list.fields.map((field) => el('td', { class: field.key === list.key ? 'key-cell' : null }, this.formatValue(item, field)));
-      const warning = list.warning?.(item);
+      const warning = list.warning?.(item, this.store);
       if (warning) cells.at(-1).append(el('span', { class: 'warning-text' }, warning));
       const label = item[list.key] || 'ohne Bezeichnung';
       return el('tr', {}, this.createSelectCell(item.id, `${list.singular} ${label}`), ...cells, this.createRowActions(item.id, label,
@@ -171,6 +171,8 @@ UI.addPart({
       return item.types.length ? Object.entries(Absences.TYPES)
         .filter(([type]) => item.types.includes(type)).map(([, { label }]) => label).join(', ') : 'Alle';
     }
+    if (field.type === 'weeks') return String(Cycles.countWeeks(item, this.store.getSchoolYear()));
+    if (field.type === 'factor') return Cycles.formatFactor(item[field.key]) || '–';
     if (field.type !== 'classes') return item[field.key] || '–';
     const names = this.store.sorted('classes')
       .filter((entry) => item.classIds.includes(entry.id)).map((entry) => entry.name);
@@ -191,6 +193,8 @@ UI.addPart({
   }
 
   createEditField(field, item) {
+    if (field.type === 'weeks') return this.createWeeksField(field, item);
+    const isFactor = field.type === 'factor';
     if (field.type === 'classes') {
       const classes = this.store.sorted('classes');
       const boxes = classes.map((entry) => el('label', { class: 'check' },
@@ -210,13 +214,14 @@ UI.addPart({
           }), label))));
     }
     const input = el('input', {
-      id: `edit-${field.key}`, name: field.key, type: field.type ?? 'text',
+      id: `edit-${field.key}`, name: field.key, type: isFactor ? 'text' : field.type ?? 'text',
+      inputmode: isFactor ? 'decimal' : null,
       required: Boolean(field.required),
       'aria-describedby': field.hint ? `edit-${field.key}-hint` : null,
       list: field.suggest ? `edit-${field.key}-list` : null,
       oninput: () => input.setCustomValidity('')
     });
-    input.value = item?.[field.key] ?? '';
+    input.value = isFactor ? Cycles.formatFactor(item?.[field.key] ?? '') : item?.[field.key] ?? '';
     const box = el('div', { class: 'field' },
       el('label', { for: input.id }, field.label + (field.required ? ' (Pflichtfeld)' : '')), input);
     if (field.suggest) {
@@ -244,6 +249,10 @@ UI.addPart({
       problem = `„${values[list.key]}“ ist bereits vorhanden.`;
     }
     keyInput.setCustomValidity(problem);
+    for (const { key } of list.fields.filter(({ type }) => type === 'factor')) {
+      values[key] = Cycles.normalizeFactor(values[key]);
+      document.getElementById(`edit-${key}`).setCustomValidity(values[key] ? '' : 'Bitte einen Faktor von 0,001 bis 1,000 angeben.');
+    }
     if (!this.editForm.reportValidity()) return;
 
     const saved = this.store.saveItem(name, values, id);

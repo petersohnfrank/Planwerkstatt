@@ -33,11 +33,11 @@ UI.addPart({
     this.openEntry();
   }
 }, class {
-  /** Standard: heute bis Freitag, ohne Spaltenfilter. */
+  /** Standard: heute bis zum letzten Unterrichtstag der Woche, ohne Spaltenfilter. */
   clearFilters() {
     const today = new Date();
     this.defaultFrom = toIsoDate(today);
-    this.defaultTo = getSchoolWeekEnd(today);
+    this.defaultTo = getSchoolWeekEnd(today, this.store.data.settings.schoolDays);
     this.planFrom.value = this.defaultFrom;
     this.planTo.value = this.defaultTo;
     this.filters.elements.issues.checked = false;
@@ -45,12 +45,13 @@ UI.addPart({
   }
 
   renderPlan() {
-    // Bleibt die App über Nacht offen, rücken unveränderte Standardwerte mit.
+    // Bleibt die App über Nacht offen, rücken unveränderte Standardwerte mit, ebenso nach Änderung der Unterrichtstage.
     const today = new Date();
-    if (this.defaultFrom !== toIsoDate(today)) {
+    const weekEnd = getSchoolWeekEnd(today, this.store.data.settings.schoolDays);
+    if (this.defaultFrom !== toIsoDate(today) || this.defaultTo !== weekEnd) {
       const [oldFrom, oldTo] = [this.defaultFrom, this.defaultTo];
       this.defaultFrom = toIsoDate(today);
-      this.defaultTo = getSchoolWeekEnd(today);
+      this.defaultTo = weekEnd;
       if (this.planFrom.value === oldFrom) this.planFrom.value = this.defaultFrom;
       if (this.planTo.value === oldTo) this.planTo.value = this.defaultTo;
     }

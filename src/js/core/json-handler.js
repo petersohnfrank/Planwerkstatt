@@ -60,6 +60,10 @@ class JSON_Handler {
     for (const item of data.absenceNotes) {
       item.types = [...new Set(item.types)].filter((type) => Object.hasOwn(Absences.TYPES, type));
     }
+    for (const cycle of data.cycles) {
+      cycle.weeks = Cycles.normalizeWeeks(cycle.weeks);
+      cycle.factor = Cycles.normalizeFactor(cycle.factor);
+    }
     const classIds = new Set(data.classes.map((item) => item.id));
     for (const group of data.groups) {
       group.classIds = [...new Set(group.classIds)].filter((id) => classIds.has(id));

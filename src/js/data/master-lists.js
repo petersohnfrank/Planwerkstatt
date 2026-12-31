@@ -43,6 +43,23 @@ const LISTS = {
       columns: { short: 'Kurzform', name: 'Stunde', start: 'Von', end: 'Bis' }
     }
   },
+  // „periods“ ist die Stundentafel, deshalb heißen die Perioden hier „cycles“.
+  cycles: {
+    slug: 'perioden', title: 'Perioden', singular: 'Periode', key: 'short',
+    optional: true,
+    info: (store) => Cycles.describeDefault(store.getSchoolYear()),
+    fields: [
+      { key: 'short', label: 'Kürzel', required: true },
+      { key: 'name', label: 'Bezeichnung' },
+      { key: 'weeks', label: 'Kalenderwochen', type: 'weeks' },
+      {
+        key: 'factor', label: 'Faktor', type: 'factor', required: true,
+        hint: 'Verhältnis zum wöchentlichen Unterricht, z. B. 0,500 für vierzehntägig oder 0,250 für jede vierte Woche. Die Schnellauswahl schlägt ihn vor.'
+      }
+    ],
+    compare: (a, b) => compareText(a.short, b.short),
+    warning: (item, store) => Cycles.getWarning(item, store.getSchoolYear())
+  },
   classes: {
     slug: 'klassen', title: 'Klassen', singular: 'Klasse', key: 'name',
     fields: [{ key: 'name', label: 'Bezeichnung', required: true }],
@@ -113,7 +130,7 @@ const LIST_VIEWS = { stammdaten: 'Stammdaten', vorlagen: 'Vorlagen' };
 const getListView = (name) => LISTS[name].view ?? 'stammdaten';
 
 /** Feldtypen, deren Wert eine Liste ist. */
-const isMultiField = (field) => ['classes', 'absenceTypes'].includes(field.type);
+const isMultiField = (field) => ['classes', 'absenceTypes', 'weeks'].includes(field.type);
 
 /** Wandelt "7:40" oder "07:40:00" in "07:40" um; Ungültiges ergibt "". */
 function normalizeTime(value) {

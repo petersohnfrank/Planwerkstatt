@@ -549,6 +549,12 @@
       max-height: 14rem;
       overflow-y: auto;
     }
+    .week-presets { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: var(--space-1) 0; }
+    .week-list { grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); max-height: 20rem; }
+    .week-check { min-height: 2.25rem; }
+    .week-check.is-holiday { color: var(--muted-color); }
+    .week-holiday { display: block; font-size: 0.85rem; }
+    .check input { flex: none; }
     .check { display: flex; align-items: center; gap: var(--space-2); min-height: 2.5rem; }
     .check input { width: 1.2rem; height: 1.2rem; accent-color: var(--accent-color); }
 
@@ -560,6 +566,8 @@
       border: 1px solid var(--border-color);
       border-radius: var(--radius);
     }
+    /* Zwei Spalten Kalenderwochen brauchen mehr Platz als die übrigen Formulare. */
+    #edit-dialog:has(.week-list) { width: min(42rem, calc(100vw - 2rem)); }
     /* Abgleich der Ausnahmen: Wenige Tage stehen neben dem Text, viele darunter. */
     .plan-check, .day-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
     .plan-check .warning-text { margin-left: 0; }
@@ -1242,8 +1250,18 @@
             <label for="school-year-from">Beginn</label><input type="date" id="school-year-from" min="2000-01-01" max="2999-12-31">
             <label for="school-year-to">Ende</label><input type="date" id="school-year-to" min="2000-01-01" max="2999-12-31">
           </fieldset>
+          <div class="date-range">
+            <label for="second-half-from">Beginn 2. Halbjahr</label><input type="date" id="second-half-from" min="2000-01-01" max="2999-12-31">
+          </div>
           <p id="school-year-status" role="status"></p>
-          <p class="hint" id="school-year-hint">Grundlage für die Kalenderwochen im geplanten Stundenplan. Vertretungen, Ausnahmen und Kalender ändern sich dadurch nicht. Wird mit „Speichern“ in die Datei übernommen und beim Öffnen daraus geladen.</p>
+          <p class="hint" id="school-year-hint">Grundlage für die Kalenderwochen der Perioden in den Stammdaten. Als Ferienwoche zählt eine Woche, in der laut Kalender an allen Unterrichtstagen Ferien sind (Terminart „Ferien“). Wird mit „Speichern“ in die Datei übernommen und beim Öffnen daraus geladen.</p>
+        </div>
+        <div class="panel form-fields">
+          <h3 id="school-days-title" style="margin:0">Unterrichtstage</h3>
+          <fieldset class="checks" aria-labelledby="school-days-title" aria-describedby="school-days-hint">
+            <div class="check-list" id="school-days"></div>
+          </fieldset>
+          <p class="hint" id="school-days-hint">Gilt für die Kalenderwochen, den Abgleich der Ausnahmen, den voreingestellten Zeitraum der Vertretungen und das Kopieren auf den nächsten Schultag. Mindestens ein Tag bleibt ausgewählt. Wird mit „Speichern“ in die Datei übernommen und beim Öffnen daraus geladen.</p>
         </div>
       </div>
       <div class="view" data-settings="funktionen">
@@ -1663,6 +1681,23 @@
           columns: { short: 'Kurzform', name: 'Stunde', start: 'Von', end: 'Bis' }
         }
       },
+      // „periods“ ist die Stundentafel, deshalb heißen die Perioden hier „cycles“.
+      cycles: {
+        slug: 'perioden', title: 'Perioden', singular: 'Periode', key: 'short',
+        optional: true,
+        info: (store) => Cycles.describeDefault(store.getSchoolYear()),
+        fields: [
+          { key: 'short', label: 'Kürzel', required: true },
+          { key: 'name', label: 'Bezeichnung' },
+          { key: 'weeks', label: 'Kalenderwochen', type: 'weeks' },
+          {
+            key: 'factor', label: 'Faktor', type: 'factor', required: true,
+            hint: 'Verhältnis zum wöchentlichen Unterricht, z. B. 0,500 für vierzehntägig oder 0,250 für jede vierte Woche. Die Schnellauswahl schlägt ihn vor.'
+          }
+        ],
+        compare: (a, b) => compareText(a.short, b.short),
+        warning: (item, store) => Cycles.getWarning(item, store.getSchoolYear())
+      },
       classes: {
         slug: 'klassen', title: 'Klassen', singular: 'Klasse', key: 'name',
         fields: [{ key: 'name', label: 'Bezeichnung', required: true }],
@@ -1733,7 +1768,7 @@
     const getListView = (name) => LISTS[name].view ?? 'stammdaten';
 
     /** Feldtypen, deren Wert eine Liste ist. */
-    const isMultiField = (field) => ['classes', 'absenceTypes'].includes(field.type);
+    const isMultiField = (field) => ['classes', 'absenceTypes', 'weeks'].includes(field.type);
 
     /** Wandelt "7:40" oder "07:40:00" in "07:40" um; Ungültiges ergibt "". */
     function normalizeTime(value) {
@@ -1781,10 +1816,10 @@
       String(date.getDate()).padStart(2, '0')
     ].join('-');
 
-    /** Freitag der laufenden Woche; am Wochenende der Freitag der kommenden Woche. */
-    function getSchoolWeekEnd(date) {
-      const daysUntilFriday = (5 - date.getDay() + 7) % 7;
-      return toIsoDate(new Date(date.getFullYear(), date.getMonth(), date.getDate() + daysUntilFriday));
+    /** Letzter Unterrichtstag der laufenden Woche, meist Freitag; ist er vorbei, der der kommenden Woche. */
+    function getSchoolWeekEnd(date, schoolDays = DEFAULT_SCHOOL_DAYS) {
+      const daysLeft = (schoolDays.at(-1) - date.getDay() + 7) % 7;
+      return toIsoDate(new Date(date.getFullYear(), date.getMonth(), date.getDate() + daysLeft));
     }
 
     /** Liest jjjj-mm-tt oder tt.mm.jjjj; ungültige Angaben ergeben null. */
@@ -1847,17 +1882,31 @@
 
     /* ===== Einstellungen der App ===== */
     const ZOOM_LEVELS = [80, 90, 100, 110, 125, 150, 175];
+    /** Wochentage nach ISO 8601: 1 = Montag bis 7 = Sonntag. */
+    const WEEKDAYS = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+    const DEFAULT_SCHOOL_DAYS = [1, 2, 3, 4, 5];
+
+    const isSchoolDay = (date, schoolDays) => schoolDays.includes(date.getDay() || 7);
+
+    /** Sortierte Wochentage mit Unterricht; ohne gültige Angabe Montag bis Freitag. */
+    function normalizeSchoolDays(days) {
+      const valid = Array.isArray(days) ? WEEKDAYS.map((_, index) => index + 1).filter((day) => days.includes(day)) : [];
+      return valid.length ? valid : [...DEFAULT_SCHOOL_DAYS];
+    }
 
     /** Ergänzt fehlende und ersetzt ungültige Einstellungen durch Standardwerte. */
     function normalizeSettings(settings) {
       const toDate = (value) => SchoolYear.isDate(value) ? value : '';
       return {
         // Einstellungen neuerer App-Versionen bleiben erhalten.
-        ...Migrations.getUnknown(settings ?? {}, ['zoom', 'emailNotifications', 'schoolYearFrom', 'schoolYearTo']),
+        ...Migrations.getUnknown(settings ?? {}, ['zoom', 'emailNotifications', 
+          'schoolYearFrom', 'schoolYearTo', 'secondHalfFrom', 'schoolDays']),
         zoom: ZOOM_LEVELS.includes(settings?.zoom) ? settings.zoom : 100,
         emailNotifications: settings?.emailNotifications !== false,
         schoolYearFrom: toDate(settings?.schoolYearFrom),
-        schoolYearTo: toDate(settings?.schoolYearTo)
+        schoolYearTo: toDate(settings?.schoolYearTo),
+        secondHalfFrom: toDate(settings?.secondHalfFrom),
+        schoolDays: normalizeSchoolDays(settings?.schoolDays)
       };
     }
 
@@ -2179,6 +2228,10 @@
         }
         for (const item of data.absenceNotes) {
           item.types = [...new Set(item.types)].filter((type) => Object.hasOwn(Absences.TYPES, type));
+        }
+        for (const cycle of data.cycles) {
+          cycle.weeks = Cycles.normalizeWeeks(cycle.weeks);
+          cycle.factor = Cycles.normalizeFactor(cycle.factor);
         }
         const classIds = new Set(data.classes.map((item) => item.id));
         for (const group of data.groups) {
@@ -2810,8 +2863,8 @@
         return null;
       }
 
-      /** Schultage ab heute (bei vergangenen Ausnahmen alle); reine Wochenendtermine bleiben erhalten. */
-      static getDays({ from, to }, today) {
+      /** Schultage ab heute (bei vergangenen Ausnahmen alle); liegt keiner im Zeitraum, zählen alle Tage. */
+      static getDays({ from, to }, today, schoolDays = DEFAULT_SCHOOL_DAYS) {
         const start = parseDate(to >= today && from < today ? today : from);
         if (!start || !parseDate(to)) return [];
         const days = [];
@@ -2820,8 +2873,8 @@
           if (toIsoDate(day) > to) break;
           days.push(day);
         }
-        const schoolDays = days.filter((day) => day.getDay() % 6 !== 0);
-        return (schoolDays.length ? schoolDays : days).map(toIsoDate);
+        const found = days.filter((day) => isSchoolDay(day, schoolDays));
+        return (found.length ? found : days).map(toIsoDate);
       }
 
       /** Überschneidet sich die Ausnahme mit dem Zeitraum? Leere Grenzen sind offen, ungültige Daten bleiben sichtbar. */
@@ -3063,18 +3116,29 @@
       }
     }
 
-    /* ===== Schuljahr: Beginn und Ende aus den Einstellungen, eingeteilt in Kalenderwochen ===== */
+    /* ===== Schuljahr: eingeteilt in Kalenderwochen, Halbjahre und Ferienwochen ===== */
     class SchoolYear {
       // Mehr ist ein Tippfehler. Die Grenze verhindert zugleich endlose Wochenlisten.
       static MAX_DAYS = 400;
+      /** Terminarten, die eine Woche zur Ferienwoche machen: eigene, abgerufene und die des Schulportals. */
+      static HOLIDAY_KINDS = ['ferien', 'ferien & freie tage'];
 
       /** Vollständiges Datum ab dem Jahr 2000. Beim Eintippen liefert der Browser zwischendurch Jahre wie 0002. */
       static isDate(value) {
         return typeof value === 'string' && /^2\d{3}-\d{2}-\d{2}$/.test(value) && parseDate(value) !== null;
       }
 
+      /** settings: Einstellungen der App; events: Termine des Kalenders. */
+      constructor({ schoolYearFrom, schoolYearTo, secondHalfFrom, schoolDays }, events = []) {
+        Object.assign(this, { from: schoolYearFrom, to: schoolYearTo, secondHalfFrom, schoolDays });
+        this.holidays = events.filter((event) => SchoolYear.HOLIDAY_KINDS.includes(event.kind.trim().toLowerCase())
+          && parseDate(event.from) && parseDate(event.to));
+        this.weeks = this.problem ? [] : this.#createWeeks();
+      }
+
       /** Verständlicher Hinweis, wenn sich aus den Angaben kein Schuljahr ergibt, sonst ''. */
-      static getProblem(from, to) {
+      get problem() {
+        const { from, to } = this;
         if (!from && !to) return 'Noch nicht festgelegt.';
         if (!from) return 'Der Beginn fehlt noch.';
         if (!to) return 'Das Ende fehlt noch.';
@@ -3083,40 +3147,137 @@
         return days > SchoolYear.MAX_DAYS ? 'Das Schuljahr ist länger als 13 Monate. Bitte Beginn und Ende prüfen.' : '';
       }
 
+      get hasSecondHalf() {
+        return this.weeks.length > 0 && this.secondHalfFrom > this.from && this.secondHalfFrom <= this.to;
+      }
+
+      /** Wochen, in denen Unterricht stattfinden kann. */
+      get teachingWeeks() {
+        return this.weeks.filter((week) => !week.holiday);
+      }
+
       /**
-       * Kalenderwochen nach ISO 8601 mit mindestens einem Tag von Montag bis Freitag im Schuljahr.
-       * Rückgabe: [{ year, number, from, to }], from ist der Montag, to der Sonntag.
+       * Kalenderwochen nach ISO 8601 mit mindestens einem Unterrichtstag im Schuljahr.
+       * Rückgabe: [{ id: "2026-W32", year, number, from, to, half, holiday }], from ist der Montag, to der Sonntag,
+       * half 1 oder 2 (ohne Angabe zum Halbjahr 0), holiday der Name der Ferien oder ''.
        */
-      static getWeeks(from, to) {
-        if (SchoolYear.getProblem(from, to)) return [];
-        const start = parseDate(from);
+      #createWeeks() {
+        const start = parseDate(this.from);
         const offset = (start.getDay() + 6) % 7;
         const weeks = [];
         for (let day = start.getDate() - offset; ; day += 7) {
-          const getDay = (index) => new Date(start.getFullYear(), start.getMonth(), day + index);
-          const monday = getDay(0);
-          if (toIsoDate(monday) > to) return weeks;
-          if (toIsoDate(getDay(4)) < from) continue;
+          const dates = Array.from({ length: 7 }, (_, index) => new Date(start.getFullYear(), start.getMonth(), day + index));
+          const [from, to] = [toIsoDate(dates[0]), toIsoDate(dates[6])];
+          if (from > this.to) return weeks;
+          const days = dates.filter((date) => isSchoolDay(date, this.schoolDays)).map(toIsoDate)
+            .filter((date) => date >= this.from && date <= this.to);
+          if (!days.length) continue;
+          // Zum Jahreswechsel zählt das Jahr, in dem der Donnerstag liegt.
+          const [year, number] = [dates[3].getFullYear(), CalendarMonth.getWeekNumber(dates[0])];
           weeks.push({
-            // Zum Jahreswechsel zählt das Jahr, in dem der Donnerstag liegt.
-            year: getDay(3).getFullYear(), number: CalendarMonth.getWeekNumber(monday),
-            from: toIsoDate(monday), to: toIsoDate(getDay(6))
+            id: `${year}-W${String(number).padStart(2, '0')}`, year, number, from, to,
+            half: this.#getHalf(days), holiday: this.#getHoliday(days)
           });
         }
       }
 
+      /** Die Woche, in der das zweite Halbjahr beginnt, gehört ganz dazu. */
+      #getHalf(days) {
+        const start = this.secondHalfFrom;
+        if (!(start > this.from && start <= this.to)) return 0;
+        return days.at(-1) >= start ? 2 : 1;
+      }
+
+      /** Nur wenn an allen Unterrichtstagen der Woche ganztägig Ferien sind. */
+      #getHoliday(days) {
+        const names = new Set();
+        for (const date of days) {
+          const found = this.holidays.find((event) => event.from <= date && event.to >= date
+            && !(date === event.from && (event.timeFrom || event.periodFrom))
+            && !(date === event.to && (event.timeTo || event.periodTo)));
+          if (!found) return '';
+          names.add(found.title || 'Ferien');
+        }
+        return [...names].join(', ');
+      }
+
       /** Zum Beispiel "2026/27", innerhalb eines Kalenderjahres "2026". */
-      static getName(from, to) {
-        const [first, last] = [from.slice(0, 4), to.slice(0, 4)];
+      get name() {
+        const [first, last] = [this.from.slice(0, 4), this.to.slice(0, 4)];
         return first === last ? first : `${first}/${last.slice(-2)}`;
       }
 
-      static describe(from, to) {
-        const weeks = SchoolYear.getWeeks(from, to);
-        if (!weeks.length) return SchoolYear.getProblem(from, to) || 'Der Zeitraum enthält keinen Schultag.';
+      describe() {
+        const { weeks } = this;
+        if (!weeks.length) return this.problem || 'Der Zeitraum enthält keinen Unterrichtstag.';
         const format = ({ number, year }) => `KW ${number}/${year}`;
-        const count = weeks.length === 1 ? '1 Kalenderwoche' : `${weeks.length} Kalenderwochen`;
-        return `Schuljahr ${SchoolYear.getName(from, to)}: ${count}, ${format(weeks[0])} bis ${format(weeks.at(-1))}, einschließlich Ferien.`;
+        const holidays = weeks.length - this.teachingWeeks.length;
+        const second = weeks.find(({ half }) => half === 2);
+        return [
+          `Schuljahr ${this.name}: ${weeks.length === 1 ? '1 Kalenderwoche' : `${weeks.length} Kalenderwochen`}, ${format(weeks[0])} bis ${format(weeks.at(-1))}.`,
+          holidays ? `Davon Ferienwochen: ${holidays}.` : 'Im Kalender stehen dafür noch keine ganzen Ferienwochen.',
+          !this.secondHalfFrom ? 'Der Beginn des 2. Halbjahres fehlt noch.'
+            : second ? `Das 2. Halbjahr beginnt mit ${format(second)}.` : 'Der Beginn des 2. Halbjahres liegt nicht im Schuljahr.'
+        ].join(' ');
+      }
+
+      /** Folgen zwei gerade oder zwei ungerade Wochen aufeinander? Das passiert in Jahren mit 53 Wochen. */
+      get hasParityBreak() {
+        return this.weeks.some(({ number }, index) => index > 0 && (number - this.weeks[index - 1].number) % 2 === 0);
+      }
+    }
+    /* ===== Perioden: Kalenderwochen, in denen ein Unterricht stattfindet, und ihr Faktor ===== */
+    /** weeks: Kennungen wie "2026-W32"; factor: Verhältnis zum wöchentlichen Unterricht als Text, z. B. "0.500". */
+    class Cycles {
+      static DEFAULT_FACTOR = '1.000';
+
+      /** Schnellauswahl mit dem vorgeschlagenen Faktor. */
+      static PRESETS = [
+        { key: 'all', label: 'Alle Wochen', factor: '1.000', test: () => true },
+        { key: 'even', label: 'Gerade Wochen', factor: '0.500', test: ({ number }) => number % 2 === 0 },
+        { key: 'odd', label: 'Ungerade Wochen', factor: '0.500', test: ({ number }) => number % 2 === 1 },
+        { key: 'first', label: '1. Halbjahr', factor: '0.500', needsHalf: true, test: ({ half }) => half === 1 },
+        { key: 'second', label: '2. Halbjahr', factor: '0.500', needsHalf: true, test: ({ half }) => half === 2 },
+        // Der Faktor bleibt stehen.
+        { key: 'none', label: 'Auswahl aufheben', factor: '', test: () => false }
+      ];
+
+      /** Liest "0,5" oder "0.5" und rundet auf drei Stellen; außerhalb von 0,001 bis 1,000 ergibt sich ''. */
+      static normalizeFactor(value) {
+        const text = value.trim().replace(',', '.');
+        if (!/^(\d+\.?\d*|\.\d+)$/.test(text)) return '';
+        const factor = Number(text).toFixed(3);
+        return Number(factor) > 0 && Number(factor) <= 1 ? factor : '';
+      }
+
+      static formatFactor(factor) {
+        return factor.replace('.', ',');
+      }
+
+      static normalizeWeeks(weeks) {
+        return [...new Set(weeks)].filter((week) => /^\d{4}-W\d{2}$/.test(week)).sort();
+      }
+
+      /** Anzahl der Wochen mit Unterricht; ohne festgelegtes Schuljahr alle gewählten. */
+      static countWeeks({ weeks }, schoolYear) {
+        if (!schoolYear.weeks.length) return weeks.length;
+        return schoolYear.teachingWeeks.filter(({ id }) => weeks.includes(id)).length;
+      }
+
+      static getWarning(cycle, schoolYear) {
+        const count = Cycles.countWeeks(cycle, schoolYear);
+        const lost = cycle.weeks.length - count;
+        return [
+          !cycle.factor && 'Der Faktor fehlt.',
+          !cycle.weeks.length && 'Keine Kalenderwoche ausgewählt.',
+          lost && `In den Ferien oder außerhalb des Schuljahres: ${lost === 1 ? '1 Woche' : `${lost} Wochen`}.`
+        ].filter(Boolean).join(' ');
+      }
+
+      static describeDefault(schoolYear) {
+        const count = schoolYear.teachingWeeks.length;
+        return `Standard und immer vorhanden: wöchentlich, alle Unterrichtswochen${count ? ` (${count})` : ''}, Faktor ${Cycles.formatFactor(Cycles.DEFAULT_FACTOR)}. `
+          + 'Hier stehen davon abweichende Perioden, zum Beispiel vierzehntägig, ein Halbjahr oder Blockunterricht.';
       }
     }
 
@@ -3972,6 +4133,11 @@
         this.persist();
       }
 
+      /** Schuljahr mit seinen Wochen nach Einstellungen und Kalender. */
+      getSchoolYear() {
+        return new SchoolYear(this.data.settings, this.data.events);
+      }
+
       updateSchool(key, value) {
         this.data.school[key] = value.trim();
         this.persist();
@@ -4262,6 +4428,7 @@
           teachers: [],
           subjects: [],
           periods: [],
+          cycles: [],
           classes: [],
           groups: [],
           rooms: [],
@@ -5072,11 +5239,11 @@
         this.openEntry();
       }
     }, class {
-      /** Standard: heute bis Freitag, ohne Spaltenfilter. */
+      /** Standard: heute bis zum letzten Unterrichtstag der Woche, ohne Spaltenfilter. */
       clearFilters() {
         const today = new Date();
         this.defaultFrom = toIsoDate(today);
-        this.defaultTo = getSchoolWeekEnd(today);
+        this.defaultTo = getSchoolWeekEnd(today, this.store.data.settings.schoolDays);
         this.planFrom.value = this.defaultFrom;
         this.planTo.value = this.defaultTo;
         this.filters.elements.issues.checked = false;
@@ -5084,12 +5251,13 @@
       }
 
       renderPlan() {
-        // Bleibt die App über Nacht offen, rücken unveränderte Standardwerte mit.
+        // Bleibt die App über Nacht offen, rücken unveränderte Standardwerte mit, ebenso nach Änderung der Unterrichtstage.
         const today = new Date();
-        if (this.defaultFrom !== toIsoDate(today)) {
+        const weekEnd = getSchoolWeekEnd(today, this.store.data.settings.schoolDays);
+        if (this.defaultFrom !== toIsoDate(today) || this.defaultTo !== weekEnd) {
           const [oldFrom, oldTo] = [this.defaultFrom, this.defaultTo];
           this.defaultFrom = toIsoDate(today);
-          this.defaultTo = getSchoolWeekEnd(today);
+          this.defaultTo = weekEnd;
           if (this.planFrom.value === oldFrom) this.planFrom.value = this.defaultFrom;
           if (this.planTo.value === oldTo) this.planTo.value = this.defaultTo;
         }
@@ -5364,7 +5532,7 @@
         if (!day) return;
         // Vorschlag: der nächste Schultag.
         const next = new Date(day);
-        do next.setDate(next.getDate() + 1); while (next.getDay() % 6 === 0);
+        do next.setDate(next.getDate() + 1); while (!isSchoolDay(next, this.store.data.settings.schoolDays));
         document.getElementById('copy-title').textContent = `${this.countEntries(this.selectedIds.size)} kopieren`;
         this.copyDate.value = toIsoDate(next);
         this.updateCopyHint();
@@ -5381,7 +5549,7 @@
         const existing = this.store.data.entries.filter((entry) => entry.date === value).length;
         document.getElementById('copy-hint').textContent = !date ? '' : [
           `Von ${this.formatDate(day)} auf ${this.formatDate(value)}.`,
-          date.getDay() % 6 === 0 && 'Das ist ein Wochenende.',
+          !isSchoolDay(date, this.store.data.settings.schoolDays) && 'An diesem Wochentag ist kein Unterricht.',
           value < toIsoDate(new Date()) && 'Der Tag liegt in der Vergangenheit.',
           existing && value !== day && `Dort gibt es schon ${this.countEntries(existing)}.`
         ].filter(Boolean).join(' ');
@@ -5941,7 +6109,7 @@
         const MAX_CHIPS = 10;
         const { entries } = this.store.data;
         const handled = entries.filter((entry) => Absences.isHandledBy(absence, entry));
-        const days = Absences.getDays(absence, today).map((date) =>
+        const days = Absences.getDays(absence, today, this.store.data.settings.schoolDays).map((date) =>
           ({ date, count: handled.filter((entry) => entry.date === date).length, free: freeTimes.checkAbsence(absence, date) }));
         // Unterrichtsfreie Tage brauchen keine Vertretung und zählen nicht mit.
         const needed = days.filter((day) => !day.free?.isFree);
@@ -6779,7 +6947,7 @@
               class: 'btn btn-small', type: 'button', id: 'add-item-icon', title: addLabel, 'aria-label': addLabel,
               onclick: () => this.openEdit(name)
             }, createIcon('add'), 'Hinzufügen')),
-          ...(list.info ? [el('p', { class: 'hint' }, list.info())] : []),
+          ...(list.info ? [el('p', { class: 'hint' }, list.info(this.store))] : []),
           ...(items.length ? this.createPagedList(name, items) : [this.createEmptyState(
             `Noch keine ${name === 'kindTemplates' ? 'eigenen ' : ''}${list.title === 'Stundentafel' ? 'Stunden' : list.title} vorhanden.`,
             list.csv ? 'Einträge lassen sich einzeln hinzufügen oder aus einer Datei importieren.' : '')])
@@ -6793,7 +6961,7 @@
         const list = LISTS[name];
         const rows = items.map((item) => {
           const cells = list.fields.map((field) => el('td', { class: field.key === list.key ? 'key-cell' : null }, this.formatValue(item, field)));
-          const warning = list.warning?.(item);
+          const warning = list.warning?.(item, this.store);
           if (warning) cells.at(-1).append(el('span', { class: 'warning-text' }, warning));
           const label = item[list.key] || 'ohne Bezeichnung';
           return el('tr', {}, this.createSelectCell(item.id, `${list.singular} ${label}`), ...cells, this.createRowActions(item.id, label,
@@ -6809,6 +6977,8 @@
           return item.types.length ? Object.entries(Absences.TYPES)
             .filter(([type]) => item.types.includes(type)).map(([, { label }]) => label).join(', ') : 'Alle';
         }
+        if (field.type === 'weeks') return String(Cycles.countWeeks(item, this.store.getSchoolYear()));
+        if (field.type === 'factor') return Cycles.formatFactor(item[field.key]) || '–';
         if (field.type !== 'classes') return item[field.key] || '–';
         const names = this.store.sorted('classes')
           .filter((entry) => item.classIds.includes(entry.id)).map((entry) => entry.name);
@@ -6829,6 +6999,8 @@
       }
 
       createEditField(field, item) {
+        if (field.type === 'weeks') return this.createWeeksField(field, item);
+        const isFactor = field.type === 'factor';
         if (field.type === 'classes') {
           const classes = this.store.sorted('classes');
           const boxes = classes.map((entry) => el('label', { class: 'check' },
@@ -6848,13 +7020,14 @@
               }), label))));
         }
         const input = el('input', {
-          id: `edit-${field.key}`, name: field.key, type: field.type ?? 'text',
+          id: `edit-${field.key}`, name: field.key, type: isFactor ? 'text' : field.type ?? 'text',
+          inputmode: isFactor ? 'decimal' : null,
           required: Boolean(field.required),
           'aria-describedby': field.hint ? `edit-${field.key}-hint` : null,
           list: field.suggest ? `edit-${field.key}-list` : null,
           oninput: () => input.setCustomValidity('')
         });
-        input.value = item?.[field.key] ?? '';
+        input.value = isFactor ? Cycles.formatFactor(item?.[field.key] ?? '') : item?.[field.key] ?? '';
         const box = el('div', { class: 'field' },
           el('label', { for: input.id }, field.label + (field.required ? ' (Pflichtfeld)' : '')), input);
         if (field.suggest) {
@@ -6882,6 +7055,10 @@
           problem = `„${values[list.key]}“ ist bereits vorhanden.`;
         }
         keyInput.setCustomValidity(problem);
+        for (const { key } of list.fields.filter(({ type }) => type === 'factor')) {
+          values[key] = Cycles.normalizeFactor(values[key]);
+          document.getElementById(`edit-${key}`).setCustomValidity(values[key] ? '' : 'Bitte einen Faktor von 0,001 bis 1,000 angeben.');
+        }
         if (!this.editForm.reportValidity()) return;
 
         const saved = this.store.saveItem(name, values, id);
@@ -7137,6 +7314,59 @@
 
       countEntries(count) {
         return count === 1 ? '1 Eintrag' : `${count} Einträge`;
+      }
+    });
+    /* ===== Stammdaten: Auswahl der Kalenderwochen einer Periode. ===== */
+    UI.addPart({}, class {
+      createWeeksField(field, item) {
+        const schoolYear = this.store.getSchoolYear();
+        const { weeks } = schoolYear;
+        const selected = item?.[field.key] ?? [];
+        const box = el('fieldset', { class: 'checks' }, el('legend', {}, field.label));
+        if (!weeks.length) {
+          // Die bisherige Auswahl bleibt beim Speichern erhalten.
+          box.append(el('p', { class: 'hint' }, `Bitte zuerst das Schuljahr festlegen, unter „Einstellungen“, Bereich „Planung“.${
+            selected.length ? ' Die bisherige Auswahl bleibt erhalten.' : ''}`),
+          ...selected.map((id) => el('input', { type: 'hidden', name: field.key, value: id })));
+          return box;
+        }
+        const format = (value, options) => parseDate(value).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', ...options });
+        const rows = weeks.map((week) => {
+          const input = el('input', { type: 'checkbox', name: field.key, value: week.id, disabled: Boolean(week.holiday) });
+          input.checked = !week.holiday && selected.includes(week.id);
+          return { week, input, label: el('label', { class: `check week-check${week.holiday ? ' is-holiday' : ''}` }, input,
+            el('span', {}, el('strong', {}, `KW ${week.number}`), ` ${format(week.from)} bis ${format(week.to, { year: 'numeric' })}`,
+              week.holiday ? el('span', { class: 'week-holiday' }, week.holiday) : '')) };
+        });
+        const status = el('p', { class: 'hint', role: 'status' });
+        const update = () => {
+          status.textContent = `${rows.filter(({ input }) => input.checked).length} von ${schoolYear.teachingWeeks.length} Unterrichtswochen ausgewählt.`;
+        };
+        const buttons = Cycles.PRESETS.map((preset) => el('button', {
+          class: 'btn btn-small', type: 'button', 'data-preset': preset.key, disabled: preset.needsHalf && !schoolYear.hasSecondHalf,
+          onclick: () => {
+            for (const { week, input } of rows) input.checked = !week.holiday && preset.test(week);
+            if (preset.factor) this.suggestFactor(preset.factor);
+            update();
+          }
+        }, preset.label));
+        const hints = [
+          !schoolYear.hasSecondHalf && 'Für die Halbjahre fehlt der Beginn des 2. Halbjahres, unter „Einstellungen“, Bereich „Planung“.',
+          schoolYear.teachingWeeks.length === weeks.length && 'Im Kalender stehen noch keine ganzen Ferienwochen.',
+          schoolYear.hasParityBreak && 'Zum Jahreswechsel folgen zwei ungerade Wochen aufeinander (KW 53 und KW 1). Bei Bedarf einzelne Wochen ändern.'
+        ].filter(Boolean);
+        box.append(el('div', { class: 'week-presets', role: 'group', 'aria-label': 'Schnellauswahl' }, ...buttons),
+          el('div', { class: 'check-list week-list' }, ...rows.map(({ label }) => label)), status,
+          ...hints.map((hint) => el('p', { class: 'hint' }, hint)));
+        box.addEventListener('change', update);
+        update();
+        return box;
+      }
+
+      suggestFactor(factor) {
+        const input = document.getElementById('edit-factor');
+        input.value = Cycles.formatFactor(factor);
+        input.setCustomValidity('');
       }
     });
 
@@ -7881,10 +8111,16 @@
           this.store.updateSetting('emailNotifications', this.emailCheckbox.checked);
           this.applySettings();
         });
-        this.schoolYearInputs = { schoolYearFrom: byId('school-year-from'), schoolYearTo: byId('school-year-to') };
+        this.schoolYearInputs = { schoolYearFrom: byId('school-year-from'), schoolYearTo: byId('school-year-to'),
+          secondHalfFrom: byId('second-half-from') };
         for (const [key, input] of Object.entries(this.schoolYearInputs)) {
           input.addEventListener('change', () => this.saveSchoolYear(key, input));
         }
+        this.schoolDayBoxes = WEEKDAYS.map((name, index) => {
+          const input = el('input', { type: 'checkbox', value: index + 1, onchange: () => this.saveSchoolDays(input) });
+          byId('school-days').append(el('label', { class: 'check' }, input, name));
+          return input;
+        });
         byId('app-version').textContent = `${APP_NAME}, Version ${APP_VERSION}`;
         byId('wipe-data').addEventListener('click', () => this.wipeData());
       },
@@ -7919,6 +8155,18 @@
         for (const [key, input] of Object.entries(this.schoolYearInputs)) {
           if (input.value !== this.store.data.settings[key]) input.value = this.store.data.settings[key];
         }
+        for (const box of this.schoolDayBoxes) box.checked = this.store.data.settings.schoolDays.includes(Number(box.value));
+        this.renderSchoolYear();
+      }
+
+      /** Der letzte Unterrichtstag lässt sich nicht abwählen. */
+      saveSchoolDays(input) {
+        const days = this.schoolDayBoxes.filter((box) => box.checked).map((box) => Number(box.value));
+        if (!days.length) {
+          input.checked = true;
+          return;
+        }
+        this.store.updateSetting('schoolDays', days);
         this.renderSchoolYear();
       }
 
@@ -7930,9 +8178,7 @@
       }
 
       renderSchoolYear(problem = '') {
-        const { schoolYearFrom, schoolYearTo } = this.store.data.settings;
-        const status = document.getElementById('school-year-status');
-        status.textContent = problem || SchoolYear.describe(schoolYearFrom, schoolYearTo);
+        document.getElementById('school-year-status').textContent = problem || this.store.getSchoolYear().describe();
       }
 
       applyTheme() {

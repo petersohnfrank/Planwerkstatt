@@ -24,8 +24,8 @@
 - **Bei der Umsetzung anpassen:** Technologie-Regel 4 (Speicherung) und „Daten löschen“, das dann auch den gemerkten Dateizugriff in `IndexedDB` entfernen muss.
 - **Offene Fragen:** Gibt es ein Netzlaufwerk mit Schreibrecht für alle Beteiligten? Wie viele Personen arbeiten gleichzeitig? Welche Einstellungen gelten gemeinsam, welche je Arbeitsplatz (z. B. Zoom)?
 
-## Geplantes Projektziel: Stundenplanmodul (noch nicht umgesetzt)
-**Status:** Geplant. Erst nach ausdrücklicher Freigabe durch den User beginnen, Stufe für Stufe mit Bestätigung.
+## Geplantes Projektziel: Stundenplanmodul (Stufe 1 umgesetzt)
+**Status:** Stufe 1 (Perioden) ist umgesetzt. Die weiteren Stufen erst nach ausdrücklicher Freigabe durch den User beginnen, Stufe für Stufe mit Bestätigung.
 
 - **Ziel:** Einen kompletten Stundenplan von Grund auf aus den Stammdaten erstellen und damit Vertretungen gezielter planen.
 - **Zielgruppe:** Kleine Schulen, für die sich ein kostenpflichtiges Planungsprogramm nicht lohnt. **Zuerst Grundschulen**, perspektivisch auch Berufsschulen und andere Schulformen.
@@ -34,13 +34,13 @@
 - **Optional:** Das Modul ist in den Einstellungen abschaltbar. Ohne Stundenplan arbeitet die App wie bisher.
 
 **Stufen**
-1. **Perioden:** Liste, in welchen Kalenderwochen Unterricht stattfindet, siehe unten. Vom User als erster Schritt festgelegt.
+1. **Perioden:** Liste, in welchen Kalenderwochen Unterricht stattfindet, siehe unten. Umgesetzt.
 2. **Unterrichtsverteilung:** Festlegen, was unterrichtet wird: Klasse oder Lerngruppe, Fach, Lehrkraft (auch mehrere), Wochenstunden, Periode, Wunschraum. Dazu Zeiten, zu denen Lehrkräfte nicht verfügbar sind.
 3. **Planen im Raster:** Offene Stunden von Hand in den Wochenplan setzen und verschieben, per Maus und per Tastatur. Die App zeigt freie, ungünstige und belegte Zeiten mit Begründung (nicht nur durch Farbe) sowie die noch offenen Stunden. Überschneidungen sind Warnungen, keine Sperren. Ansicht und Ausdruck je Klasse, Lehrkraft und Raum.
 4. **Verknüpfung mit Ausnahmen und Vertretung:** Betroffene Stunden einer Ausnahme auflisten und als Planeinträge übernehmen, freie Lehrkräfte und Räume vorschlagen.
 5. **Weitere Schulformen:** Funktionen für Berufsschulen und andere, siehe unten.
 
-**Stufe 1: Perioden**
+**Stufe 1: Perioden (umgesetzt: `js/core/cycles.js`, `js/core/school-year.js`, `js/ui/cycles.js`)**
 
 Unterricht findet nicht immer wöchentlich statt. Berufsschulklassen haben zum Beispiel einen wöchentlichen und einen vierzehntägigen Schultag oder alle vier Wochen eine ganze Woche Blockunterricht. Eine Periode beschreibt, in welchen Kalenderwochen ein Unterricht stattfindet.
 
@@ -53,7 +53,9 @@ Vom User festgelegt:
 - **Auswahl der Wochen:** Beim Anlegen erscheinen alle Kalenderwochen des Schuljahres mit Datum von bis als Kästchen. Ferienwochen sind deaktiviert.
 - **Schnellauswahl:** gerade Wochen, ungerade Wochen, erstes Halbjahr, zweites Halbjahr, alle Wochen, Auswahl aufheben.
 - **Faktor:** wird eingetragen, die Schnellauswahl schlägt ihn vor (alle 1,000, sonst 0,500).
-- **Schuljahr:** Beginn und Ende stehen in den Einstellungen, Bereich „Planung“ (umgesetzt, `SchoolYear.getWeeks()`).
+- **Gerade und ungerade** richten sich streng nach der Wochennummer. In Jahren mit 53 Wochen folgen zwei ungerade Wochen aufeinander (2026: KW 53, dann KW 1), das Formular weist darauf hin.
+- **Ferienwoche:** nur Wochen, in denen laut Kalender an allen Unterrichtstagen ganztägig Ferien sind. Es zählen die Terminarten „Ferien“ und „Ferien & freie Tage“ (so heißt sie im Schulportal), keine Feiertage.
+- **Einstellungen, Bereich „Planung“:** Beginn und Ende des Schuljahres, Beginn des 2. Halbjahres, Unterrichtstage (auch Samstag und Sonntag möglich).
 
 | Beispiel | Kalenderwochen | Faktor |
 |---|---|---|
@@ -68,15 +70,11 @@ Daraus folgt:
 - Zwei Unterrichte zur selben Zeit überschneiden sich nur, wenn ihre Perioden mindestens eine gemeinsame Kalenderwoche haben.
 - Ferienwochen lassen sich nicht auswählen und zählen deshalb nicht mit.
 
-Vorschläge (noch nicht bestätigt):
-- **Ferienwoche** ist eine Woche, in der laut Kalender Montag bis Freitag ganztägig unterrichtsfrei sind. Teilweise freie Wochen bleiben wählbar, mit Hinweis.
-- **Woche mit Jahr speichern** (nach ISO 8601, wie im Kalender), weil ein Schuljahr zwei Kalenderjahre berührt.
-- **Jahreswechsel bei 53 Wochen:** 2026 folgt auf die ungerade KW 53 die ungerade KW 1, der vierzehntägige Rhythmus verschiebt sich. Die Schnellauswahl richtet sich nach der Wochennummer, die App weist darauf hin, einzelne Wochen lassen sich ändern.
-- **Neues Schuljahr:** Kürzel, Bezeichnung und Faktor bleiben, die Wochen werden neu gewählt. Der Standard umfasst immer alle Wochen und ist nicht löschbar.
-- **Interner Name:** nicht `periods`, so heißt in der JSON-Datei bereits die Stundentafel. Vorschlag: `cycles`, als neue Liste mit `optional: true`.
-
-Offen:
-- Wann beginnt das zweite Halbjahr? Vorschlag: eigenes Datum in den Einstellungen neben Beginn und Ende.
+So umgesetzt:
+- Der Standard steht als Hinweis über der Tabelle und ist kein Eintrag, deshalb lässt er sich weder ändern noch löschen.
+- Wochen werden mit Jahr gespeichert (ISO 8601, z. B. `2026-W32`), weil ein Schuljahr zwei Kalenderjahre berührt.
+- Die Woche, in der das 2. Halbjahr beginnt, gehört ganz dazu.
+- Nachträglich eingetragene Ferien oder ein neues Schuljahr ändern gespeicherte Perioden nicht. Betroffene Wochen zählen nicht mit, die Tabelle warnt. Beim nächsten Speichern der Periode entfallen sie.
 
 **Von Anfang an im Datenmodell vorsehen** (Bedienung dafür erst, wenn sie gebraucht wird)
 - **Kurse aus verschiedenen Klassen:** Eine Stunde kann mehrere Klassen, Lerngruppen und Lehrkräfte haben (Doppelbesetzung, geteilte Klassen, parallele Kurse).

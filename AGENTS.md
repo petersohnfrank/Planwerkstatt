@@ -15,6 +15,7 @@ Die Anwendung verwaltet folgende Stammdaten (CRUD-Operationen):
 - **Lehrkräfte:** Vorname, Nachname, Kürzel (eindeutig), E-Mail.
 - **Fächer:** Fachbezeichnung, Kürzel.
 - **Stundentafel (Zeitraster):** Kurzbezeichnung, Bezeichnung, Beginn (Uhrzeit), Ende (Uhrzeit).
+- **Perioden** (`cycles`, denn `periods` ist die Stundentafel): Kürzel (eindeutig), Bezeichnung, Kalenderwochen (`weeks`, z. B. `2026-W32`), Faktor (Text mit drei Nachkommastellen, 0.001 bis 1.000). Der wöchentliche Unterricht mit Faktor 1,000 ist der Standard und steht nicht in der Liste. Einzelheiten in `docs/geplant.md`.
 - **Klassen:** Bezeichnung.
 - **Lerngruppen:** Bezeichnung (LUSD-Name), Fach (Kürzel), Beschreibung, Lehrkräfte (Kürzel, durch Komma getrennt), zugeordnete Klasse(n).
 - **Räume:** Bezeichnung (eindeutig, z.B. "Nr. 28 (Bauteil C)").
@@ -92,7 +93,8 @@ Der Aufbau eines Vertretungsplan-Eintrags orientiert sich zwingend an der SPH-CS
 - Eigener Reiter „Einstellungen“. Die Werte werden als `settings` in der JSON-Datei gespeichert und beim Öffnen übernommen; der Nur-Stammdaten-Import lässt sie unverändert.
 - **Bereiche** (vom User so gewünscht): Darstellung, Planung, Funktionen, Sicherheit, Daten, Über die App. Eigene Adressen, z. B. `#einstellungen/daten`. Neue Bereiche in `src/html/settings.html` ergänzen (Link und Element mit `data-settings`), erst wenn es dort etwas einzustellen gibt. Module zum Ein- und Ausschalten gehören zu „Funktionen“. Bei jeder Einstellung angeben, ob sie nur für den Browser gilt oder in der Datei steht.
 - **Schriftgröße und Zoom** (`zoom`, in Prozent): skaliert Schrift und alle Elemente gemeinsam, nicht den Ausdruck.
-- **Schuljahr** (`schoolYearFrom`, `schoolYearTo`, Bereich „Planung“): Beginn und Ende, ohne Voreinstellung. `SchoolYear` (`js/core/school-year.js`) teilt es in Kalenderwochen ein, Grundlage für die Perioden des Stundenplanmoduls.
+- **Schuljahr** (`schoolYearFrom`, `schoolYearTo`, `secondHalfFrom`, Bereich „Planung“): Beginn, Ende und Beginn des 2. Halbjahres, ohne Voreinstellung. `SchoolYear` (`js/core/school-year.js`) teilt es in Kalenderwochen ein, Grundlage für die Perioden.
+- **Unterrichtstage** (`schoolDays`, 1 = Montag bis 7 = Sonntag, Standard Montag bis Freitag): Wochentage immer mit `isSchoolDay()` prüfen, nie Samstag und Sonntag fest annehmen (vom User so gewünscht).
 - **E-Mail-Benachrichtigung** (`emailNotifications`): blendet die Benachrichtigung der Lehrkräfte ein oder aus.
 - **Verschlüsselung:** Passwort einrichten oder ändern, Gerät merken, sperren, ausschalten.
 - **Einzelne Listen leeren:** Kalender und jede Stammdaten-Liste (`Store.clearList()`), mit Rückfrage und „Rückgängig“. Vertretungen und Ausnahmen bleiben unverändert. Beim Leeren der Klassen entfallen die Zuordnungen in den Lerngruppen.
@@ -140,7 +142,7 @@ Aufbau von `src/` (Einzelheiten in `README.md`):
 ## Geplante Projektziele (noch nicht umgesetzt)
 - **Kalender:** Verknüpfung mit Ausnahmen (`docs/geplant.md`).
 - **Gemeinsame Plandatei** (zurückgestellt) und **Stundenplanmodul** (geplant, zuerst für Grundschulen): Beschreibung in `docs/geplant.md`.
-- Alle erst nach ausdrücklicher Freigabe durch den User beginnen, das Stundenplanmodul Stufe für Stufe mit Bestätigung.
+- Alle erst nach ausdrücklicher Freigabe durch den User beginnen, das Stundenplanmodul Stufe für Stufe mit Bestätigung. Umgesetzt ist Stufe 1 (Perioden).
 
 ## Anweisungen für die KI
 - Achte penibel darauf, dass der Code in `src/` und die erzeugte `planwerkstatt.html` nicht durch fehlende schließende Tags oder Syntaxfehler zerstört wird.

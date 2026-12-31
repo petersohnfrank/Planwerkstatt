@@ -67,7 +67,7 @@ UI.addPart({
     if (!day) return;
     // Vorschlag: der nächste Schultag.
     const next = new Date(day);
-    do next.setDate(next.getDate() + 1); while (next.getDay() % 6 === 0);
+    do next.setDate(next.getDate() + 1); while (!isSchoolDay(next, this.store.data.settings.schoolDays));
     document.getElementById('copy-title').textContent = `${this.countEntries(this.selectedIds.size)} kopieren`;
     this.copyDate.value = toIsoDate(next);
     this.updateCopyHint();
@@ -84,7 +84,7 @@ UI.addPart({
     const existing = this.store.data.entries.filter((entry) => entry.date === value).length;
     document.getElementById('copy-hint').textContent = !date ? '' : [
       `Von ${this.formatDate(day)} auf ${this.formatDate(value)}.`,
-      date.getDay() % 6 === 0 && 'Das ist ein Wochenende.',
+      !isSchoolDay(date, this.store.data.settings.schoolDays) && 'An diesem Wochentag ist kein Unterricht.',
       value < toIsoDate(new Date()) && 'Der Tag liegt in der Vergangenheit.',
       existing && value !== day && `Dort gibt es schon ${this.countEntries(existing)}.`
     ].filter(Boolean).join(' ');

@@ -7,7 +7,8 @@ Die Nummern folgen dem Muster `Haupt.Neben.Fehler`:
 
 ## Unveröffentlicht
 
-- Neuer Bereich „Planung“ in den Einstellungen: Dort lassen sich Beginn und Ende des Schuljahres festlegen. Die App nennt dazu die Kalenderwochen. Das ist die Grundlage für den geplanten Stundenplan.
+- Neuer Bereich „Planung“ in den Einstellungen: Dort lassen sich Beginn und Ende des Schuljahres, der Beginn des 2. Halbjahres und die Unterrichtstage festlegen. Wer samstags unterrichtet, wählt den Samstag dazu. Danach richten sich auch der Abgleich der Ausnahmen, der voreingestellte Zeitraum der Vertretungen und das Kopieren auf den nächsten Schultag.
+- Neue Liste „Perioden“ in den Stammdaten für Unterricht, der nicht jede Woche stattfindet, zum Beispiel vierzehntägig, ein Halbjahr oder Blockunterricht. Sie enthält die Kalenderwochen, mit Schnellauswahl, und einen Faktor im Verhältnis zum wöchentlichen Unterricht. Ferienwochen aus dem Kalender sind nicht wählbar. Das ist der erste Schritt zum geplanten Stundenplan.
 - Der Reiter „Fehlzeiten“ heißt jetzt „Ausnahmen“, der Button „Ausnahme hinzufügen“. Vorhandene Einträge, Dateien und Lesezeichen bleiben unverändert nutzbar.
 
 ## 0.12.1

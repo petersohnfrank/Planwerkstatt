@@ -2,6 +2,7 @@ import {start} from './lib.mjs';
 const T=await start('week'),{ev,eq,has,click,shot,w,s}=T;
 const f=(y,m,d)=>ev(`getSchoolWeekEnd(new Date(${y},${m-1},${d},23,59))`);
 for(const[n,a,e]of[['Mo',[2027,1,11],'2027-01-15'],['Do',[2027,1,14],'2027-01-15'],['Fr',[2027,1,15],'2027-01-15'],['Sa',[2027,1,16],'2027-01-22'],['So',[2027,1,17],'2027-01-22'],['Jahreswechsel',[2026,12,29],'2027-01-01'],['Zeitumstellung',[2027,3,27],'2027-04-02']])eq(n,await f(...a),e);
+eq('Unterricht am Samstag oder nur bis Donnerstag',await ev("[getSchoolWeekEnd(new Date(2027,0,14),[1,2,3,4,5,6]),getSchoolWeekEnd(new Date(2027,0,16),[1,2,3,4,5,6]),getSchoolWeekEnd(new Date(2027,0,17),[1,2,3,4,5,6]),getSchoolWeekEnd(new Date(2027,0,15),[1,2,3,4])]"),['2027-01-16','2027-01-16','2027-01-23','2027-01-21']);
 const V=()=>ev('[app.planFrom.value,app.planTo.value]'),D=await ev('[toIsoDate(new Date()),getSchoolWeekEnd(new Date())]');
 eq('Start',await V(),D);console.log(D);
 await ev(`(()=>{const a=x=>app.store.saveEntry({...Object.fromEntries(ENTRY_FIELDS.map(f=>[f.key,''])),period:'1',...x});a({date:'${D[1]}'});a({date:'2099-01-12'});app.render()})()`);

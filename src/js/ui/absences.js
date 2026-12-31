@@ -121,7 +121,7 @@ UI.addPart({
     const MAX_CHIPS = 10;
     const { entries } = this.store.data;
     const handled = entries.filter((entry) => Absences.isHandledBy(absence, entry));
-    const days = Absences.getDays(absence, today).map((date) =>
+    const days = Absences.getDays(absence, today, this.store.data.settings.schoolDays).map((date) =>
       ({ date, count: handled.filter((entry) => entry.date === date).length, free: freeTimes.checkAbsence(absence, date) }));
     // Unterrichtsfreie Tage brauchen keine Vertretung und zählen nicht mit.
     const needed = days.filter((day) => !day.free?.isFree);
