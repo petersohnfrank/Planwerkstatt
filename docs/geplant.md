@@ -95,16 +95,20 @@ Vom User festgelegt:
 - **Klick auf eine Stunde im Plan:** wählt rechts ihre UV und links ihre Lehrkräfte, Klassen, Räume und ihr Fach aus. Der Plan lässt sich dann auf die Ansicht der Klasse, der Lehrkraft oder des Raums dieser Stunde umschalten.
 - **Rechts, UVs:** kompakte, direkt bearbeitbare Tabelle. UVs, die noch nicht vollständig im Plan stehen, sind markiert.
 - **Ablegen auf eine belegte Zeit:** Die App bietet „Ergänzen“ oder „Ersetzen“ an.
+- **Jedes Ziehen aus dem Ziehbereich erstellt eine eigene UV,** auch bei gleicher Auswahl.
+- **Länge:** Abgelegt wird immer eine Stunde. Danach lässt sich der Eintrag am unteren Rand auf die folgenden Stunden ziehen. Eine Längenauswahl vor dem Ablegen gibt es nicht.
+- **Breite der Boxen:** lässt sich durch Ziehen der Trennlinien ändern.
+- **Änderungen in einer einzelnen Woche:** gelten immer für alle Wochen der UV, mit Hinweis. Abweichungen für eine Woche gehören in die Vertretungen.
+- **Ansicht wählen:** über ein eigenes Feld über dem Plan (Klasse, Lehrkraft oder Raum). Ein Klick in den Auswahlboxen links füllt nur den Ziehbereich.
+- **Umfang der UV-Tabelle:** zeigt die UVs der angezeigten Klasse, Lehrkraft oder des Raums, umschaltbar auf alle und auf „nur offene“.
+- **Aufsichten:** Aufsichtsbereiche als weitere Auswahlbox. Lehrkraft und Bereich auf eine Pause gezogen ergeben eine Aufsicht.
+- **Aus dem Plan nehmen:** mit Entf oder durch Ziehen nach rechts zu den UVs. Die UV bleibt mit offenen Stunden erhalten, mit „Rückgängig“.
+- **Kleinere Bildschirme:** Die Boxen links und rechts lassen sich einklappen.
 
-Offen (mit Vorschlag):
-1. **Gleiche Auswahl mehrmals ablegen:** Gibt es schon eine UV mit genau denselben Ressourcen, wird sie verwendet: zuerst ihre offenen Stunden, danach erhöhen sich Dauer und Verteilung. So entsteht aus dreimal Ablegen eine UV mit 1-1-1 statt drei einzelner.
-2. **Änderungen in einer einzelnen Woche:** gelten immer für alle Wochen der UV. Abweichungen für eine Woche gehören in die Vertretungen.
-3. **Länge beim Ablegen:** Im Ziehbereich wird 1, 2, 3 … Stunden gewählt (Standard 1), im Plan lässt sich die Stunde am unteren Rand länger ziehen.
-4. **Ansicht wählen:** über ein eigenes Feld über dem Plan (Klasse, Lehrkraft oder Raum). Ein Klick in den Auswahlboxen links wechselt die Ansicht nicht, weil er nur den Ziehbereich füllt.
-5. **Umfang der UV-Tabelle:** zeigt die UVs der angezeigten Klasse, Lehrkraft oder des Raums, umschaltbar auf alle und auf „nur offene“.
-6. **Aufsichten:** Aufsichtsbereiche als weitere Auswahlbox. Lehrkraft und Bereich auf eine Pause gezogen ergeben eine Aufsicht.
-7. **Aus dem Plan nehmen:** mit Entf oder durch Ziehen nach rechts zu den UVs. Die UV bleibt mit offenen Stunden erhalten, mit „Rückgängig“.
-8. **Kleinere Bildschirme:** Die Boxen links und rechts lassen sich einklappen.
+Offen (mit Vorschlag, im anklickbaren Entwurf ausprobierbar):
+1. **Dauer beim Verlängern:** Bei einer durch Ablegen entstandenen UV mit einer einzigen Planstunde wachsen Dauer und Verteilung mit. Sobald Dauer oder Verteilung von Hand geändert sind, bleibt die UV unverändert und die App warnt.
+2. **„Daneben eintragen“:** dritte Möglichkeit neben „Ergänzen“ und „Ersetzen“, legt eine neue UV zur selben Zeit an, z. B. für einen vierzehntägigen Wechsel.
+3. **UVs zusammenfassen:** Gleiche UVs, die durch mehrmaliges Ziehen entstanden sind, auf Wunsch zu einer vereinen (z. B. dreimal 1 Stunde zu 1-1-1).
 
 Alles muss auch ohne Ziehen per Tastatur gehen (siehe Stufe 3).
 
