@@ -141,7 +141,7 @@ Aufbau von `src/` (Einzelheiten in `README.md`):
 
 ## Geplante Projektziele (noch nicht umgesetzt)
 - **Kalender:** Verknüpfung mit Ausnahmen (`docs/geplant.md`).
-- **Gemeinsame Plandatei** (zurückgestellt) und **Stundenplanmodul** (geplant, zuerst für Grundschulen): Beschreibung in `docs/geplant.md`.
+- **Gemeinsame Plandatei** (zurückgestellt), **Server im Schulnetz** (später, freiwillig) und **Stundenplanmodul** (geplant, zuerst für Grundschulen): Beschreibung in `docs/geplant.md`.
 - Alle erst nach ausdrücklicher Freigabe durch den User beginnen, das Stundenplanmodul Stufe für Stufe mit Bestätigung. Umgesetzt ist Stufe 1 (Perioden).
 
 ## Anweisungen für die KI

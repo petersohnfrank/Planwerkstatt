@@ -22,7 +22,35 @@
 - **Grenzen:** Eine Dateifreigabe bietet keine sichere Sperre; bei exakt gleichzeitigem Speichern kann eine Änderung verloren gehen. Gedacht für etwa zwei bis fünf Personen. Synchronisierte Ordner können Konfliktkopien erzeugen, ein Netzlaufwerk ist vorzuziehen.
 - **Datenschutz:** Die Datei mit `Vault` je Datensatz verschlüsseln. Der SPH-API-Key gehört nicht in die gemeinsame Datei. Zugriff auf den Ordner nur für Berechtigte.
 - **Bei der Umsetzung anpassen:** Technologie-Regel 4 (Speicherung) und „Daten löschen“, das dann auch den gemerkten Dateizugriff in `IndexedDB` entfernen muss.
+- **Bevorzugte Variante: gemeinsamer Ordner mit einer Änderungsdatei je Person.** Jede Person schreibt nur in ihre eigene Datei und liest die der anderen mit. So kann niemand die Änderungen anderer überschreiben, die oben genannte Grenze beim gleichzeitigen Speichern entfällt.
+  - Zusammengehöriges (Block verschieben, UV aufteilen) gilt als eine Änderung, ganz oder gar nicht.
+  - Haben zwei Personen denselben Datensatz geändert, zeigt die App beide Fassungen mit Kürzel und fragt. Doppelt verplante Lehrkräfte, Klassen und Räume bleiben stehen und erscheinen in der Übersicht der Konflikte.
+  - „Rückgängig“ nimmt nur eigene Änderungen zurück.
+  - Zuständigkeiten (freiwillig, z. B. je Jahrgang) führen bei fremden Klassen zu einer Warnung, nicht zu einer Sperre. Das Kürzel ist kein Zugriffsschutz.
+- **Zwischenschritt:** zwei getrennt bearbeitete Dateien zusammenführen. Das hilft auch ohne Netzlaufwerk und ist die Grundlage für den gemeinsamen Ordner.
 - **Offene Fragen:** Gibt es ein Netzlaufwerk mit Schreibrecht für alle Beteiligten? Wie viele Personen arbeiten gleichzeitig? Welche Einstellungen gelten gemeinsam, welche je Arbeitsplatz (z. B. Zoom)?
+
+## Geplantes Projektziel: Server im Schulnetz (noch nicht umgesetzt)
+**Status:** Aufgenommen, Umsetzung erst später und nur nach ausdrücklicher Freigabe durch den User. Erst beginnen, wenn eine konkrete Schule ihn braucht und betreiben kann.
+
+- **Ziel:** Mehrere Personen planen gleichzeitig, Änderungen erscheinen sofort bei allen. Für Schulen mit eigenem Netz als freiwillige Ausnahme von „nur lokal“. Die Einzeldatei ohne Server bleibt der Normalfall.
+- **Aufbau:** eine kleine eigene Serveranwendung auf einem Rechner im Schulnetz, die intern SQLite nutzt. Browser greifen nie direkt auf die Datenbank zu. Der Server liefert auch die App aus, damit alle dieselbe Version haben.
+- **Übertragung:** HTTPS, kein eigenes Protokoll. Die App sendet einzelne Änderungen, der Server legt ihre Reihenfolge fest und meldet sie an alle anderen.
+- **Gleichzeitige Änderungen:** Jede Änderung nennt den Stand, auf dem sie beruht. Ist er veraltet, lehnt der Server ab und die App fragt nach.
+- **Wenig Logik im Server:** Konflikte im Plan prüft weiterhin die App. So könnten die Daten auf dem Server verschlüsselt liegen.
+- **Technik:** Vorschlag Node.js, weil das Projekt schon JavaScript nutzt. Ob sich daraus eine einfach startbare Programmdatei machen lässt, ist zu erproben.
+- **Ausfall:** Ohne Server weiter ansehen und als JSON-Datei sichern, aber nicht gemeinsam ändern.
+- **Aufwand für die Schule:** HTTPS-Zertifikat (ohne HTTPS sperren Browser im Netz die Web Crypto API), persönliche Zugänge, Sicherung und Updates, Zustimmung des Schulträgers, Datenschutz.
+- **Bei der Umsetzung anpassen:** In `AGENTS.md` die Regeln zu Single-File-Auslieferung, Backend-Servern, Speicherung und Benutzerverwaltung.
+
+| Geprüfte Alternative | Ergebnis |
+|---|---|
+| eigener SQL-Server (z. B. PostgreSQL) | zu groß, bräuchte trotzdem eine Anwendung dazwischen |
+| SQLite-Datei auf einer Dateifreigabe | nein, Sperren über Netzlaufwerke sind unzuverlässig |
+| WebDAV | Notlösung, speichert ganze Dateien statt einzelner Änderungen |
+| Dateifreigabe mit Änderungsdateien | gute Alternative ohne Server, siehe „Gemeinsame Plandatei“ |
+
+- **Offene Fragen:** Wer betreibt den Server, Schule oder Schulträger? Wer vergibt die Zugänge? Funktioniert der SPH-Upload auch, wenn die App vom Server geladen wird?
 
 ## Geplantes Projektziel: Stundenplanmodul (Stufe 1 umgesetzt)
 **Status:** Stufe 1 (Perioden) ist umgesetzt. Die weiteren Stufen erst nach ausdrücklicher Freigabe durch den User beginnen, Stufe für Stufe mit Bestätigung.
@@ -81,6 +109,7 @@ Später (vom User zurückgestellt):
 Technische Vorgaben:
 - UVs verweisen über die `id` auf die Stammdaten, nicht über Kürzel oder Namen, damit Umbenennen nichts zerstört. Beim Löschen verwendeter Stammdaten vorher warnen.
 - `Cycles.normalizeFactor()` lässt 0 nicht zu, die Faktoren der UV brauchen eine eigene Prüfung.
+- **Gemeinsames Arbeiten vorbereiten** (Ordner oder Server, Umsetzung später): Jeder Datensatz hat von Anfang an eine dauerhaft eindeutige `id`. Jede Änderung läuft als abgeschlossene Aktion über eine einzige Stelle im Code, auch wenn sie mehrere Datensätze betrifft.
 - Der Zeitpunkt wird je Block nur einmal gespeichert, damit die Stunden nicht auseinanderlaufen.
 - Stunden über eine Pause hinweg (z. B. 1–4) belegen die Pause nicht, damit Aufsichten dort möglich bleiben.
 
