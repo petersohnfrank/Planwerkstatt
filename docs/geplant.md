@@ -99,7 +99,7 @@ Vom User festgelegt:
 - **Länge:** Abgelegt wird immer eine Stunde. Danach lässt sich der Eintrag am unteren Rand auf die folgenden Stunden ziehen. Eine Längenauswahl vor dem Ablegen gibt es nicht.
 - **Breite der Boxen:** lässt sich durch Ziehen der Trennlinien ändern.
 - **Änderungen in einer einzelnen Woche:** gelten immer für alle Wochen der UV, mit Hinweis. Abweichungen für eine Woche gehören in die Vertretungen.
-- **Ansicht wählen:** drei Auswahlen über dem Plan für Lehrkräfte, Klassen und Räume. Die zuletzt benutzte bestimmt den Plan. Ein Klick in den Auswahlboxen links füllt nur den Ziehbereich.
+- **Ansicht wählen:** drei Auswahlen über dem Plan für Lehrkräfte, Klassen und Räume. Die zuletzt benutzte bestimmt den Plan. Ein Klick in den Auswahlboxen links füllt nur den Ziehbereich, ein Doppelklick (oder Eingabe) auf eine Lehrkraft, eine Klasse oder einen Raum öffnet deren Plan.
 - **Auswahlboxen links:** ohne Kästchen, wie eine Mehrfachauswahl in Formularen: Klick wählt einen Wert, Strg + Klick schaltet um, Umschalt + Klick wählt einen Bereich. Möglichst kompakt, damit alle Auswahlboxen ohne Scrollen erreichbar sind: Kürzel nebeneinander, der volle Name steht im Tooltip und bei einer einzelnen Auswahl in der Überschrift.
 - **UV-Tabelle bearbeiten:** Felder mit Stammdaten (Fach, Klassen, Lehrkräfte, Räume, Periode, Lerngruppe) werden ausgewählt statt eingetippt.
 - **UV hinzufügen:** öffnet ein Formular als Dialog wie bei den Vertretungen, mit „Speichern und offen lassen“ und „Speichern und schließen“.
