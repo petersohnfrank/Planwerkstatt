@@ -40,7 +40,7 @@
 4. **Verknüpfung mit Ausnahmen und Vertretung:** Betroffene Stunden einer Ausnahme auflisten und als Planeinträge übernehmen, freie Lehrkräfte und Räume vorschlagen.
 5. **Weitere Schulformen:** Funktionen für Berufsschulen und andere, siehe unten.
 
-**Datenmodell des Stundenplans (in Planung)**
+**Datenmodell des Stundenplans (Planung abgeschlossen, Umsetzung erst nach Freigabe)**
 
 Zuerst wird das Datenmodell vollständig festgelegt, danach Oberfläche und Bedienung, erst dann wird umgesetzt (vom User so entschieden).
 
@@ -71,20 +71,42 @@ Vom User festgelegt:
 - **Pflichtangaben:** nur die Dauer. Beim Ablegen auf eine leere Zeit ergibt sie sich aus der Länge. Fehlendes Fach oder fehlende Lehrkraft sind Warnungen.
 - **Aufteilen im Block:** Wird eine UV eines Blocks aufgeteilt, teilt die App alle UVs des Blocks gleich auf und legt für den abgetrennten Teil einen neuen Block an. Die Ressource ändert sich nur bei der gewählten UV.
 - **Mehrere Pläne:** Jeder Plan hat einen Namen, „gültig ab“ und eigene UVs, Unterrichtsstunden und Aufsichten. Ein neuer Plan entsteht als Kopie, Änderungen wirken nur in ihm.
-- **Sperrzeiten:** je Lehrkraft, Klasse und Raum, nur „nicht verfügbar“, keine weitere Abstufung.
+- **Sperrzeiten:** je Lehrkraft, Klasse und Raum, nur „nicht verfügbar“, keine weitere Abstufung. Sie gelten je Wochentag und Zeit der Stundentafel für alle Wochen, gehören zum Plan (und werden mit ihm kopiert) und führen auch bei Aufsichten zu einer Warnung.
+- **Ohne Periode wöchentlich:** Jede UV und jeder Planeintrag gilt als wöchentlich, solange das Feld Periode leer ist.
 
 Später (vom User zurückgestellt):
 - **Stundenbilanz:** eigenes Modul mit freiwilligem Soll je Lehrkraft (Pflichtstunden) und Anrechnungen (z. B. Schulleitung), getrennt von den UVs.
 - **Lerngruppen aus einer UV anlegen.**
-
-Offen (mit Vorschlag):
-- **Sperrzeiten:** gelten je Wochentag und Zeit der Stundentafel für alle Wochen, gehören zum Plan (und werden mit ihm kopiert) und führen auch bei Aufsichten zu einer Warnung.
 
 Technische Vorgaben:
 - UVs verweisen über die `id` auf die Stammdaten, nicht über Kürzel oder Namen, damit Umbenennen nichts zerstört. Beim Löschen verwendeter Stammdaten vorher warnen.
 - `Cycles.normalizeFactor()` lässt 0 nicht zu, die Faktoren der UV brauchen eine eigene Prüfung.
 - Der Zeitpunkt wird je Block nur einmal gespeichert, damit die Stunden nicht auseinanderlaufen.
 - Stunden über eine Pause hinweg (z. B. 1–4) belegen die Pause nicht, damit Aufsichten dort möglich bleiben.
+
+**Oberfläche des Stundenplans (in Planung)**
+
+Vom User festgelegt:
+- **Aufbau:** ein Menüband über die ganze Breite, darunter drei Boxen: links Auswahl, in der Mitte der Wochenplan, rechts die UVs.
+- **Links, Auswahl:** Auswahlboxen für Lehrkräfte, Klassen, Räume und Fächer, später bei Bedarf weitere Reiter. Darüber ein Ziehbereich: Er enthält die ausgewählten Lehrkräfte, Klassen, Räume und das Fach und wird als Ganzes auf eine Zeit im Plan gezogen. Dort entsteht ein Planeintrag, zunächst wöchentlich.
+- **Mitte, Wochenplan:** Spalten sind die Unterrichtstage aus den Einstellungen, Zeilen die Zeiten der Stundentafel.
+- **Wochenauswahl:** mittig über dem Plan eine Schulwoche wählen, vor- und zurückblättern oder alle Wochen anzeigen. Bei einer einzelnen Woche steht das Datum in den Spaltenköpfen.
+- **Alle Wochen:** zeigt die Stunden unabhängig von ihren Perioden. Wechseln sich zwei Unterrichte zur selben Zeit ab (z. B. vierzehntägig), stehen sie nebeneinander.
+- **Klick auf eine Stunde im Plan:** wählt rechts ihre UV und links ihre Lehrkräfte, Klassen, Räume und ihr Fach aus. Der Plan lässt sich dann auf die Ansicht der Klasse, der Lehrkraft oder des Raums dieser Stunde umschalten.
+- **Rechts, UVs:** kompakte, direkt bearbeitbare Tabelle. UVs, die noch nicht vollständig im Plan stehen, sind markiert.
+- **Ablegen auf eine belegte Zeit:** Die App bietet „Ergänzen“ oder „Ersetzen“ an.
+
+Offen (mit Vorschlag):
+1. **Gleiche Auswahl mehrmals ablegen:** Gibt es schon eine UV mit genau denselben Ressourcen, wird sie verwendet: zuerst ihre offenen Stunden, danach erhöhen sich Dauer und Verteilung. So entsteht aus dreimal Ablegen eine UV mit 1-1-1 statt drei einzelner.
+2. **Änderungen in einer einzelnen Woche:** gelten immer für alle Wochen der UV. Abweichungen für eine Woche gehören in die Vertretungen.
+3. **Länge beim Ablegen:** Im Ziehbereich wird 1, 2, 3 … Stunden gewählt (Standard 1), im Plan lässt sich die Stunde am unteren Rand länger ziehen.
+4. **Ansicht wählen:** über ein eigenes Feld über dem Plan (Klasse, Lehrkraft oder Raum). Ein Klick in den Auswahlboxen links wechselt die Ansicht nicht, weil er nur den Ziehbereich füllt.
+5. **Umfang der UV-Tabelle:** zeigt die UVs der angezeigten Klasse, Lehrkraft oder des Raums, umschaltbar auf alle und auf „nur offene“.
+6. **Aufsichten:** Aufsichtsbereiche als weitere Auswahlbox. Lehrkraft und Bereich auf eine Pause gezogen ergeben eine Aufsicht.
+7. **Aus dem Plan nehmen:** mit Entf oder durch Ziehen nach rechts zu den UVs. Die UV bleibt mit offenen Stunden erhalten, mit „Rückgängig“.
+8. **Kleinere Bildschirme:** Die Boxen links und rechts lassen sich einklappen.
+
+Alles muss auch ohne Ziehen per Tastatur gehen (siehe Stufe 3).
 
 **Aufsichten (Planung abgeschlossen, Umsetzung erst nach Freigabe)**
 
