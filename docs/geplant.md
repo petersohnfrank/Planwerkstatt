@@ -52,7 +52,7 @@ Offen:
 - Steht die Verteilung im neuen Reiter „Stundenplan“? (Vorschlag)
 - Zeigt die App je Lehrkraft und Klasse die Summe aus Wochenstunden × Faktor? (Vorschlag)
 
-**Aufsichten (Planung bis auf die Vorschläge abgeschlossen)**
+**Aufsichten (Planung abgeschlossen, Umsetzung erst nach Freigabe)**
 
 Vom User festgelegt:
 - Ein Stundenplan enthält neben Unterricht auch Aufsichten. Sie liegen meist vor oder nach dem Unterricht und in den Pausen.
@@ -68,10 +68,8 @@ Vom User festgelegt:
 - **Besetzung je Woche:** Gezählt wird je Kalenderwoche, damit sich Aufsichten mit verschiedenen Perioden (z. B. gerade und ungerade Wochen) ergänzen.
 - **Übernahme in die Vertretungen:** Der Aufsichtsbereich steht im Feld `Raum`.
 - **Aufsicht vor Unterrichtsbeginn:** Das Feld `Stunde` lautet `0/1`.
-
-Vorschläge (noch nicht bestätigt):
 - **Feld `Stunde`:** wird aus der Kurzbezeichnung der Stundentafel übernommen. Pausen heißen dort wie im SPH, z. B. `2/3`. Passt die Kurzbezeichnung nicht zum SPH-Format, warnt die App wie bisher.
-- **Aufsicht nach der letzten Stunde:** entsprechend zu `0/1`, bei sechs Stunden also `6/7`.
+- **Aufsicht nach der letzten Stunde:** entsprechend, bei sechs Stunden also `6/7`.
 - **Feld `Raum`:** enthält die Bezeichnung des Aufsichtsbereichs, nicht das Kürzel, damit sie im SPH verständlich ist.
 
 Bei der Umsetzung beachten:
