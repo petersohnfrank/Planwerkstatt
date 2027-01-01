@@ -84,7 +84,7 @@ Technische Vorgaben:
 - Der Zeitpunkt wird je Block nur einmal gespeichert, damit die Stunden nicht auseinanderlaufen.
 - Stunden über eine Pause hinweg (z. B. 1–4) belegen die Pause nicht, damit Aufsichten dort möglich bleiben.
 
-**Oberfläche des Stundenplans (in Planung)**
+**Oberfläche des Stundenplans (Planung abgeschlossen, Umsetzung erst nach Freigabe)**
 
 Vom User festgelegt:
 - **Aufbau:** ein Menüband über die ganze Breite, darunter drei Boxen: links Auswahl, in der Mitte der Wochenplan, rechts die UVs.
@@ -92,15 +92,15 @@ Vom User festgelegt:
 - **Mitte, Wochenplan:** Spalten sind die Unterrichtstage aus den Einstellungen, Zeilen die Zeiten der Stundentafel.
 - **Wochenauswahl:** mittig über dem Plan eine Schulwoche wählen, vor- und zurückblättern oder alle Wochen anzeigen. Bei einer einzelnen Woche steht das Datum in den Spaltenköpfen.
 - **Alle Wochen:** zeigt die Stunden unabhängig von ihren Perioden. Wechseln sich zwei Unterrichte zur selben Zeit ab (z. B. vierzehntägig), stehen sie nebeneinander.
-- **Klick auf eine Stunde im Plan:** wählt rechts ihre UV und links ihre Lehrkräfte, Klassen, Räume und ihr Fach aus. Der Plan lässt sich dann auf die Ansicht der Klasse, der Lehrkraft oder des Raums dieser Stunde umschalten.
+- **Klick auf eine Stunde im Plan:** wählt rechts ihre UV und links ihre Lehrkräfte, Klassen, Räume und ihr Fach aus. Am Eintrag erscheinen drei dezente Buttons, die zum Plan der zugehörigen Lehrkraft, Klasse oder des Raums wechseln. Gibt es mehrere, führt jeder weitere Klick zum nächsten Wert.
 - **Rechts, UVs:** kompakte, direkt bearbeitbare Tabelle. UVs, die noch nicht vollständig im Plan stehen, sind markiert.
 - **Ablegen auf eine belegte Zeit:** Die App bietet „Ergänzen“ oder „Ersetzen“ an.
 - **Jedes Ziehen aus dem Ziehbereich erstellt eine eigene UV,** auch bei gleicher Auswahl.
 - **Länge:** Abgelegt wird immer eine Stunde. Danach lässt sich der Eintrag am unteren Rand auf die folgenden Stunden ziehen. Eine Längenauswahl vor dem Ablegen gibt es nicht.
 - **Breite der Boxen:** lässt sich durch Ziehen der Trennlinien ändern.
 - **Änderungen in einer einzelnen Woche:** gelten immer für alle Wochen der UV, mit Hinweis. Abweichungen für eine Woche gehören in die Vertretungen.
-- **Ansicht wählen:** drei Auswahlen über dem Plan für Lehrkräfte, Klassen und Räume, keine zusätzlichen Buttons. Die zuletzt benutzte bestimmt den Plan. Ein Klick in den Auswahlboxen links füllt nur den Ziehbereich.
-- **Auswahlboxen links:** ohne Kästchen, wie eine Mehrfachauswahl in Formularen: Klick wählt einen Wert, Strg + Klick schaltet um, Umschalt + Klick wählt einen Bereich.
+- **Ansicht wählen:** drei Auswahlen über dem Plan für Lehrkräfte, Klassen und Räume. Die zuletzt benutzte bestimmt den Plan. Ein Klick in den Auswahlboxen links füllt nur den Ziehbereich.
+- **Auswahlboxen links:** ohne Kästchen, wie eine Mehrfachauswahl in Formularen: Klick wählt einen Wert, Strg + Klick schaltet um, Umschalt + Klick wählt einen Bereich. Möglichst kompakt, damit alle Auswahlboxen ohne Scrollen erreichbar sind: Kürzel nebeneinander, der volle Name steht im Tooltip und bei einer einzelnen Auswahl in der Überschrift.
 - **UV-Tabelle bearbeiten:** Felder mit Stammdaten (Fach, Klassen, Lehrkräfte, Räume, Periode, Lerngruppe) werden ausgewählt statt eingetippt.
 - **UV hinzufügen:** öffnet ein Formular als Dialog wie bei den Vertretungen, mit „Speichern und offen lassen“ und „Speichern und schließen“.
 - **Umfang der UV-Tabelle:** zeigt die UVs der angezeigten Klasse, Lehrkraft oder des Raums, umschaltbar auf alle und auf „nur offene“.
@@ -111,6 +111,9 @@ Vom User festgelegt:
 - **Dauer beim Verlängern:** Bei einer durch Ablegen entstandenen UV mit einer einzigen Planstunde wachsen Dauer und Verteilung mit. Sobald Dauer oder Verteilung von Hand geändert sind, bleibt die UV unverändert und die App warnt.
 - **„Daneben eintragen“:** dritte Möglichkeit neben „Ergänzen“ und „Ersetzen“, legt eine neue UV zur selben Zeit an, z. B. für einen vierzehntägigen Wechsel.
 - **UVs zusammenfassen:** ein Knopf, nur auf Wunsch, vereint UVs, die sich nur in Dauer und Verteilung unterscheiden (z. B. dreimal 1 Stunde zu 1-1-1). Ihre Stunden bleiben im Plan, „Rückgängig“ trennt sie wieder. UVs in Blöcken sind ausgenommen, weil dort alle dieselbe Verteilung haben müssen.
+- **Pläne verwalten:** im Menüband „Neuer Plan als Kopie“, „Umbenennen“ und „Löschen“ (mit Rückfrage und „Rückgängig“), jeweils mit Name und „gültig ab“. Der letzte Plan lässt sich nicht löschen.
+- **Sperrzeiten eintragen:** Wochenraster zum Anklicken für die Lehrkraft, die Klasse oder den Raum des angezeigten Plans, auch für Pausen. Ein Klick auf einen Tag oder eine Stunde schaltet die ganze Spalte oder Zeile um.
+- **Ausdruck:** eine Seite je Klasse, Lehrkraft oder Raum, wahlweise nur der angezeigte Plan, für die angezeigte Woche oder alle Wochen. Aufsichten stehen nur im Plan der Lehrkraft.
 
 Alles muss auch ohne Ziehen per Tastatur gehen (siehe Stufe 3).
 
@@ -191,7 +194,7 @@ So umgesetzt:
 - Der Vertretungsteil sollte vorher im Alltag erprobt sein.
 - Ältere JSON-Dateien müssen lesbar bleiben. Bei einer gemeinsamen Plandatei gehören die Stundenplandaten mit zum Abgleich.
 
-**Offene Fragen:** Anforderungen einer konkreten Grundschule (Anfangszeiten, Betreuung, Förderstunden), Form des Ausdrucks.
+**Offene Fragen:** Anforderungen einer konkreten Grundschule (Anfangszeiten, Betreuung, Förderstunden).
 
 ## Offene Idee: Stammdaten im Menüband
 **Status:** Vom User zurückgestellt, bis alle Stammdaten und Funktionen vollständig sind. Bis dahin bleibt die zweite Reiterleiste.
