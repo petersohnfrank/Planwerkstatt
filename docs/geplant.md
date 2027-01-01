@@ -107,6 +107,7 @@ Vom User festgelegt:
 - **Umfang der UV-Tabelle:** zeigt die UVs der angezeigten Klasse, Lehrkraft oder des Raums, umschaltbar auf alle und auf „nur offene“.
 - **Aufsichten:** Aufsichtsbereiche als weitere Auswahlbox. Lehrkraft und Bereich auf eine Pause gezogen ergeben eine Aufsicht.
 - **Plan eines Aufsichtsbereichs:** zeigt je Tag und Pause die eingeteilten Lehrkräfte und wo der Bereich unbesetzt oder nicht ausreichend besetzt ist. Die Pausen sind dort hoch, die Unterrichtsstunden flach. Eine auf eine Pause gezogene Lehrkraft wird für diesen Bereich eingeteilt. Auch als Ausdruck.
+- **Aufsichten ändern:** im Plan der Lehrkraft und des Aufsichtsbereichs, wie bei Unterrichtsstunden. Verschieben durch Ziehen auf eine andere Pause oder mit den Pfeiltasten. Bearbeiten per Doppelklick in einem Formular (Bereich, Lehrkräfte, Tag, Pause, Periode). Löschen mit Entf, im Formular, im Menüband oder durch Ziehen nach rechts, mit „Rückgängig“.
 - **Aus dem Plan nehmen:** mit Entf oder durch Ziehen nach rechts zu den UVs. Die UV bleibt mit offenen Stunden erhalten, mit „Rückgängig“.
 - **Kleinere Bildschirme:** Die Boxen links und rechts lassen sich einklappen.
 - **UV bearbeiten:** dasselbe Formular auch für vorhandene UVs, per Doppelklick auf eine Stunde im Plan oder über das Stift-Symbol in der UV-Tabelle. Änderungen gelten für alle Stunden der UV.
