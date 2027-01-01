@@ -35,8 +35,8 @@
 
 **Stufen**
 1. **Perioden:** Liste, in welchen Kalenderwochen Unterricht stattfindet, siehe unten. Umgesetzt.
-2. **Unterrichtsverteilung:** Unterrichtsveranstaltungen (UV) anlegen, siehe „Datenmodell des Stundenplans“. Dazu Zeiten, zu denen Lehrkräfte nicht verfügbar sind.
-3. **Planen im Raster:** Offene Stunden und Aufsichten von Hand in den Wochenplan setzen und verschieben, per Maus und per Tastatur. Die App zeigt freie, ungünstige und belegte Zeiten mit Begründung (nicht nur durch Farbe) sowie die noch offenen Stunden. Überschneidungen sind Warnungen, keine Sperren. Ansicht und Ausdruck je Klasse, Lehrkraft und Raum.
+2. **Unterrichtsverteilung:** Unterrichtsveranstaltungen (UV) anlegen, siehe „Datenmodell des Stundenplans“. Dazu Sperrzeiten für Lehrkräfte, Klassen und Räume.
+3. **Planen im Raster:** Offene Stunden und Aufsichten von Hand in den Wochenplan setzen und verschieben, per Maus und per Tastatur. Die App zeigt freie, gesperrte und belegte Zeiten mit Begründung (nicht nur durch Farbe) sowie die noch offenen Stunden. Überschneidungen sind Warnungen, keine Sperren. Ansicht und Ausdruck je Klasse, Lehrkraft und Raum.
 4. **Verknüpfung mit Ausnahmen und Vertretung:** Betroffene Stunden einer Ausnahme auflisten und als Planeinträge übernehmen, freie Lehrkräfte und Räume vorschlagen.
 5. **Weitere Schulformen:** Funktionen für Berufsschulen und andere, siehe unten.
 
@@ -69,13 +69,16 @@ Vom User festgelegt:
 - **Mehrere Räume:** sind alle gleichzeitig belegt.
 - **Abweichung von der Verteilung:** Liegt im Plan z. B. 3-3 statt 2-2-2, warnt die App und ändert die UV nicht.
 - **Pflichtangaben:** nur die Dauer. Beim Ablegen auf eine leere Zeit ergibt sie sich aus der Länge. Fehlendes Fach oder fehlende Lehrkraft sind Warnungen.
+- **Aufteilen im Block:** Wird eine UV eines Blocks aufgeteilt, teilt die App alle UVs des Blocks gleich auf und legt für den abgetrennten Teil einen neuen Block an. Die Ressource ändert sich nur bei der gewählten UV.
+- **Mehrere Pläne:** Jeder Plan hat einen Namen, „gültig ab“ und eigene UVs, Unterrichtsstunden und Aufsichten. Ein neuer Plan entsteht als Kopie, Änderungen wirken nur in ihm.
+- **Sperrzeiten:** je Lehrkraft, Klasse und Raum, nur „nicht verfügbar“, keine weitere Abstufung.
+
+Später (vom User zurückgestellt):
+- **Stundenbilanz:** eigenes Modul mit freiwilligem Soll je Lehrkraft (Pflichtstunden) und Anrechnungen (z. B. Schulleitung), getrennt von den UVs.
+- **Lerngruppen aus einer UV anlegen.**
 
 Offen (mit Vorschlag):
-1. **Aufteilen im Block:** Wird eine UV eines Blocks aufgeteilt, hätte sie eine andere Dauer als die übrigen. Die App teilt deshalb alle UVs des Blocks gleich auf und legt für den abgetrennten Teil einen neuen Block an.
-2. **Mehrere Pläne:** Jeder Plan hat einen Namen, „gültig ab“ und eigene UVs, Unterrichtsstunden und Aufsichten. Ein neuer Plan entsteht als Kopie.
-3. **Pflichtstunden und Anrechnungen:** freiwilliges Soll je Lehrkraft; Anrechnungen (z. B. Schulleitung) als eigene Angabe, nicht als UV.
-4. **Sperrzeiten:** je Lehrkraft, Klasse und Raum, „nicht verfügbar“ oder „ungünstig“.
-5. **Lerngruppen:** lassen sich später aus einer UV anlegen.
+- **Sperrzeiten:** gelten je Wochentag und Zeit der Stundentafel für alle Wochen, gehören zum Plan (und werden mit ihm kopiert) und führen auch bei Aufsichten zu einer Warnung.
 
 Technische Vorgaben:
 - UVs verweisen über die `id` auf die Stammdaten, nicht über Kürzel oder Namen, damit Umbenennen nichts zerstört. Beim Löschen verwendeter Stammdaten vorher warnen.
@@ -160,7 +163,7 @@ So umgesetzt:
 - Der Vertretungsteil sollte vorher im Alltag erprobt sein.
 - Ältere JSON-Dateien müssen lesbar bleiben. Bei einer gemeinsamen Plandatei gehören die Stundenplandaten mit zum Abgleich.
 
-**Offene Fragen:** Anforderungen einer konkreten Grundschule (Anfangszeiten, Betreuung, Förderstunden), Umgang mit Stundendeputaten und Anrechnungen, Form des Ausdrucks.
+**Offene Fragen:** Anforderungen einer konkreten Grundschule (Anfangszeiten, Betreuung, Förderstunden), Form des Ausdrucks.
 
 ## Offene Idee: Stammdaten im Menüband
 **Status:** Vom User zurückgestellt, bis alle Stammdaten und Funktionen vollständig sind. Bis dahin bleibt die zweite Reiterleiste.
