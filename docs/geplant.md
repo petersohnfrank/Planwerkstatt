@@ -112,7 +112,10 @@ Vom User festgelegt:
 - **„Daneben eintragen“:** dritte Möglichkeit neben „Ergänzen“ und „Ersetzen“, legt eine neue UV zur selben Zeit an, z. B. für einen vierzehntägigen Wechsel.
 - **UVs zusammenfassen:** ein Knopf, nur auf Wunsch, vereint UVs, die sich nur in Dauer und Verteilung unterscheiden (z. B. dreimal 1 Stunde zu 1-1-1). Ihre Stunden bleiben im Plan, „Rückgängig“ trennt sie wieder. UVs in Blöcken sind ausgenommen, weil dort alle dieselbe Verteilung haben müssen.
 - **Pläne verwalten:** im Menüband „Neuer Plan als Kopie“, „Umbenennen“ und „Löschen“ (mit Rückfrage und „Rückgängig“), jeweils mit Name und „gültig ab“. Der letzte Plan lässt sich nicht löschen.
-- **Sperrzeiten eintragen:** Wochenraster zum Anklicken für die Lehrkraft, die Klasse oder den Raum des angezeigten Plans, auch für Pausen. Ein Klick auf einen Tag oder eine Stunde schaltet die ganze Spalte oder Zeile um.
+- **Sperrzeiten eintragen:** Wochenraster zum Anklicken für die Lehrkraft, die Klasse oder den Raum des angezeigten Plans, auch für Pausen. Ein Klick auf einen Tag oder eine Stunde schaltet die ganze Spalte oder Zeile um. Übernommen wird erst mit „Speichern“, „Abbrechen“ verwirft, `Esc` fragt bei Änderungen nach.
+- **Übersicht der Konflikte:** rechte Box umschaltbar zwischen UVs und Konflikten, auch über „Konflikte“ im Menüband. Sie listet alle Konflikte des Plans nach Tag und Stunde, jeden einmal: doppelt belegte Lehrkräfte, Klassen und Räume, Sperrzeiten sowie Konflikte bei Aufsichten. Ein Klick springt in den Plan, in dem beide Einträge nebeneinander stehen, und markiert sie.
+- **Lange Einträge:** Passt der Text nicht in den Eintrag, lässt er sich darin scrollen.
+- **Zeilenhöhe:** unter dem Wochenplan einstellbar, „Einpassen“ zeigt den ganzen Tag ohne Scrollen. Gilt nur für den Browser.
 - **Ausdruck:** eine Seite je Klasse, Lehrkraft oder Raum, wahlweise nur der angezeigte Plan, für die angezeigte Woche oder alle Wochen. Aufsichten stehen nur im Plan der Lehrkraft.
 
 Alles muss auch ohne Ziehen per Tastatur gehen (siehe Stufe 3).
