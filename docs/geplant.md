@@ -29,7 +29,7 @@
 
 - **Ziel:** Einen kompletten Stundenplan von Grund auf aus den Stammdaten erstellen und damit Vertretungen gezielter planen.
 - **Zielgruppe:** Kleine Schulen, für die sich ein kostenpflichtiges Planungsprogramm nicht lohnt. **Zuerst Grundschulen**, perspektivisch auch Berufsschulen und andere Schulformen.
-- **Nicht vorgesehen:** Import aus anderen Planungsprogrammen (diese haben meist einen eigenen Vertretungsplan) und eine vollautomatische Berechnung des Stundenplans.
+- **Nicht vorgesehen:** Import aus anderen Planungsprogrammen (diese haben meist einen eigenen Vertretungsplan) eine vollautomatische Berechnung des Stundenplans und der Vergleich zweier Stundenpläne nebeneinander (vom User so entschieden). Zwei Ansichten desselben Plans sind vorgesehen.
 - **Platz in der App:** Eigener Reiter „Stundenplan“ vor „Vertretungen“, mit eigenen Gruppen im Menüband.
 - **Optional:** Das Modul ist in den Einstellungen abschaltbar. Ohne Stundenplan arbeitet die App wie bisher.
 
@@ -57,7 +57,7 @@ Vom User festgelegt:
 - **Block verschieben:** Wird eine Unterrichtsstunde verschoben, wandern die zur selben Zeit liegenden Stunden des Blocks mit. Vor Konflikten wird gewarnt.
 - **Ziehen und Ablegen:** UVs werden gemäß ihrer Verteilung auf den Plan gezogen. Ebenso lassen sich Lehrkräfte, Räume, Fächer und Klassen ablegen: Liegt dort schon eine Unterrichtsstunde, wird ihre UV ergänzt oder geändert, sonst entsteht eine neue UV.
 - **Keine Übernahme aus den Lerngruppen:** Lerngruppen werden in der Regel erst gebildet, wenn der Stundenplan feststeht. Die UV kommt deshalb ohne sie aus.
-- **Änderung nur für eine Stunde:** Die App fragt „für alle Stunden oder nur diese?“. Bei „nur diese“ teilt sie die UV auf, z. B. 2-2-2 in 2 und 2-2.
+- **Änderung nur für eine Stunde:** Beim Ablegen auf eine vorhandene Stunde fragt die App „für alle Stunden oder nur diese?“. Änderungen im Formular und in der UV-Tabelle gelten immer für alle Stunden. Bei „nur diese“ teilt sie die UV auf, z. B. 2-2-2 in 2 und 2-2.
 - **Verteilung im Block:** Alle UVs eines Blocks haben dieselbe Dauer und Verteilung, sonst warnt die App.
 - **Verschieben im Block:** Es wandern nur die zur selben Zeit liegenden Stunden des Blocks. Liegt er montags und mittwochs und wird der Montag verschoben, bleibt der Mittwoch.
 - **Konflikte im Block:** Dieselbe Klasse in mehreren UVs ist gewollt und keine Warnung, dieselbe Lehrkraft oder derselbe Raum schon.
@@ -68,7 +68,7 @@ Vom User festgelegt:
 - **Wechsel der Periode:** Beide Faktoren werden an die neue Periode angepasst, auch von Hand geänderte. Darauf weist die App höchstens hin.
 - **Mehrere Räume:** sind alle gleichzeitig belegt.
 - **Abweichung von der Verteilung:** Liegt im Plan z. B. 3-3 statt 2-2-2, warnt die App und ändert die UV nicht.
-- **Pflichtangaben:** nur die Dauer. Beim Ablegen auf eine leere Zeit ergibt sie sich aus der Länge. Fehlendes Fach oder fehlende Lehrkraft sind Warnungen.
+- **Pflichtangaben:** nur die Dauer. Beim Ablegen auf eine leere Zeit ist sie 1 und wächst beim Verlängern mit, siehe „Dauer beim Verlängern“. Fehlendes Fach oder fehlende Lehrkraft sind Warnungen.
 - **Aufteilen im Block:** Wird eine UV eines Blocks aufgeteilt, teilt die App alle UVs des Blocks gleich auf und legt für den abgetrennten Teil einen neuen Block an. Die Ressource ändert sich nur bei der gewählten UV.
 - **Mehrere Pläne:** Jeder Plan hat einen Namen, „gültig ab“ und eigene UVs, Unterrichtsstunden und Aufsichten. Ein neuer Plan entsteht als Kopie, Änderungen wirken nur in ihm.
 - **Sperrzeiten:** je Lehrkraft, Klasse und Raum, nur „nicht verfügbar“, keine weitere Abstufung. Sie gelten je Wochentag und Zeit der Stundentafel für alle Wochen, gehören zum Plan (und werden mit ihm kopiert) und führen auch bei Aufsichten zu einer Warnung.
@@ -83,6 +83,22 @@ Technische Vorgaben:
 - `Cycles.normalizeFactor()` lässt 0 nicht zu, die Faktoren der UV brauchen eine eigene Prüfung.
 - Der Zeitpunkt wird je Block nur einmal gespeichert, damit die Stunden nicht auseinanderlaufen.
 - Stunden über eine Pause hinweg (z. B. 1–4) belegen die Pause nicht, damit Aufsichten dort möglich bleiben.
+
+**Vorschlag für die Umsetzung** (noch nicht freigegeben, nach jedem Schritt Bestätigung durch den User)
+
+1. **Grundlage:** Aufsichtsbereiche in den Stammdaten, Datenmodell der Pläne, Reiter „Stundenplan“ mit Plänen verwalten, abschaltbar in den Einstellungen.
+2. **UVs:** Tabelle, Formular, Zusammenfassen und Sperrzeiten.
+3. **Wochenplan:** Ansichten, Wochenauswahl, Setzen, Verschieben und Verlängern per Maus und Tastatur, Blöcke, Warnungen.
+4. **Ziehbereich und Aufsichten:** Auswahlboxen links, Ablegen mit Rückfrage, Aufsichten, Plan je Aufsichtsbereich.
+5. **Übersicht:** Konflikte, unbesetzte Aufsichten, zweiter Plan.
+6. **Ausdruck.**
+
+Die Schritte 1 und 2 entsprechen Stufe 2, die Schritte 3 bis 6 Stufe 3.
+
+**Noch zu klären**
+- Vor Schritt 1: Was geschieht mit Planstunden, Aufsichten und Sperrzeiten, wenn Zeiten der Stundentafel umbenannt oder gelöscht werden oder ein Unterrichtstag entfällt? Vorschlag: auf die `id` der Zeit verweisen, vor dem Löschen warnen und nichts stillschweigend entfernen.
+- Vor Schritt 1: Dürfen zwei Pläne dasselbe „gültig ab“ haben (z. B. zwei Entwürfe)? Vorschlag: ja, mit einer Kennzeichnung, welcher gilt.
+- Vor Stufe 4: Die Verknüpfung mit Ausnahmen und Vertretungen ist nur in Grundzügen beschrieben und braucht eine eigene Planungsrunde, u. a. zu mehreren Klassen und zur Lerngruppe im Export und zur Reihenfolge der vorgeschlagenen Lehrkräfte.
 
 **Oberfläche des Stundenplans (Planung abgeschlossen, Umsetzung erst nach Freigabe)**
 
@@ -123,7 +139,7 @@ Vom User festgelegt:
 - **Zweiter Plan folgt der Auswahl im ersten** (abschaltbar): Eine gewählte Stunde im Plan einer Lehrkraft öffnet rechts den Plan der Klasse und umgekehrt, im Plan eines Raums den der Klasse. Bei mehreren Werten gilt der erste, ein bereits gezeigter passender bleibt stehen. Aufsichten wechseln ebenso zwischen Lehrkraft und Aufsichtsbereich. Hat die gewählte Stunde einen Konflikt, zeigt der zweite Plan den der anderen beteiligten Stunde und markiert sie. Ein Klick in der Übersicht der Konflikte öffnet dafür beide Pläne. Eine Auswahl im zweiten Plan verändert den ersten nicht.
 - **Lange Einträge:** Passt der Text nicht in den Eintrag, lässt er sich darin scrollen.
 - **Zeilenhöhe:** unter dem Wochenplan einstellbar, „Einpassen“ zeigt den ganzen Tag ohne Scrollen. Gilt nur für den Browser.
-- **Ausdruck:** eine Seite je Klasse, Lehrkraft oder Raum, wahlweise nur der angezeigte Plan, für die angezeigte Woche oder alle Wochen. Aufsichten stehen nur im Plan der Lehrkraft.
+- **Ausdruck:** eine Seite je Klasse, Lehrkraft oder Raum, wahlweise nur der angezeigte Plan, für die angezeigte Woche oder alle Wochen. Aufsichten stehen im Plan der Lehrkraft und im eigenen Ausdruck je Aufsichtsbereich, nicht in den Plänen der Klassen und Räume.
 
 Alles muss auch ohne Ziehen per Tastatur gehen (siehe Stufe 3).
 
