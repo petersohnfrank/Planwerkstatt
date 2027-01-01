@@ -57,26 +57,30 @@ Vom User festgelegt:
 - **Block verschieben:** Wird eine Unterrichtsstunde verschoben, wandern die zur selben Zeit liegenden Stunden des Blocks mit. Vor Konflikten wird gewarnt.
 - **Ziehen und Ablegen:** UVs werden gemäß ihrer Verteilung auf den Plan gezogen. Ebenso lassen sich Lehrkräfte, Räume, Fächer und Klassen ablegen: Liegt dort schon eine Unterrichtsstunde, wird ihre UV ergänzt oder geändert, sonst entsteht eine neue UV.
 - **Keine Übernahme aus den Lerngruppen:** Lerngruppen werden in der Regel erst gebildet, wenn der Stundenplan feststeht. Die UV kommt deshalb ohne sie aus.
+- **Änderung nur für eine Stunde:** Die App fragt „für alle Stunden oder nur diese?“. Bei „nur diese“ teilt sie die UV auf, z. B. 2-2-2 in 2 und 2-2.
+- **Verteilung im Block:** Alle UVs eines Blocks haben dieselbe Dauer und Verteilung, sonst warnt die App.
+- **Verschieben im Block:** Es wandern nur die zur selben Zeit liegenden Stunden des Blocks. Liegt er montags und mittwochs und wird der Montag verschoben, bleibt der Mittwoch.
+- **Konflikte im Block:** Dieselbe Klasse in mehreren UVs ist gewollt und keine Warnung, dieselbe Lehrkraft oder derselbe Raum schon.
+- **Faktor 0:** ist bei den UVs erlaubt, z. B. damit Religion und Ethik im selben Block für die Klasse nicht doppelt zählen.
+- **Dauer:** gibt an, wie viele Stunden sich in den Plan ziehen lassen. Eine UV mit 8 Stunden vierzehntägig lässt sich auf bis zu 8 Stunden im Plan verteilen.
+- **Statistik:** Für Lehrkräfte und Klassen zählt Dauer × jeweiliger Faktor, im Beispiel 8 × 0,500 = 4,000.
+- **Mehrere Klassen oder Lehrkräfte:** Der Faktor gilt für jede in voller Höhe. Unterschiedliche Anrechnung geht über zwei UVs im selben Block.
+- **Wechsel der Periode:** Beide Faktoren werden an die neue Periode angepasst, auch von Hand geänderte. Darauf weist die App höchstens hin.
+- **Mehrere Räume:** sind alle gleichzeitig belegt.
+- **Abweichung von der Verteilung:** Liegt im Plan z. B. 3-3 statt 2-2-2, warnt die App und ändert die UV nicht.
+- **Pflichtangaben:** nur die Dauer. Beim Ablegen auf eine leere Zeit ergibt sie sich aus der Länge. Fehlendes Fach oder fehlende Lehrkraft sind Warnungen.
 
 Offen (mit Vorschlag):
-1. **Änderung nur für eine Stunde:** Eine UV mit 2-2-2 hat überall dieselben Ressourcen. Soll montags ein anderer Raum gelten, fragt die App „für alle Stunden oder nur diese?“ und teilt die UV bei „nur diese“ auf.
-2. **Verteilung im Block:** Alle UVs eines Blocks haben dieselbe Dauer und Verteilung, sonst Warnung. Der Zeitpunkt wird je Block nur einmal gespeichert, damit die Stunden nicht auseinanderlaufen.
-3. **Konflikte im Block:** Dieselbe Klasse in mehreren UVs ist gewollt und keine Warnung, dieselbe Lehrkraft oder derselbe Raum schon.
-4. **Klassensumme im Block:** Religion und Ethik (je 2 Stunden, Klasse 1a) ergäben 4 statt 2 Stunden. Die App schlägt für die weitere UV den Klassenfaktor 0 vor. Faktoren der UV dürfen deshalb 0 sein.
-5. **Mehrere Klassen oder Lehrkräfte:** Der Faktor gilt für jede in voller Höhe. Unterschiedliche Anrechnung geht über zwei UVs im selben Block.
-6. **Faktor von Hand:** bleibt beim Wechsel der Periode stehen und ist gekennzeichnet, ein nicht geänderter wandert mit.
-7. **Dauer:** zählt die Stunden in einer Woche, in der die UV stattfindet. Summe = Dauer × Faktor.
-8. **Abweichung vom Plan:** Die Verteilung ist das Soll. Weicht der Plan ab (z. B. 3 + 3 statt 2-2-2), warnt die App und ändert die UV nicht. Ohne Verteilung sind es Einzelstunden.
-9. **Mehrere Räume:** sind alle gleichzeitig belegt, keine Auswahl möglicher Räume.
-10. **Pflichtangaben:** nur die Dauer. Fehlende Klasse, Lehrkraft oder fehlendes Fach sind Warnungen, damit das Ablegen auf leere Zeiten und offene Stellen möglich sind.
-11. **Mehrere Pläne:** Jeder Plan hat einen Namen, „gültig ab“ und eigene UVs, Unterrichtsstunden und Aufsichten. Ein neuer Plan entsteht als Kopie.
-12. **Pflichtstunden und Anrechnungen:** freiwilliges Soll je Lehrkraft; Anrechnungen (z. B. Schulleitung) als eigene Angabe, nicht als UV.
-13. **Sperrzeiten:** je Lehrkraft, Klasse und Raum, „nicht verfügbar“ oder „ungünstig“.
-14. **Lerngruppen:** lassen sich später aus einer UV anlegen.
+1. **Aufteilen im Block:** Wird eine UV eines Blocks aufgeteilt, hätte sie eine andere Dauer als die übrigen. Die App teilt deshalb alle UVs des Blocks gleich auf und legt für den abgetrennten Teil einen neuen Block an.
+2. **Mehrere Pläne:** Jeder Plan hat einen Namen, „gültig ab“ und eigene UVs, Unterrichtsstunden und Aufsichten. Ein neuer Plan entsteht als Kopie.
+3. **Pflichtstunden und Anrechnungen:** freiwilliges Soll je Lehrkraft; Anrechnungen (z. B. Schulleitung) als eigene Angabe, nicht als UV.
+4. **Sperrzeiten:** je Lehrkraft, Klasse und Raum, „nicht verfügbar“ oder „ungünstig“.
+5. **Lerngruppen:** lassen sich später aus einer UV anlegen.
 
 Technische Vorgaben:
 - UVs verweisen über die `id` auf die Stammdaten, nicht über Kürzel oder Namen, damit Umbenennen nichts zerstört. Beim Löschen verwendeter Stammdaten vorher warnen.
 - `Cycles.normalizeFactor()` lässt 0 nicht zu, die Faktoren der UV brauchen eine eigene Prüfung.
+- Der Zeitpunkt wird je Block nur einmal gespeichert, damit die Stunden nicht auseinanderlaufen.
 - Stunden über eine Pause hinweg (z. B. 1–4) belegen die Pause nicht, damit Aufsichten dort möglich bleiben.
 
 **Aufsichten (Planung abgeschlossen, Umsetzung erst nach Freigabe)**
