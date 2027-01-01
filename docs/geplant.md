@@ -107,11 +107,10 @@ Vom User festgelegt:
 - **Aufsichten:** Aufsichtsbereiche als weitere Auswahlbox. Lehrkraft und Bereich auf eine Pause gezogen ergeben eine Aufsicht.
 - **Aus dem Plan nehmen:** mit Entf oder durch Ziehen nach rechts zu den UVs. Die UV bleibt mit offenen Stunden erhalten, mit „Rückgängig“.
 - **Kleinere Bildschirme:** Die Boxen links und rechts lassen sich einklappen.
-
-Offen (mit Vorschlag, im anklickbaren Entwurf ausprobierbar):
-1. **Dauer beim Verlängern:** Bei einer durch Ablegen entstandenen UV mit einer einzigen Planstunde wachsen Dauer und Verteilung mit. Sobald Dauer oder Verteilung von Hand geändert sind, bleibt die UV unverändert und die App warnt.
-2. **„Daneben eintragen“:** dritte Möglichkeit neben „Ergänzen“ und „Ersetzen“, legt eine neue UV zur selben Zeit an, z. B. für einen vierzehntägigen Wechsel.
-3. **UVs zusammenfassen:** Gleiche UVs, die durch mehrmaliges Ziehen entstanden sind, auf Wunsch zu einer vereinen (z. B. dreimal 1 Stunde zu 1-1-1).
+- **UV bearbeiten:** dasselbe Formular auch für vorhandene UVs, per Doppelklick auf eine Stunde im Plan oder über das Stift-Symbol in der UV-Tabelle. Änderungen gelten für alle Stunden der UV.
+- **Dauer beim Verlängern:** Bei einer durch Ablegen entstandenen UV mit einer einzigen Planstunde wachsen Dauer und Verteilung mit. Sobald Dauer oder Verteilung von Hand geändert sind, bleibt die UV unverändert und die App warnt.
+- **„Daneben eintragen“:** dritte Möglichkeit neben „Ergänzen“ und „Ersetzen“, legt eine neue UV zur selben Zeit an, z. B. für einen vierzehntägigen Wechsel.
+- **UVs zusammenfassen:** ein Knopf, nur auf Wunsch, vereint UVs, die sich nur in Dauer und Verteilung unterscheiden (z. B. dreimal 1 Stunde zu 1-1-1). Ihre Stunden bleiben im Plan, „Rückgängig“ trennt sie wieder. UVs in Blöcken sind ausgenommen, weil dort alle dieselbe Verteilung haben müssen.
 
 Alles muss auch ohne Ziehen per Tastatur gehen (siehe Stufe 3).
 
