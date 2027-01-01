@@ -99,13 +99,14 @@ Vom User festgelegt:
 - **Länge:** Abgelegt wird immer eine Stunde. Danach lässt sich der Eintrag am unteren Rand auf die folgenden Stunden ziehen. Eine Längenauswahl vor dem Ablegen gibt es nicht.
 - **Breite der Boxen:** lässt sich durch Ziehen der Trennlinien ändern.
 - **Änderungen in einer einzelnen Woche:** gelten immer für alle Wochen der UV, mit Hinweis. Abweichungen für eine Woche gehören in die Vertretungen.
-- **Kopfzeile des Wochenplans:** links die Auswahl von Lehrkraft, Klasse und Raum, rechts die Wochenauswahl, zusammen in einer Zeile, damit der Plan mehr Höhe hat. In schmalen Boxen bricht sie um.
-- **Ansicht wählen:** drei Auswahlen über dem Plan für Lehrkräfte, Klassen und Räume. Die zuletzt benutzte bestimmt den Plan. Ein Klick in den Auswahlboxen links füllt nur den Ziehbereich, ein Doppelklick (oder Eingabe) auf eine Lehrkraft, eine Klasse oder einen Raum öffnet deren Plan.
+- **Kopfzeile des Wochenplans:** links die Auswahl von Lehrkraft, Klasse, Raum und Aufsichtsbereich, rechts die Wochenauswahl, zusammen in einer Zeile, damit der Plan mehr Höhe hat. In schmalen Boxen bricht sie um.
+- **Ansicht wählen:** vier Auswahlen über dem Plan für Lehrkräfte, Klassen, Räume und Aufsichtsbereiche. Die zuletzt benutzte bestimmt den Plan. Ein Klick in den Auswahlboxen links füllt nur den Ziehbereich, ein Doppelklick (oder Eingabe) auf eine Lehrkraft, eine Klasse, einen Raum oder einen Aufsichtsbereich öffnet deren Plan.
 - **Auswahlboxen links:** ohne Kästchen, wie eine Mehrfachauswahl in Formularen: Klick wählt einen Wert, Strg + Klick schaltet um, Umschalt + Klick wählt einen Bereich. Möglichst kompakt, damit alle Auswahlboxen ohne Scrollen erreichbar sind: Kürzel nebeneinander, der volle Name steht im Tooltip und bei einer einzelnen Auswahl in der Überschrift.
 - **UV-Tabelle bearbeiten:** Felder mit Stammdaten (Fach, Klassen, Lehrkräfte, Räume, Periode, Lerngruppe) werden ausgewählt statt eingetippt.
 - **UV hinzufügen:** öffnet ein Formular als Dialog wie bei den Vertretungen, mit „Speichern und offen lassen“ und „Speichern und schließen“.
 - **Umfang der UV-Tabelle:** zeigt die UVs der angezeigten Klasse, Lehrkraft oder des Raums, umschaltbar auf alle und auf „nur offene“.
 - **Aufsichten:** Aufsichtsbereiche als weitere Auswahlbox. Lehrkraft und Bereich auf eine Pause gezogen ergeben eine Aufsicht.
+- **Plan eines Aufsichtsbereichs:** zeigt je Tag und Pause die eingeteilten Lehrkräfte und wo der Bereich unbesetzt oder nicht ausreichend besetzt ist. Die Pausen sind dort hoch, die Unterrichtsstunden flach. Eine auf eine Pause gezogene Lehrkraft wird für diesen Bereich eingeteilt. Auch als Ausdruck.
 - **Aus dem Plan nehmen:** mit Entf oder durch Ziehen nach rechts zu den UVs. Die UV bleibt mit offenen Stunden erhalten, mit „Rückgängig“.
 - **Kleinere Bildschirme:** Die Boxen links und rechts lassen sich einklappen.
 - **UV bearbeiten:** dasselbe Formular auch für vorhandene UVs, per Doppelklick auf eine Stunde im Plan oder über das Stift-Symbol in der UV-Tabelle. Änderungen gelten für alle Stunden der UV.
