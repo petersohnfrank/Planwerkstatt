@@ -18,7 +18,9 @@ class Absences {
   static covers(absence, entry) {
     // Der schnelle Vergleich zuerst: Jeder Eintrag wird mit jeder Ausnahme verglichen.
     if (entry.date < absence.from || entry.date > absence.to || !parseDate(entry.date)) return false;
-    const first = entry.date === absence.from && absence.periodFrom ? Number(absence.periodFrom) : 0;
+    const start = entry.date === absence.from && absence.periodFrom ? Number(absence.periodFrom) : 0;
+    // Wer ab der 1. Stunde fehlt, fehlt auch bei der Aufsicht davor ("0/1").
+    const first = start <= 1 ? 0 : start;
     const last = entry.date === absence.to && absence.periodTo ? Number(absence.periodTo) : Infinity;
     const slots = Validator.parsePeriod(entry.period);
     // Ohne lesbare Stunde zählt der ganze Tag.

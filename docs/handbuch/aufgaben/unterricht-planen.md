@@ -2,7 +2,7 @@
 
 Im Reiter „Stundenplan“ tragen Sie ein, wer was wo unterrichtet und wie viele Stunden. Dafür legen Sie Unterrichtsveranstaltungen an, kurz UV.
 
-**Eine UV selbst hat keine Uhrzeit.** Tag und Stunde legen Sie fest, indem Sie die UV [in den Wochenplan setzen](wochenplan-bearbeiten.md). Aufsichten lassen sich nicht eintragen. UVs wirken sich nicht auf die Vertretungen aus.
+**Eine UV selbst hat keine Uhrzeit.** Tag und Stunde legen Sie fest, indem Sie die UV [in den Wochenplan setzen](wochenplan-bearbeiten.md). Für die Pausen siehe [Aufsichten planen](aufsichten-planen.md). UVs wirken sich nicht auf die Vertretungen aus.
 
 ## Was ist eine UV?
 
@@ -13,6 +13,8 @@ Jede UV gehört zu einem Plan. Sie brauchen also zuerst einen [Stundenplan](stun
 <!-- SCREENSHOT: Reiter „Stundenplan“ mit einigen Beispiel-UVs in der Tabelle -->
 
 ## UV hinzufügen
+
+Sie können eine UV auch [aus der Auswahl in den Wochenplan ziehen](wochenplan-bearbeiten.md). Die folgenden Schritte nutzen das Formular.
 
 1. Öffnen Sie den Reiter „Stundenplan“.
 2. Wählen Sie bei Bedarf in der Liste „Plan auswählen“ den Plan.
@@ -127,6 +129,8 @@ Die Tabelle folgt dem Wochenplan. Zeigt er zum Beispiel die Klasse 3a, sehen Sie
 1. Wählen Sie über dem Wochenplan eine Klasse, eine Lehrkraft oder einen Raum.
 2. Wählen Sie über der Tabelle bei „UVs“ den Eintrag „Nur …“ oder „Alle“.
 3. Setzen Sie bei Bedarf den Haken bei „nur offene“. Dann sehen Sie nur UVs, von denen noch Stunden im Plan fehlen.
+
+Zeigt der Wochenplan einen Aufsichtsbereich, sehen Sie alle UVs.
 
 Neben der Liste steht die Anzahl der UVs. Bei „Nur …“ für eine Klasse oder Lehrkraft steht dort auch die Summe der Stunden, zum Beispiel:
 

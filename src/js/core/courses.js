@@ -28,7 +28,7 @@ class Courses {
     const factor = Courses.getCycleFactor(values.cycleId, cycles);
     return {
       id: createId(), classIds: [], teacherIds: [], roomIds: [], subjectId: '', groupId: '', cycleId: '', blockId: '',
-      note: '', classFactor: factor, teacherFactor: factor, duration: 1, distribution: [], ...values
+      note: '', classFactor: factor, teacherFactor: factor, duration: 1, distribution: [], isAuto: false, ...values
     };
   }
 
@@ -143,7 +143,10 @@ class Courses {
     let course = timetable.courses.find((item) => item.id === id);
     if (id && !course) return null;
     if (course) {
+      const getShape = () => `${course.duration}|${course.distribution}`;
+      const before = getShape();
       Object.assign(course, values);
+      if (getShape() !== before) course.isAuto = false;
     } else {
       course = Courses.create(values, cycles);
       timetable.courses.push(course);
@@ -204,7 +207,7 @@ class Courses {
   static findAlike(courses) {
     const groups = new Map();
     for (const course of courses.filter(({ blockId }) => !blockId)) {
-      const { id, duration, distribution, ...rest } = course;
+      const { id, duration, distribution, isAuto, ...rest } = course;
       const key = JSON.stringify(Object.entries(rest)
         .map(([name, value]) => [name, Array.isArray(value) ? [...value].sort() : value])
         .sort(([a], [b]) => (a < b ? -1 : 1)));
@@ -226,7 +229,7 @@ class Courses {
     for (const courses of groups.flatMap((ids) => Courses.findAlike(timetable.courses.filter(({ id }) => ids.includes(id))))) {
       const ids = courses.map(({ id }) => id);
       const [first] = courses;
-      Object.assign(first, Courses.combine(courses));
+      Object.assign(first, Courses.combine(courses), { isAuto: false });
       for (const lesson of timetable.lessons) if (ids.includes(lesson.courseId)) lesson.courseId = first.id;
       timetable.courses = timetable.courses.filter((course) => course === first || !courses.includes(course));
     }

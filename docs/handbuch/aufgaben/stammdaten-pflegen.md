@@ -33,14 +33,14 @@ Hinweise:
 
 ## Aufsichtsbereiche
 
-Aufsichtsbereiche sind Orte für Aufsichten, zum Beispiel Schulhof oder Bushaltestelle. Sie gehören zum [Stundenplan](stundenplaene-verwalten.md). Aufsichten selbst lassen sich dort noch nicht eintragen.
+Aufsichtsbereiche sind Orte für Aufsichten, zum Beispiel Schulhof oder Bushaltestelle. Sie gehören zum [Stundenplan](stundenplaene-verwalten.md). Wie Sie Lehrkräfte einteilen, steht unter [Aufsichten planen](aufsichten-planen.md).
 
 | Feld | Was Sie eintragen |
 |---|---|
 | Kürzel | Zum Beispiel `HOF`. Pflichtfeld, ohne Komma. |
 | Bezeichnung | Zum Beispiel `Schulhof`. Ohne Komma. |
 | Benötigte Lehrkräfte | Eine ganze Zahl ab 1. Ohne Angabe reicht eine. |
-| Besetzte Zeiten | Haken bei den Zeiten der Stundentafel, zu denen der Bereich besetzt sein muss. |
+| Besetzte Zeiten | Haken bei den Zeiten der Stundentafel, zu denen der Bereich besetzt sein muss. Im Stundenplan wirken nur die Haken bei Pausen. |
 
 Legen Sie zuerst die Stundentafel an, damit Sie Zeiten ankreuzen können.
 

@@ -28,7 +28,22 @@ Strg+Z und Strg+Y wirken nicht in Textfeldern, bei offenen Dialogen und offenen 
 | Umschalt + Pfeil nach oben oder unten | Stunde kürzen oder verlängern |
 | Entf auf einer Stunde | Aus dem Plan nehmen |
 | Esc | Setzen beenden, Auswahl aufheben oder Ziehen abbrechen |
-| Pfeil nach links oder rechts auf der Trennlinie | UV-Tabelle breiter oder schmaler |
+| Pfeil nach links oder rechts auf der Trennlinie | Auswahl oder UV-Tabelle breiter oder schmaler |
+| Enter oder Leertaste auf einer Aufsicht | Aufsicht auswählen. Noch einmal: Formular öffnen. |
+| Pfeil nach links oder rechts auf einer Aufsicht | Zum Nachbartag verschieben |
+| Pfeil nach oben oder unten auf einer Aufsicht | Zur vorigen oder nächsten Pause verschieben |
+| Entf auf einer Aufsicht | Aufsicht löschen |
+
+## In der Auswahl neben dem Wochenplan
+
+| Taste | Wirkung |
+|---|---|
+| Tab | Zur nächsten Liste |
+| Pfeiltasten | Vorigen oder nächsten Wert wählen |
+| Umschalt + Pfeil | Bereich wählen |
+| Strg + Pfeil | Zum nächsten Wert gehen, ohne zu wählen |
+| Leertaste | Wert dazunehmen oder wegnehmen |
+| Enter | Plan dazu zeigen (nicht bei Fächern) |
 
 Wie Sie eine UV mit der Tastatur setzen, steht unter [Unterricht in den Wochenplan setzen](aufgaben/wochenplan-bearbeiten.md).
 
@@ -60,6 +75,8 @@ Für die Textfelder wie „Dauer“ oder „Bemerkung“ im Reiter [Stundenplan]
 | Strg + Klick auf eine Tabellenzeile | Zeile zusätzlich markieren oder Markierung aufheben |
 | Umschalt + Klick | Bereich ab der zuletzt angeklickten Zeile markieren, nur auf der angezeigten Seite |
 | Doppelklick auf eine Stunde im Wochenplan | Formular der UV öffnen |
+| Doppelklick auf eine Aufsicht | Formular der Aufsicht öffnen |
+| Klick, Strg + Klick, Umschalt + Klick in der Auswahl | [Werte wählen](aufgaben/wochenplan-bearbeiten.md) |
 | Umschalt + Klick bei den Sperrzeiten | [Bereich sperren oder freigeben](aufgaben/sperrzeiten-eintragen.md) |
 | Strg + Klick bei den Sperrzeiten | Einzelnes weiteres Feld umschalten |
 

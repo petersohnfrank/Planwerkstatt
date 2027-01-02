@@ -77,5 +77,7 @@ Diese Werte wählen Sie direkt in der jeweiligen Ansicht. Sie gelten nur für de
 | Gruppierung beim Drucken | Tagen |
 | Jede Gruppe auf eine neue Seite | aus |
 | Zeilenhöhe im Wochenplan | mittlere Höhe, einstellbar mit dem Regler |
-| Breite der UV-Tabelle neben dem Wochenplan | 45 % |
+| Breite der UV-Tabelle neben dem Wochenplan | 38 % |
+| Breite der Auswahl neben dem Wochenplan | 16 % |
+| Auswahl anzeigen („Auswahl zeigen“) | ein, in schmalen Fenstern aus |
 | UV-Tabelle anzeigen („UVs zeigen“) | ein |

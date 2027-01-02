@@ -1,8 +1,16 @@
 /* ===== Wochenplan ===== */
 .timetable-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); }
-.week-layout { display: grid; grid-template-columns: minmax(0, 1fr) 0.75rem var(--course-width, 45%); align-items: start; }
-.week-layout.is-wide { grid-template-columns: minmax(0, 1fr); }
-.week-layout.is-wide > :is(.week-split, #course-area) { display: none; }
+.week-layout {
+  --left: var(--palette-width, 16%) 0.75rem;
+  --right: 0.75rem var(--course-width, 38%);
+  display: grid;
+  grid-template-columns: var(--left) minmax(0, 1fr) var(--right);
+  align-items: start;
+}
+.week-layout.no-palette { grid-template-columns: minmax(0, 1fr) var(--right); }
+.week-layout.no-courses { grid-template-columns: var(--left) minmax(0, 1fr); }
+.week-layout.no-palette.no-courses { grid-template-columns: minmax(0, 1fr); }
+.week-layout.no-palette > :is(#palette, #palette-split), .week-layout.no-courses > :is(#week-split, #course-area) { display: none; }
 .week-layout > #course-area { width: 100%; align-content: start; }
 .week-pane, #week-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 
@@ -19,7 +27,7 @@
 .week-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); }
 .week-bar > div { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .week-bar select {
-  width: 8.5rem;
+  width: 7.5rem;
   min-height: 2.25rem;
   padding: 0 var(--space-1);
   color: var(--muted-color);
@@ -97,6 +105,8 @@ html:has([data-view="stundenplan"]:not([hidden])) { overscroll-behavior-x: none;
 }
 button.week-cell { display: flex; align-items: flex-start; }
 .week-cell.is-break { background: var(--stripe-color); }
+.week-cell.is-short { color: var(--error-color); }
+button.week-cell.is-short { align-items: flex-end; justify-content: center; }
 .week-cell.is-locked { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--group-color) 6px 10px); }
 /* Der Rahmen liegt über einer Karte, ihre Klicks gehen trotzdem an die Karte. */
 .week-cell:focus-visible { outline: none; }
@@ -147,6 +157,13 @@ button.week-cell { display: flex; align-items: flex-start; }
 .week-jump button[aria-pressed="true"] { color: var(--text-color); font-weight: 600; background: var(--group-color); }
 .week-jump button:disabled { cursor: default; opacity: 0.6; }
 
+/* Aufsichten; in flachen Zeilen steht der Text in einer Zeile. Darunter bleibt im Plan eines Bereichs Platz für „unbesetzt“. */
+/* Mit :root, damit die Farben auch im dunklen Design gelten. Aufsichten liegen über Stunden, auch über ausgewählten. */
+:root .week-card.is-supervision { z-index: 3; --card-color: var(--surface-color); --card-border-color: var(--control-border-color); }
+.week-card.is-supervision .week-card-text { inset: 0; }
+.week-layout:not(.is-area) .is-supervision .week-card-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.week-card.is-supervision.is-short { margin-bottom: 1.4rem; }
+
 /* Ziehen */
 .week-drop { z-index: 3; background: color-mix(in srgb, var(--accent-color) 22%, transparent); border: 2px solid var(--accent-color); border-radius: var(--radius); pointer-events: none; }
 .week-drop.has-conflict { background: color-mix(in srgb, var(--error-color) 20%, transparent); border-color: var(--error-color); }
@@ -171,7 +188,7 @@ button.week-cell { display: flex; align-items: flex-start; }
 
 /* Schmale Fenster: Die UVs stehen unter dem Plan. */
 @media (max-width: 1000px) {
-  .week-layout { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+  .week-layout, .week-layout:is(.no-palette, .no-courses) { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
   .week-split { display: none; }
 }
 @media (pointer: coarse) {

@@ -1,0 +1,95 @@
+/* ===== Stundenplan: Ablegen der Auswahl im Wochenplan, auch auf eine schon belegte Zeit. ===== */
+UI.addPart({
+  setup() {
+    const byId = (id) => document.getElementById(id);
+    this.dropDialog = byId('drop-dialog');
+    // Ziel der Rückfrage: { timetableId, courseId, lessonId, selection, view, day, periodId }.
+    this.dropTarget = null;
+    byId('drop-add').addEventListener('click', () => this.applyDrop(false));
+    byId('drop-replace').addEventListener('click', () => this.applyDrop(true));
+    byId('drop-beside').addEventListener('click', () => {
+      const { timetableId, selection, view, day, periodId } = this.dropTarget;
+      this.dropDialog.close();
+      // Inzwischen kann ein anderer Tab den Plan, die Zeit oder die gezeigte Ressource gelöscht haben.
+      const slot = this.weekPlan.slotIndexes.get(periodId);
+      const isCurrent = this.getTimetable()?.id === timetableId && this.weekView?.type === view.type && this.weekView.id === view.id;
+      if (isCurrent && slot !== undefined && this.weekPlan.days.includes(day)) this.createDroppedCourse(selection, day, slot);
+      else this.notify('Der Plan wurde inzwischen geändert. Es wurde nichts eingetragen.', 'warning');
+    });
+    byId('drop-cancel').addEventListener('click', () => this.dropDialog.close());
+  }
+}, class {
+  /**
+   * Legt die Auswahl auf ein Feld: auf einer Pause entsteht eine Aufsicht, sonst eine UV.
+   * lessonId und courseId nennen die Stunde, auf der sie liegt.
+   */
+  dropPalette({ day, row, slot, isBreak }, { lessonId, courseId } = {}) {
+    const selection = structuredClone(this.palette);
+    const isAreaPlan = this.weekView.type === 'area';
+    if (isBreak) {
+      this.dropSupervision(selection, day, this.weekPlan.rows[row].period.id);
+      return;
+    }
+    const hasResources = ['teacher', 'class', 'room', 'subject'].some((kind) => selection[kind].length);
+    if (isAreaPlan || !hasResources) {
+      this.notify(isAreaPlan ? 'Im Plan eines Aufsichtsbereichs lassen sich nur Aufsichten auf Pausen ablegen.'
+        : selection.area.length ? 'Aufsichten lassen sich nur auf Pausen ablegen.' : 'Bitte links zuerst etwas auswählen.', 'warning');
+      return;
+    }
+    const course = lessonId && this.weekPlan.findCourse(courseId);
+    if (!course) {
+      this.createDroppedCourse(selection, day, slot);
+      return;
+    }
+    this.dropTarget = { timetableId: this.getTimetable().id, courseId, lessonId, selection, view: { ...this.weekView }, day, periodId: this.weekPlan.slots[slot].id };
+    const lesson = this.weekPlan.findLesson(lessonId);
+    document.getElementById('drop-text').textContent = `${WEEKDAYS[lesson.day - 1]}, ${this.weekPlan.describePeriods(lesson.periodIds)}: `
+      + `${this.describeCourse(course)}. Abgelegt wird: ${this.describeSelection({ ...selection, area: [] })}.`;
+    const scope = document.getElementById('drop-scope');
+    scope.hidden = !CourseDrop.canSplit(this.weekPlan, course);
+    scope.querySelector('[value="all"]').checked = true;
+    document.getElementById('drop-block-hint').hidden = !course.blockId;
+    this.dropDialog.showModal();
+    document.getElementById('drop-add').focus();
+  }
+
+  createDroppedCourse(selection, day, slot) {
+    const [periodId] = this.weekPlan.getPeriodIds(slot, 1);
+    const view = this.weekView;
+    const done = this.changeLessons((timetable) => CourseDrop.create(timetable, selection, view, day, [periodId]), true);
+    if (!done) return;
+    const { course, lesson } = done.result;
+    this.finishDrop(course.id, lesson.id);
+  }
+
+  applyDrop(isReplacing) {
+    const { timetableId, courseId, lessonId, selection } = this.dropTarget;
+    const scope = document.getElementById('drop-scope');
+    const isSingle = !scope.hidden && scope.querySelector('[value="one"]').checked;
+    this.dropDialog.close();
+    // Inzwischen kann ein anderer Tab den Plan geändert haben.
+    const done = this.getTimetable()?.id === timetableId && this.changeLessons((timetable) =>
+      CourseDrop.apply(timetable, courseId, lessonId, selection, { isReplacing, isSingle }), true);
+    if (!done?.result) {
+      this.notify('Die Stunde ist nicht mehr vorhanden. Es wurde nichts geändert.', 'warning');
+      return;
+    }
+    this.finishDrop(done.result.id, lessonId);
+  }
+
+  /** Wählt die Stunde aus. Gehört sie nicht zum gezeigten Plan, wechselt er zu einem, in dem sie steht. */
+  finishDrop(courseId, lessonId) {
+    const course = this.weekPlan.findCourse(courseId);
+    if (!course[Courses.RESOURCES[this.weekView.type].key].includes(this.weekView.id)) {
+      // Gelöschte Stammdaten haben keinen Plan.
+      const [view] = Object.entries(Courses.RESOURCES).flatMap(([type, { key, list }]) =>
+        course[key].filter((id) => this.store.find(list, id)).map((id) => ({ type, id })));
+      if (view) this.weekView = view;
+    }
+    this.weekPick = { courseId, lessonId };
+    if (this.weekId && !this.weekPlan.isInWeek(course, this.weekId)) this.weekId = null;
+    this.renderCourses();
+    this.pickLesson(courseId, lessonId);
+    this.focusLesson(courseId, lessonId);
+  }
+});

@@ -17,7 +17,7 @@ Früher hieß dieser Reiter „Fehlzeiten“.
 7. Tragen Sie bei Bedarf eine „Bemerkung“ ein, zum Beispiel „Klassenfahrt“.
 8. Klicken Sie auf „Speichern“.
 
-Eine Ausnahme läuft durchgehend vom ersten Tag (ab Stunde) bis zum letzten Tag (bis Stunde).
+Eine Ausnahme läuft durchgehend vom ersten Tag (ab Stunde) bis zum letzten Tag (bis Stunde). Beginnt sie „ab Stunde“ 1, gilt sie auch für die Aufsicht davor, zum Beispiel „0/1“.
 
 Eine neue Bemerkung können Sie mit dem Button neben dem Feld als Bemerkungsvorlage übernehmen.
 

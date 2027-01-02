@@ -39,7 +39,7 @@ UI.addPart({
 
   /** Klasse, Lehrkraft oder Raum, auf die sich die Tabelle beschränkt, als { type, id }; null bei allen UVs. */
   getCourseFilter() {
-    return this.showsAllCourses ? null : this.weekView;
+    return this.showsAllCourses || this.weekView?.type === 'area' ? null : this.weekView;
   }
 
   describeCourse(course) {
@@ -70,9 +70,10 @@ UI.addPart({
     }
     this.weekPlan = new WeekPlan(timetable, this.store);
     this.checkWeekView();
-    this.applyCourseBox();
+    this.applySideBoxes();
+    this.renderPalette();
     this.courseFilterSelect.replaceChildren(el('option', { value: 'all' }, 'Alle'),
-      ...(this.weekView ? [el('option', { value: 'view' }, `Nur ${this.describeWeekView()}`)] : []));
+      ...(this.weekView && this.weekView.type !== 'area' ? [el('option', { value: 'view' }, `Nur ${this.describeWeekView()}`)] : []));
     this.courseFilterSelect.value = this.getCourseFilter() ? 'view' : 'all';
 
     // Der Vergleich nutzt angezeigte Texte, die je UV nur einmal ermittelt werden.

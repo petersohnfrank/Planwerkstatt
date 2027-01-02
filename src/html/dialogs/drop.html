@@ -1,0 +1,16 @@
+<dialog id="drop-dialog" aria-labelledby="drop-title" aria-describedby="drop-text">
+  <h2 id="drop-title">Hier liegt schon Unterricht</h2>
+  <p id="drop-text"></p>
+  <fieldset id="drop-scope">
+    <legend>Ergänzen oder Ersetzen gilt</legend>
+    <label class="check"><input type="radio" name="drop-scope" value="all" checked><span>für alle Stunden der UV</span></label>
+    <label class="check"><input type="radio" name="drop-scope" value="one"><span>nur für diese Stunde, sie wird eine eigene UV</span></label>
+    <p class="hint" id="drop-block-hint">Die UV gehört zu einem Block. Mit „nur für diese Stunde“ werden alle UVs des Blocks gleich aufgeteilt.</p>
+  </fieldset>
+  <div class="drop-choices">
+    <button class="btn" type="button" id="drop-add"><strong>Ergänzen</strong><span>Die Auswahl kommt zur UV hinzu, das Fach wird ersetzt</span></button>
+    <button class="btn" type="button" id="drop-replace"><strong>Ersetzen</strong><span>Nur die ausgewählten Arten werden ersetzt</span></button>
+    <button class="btn" type="button" id="drop-beside"><strong>Daneben eintragen</strong><span>Neue UV mit einer Stunde zur selben Zeit, zum Beispiel für einen Wechsel alle zwei Wochen</span></button>
+  </div>
+  <div class="actions"><button class="btn" type="button" id="drop-cancel">Abbrechen</button></div>
+</dialog>

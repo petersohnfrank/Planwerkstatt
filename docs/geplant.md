@@ -53,7 +53,7 @@
 - **Offene Fragen:** Wer betreibt den Server, Schule oder Schulträger? Wer vergibt die Zugänge? Funktioniert der SPH-Upload auch, wenn die App vom Server geladen wird?
 
 ## Geplantes Projektziel: Stundenplanmodul (Stufen 1 und 2 umgesetzt)
-**Status:** Stufe 1 (Perioden), Stufe 2 (Schritte 1 und 2 der Umsetzung) und von Stufe 3 der Schritt 3 (Wochenplan) sind umgesetzt. Die weiteren Schritte erst nach ausdrücklicher Freigabe durch den User beginnen, Stufe für Stufe mit Bestätigung.
+**Status:** Stufe 1 (Perioden), Stufe 2 (Schritte 1 und 2 der Umsetzung) und von Stufe 3 die Schritte 3 (Wochenplan) und 4 (Ziehbereich und Aufsichten) sind umgesetzt. Die weiteren Schritte erst nach ausdrücklicher Freigabe durch den User beginnen, Stufe für Stufe mit Bestätigung.
 
 - **Ziel:** Einen kompletten Stundenplan von Grund auf aus den Stammdaten erstellen und damit Vertretungen gezielter planen.
 - **Zielgruppe:** Kleine Schulen, für die sich ein kostenpflichtiges Planungsprogramm nicht lohnt. **Zuerst Grundschulen**, perspektivisch auch Berufsschulen und andere Schulformen.
@@ -121,7 +121,7 @@ Technische Vorgaben:
 1. **Grundlage (umgesetzt: `js/core/timetables.js`, `js/ui/timetable.js`):** Aufsichtsbereiche in den Stammdaten, Datenmodell der Pläne, Reiter „Stundenplan“ mit Plänen verwalten, abschaltbar in den Einstellungen.
 2. **UVs (umgesetzt: `js/core/courses.js`, `js/core/locks.js`, `js/ui/courses.js`, `js/ui/course-form.js`, `js/ui/locks.js`):** Tabelle, Formular, Zusammenfassen und Sperrzeiten.
 3. **Wochenplan (umgesetzt: `js/core/week-plan.js`, `js/ui/week.js`, `js/ui/week-edit.js`, `js/ui/week-drag.js`):** Dazu die Spalte „Offen“, „nur offene“ und „Rückgängig/Wiederholen“ im Menüband. Ansichten, Wochenauswahl, Setzen, Verschieben und Verlängern per Maus und Tastatur, Blöcke, Warnungen.
-4. **Ziehbereich und Aufsichten:** Auswahlboxen links, Ablegen mit Rückfrage, Aufsichten, Plan je Aufsichtsbereich.
+4. **Ziehbereich und Aufsichten (umgesetzt: `js/core/supervisions.js`, `js/core/course-drop.js`, `js/ui/palette.js`, `js/ui/palette-drop.js`, `js/ui/supervisions.js`):** Auswahlboxen links, Ablegen mit Rückfrage, Aufsichten, Plan je Aufsichtsbereich.
 5. **Übersicht:** Konflikte, unbesetzte Aufsichten, zweiter Plan.
 6. **Ausdruck.**
 
@@ -196,9 +196,7 @@ Vom User festgelegt:
 Bei der Umsetzung beachten:
 - **Interner Name:** `supervisionAreas`, als neue Liste mit `optional: true`. Das Kürzel ist eindeutig, Kürzel und Bezeichnung sind ohne Komma, wie bei den Räumen.
 - Aufsichtsbereiche gelten im Feld `Raum` als bekannt und werden nicht zur Übernahme in die Räume angeboten.
-- `0/1` wird bereits gelesen und vor der 1. Stunde einsortiert. Zwei Stellen sind anzupassen:
-  - `Absences.covers()`: Eine Ausnahme „ab Stunde 1“ erfasst `0/1` bisher nicht.
-  - `FreeTimes.findConflict()`: Sind nur einzelne Stunden unterrichtsfrei, werden `0/1` und die Zeit nach der letzten Stunde nie als frei erkannt, weil eine der beiden Stunden daneben fehlt.
+- `0/1` wird gelesen und vor der 1. Stunde einsortiert. Eine Ausnahme „ab Stunde 1“ erfasst `0/1` (`Absences.covers()`). Bei `0/1` und der Zeit nach der letzten Stunde zählt für freie Zeiten nur die eine Stunde daneben, die es gibt (`FreeTimes.findConflict()`).
 
 **Stufe 1: Perioden (umgesetzt: `js/core/cycles.js`, `js/core/school-year.js`, `js/ui/cycles.js`)**
 

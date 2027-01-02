@@ -26,7 +26,7 @@ const look=(t,i)=>ev(`(()=>{const f=document.getElementById('week-view-${t}');f.
 
 // Raster
 eq('Klasse 1a voreingestellt',await ev("[app.describeWeekView(),document.getElementById('course-sum').textContent]"),['1a','3 UVs, 7,000 Stunden (Dauer × Faktor)']);
-eq('Raster',await ev("[document.querySelectorAll('button.week-cell').length,document.querySelectorAll('.week-time').length,document.querySelectorAll('.week-time.is-break').length]"),[20,5,1]);
+eq('Raster',await ev("[document.querySelectorAll('button.week-cell:not(.is-break)').length,document.querySelectorAll('.week-time').length,document.querySelectorAll('.week-time.is-break').length]"),[20,5,1]);
 eq('offene Stunden',await ev("[...document.querySelectorAll('[data-place]')].map(b=>b.textContent)"),['5 von 5','2 von 2','2 von 2']);
 // Setzen durch Ziehen
 await drag(place('a'),cell(1,1),{drop:false});eq('Hinweis beim Ziehen',await ghost(),'Frei');await key('Escape',27);eq('Esc bricht ab',[await lessons(),await ev("document.body.classList.contains('is-dragging')")],[[],false]);await mouse('mouseReleased',5,500);

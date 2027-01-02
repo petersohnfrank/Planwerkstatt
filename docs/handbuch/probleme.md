@@ -77,12 +77,21 @@ Die Warnungen zu Konflikten und Sperrzeiten stehen unter [Unterricht in den Woch
 
 | Meldung oder Problem | Lösung |
 |---|---|
-| Der Wochenplan ist noch leer. Es fehlen in den Stammdaten noch … | Zeiten in der Stundentafel oder Klassen, Lehrkräfte oder Räume in den [Stammdaten](aufgaben/stammdaten-pflegen.md) anlegen. |
+| Der Wochenplan ist noch leer. Es fehlen in den Stammdaten noch … | Zeiten in der Stundentafel oder Klassen, Lehrkräfte, Räume oder Aufsichtsbereiche in den [Stammdaten](aufgaben/stammdaten-pflegen.md) anlegen. |
 | Die Wochenliste ist nicht anklickbar. | Unter „Einstellungen“, Bereich „Planung“ das Schuljahr festlegen. |
 | Alle Stunden dieser UV stehen schon im Plan. | Nichts zu tun. Für mehr Stunden die „Dauer“ der UV erhöhen. |
 | Die Stunde ist gesetzt. Im Plan … erscheint sie nicht, weil die UV dort nicht dazugehört. | Den Plan der passenden Klasse, Lehrkraft oder des Raums wählen. |
 | Die Stunde ist gesetzt. In dieser Woche erscheint sie nicht, weil die UV nach ihrer Periode nicht stattfindet. | Auf „Alle Wochen“ klicken. |
 | Der Plan weicht von Dauer oder Verteilung der UV ab. | Stunde verlängern, kürzen oder entfernen, oder „Dauer“ und „Verteilung“ der UV ändern. |
+| Bitte links zuerst etwas auswählen. | In der Auswahl mindestens einen Wert wählen. |
+| Im Plan eines Aufsichtsbereichs lassen sich nur Aufsichten auf Pausen ablegen. / … lässt sich kein Unterricht setzen. | Den Plan einer Klasse, Lehrkraft oder eines Raums wählen. |
+| Aufsichten lassen sich nur auf Pausen ablegen. | Auf eine Pause ziehen. |
+| Auf Pausen lassen sich nur Aufsichten ablegen. Bitte links einen Aufsichtsbereich auswählen. | Links bei „Aufsichtsbereiche“ einen Bereich wählen. |
+| Bitte links zuerst Lehrkräfte für die Aufsicht auswählen. | Links Lehrkräfte wählen. |
+| Eine UV lässt sich nur auf Unterrichtszeiten setzen, nicht auf Pausen. | Eine Unterrichtsstunde anklicken. |
+| Der Plan wurde inzwischen geändert. Es wurde nichts eingetragen. / Die Stunde ist nicht mehr vorhanden. Es wurde nichts geändert. | Der Plan wurde inzwischen geändert, zum Beispiel in einem anderen Tab. Erneut versuchen. |
+| Die Aufsicht ist nicht mehr vorhanden. Es wurde nichts gespeichert. | Die Aufsicht wurde inzwischen gelöscht. Bei Bedarf neu eintragen. |
+| Die Auswahl links fehlt. | Im Menüband auf „Auswahl zeigen“ klicken. |
 | … in keinem Wochenplan. | Fehlende Angabe ergänzen oder [„Aus dem Plan nehmen“](aufgaben/wochenplan-bearbeiten.md). |
 | Der Plan wurde inzwischen anders geändert. Dieser Schritt lässt sich nicht mehr ausführen. | Die gewünschte Änderung von Hand vornehmen. |
 | Im Block gelten dessen Zeiten. Aus dem Plan entfallen: … | Sind die Zeiten falsch, in der Meldung „Rückgängig“ wählen. |

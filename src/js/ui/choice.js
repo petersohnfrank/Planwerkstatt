@@ -107,7 +107,7 @@ UI.addPart({
 
   describeOption(list, item) {
     const name = list === 'teachers' ? [item.lastName, item.firstName].filter(Boolean).join(', ')
-      : { subjects: item.name, groups: item.title }[list];
+      : { subjects: item.name, groups: item.title, supervisionAreas: item.name }[list];
     const short = item[LISTS[list].key];
     return name ? `${short} – ${name}` : short;
   }

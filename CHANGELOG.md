@@ -8,8 +8,11 @@ Die Nummern folgen dem Muster `Haupt.Neben.Fehler`:
 ## Unveröffentlicht
 
 - Neuer Reiter „Stundenplan“, der erste Teil des Stundenplanmoduls: Pläne lassen sich anlegen, kopieren, umbenennen und löschen. Jeder Plan hat ein Datum, ab dem er gilt, oder ist ein Entwurf. Wer keinen Stundenplan braucht, schaltet den Reiter unter „Einstellungen“, Bereich „Funktionen“ aus.
-- Unterrichtsveranstaltungen (UV) im Stundenplan: wer was wo unterrichtet, mit Dauer, Verteilung, Periode, Block und Faktoren. Sie lassen sich im Formular oder direkt in der Tabelle bearbeiten und nach Klasse, Lehrkraft oder Raum anzeigen, mit Summe der Stunden. Gleiche UVs lassen sich zusammenfassen. Aufsichten folgen später.
+- Unterrichtsveranstaltungen (UV) im Stundenplan: wer was wo unterrichtet, mit Dauer, Verteilung, Periode, Block und Faktoren. Sie lassen sich im Formular oder direkt in der Tabelle bearbeiten und nach Klasse, Lehrkraft oder Raum anzeigen, mit Summe der Stunden. Gleiche UVs lassen sich zusammenfassen.
 - Wochenplan im Stundenplan, je Klasse, Lehrkraft oder Raum, für alle Wochen oder eine einzelne: UVs werden in den Plan gezogen oder per Klick gesetzt, Stunden lassen sich verschieben, verlängern und herausnehmen, auch mit der Tastatur. Überschneidungen und Sperrzeiten werden mit Begründung gemeldet und verhindern nichts. Die UV-Tabelle daneben zeigt, welche Stunden noch offen sind.
+- Auswahl links neben dem Wochenplan: Lehrkräfte, Klassen, Räume und Fächer zusammenstellen und als neue UV in den Plan ziehen. Liegt dort schon Unterricht, lässt er sich ergänzen oder ersetzen, für alle Stunden oder nur für diese eine.
+- Aufsichten im Stundenplan: Lehrkräfte und Aufsichtsbereich auf eine Pause ziehen. Der Plan eines Aufsichtsbereichs zeigt, wo er unbesetzt oder nicht ausreichend besetzt ist, auch bei Aufsichten in geraden und ungeraden Wochen.
+- Ausnahmen ab der 1. Stunde erfassen auch die Aufsicht davor, zum Beispiel „0/1“. Unterrichtsfreie Randstunden erfassen auch die Aufsicht davor oder danach.
 - „Rückgängig“ und „Wiederholen“ für alle Änderungen am Inhalt eines Stundenplans, auch mit Strg+Z und Strg+Y.
 - Sperrzeiten im Stundenplan: wann eine Lehrkraft, eine Klasse oder ein Raum nicht verfügbar ist. Auswählen lassen sich einzelne Zeiten, ganze Tage und Stunden und mit Umschalt + Klick ganze Bereiche.
 - Der volle Import der Lerngruppen nennt vorher, ob der Stundenplan entfallende Lerngruppen noch verwendet.

@@ -9,6 +9,7 @@ class Timetables {
    *   id, ids   Verweis auf einen oder mehrere Datensätze
    *   count     ganze Zahl ab 1; counts: mehrere davon
    *   day       Wochentag, 1 = Montag bis 7 = Sonntag, 0 ohne gültige Angabe
+   *   flag      wahr oder falsch
    *   factor    Text mit drei Nachkommastellen ab "0.000", leer ohne Angabe
    */
   static RECORDS = {
@@ -19,7 +20,9 @@ class Timetables {
       label: ['Unterrichtsveranstaltung', 'Unterrichtsveranstaltungen'],
       fields: {
         classIds: 'ids', teacherIds: 'ids', roomIds: 'ids', subjectId: 'id', groupId: 'id', cycleId: 'id', blockId: 'id',
-        note: 'text', classFactor: 'factor', teacherFactor: 'factor', duration: 'count', distribution: 'counts'
+        note: 'text', classFactor: 'factor', teacherFactor: 'factor', duration: 'count', distribution: 'counts',
+        // Durch Ablegen entstanden: Dauer und Verteilung wachsen beim Verlängern mit, bis sie von Hand geändert werden.
+        isAuto: 'flag'
       }
     },
     // Zeitpunkt einer UV. Bei einem Block steht er nur einmal, mit blockId statt courseId.
@@ -88,6 +91,7 @@ class Timetables {
     const list = Array.isArray(value) ? value : [];
     const isCount = (number) => Number.isInteger(number) && number > 0;
     if (type === 'ids') return [...new Set(list.map(Timetables.#toText).filter(Boolean))];
+    if (type === 'flag') return value === true;
     if (type === 'count') return isCount(value) ? value : 1;
     if (type === 'counts') return list.filter(isCount);
     if (type === 'day') return isCount(value) && value <= 7 ? value : 0;

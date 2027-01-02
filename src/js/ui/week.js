@@ -1,4 +1,4 @@
-/* ===== Stundenplan: Wochenplan je Klasse, Lehrkraft oder Raum. Setzen und Ändern steht in week-edit.js. ===== */
+/* ===== Stundenplan: Wochenplan je Klasse, Lehrkraft, Raum oder Aufsichtsbereich. Setzen und Ändern steht in week-edit.js. ===== */
 UI.addPart({
   setup() {
     const byId = (id) => document.getElementById(id);
@@ -6,12 +6,12 @@ UI.addPart({
     this.weekScroll = byId('week-scroll');
     this.weekGrid = byId('week-grid');
     this.weekSelect = byId('week-select');
-    // Angezeigter Plan als { type, id }, siehe Courses.RESOURCES; null, solange es keine Stammdaten gibt.
+    // Angezeigter Plan als { type, id }, siehe WeekPlan.VIEWS; null, solange es keine Stammdaten gibt.
     this.weekView = null;
     // Kennung der Kalenderwoche, null für alle Wochen.
     this.weekId = null;
     this.weekPlan = null;
-    this.viewSelects = Object.fromEntries(Object.keys(Courses.RESOURCES).map((type) => [type, byId(`week-view-${type}`)]));
+    this.viewSelects = Object.fromEntries(Object.keys(WeekPlan.VIEWS).map((type) => [type, byId(`week-view-${type}`)]));
     for (const [type, select] of Object.entries(this.viewSelects)) {
       select.addEventListener('change', () => {
         if (select.value) this.showWeekView(type, select.value);
@@ -25,7 +25,11 @@ UI.addPart({
 
     // Diese Werte gelten nur für den Browser.
     this.rowHeight = { min: 1.5, max: 12, standard: 4 };
-    this.courseWidth = { min: 20, max: 75, standard: 45 };
+    // Breite der Boxen neben dem Plan in Prozent.
+    this.sideBoxes = {
+      paletteWidth: { name: 'palette', split: byId('palette-split'), property: '--palette-width', min: 10, max: 40, standard: 16 },
+      courseWidth: { name: 'courses', split: byId('week-split'), property: '--course-width', min: 20, max: 75, standard: 38 }
+    };
     const slider = byId('week-row-height');
     const applyHeight = (value) => {
       const height = Math.max(this.rowHeight.min, Math.min(this.rowHeight.max, value));
@@ -38,19 +42,21 @@ UI.addPart({
     slider.addEventListener('input', () => setHeight(Number(slider.value)));
     byId('week-fit').addEventListener('click', () => setHeight(this.getFittingHeight()));
     applyHeight(ViewSettings.getNumber('rowHeight', this.rowHeight));
-    this.setCourseWidth(ViewSettings.getNumber('courseWidth', this.courseWidth));
-    byId('toggle-courses').addEventListener('click', () => {
-      ViewSettings.set('coursesHidden', this.weekLayout.classList.contains('is-wide') ? 0 : 1);
-      this.applyCourseBox();
-    });
+    for (const [key, box] of Object.entries(this.sideBoxes)) this.setBoxWidth(key, ViewSettings.getNumber(key, box));
+    for (const name of ['palette', 'courses']) {
+      byId(`toggle-${name}`).addEventListener('click', () => {
+        ViewSettings.set(`${name}Hidden`, this.weekLayout.classList.contains(`no-${name}`) ? 0 : 1);
+        this.applySideBoxes();
+      });
+    }
   }
 }, class {
-  /** Ein Plan gehört immer zu einer Klasse, einer Lehrkraft oder einem Raum; ohne gültige Wahl zur ersten Klasse. */
+  /** Ein Plan gehört immer zu einer Klasse, einer Lehrkraft, einem Raum oder einem Aufsichtsbereich; ohne gültige Wahl zur ersten Klasse. */
   checkWeekView() {
     const { type, id } = this.weekView ?? {};
-    if (type && this.store.find(Courses.RESOURCES[type].list, id)) return;
+    if (type && this.store.find(WeekPlan.VIEWS[type].list, id)) return;
     this.weekView = null;
-    for (const [key, { list }] of Object.entries(Courses.RESOURCES)) {
+    for (const [key, { list }] of Object.entries(WeekPlan.VIEWS)) {
       const [first] = this.store.sorted(list);
       if (first) {
         this.weekView = { type: key, id: first.id };
@@ -64,10 +70,10 @@ UI.addPart({
     this.renderCourses();
   }
 
-  /** Kurzname der angezeigten Klasse, Lehrkraft oder des Raums. */
+  /** Kurzname der angezeigten Klasse, Lehrkraft, des Raums oder Aufsichtsbereichs. */
   describeWeekView() {
     const { type, id } = this.weekView;
-    return this.describeLinks(Courses.RESOURCES[type].key, [id]);
+    return type === 'area' ? this.describeArea(id) : this.describeLinks(Courses.RESOURCES[type].key, [id]);
   }
 
   /* ----- Wochen ----- */
@@ -93,7 +99,7 @@ UI.addPart({
   renderWeekBar(weeks) {
     const week = weeks.find(({ id }) => id === this.weekId);
     for (const [type, select] of Object.entries(this.viewSelects)) {
-      const { title, list } = Courses.RESOURCES[type];
+      const { title, list } = WeekPlan.VIEWS[type];
       const isShown = this.weekView?.type === type;
       select.replaceChildren(el('option', { value: '' }, title),
         ...this.store.sorted(list).map((item) => el('option', { value: item.id }, this.describeOption(list, item))));
@@ -129,13 +135,14 @@ UI.addPart({
     const isReady = Boolean(this.weekView && plan.slots.length);
     document.getElementById('week-body').hidden = !isReady;
     document.getElementById('week-empty').replaceChildren(...(isReady ? [] : [this.createEmptyState('Der Wochenplan ist noch leer.',
-      `Es fehlen in den Stammdaten noch ${plan.slots.length ? 'Klassen, Lehrkräfte oder Räume' : 'Unterrichtszeiten in der Stundentafel'}.`)]));
+      `Es fehlen in den Stammdaten noch ${plan.slots.length ? 'Klassen, Lehrkräfte, Räume oder Aufsichtsbereiche' : 'Unterrichtszeiten in der Stundentafel'}.`)]));
     const note = document.getElementById('week-note');
     note.hidden = !week;
     note.textContent = week ? `Änderungen gelten für alle Wochen, nicht nur für diese. ${plan.describeValidity(week, this.store.data.timetables)}` : '';
     this.renderHiddenLessons();
     this.updateWeekButtons();
-    this.weekLayout.classList.toggle('is-placing', Boolean(this.weekPick && !this.weekPick.lessonId));
+    this.weekLayout.classList.toggle('is-placing', this.isPlacing());
+    this.updatePalettePick();
     if (!isReady) return;
 
     const focusKey = this.weekGrid.contains(document.activeElement) ? document.activeElement.dataset.focus : null;
@@ -143,13 +150,18 @@ UI.addPart({
     const textScroll = new Map([...this.weekGrid.querySelectorAll('.week-card')]
       .map((card) => [card.dataset.focus, card.firstElementChild.scrollTop]));
     this.weekGrid.style.setProperty('--days', plan.days.length);
-    this.weekGrid.style.gridTemplateRows = `auto ${plan.rows.map(({ isBreak }) => `var(--${isBreak ? 'break' : 'row'}-height)`).join(' ')}`;
+    // Im Plan eines Aufsichtsbereichs zählen die Pausen, dort sind sie hoch und die Stunden flach.
+    const isAreaPlan = this.weekView.type === 'area';
+    this.weekLayout.classList.toggle('is-area', isAreaPlan);
+    this.weekGrid.style.gridTemplateRows = `auto ${plan.rows.map(({ isBreak }) => `var(--${isBreak === isAreaPlan ? 'row' : 'break'}-height)`).join(' ')}`;
     this.weekGrid.setAttribute('aria-label', `Wochenplan ${this.describeWeekView()}`);
     const cards = plan.getCards(this.weekView, week?.id);
+    const supervisions = plan.supervisions.getCards(this.weekView, week?.id);
     this.weekGrid.replaceChildren(...this.createWeekFrame(week),
       ...plan.days.flatMap((day, index) => [
-        ...this.createWeekCells(day, index), ...cards.filter((card) => card.day === day).map((card) => this.createWeekCard(card, index))
-      ]), ...this.createJumpBar(cards));
+        ...this.createWeekCells(day, index), ...cards.filter((card) => card.day === day).map((card) => this.createWeekCard(card, index)),
+        ...supervisions.filter((card) => card.day === day).map((card) => this.createSupervisionCard(card, index))
+      ]), ...this.createJumpBar(cards), ...this.createSupervisionJumpBar(supervisions));
     Object.assign(this.weekScroll, { scrollTop, scrollLeft });
     for (const [key, top] of textScroll) if (top) this.findWeekFocus(key)?.firstElementChild?.scrollTo(0, top);
     if (focusKey) this.findWeekFocus(focusKey)?.focus({ preventScroll: true });
@@ -183,18 +195,19 @@ UI.addPart({
   createWeekCells(day, dayIndex) {
     const plan = this.weekPlan;
     const { type, id } = this.weekView;
+    const area = type === 'area' && this.store.find('supervisionAreas', id);
     return plan.rows.map(({ period, isBreak }, index) => {
       const isLocked = plan.isLocked(type, id, day, period.id);
       const slot = plan.slotIndexes.get(period.id);
-      const isFirst = dayIndex === 0 && slot === 0;
-      return el(isBreak ? 'div' : 'button', {
-        class: `week-cell${isBreak ? ' is-break' : ''}${isLocked ? ' is-locked' : ''}`, 'data-day': day, 'data-row': index,
+      const isFirst = dayIndex === 0 && index === plan.rows.findIndex((row) => row.isBreak === Boolean(area));
+      const short = area ? this.describeShortStaff(area, day, period.id) : '';
+      const text = isLocked ? 'gesperrt' : short;
+      return el('button', {
+        class: `week-cell${isBreak ? ' is-break' : ''}${isLocked ? ' is-locked' : ''}${short ? ' is-short' : ''}`, 'data-day': day, 'data-row': index,
         style: `grid-column: ${dayIndex + 2}; grid-row: ${index + 2}`,
-        ...(isBreak ? {} : {
-          type: 'button', 'data-slot': slot, 'data-focus': `cell-${day}-${slot}`, tabindex: isFirst ? 0 : -1,
-          'aria-label': `${WEEKDAYS[day - 1]}, ${period.short}${isLocked ? ', gesperrt' : ''}`
-        })
-      }, isLocked ? 'gesperrt' : '');
+        type: 'button', 'data-slot': slot, 'data-focus': `cell-${day}-${index}`, tabindex: isFirst ? 0 : -1,
+        'aria-label': [WEEKDAYS[day - 1], isBreak ? `Pause ${period.short}` : period.short, text.replace('⚠ ', '')].filter(Boolean).join(', ')
+      }, text);
     });
   }
 
@@ -235,23 +248,41 @@ UI.addPart({
     const { courseId, lessonId } = this.weekPick ?? {};
     const card = cards.find(({ lesson, course }) => lesson.id === lessonId && course.id === courseId);
     if (!card) return [];
-    const dayIndex = this.weekPlan.days.indexOf(card.day);
+    return this.createJumpGroup(card.day, this.weekPlan.slots[card.start], Object.entries(Courses.RESOURCES).map(([type, { key, title, list }]) => {
+      const ids = card.course[key].filter((id) => this.store.find(list, id));
+      return { type, title, ids, describe: (id) => this.describeLinks(key, [id]) };
+    }));
+  }
+
+  /** An einer gewählten Aufsicht: Wechsel zwischen den Plänen ihrer Lehrkräfte und ihres Bereichs. */
+  createSupervisionJumpBar(cards) {
+    const card = cards.find(({ supervision }) => supervision.id === this.weekPick?.supervisionId);
+    if (!card) return [];
+    const { areaId, teacherIds } = card.supervision;
+    return this.createJumpGroup(card.day, this.weekPlan.rows.find(({ period }) => period.id === card.periodId).period, [
+      { type: 'teacher', title: 'Lehrkräfte', ids: teacherIds.filter((id) => this.store.find('teachers', id)), describe: (id) => this.describeLinks('teacherIds', [id]) },
+      { type: 'area', title: 'Aufsichtsbereiche', ids: [areaId].filter((id) => this.store.find('supervisionAreas', id)), describe: (id) => this.describeArea(id) }
+    ]);
+  }
+
+  /** items: [{ type, title, ids, describe }], ids nur mit vorhandenen Stammdaten, denn Gelöschtes hat keinen Plan. */
+  createJumpGroup(day, period, items) {
+    const { days } = this.weekPlan;
+    const dayIndex = days.indexOf(day);
     return [el('div', {
       class: 'week-jump', role: 'group', 'aria-label': 'Plan wechseln',
-      style: `grid-column: ${dayIndex + 2}; grid-row: ${this.getGridRow(this.weekPlan.slots[card.start])}; justify-self: ${dayIndex < this.weekPlan.days.length / 2 ? 'start' : 'end'}`
-    }, ...Object.entries(Courses.RESOURCES).map(([type, { key, title, list }]) => {
-      // Gelöschte Stammdaten haben keinen Plan.
-      const ids = card.course[key].filter((id) => this.store.find(list, id));
+      style: `grid-column: ${dayIndex + 2}; grid-row: ${this.getGridRow(period)}; justify-self: ${dayIndex < days.length / 2 ? 'start' : 'end'}`
+    }, ...items.map(({ type, title, ids, describe }) => {
       const isShown = this.weekView.type === type;
       // Im gezeigten Plan führt jeder Klick zum nächsten Wert.
       const next = ids[(isShown ? ids.indexOf(this.weekView.id) + 1 : 0) % ids.length];
       const shown = isShown ? this.weekView.id : ids[0];
       return el('button', {
         type: 'button', 'data-focus': `jump-${type}`, 'aria-pressed': String(isShown), disabled: !ids.length,
-        title: ids.length ? `Plan von ${this.describeLinks(key, [next])} zeigen` : `${title}: keine Angabe`,
-        'aria-label': ids.length ? `Plan von ${this.describeLinks(key, [next])} zeigen` : `${title}: keine Angabe`,
+        title: ids.length ? `Plan von ${describe(next)} zeigen` : `${title}: keine Angabe`,
+        'aria-label': ids.length ? `Plan von ${describe(next)} zeigen` : `${title}: keine Angabe`,
         onclick: () => this.showWeekView(type, next)
-      }, ids.length ? this.describeLinks(key, [shown]) + (ids.length > 1 ? ` +${ids.length - 1}` : '') : '–');
+      }, ids.length ? describe(shown) + (ids.length > 1 ? ` +${ids.length - 1}` : '') : '–');
     }))];
   }
 
@@ -261,27 +292,38 @@ UI.addPart({
   getFittingHeight() {
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
     const style = getComputedStyle(this.weekGrid);
-    const breaks = this.weekPlan.rows.filter(({ isBreak }) => isBreak).length * parseFloat(style.getPropertyValue('--break-height'));
+    const { rows } = this.weekPlan;
+    const high = rows.filter(({ isBreak }) => isBreak === (this.weekView.type === 'area')).length || 1;
+    const flat = (rows.length - high) * parseFloat(style.getPropertyValue('--break-height'));
     const head = this.weekGrid.firstElementChild.offsetHeight;
     // Bis zum unteren Fensterrand, wenn die Seite ganz oben steht; darunter bleibt Platz für Status und Zeilenhöhe.
     const top = this.weekScroll.getBoundingClientRect().top + window.scrollY;
     const limit = Math.min(parseFloat(getComputedStyle(this.weekScroll).maxHeight), Math.max(18 * rem, window.innerHeight - top - 7 * rem));
     const free = limit - head - 4;
-    return Math.floor((free / rem - breaks) / this.weekPlan.slots.length * 10) / 10;
+    return Math.floor((free / rem - flat) / high * 10) / 10;
   }
 
-  /** Breite der UV-Box in Prozent. */
-  setCourseWidth(value) {
-    const { min, max } = this.courseWidth;
-    const width = Math.round(Math.max(min, Math.min(max, value)) * 10) / 10;
-    this.weekLayout.style.setProperty('--course-width', `${width}%`);
-    document.getElementById('week-split').setAttribute('aria-valuenow', Math.round(width));
+  /** Setzt die Breite einer Box neben dem Plan; für den Plan bleibt immer mindestens ein Viertel. */
+  setBoxWidth(key, value) {
+    const MIN_PLAN = 25;
+    const { split, property, min, max } = this.sideBoxes[key];
+    const others = Object.entries(this.sideBoxes).filter(([other, { name }]) => other !== key && !this.weekLayout.classList.contains(`no-${name}`))
+      .reduce((sum, [, box]) => sum + Number(box.split.getAttribute('aria-valuenow')), 0);
+    const width = Math.round(Math.max(min, Math.min(max, 100 - MIN_PLAN - others, value)) * 10) / 10;
+    this.weekLayout.style.setProperty(property, `${width}%`);
+    split.setAttribute('aria-valuenow', Math.round(width));
     return width;
   }
 
-  applyCourseBox() {
-    const isHidden = ViewSettings.getNumber('coursesHidden', { min: 0, max: 1, standard: 0 }) === 1;
-    this.weekLayout.classList.toggle('is-wide', isHidden);
-    document.getElementById('toggle-courses').setAttribute('aria-pressed', String(!isHidden));
+  /** In schmalen Fenstern stünde die Auswahl über dem Plan, dort ist sie zunächst ausgeblendet. */
+  applySideBoxes() {
+    const isNarrow = window.matchMedia('(max-width: 1000px)').matches;
+    for (const [name, standard] of [['palette', isNarrow ? 1 : 0], ['courses', 0]]) {
+      const isHidden = ViewSettings.getNumber(`${name}Hidden`, { min: 0, max: 1, standard }) === 1;
+      this.weekLayout.classList.toggle(`no-${name}`, isHidden);
+      document.getElementById(`toggle-${name}`).setAttribute('aria-pressed', String(!isHidden));
+    }
+    // Zuerst gibt die UV-Box nach, damit die eingeblendeten Boxen den Plan nicht verdrängen.
+    for (const key of ['courseWidth', 'paletteWidth']) this.setBoxWidth(key, ViewSettings.getNumber(key, this.sideBoxes[key]));
   }
 });

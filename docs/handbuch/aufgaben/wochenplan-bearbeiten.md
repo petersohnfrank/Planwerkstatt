@@ -1,24 +1,24 @@
 # Unterricht in den Wochenplan setzen
 
-Im Wochenplan legen Sie fest, an welchem Tag und in welcher Stunde eine [Unterrichtsveranstaltung (UV)](unterricht-planen.md) stattfindet. Er steht im Reiter „Stundenplan“, auf breiten Bildschirmen links neben der UV-Tabelle, in schmalen Fenstern darüber.
+Im Wochenplan legen Sie fest, an welchem Tag und in welcher Stunde eine [Unterrichtsveranstaltung (UV)](unterricht-planen.md) stattfindet. Er steht im Reiter „Stundenplan“. Auf breiten Bildschirmen steht links daneben die Auswahl und rechts die UV-Tabelle. In schmalen Fenstern stehen die Bereiche untereinander.
 
 Eine gesetzte Zeit heißt hier „Stunde“. Eine Doppelstunde ist eine Stunde im Plan, die zwei Zeiten belegt.
 
-Der Wochenplan wirkt sich nicht auf die Vertretungen aus. Aufsichten lassen sich nicht in den Plan setzen, und den Stundenplan können Sie nicht ausdrucken.
+Der Wochenplan wirkt sich nicht auf die Vertretungen aus. Für die Pausen siehe [Aufsichten planen](aufsichten-planen.md). Den Stundenplan können Sie nicht ausdrucken, und Sie können nicht zwei Pläne nebeneinander anzeigen. Eine Übersicht aller Konflikte gibt es nicht.
 
-<!-- SCREENSHOT: Wochenplan einer Beispielklasse mit einigen gesetzten Stunden, daneben die UV-Tabelle mit der Spalte „Offen“ -->
+<!-- SCREENSHOT: Wochenplan einer Beispielklasse mit einigen gesetzten Stunden, links die Auswahl, rechts die UV-Tabelle mit der Spalte „Offen“ -->
 
 ## Voraussetzungen
 
 - Es gibt einen [Stundenplan](stundenplaene-verwalten.md) mit [UVs](unterricht-planen.md).
-- In den [Stammdaten](stammdaten-pflegen.md) stehen Zeiten in der Stundentafel sowie Klassen, Lehrkräfte oder Räume.
+- In den [Stammdaten](stammdaten-pflegen.md) stehen Zeiten in der Stundentafel sowie Klassen, Lehrkräfte, Räume oder Aufsichtsbereiche.
 
-Pausen erkennt die App an einem Schrägstrich im Kürzel der Stundentafel, zum Beispiel „2/3“. In eine Pause lässt sich kein Unterricht setzen.
+Pausen erkennt die App an einem Schrägstrich im Kürzel der Stundentafel, zum Beispiel „2/3“. In eine Pause lässt sich kein Unterricht setzen, nur eine [Aufsicht](aufsichten-planen.md).
 
-## Plan einer Klasse, Lehrkraft oder eines Raums zeigen
+## Plan einer Klasse, Lehrkraft, eines Raums oder Aufsichtsbereichs zeigen
 
 1. Öffnen Sie den Reiter „Stundenplan“.
-2. Wählen Sie über dem Wochenplan in einer der drei Listen eine Klasse, eine Lehrkraft oder einen Raum.
+2. Wählen Sie über dem Wochenplan in einer der vier Listen eine Klasse, eine Lehrkraft, einen Raum oder einen Aufsichtsbereich.
 
 Die benutzte Liste ist hervorgehoben. Zu Beginn sehen Sie den Plan der ersten Klasse.
 
@@ -57,6 +57,60 @@ Das Setzen endet von selbst, wenn nichts mehr offen ist oder die gesetzte Stunde
 ### Wie lang wird die Stunde?
 
 Die Länge richtet sich nach der „Verteilung“ der UV. Bei „2-2-1“ setzen Sie zuerst zweimal eine Doppelstunde, dann eine Einzelstunde. Ohne Verteilung sind es Einzelstunden. Passt eine Doppelstunde am Ende des Tages nicht mehr hinein, beginnt sie früher.
+
+## Neue UV aus der Auswahl in den Plan ziehen
+
+So legen Sie Unterricht direkt im Plan an, ohne vorher eine UV in der Tabelle einzutragen. Links stehen dafür die Listen „Lehrkräfte“, „Klassen“, „Räume“, „Fächer“ und „Aufsichtsbereiche“.
+
+1. Klicken Sie in den Listen auf die gewünschten Werte, zum Beispiel das Fach D und die Lehrkraft MUS.
+2. Ziehen Sie das oberste Feld mit dem Text „Ziehen oder anklicken“ auf eine freie Zeit.
+3. Lassen Sie los.
+
+Statt zu ziehen, können Sie auf das oberste Feld klicken und danach auf die Zeit. Ein zweiter Klick auf das Feld oder Esc bricht das Setzen ab.
+
+Die App legt eine neue UV mit einer Stunde an. Haben Sie bei der Art des gezeigten Plans nichts gewählt, gehört diese dazu: Im Plan der Klasse 3a erhält die UV also die Klasse 3a. Haben Sie eine andere Klasse gewählt, wechselt die App zu einem Plan, in dem die Stunde steht.
+
+<!-- SCREENSHOT: Auswahl mit Fach, Klasse und Lehrkraft beim Ziehen in den Plan -->
+
+### Werte wählen
+
+| Aktion | Wirkung |
+|---|---|
+| Klick | Wählt einen Wert. |
+| Strg + Klick | Nimmt einen Wert dazu oder wieder weg. |
+| Umschalt + Klick | Wählt alle Werte ab dem zuletzt angeklickten. |
+| Antippen mit dem Finger | Nimmt einen Wert dazu oder wieder weg. |
+| Doppelklick | Zeigt den Plan der Lehrkraft, der Klasse, des Raums oder Aufsichtsbereichs. |
+
+Bei „Fächer“ und „Aufsichtsbereiche“ lässt sich immer nur ein Wert wählen. „Auswahl leeren“ hebt alles auf.
+
+Klicken Sie eine Stunde oder Aufsicht im Plan an, zeigt die Auswahl deren Angaben. Prüfen Sie deshalb vor dem nächsten Ziehen das oberste Feld.
+
+### Dauer mitwachsen lassen
+
+Eine so angelegte UV hat die Dauer 1. Verlängern oder kürzen Sie ihre Stunde, folgen „Dauer“ und „Verteilung“. Das gilt, solange die UV nur diese eine Stunde hat und Sie Dauer und Verteilung nicht von Hand geändert haben.
+
+### Auf eine belegte Zeit ziehen
+
+Legen Sie die Auswahl auf eine vorhandene Stunde, erscheint „Hier liegt schon Unterricht“.
+
+1. Wählen Sie bei „Ergänzen oder Ersetzen gilt“ bei Bedarf „nur für diese Stunde, sie wird eine eigene UV“.
+2. Klicken Sie auf „Ergänzen“, „Ersetzen“ oder „Daneben eintragen“.
+
+| Button | Wirkung |
+|---|---|
+| Ergänzen | Die gewählten Klassen, Lehrkräfte und Räume kommen zur UV hinzu. Ein gewähltes Fach ersetzt das bisherige. |
+| Ersetzen | Nur die Arten, die Sie ausgewählt haben, werden ersetzt. Alles andere bleibt. |
+| Daneben eintragen | Eine neue UV mit einer Stunde entsteht auf der Zeit, auf der Sie die Auswahl abgelegt haben, zum Beispiel für einen Wechsel alle zwei Wochen. |
+
+Die Wahl „für alle Stunden der UV“ oder „nur für diese Stunde“ gilt nur für „Ergänzen“ und „Ersetzen“. Sie erscheint, wenn die UV weitere gesetzte oder offene Stunden hat. Mit „nur für diese Stunde“ sinkt die Dauer der bisherigen UV entsprechend. Gehört die UV zu einem Block, werden alle UVs des Blocks gleich aufgeteilt.
+
+### Auswahl anpassen
+
+- **Ein- und ausblenden:** Klicken Sie im Menüband auf „Auswahl zeigen“. In schmalen Fenstern ist die Auswahl zunächst ausgeblendet.
+- **Breite:** Ziehen Sie die Trennlinie zwischen Auswahl und Plan. In schmalen Fenstern gibt es die Linie nicht.
+
+Beides gilt nur für diesen Browser.
 
 ## Eine Stunde auswählen
 
@@ -112,16 +166,16 @@ Gesperrte Zeiten der angezeigten Klasse, Lehrkraft oder des Raums sind im Plan s
 1. Klicken Sie im Menüband auf „Rückgängig“ oder drücken Sie Strg+Z.
 2. Klicken Sie auf „Wiederholen“ oder drücken Sie Strg+Y, um die Änderung erneut auszuführen.
 
-Das gilt für Änderungen am Inhalt eines Plans, also an Stunden, UVs und Sperrzeiten. Es gilt nicht für das Anlegen, Umbenennen oder Löschen eines Plans und nicht für die Stammdaten. Jeder Plan hat seinen eigenen Verlauf. Dieser reicht, bis Sie die Seite neu laden oder eine Datei öffnen. Insgesamt merkt sich die App höchstens die letzten 100 Änderungen.
+Das gilt für Änderungen am Inhalt eines Plans, also an Stunden, UVs, Aufsichten und Sperrzeiten. Es gilt nicht für das Anlegen, Umbenennen oder Löschen eines Plans und nicht für die Stammdaten. Jeder Plan hat seinen eigenen Verlauf. Dieser reicht, bis Sie die Seite neu laden oder eine Datei öffnen. Insgesamt merkt sich die App höchstens die letzten 100 Änderungen.
 
 In einem Textfeld nimmt Strg+Z nur Ihre Eingabe zurück.
 
 ## Stunden, die in keinem Wochenplan erscheinen
 
-Manchmal meldet die App über dem Plan, dass Stunden „in keinem Wochenplan“ liegen. Dann fehlt der Unterrichtstag, die Zeit in der Stundentafel, die UV oder jede Angabe zu Klasse, Lehrkraft und Raum.
+Manchmal meldet die App über dem Plan, dass Stunden oder Aufsichten „in keinem Wochenplan“ liegen. Dann fehlt der Unterrichtstag, die Zeit in der Stundentafel, die UV, der Aufsichtsbereich oder jede Angabe zu Klasse, Lehrkraft und Raum. Eine Aufsicht erscheint nicht, wenn Tag oder Pause fehlen oder Bereich und alle Lehrkräfte.
 
 - Sollen die Stunden erhalten bleiben, ergänzen Sie die fehlende Angabe, zum Beispiel den Unterrichtstag in den Einstellungen.
-- Andernfalls klicken Sie auf „Aus dem Plan nehmen“. Die Stunden sind dann in ihren UVs wieder offen.
+- Andernfalls klicken Sie auf „Aus dem Plan nehmen“. Die Stunden sind dann in ihren UVs wieder offen. Die Aufsichten werden gelöscht.
 
 ## Bedienung mit dem Finger
 
@@ -153,5 +207,6 @@ Diese drei Werte (Zeilenhöhe, Breite und Anzeige der Tabelle) gelten nur für d
 ## Siehe auch
 
 - [Unterricht planen](unterricht-planen.md)
+- [Aufsichten planen](aufsichten-planen.md)
 - [Sperrzeiten eintragen](sperrzeiten-eintragen.md)
 - [Meldungen und Probleme](../probleme.md)

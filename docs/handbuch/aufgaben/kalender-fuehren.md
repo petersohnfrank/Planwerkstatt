@@ -25,6 +25,8 @@ Bei den Arten „Ferien“, „Ferien & freie Tage“ und „Feiertag“ wird �
 
 Geben Sie Uhrzeiten an, braucht die App eine Stundentafel mit Uhrzeiten. Sonst kann sie nicht erkennen, welche Stunden frei sind. Eine Stunde gilt nur als frei, wenn sie ganz in der freien Zeit liegt.
 
+Eine Pausenaufsicht wie „2/3“ gilt als frei, wenn beide Stunden daneben frei sind. Vor der ersten und nach der letzten Stunde zählt nur die eine Stunde daneben, zum Beispiel bei „0/1“.
+
 ## Liste oder Monat ansehen
 
 1. Klicken Sie im Menüband auf „Liste“ oder „Monat“.

@@ -2,7 +2,8 @@
 UI.addPart({
   setup() {
     const byId = (id) => document.getElementById(id);
-    // Auswahl: { courseId, lessonId }. Ohne lessonId wartet die UV darauf, im Plan gesetzt zu werden.
+    // Auswahl: { courseId, lessonId } oder { supervisionId }. Ohne lessonId wartet die UV darauf, im Plan gesetzt zu werden,
+    // ebenso mit { isPalette: true } die Auswahl aus den Boxen links.
     this.weekPick = null;
     this.undoButton = byId('undo-timetable');
     this.redoButton = byId('redo-timetable');
@@ -24,16 +25,28 @@ UI.addPart({
 
   /** Nach Änderungen kann es die gewählte UV oder Stunde nicht mehr geben. */
   checkWeekPick() {
-    const { courseId, lessonId } = this.weekPick ?? {};
+    const { courseId, lessonId, supervisionId, isPalette } = this.weekPick ?? {};
     const plan = this.weekPlan;
+    if (isPalette || supervisionId) {
+      if (isPalette ? !this.describeSelection(this.palette) : !plan.supervisions.find(supervisionId)) this.weekPick = null;
+      return;
+    }
     const course = plan.findCourse(courseId);
     const lesson = plan.findLesson(lessonId);
     const isValid = course && (lessonId ? lesson && plan.getCoursesOf(lesson).includes(course) : plan.getState(course).next > 0);
     if (!isValid) this.weekPick = null;
   }
 
+  /** Wartet eine UV oder die Auswahl von links auf eine Zeit im Plan? */
+  isPlacing() {
+    return Boolean(this.weekPick && !this.weekPick.lessonId && !this.weekPick.supervisionId);
+  }
+
+  /** Die Boxen links zeigen danach die Angaben der UV. */
   pickLesson(courseId, lessonId) {
     this.weekPick = { courseId, lessonId };
+    const { teacherIds, classIds, roomIds, subjectId } = this.weekPlan.findCourse(courseId) ?? {};
+    this.fillPalette({ teacher: teacherIds, class: classIds, room: roomIds, subject: [subjectId] });
     this.updatePickedCourse(true);
     this.renderWeek();
   }
@@ -42,6 +55,13 @@ UI.addPart({
   pickCourse(courseId) {
     const isActive = this.weekPick?.courseId === courseId && !this.weekPick.lessonId;
     this.weekPick = isActive ? null : { courseId, lessonId: null };
+    this.updatePickedCourse(false);
+    this.renderWeek();
+  }
+
+  /** Macht die Auswahl von links zum Setzen bereit; ein zweiter Klick beendet es. */
+  pickPalette() {
+    this.weekPick = this.weekPick?.isPalette ? null : { isPalette: true };
     this.updatePickedCourse(false);
     this.renderWeek();
   }
@@ -73,18 +93,26 @@ UI.addPart({
     const { id } = this.getTimetable();
     this.undoButton.disabled = !this.store.canUndo(id);
     this.redoButton.disabled = !this.store.canRedo(id);
-    this.removeLessonButton.disabled = !this.weekPick?.lessonId;
+    const { lessonId, supervisionId } = this.weekPick ?? {};
+    this.removeLessonButton.disabled = !lessonId && !supervisionId;
+    this.removeLessonButton.querySelector('span').textContent = supervisionId ? 'Aufsicht löschen' : 'Aus dem Plan';
   }
 
   /** Beschreibt die Auswahl samt Warnungen mit Begründung. */
   showWeekStatus() {
     const status = document.getElementById('week-status');
-    const { courseId, lessonId } = this.weekPick ?? {};
+    const { courseId, lessonId, supervisionId, isPalette } = this.weekPick ?? {};
     const plan = this.weekPlan;
     const course = plan.findCourse(courseId);
-    let text = 'Eine Stunde anklicken, um ihre UV zu sehen. Setzen: eine UV am Feld „Offen“ in den Plan ziehen oder dort anklicken und dann die Zeit wählen.';
+    let text = this.weekView.type === 'area' ? this.describeAreaPlan() : 'Eine Stunde anklicken, um ihre UV zu sehen. Setzen: eine UV am Feld „Offen“ in den Plan ziehen oder dort anklicken und dann die Zeit wählen.';
     const warnings = [];
-    if (course) {
+    if (supervisionId) {
+      const status = this.describeSupervisionStatus(plan.supervisions.find(supervisionId));
+      ({ text } = status);
+      warnings.push(...status.warnings);
+    } else if (isPalette) {
+      text = `${this.describeSelection(this.palette)}: Zeit im Plan anklicken. Auf einer Stunde entsteht eine UV, auf einer Pause eine Aufsicht. Esc beendet das Setzen.`;
+    } else if (course) {
       const { next, isOdd } = plan.getState(course);
       const others = plan.getCourseGroup(course).length - 1;
       const block = others ? ` Im Block mit ${others === 1 ? '1 weiteren UV' : `${others} weiteren UVs`}.` : '';
@@ -105,23 +133,27 @@ UI.addPart({
 
   /* ----- Ändern ----- */
 
-  /** Gemeinsamer Ablauf aller Änderungen an Stunden. change erhält den Plan. */
-  changeLessons(change) {
+  /** Gemeinsamer Ablauf aller Änderungen an Stunden und Aufsichten. change erhält den Plan; isRebuilding baut auch die UV-Tabelle neu auf. */
+  changeLessons(change, isRebuilding = false) {
     const done = this.store.changeTimetable(this.getTimetable().id, change);
-    if (done) this.refreshWeek();
+    if (done) this.refreshWeek(isRebuilding);
     else this.render();
     return done;
   }
 
   /** Mit „nur offene“ kann sich die Auswahl der Zeilen ändern, sonst reicht es, sie zu aktualisieren. */
-  refreshWeek() {
-    if (this.openCoursesBox.checked) this.renderCourses();
+  refreshWeek(isRebuilding) {
+    if (isRebuilding || this.openCoursesBox.checked) this.renderCourses();
     else this.updateCourses();
   }
 
   /** Setzt die nächste Stunde laut Verteilung. slot ist die Nummer der Unterrichtszeit. */
   placeCourse(courseId, day, slot) {
     const plan = this.weekPlan;
+    if (this.weekView.type === 'area') {
+      this.notify('Im Plan eines Aufsichtsbereichs lässt sich kein Unterricht setzen.', 'warning');
+      return;
+    }
     const course = plan.findCourse(courseId);
     const { next } = course ? plan.getState(course) : { next: 0 };
     if (!next) {
@@ -160,6 +192,10 @@ UI.addPart({
   }
 
   removeLesson(lessonId = this.weekPick?.lessonId) {
+    if (!lessonId && this.weekPick?.supervisionId) {
+      this.deleteSupervision(this.weekPick.supervisionId);
+      return;
+    }
     const plan = this.weekPlan;
     const lesson = plan.findLesson(lessonId);
     if (!lesson) return;
@@ -167,7 +203,7 @@ UI.addPart({
     const [course] = plan.getCoursesOf(lesson);
     this.weekPick = null;
     const done = this.changeLessons((timetable) => WeekPlan.remove(timetable, lessonId));
-    if (this.isFocusLost()) this.findWeekFocus(`cell-${lesson.day}-${segment?.start ?? 0}`)?.focus({ preventScroll: true });
+    if (this.isFocusLost()) this.findWeekFocus(`cell-${lesson.day}-${plan.rows.findIndex(({ period }) => period === plan.slots[segment?.start ?? 0])}`)?.focus({ preventScroll: true });
     if (done) {
       this.notifyCourseUndo('Aus dem Plan genommen. Die UV bleibt mit offenen Stunden erhalten.', 'Die Stunde steht wieder im Plan.', done.undo, course?.id);
     }
@@ -179,17 +215,24 @@ UI.addPart({
   renderHiddenLessons() {
     const box = document.getElementById('week-hidden');
     const hidden = this.weekPlan.slots.length ? this.weekPlan.getHiddenLessons() : [];
-    box.hidden = !hidden.length;
-    if (!hidden.length) return;
-    const count = hidden.length === 1 ? '1 Stunde dieses Plans liegt' : `${hidden.length} Stunden dieses Plans liegen`;
-    const ids = hidden.map(({ id }) => id);
-    box.replaceChildren(el('span', {}, `${count} in keinem Wochenplan. Es fehlt der Unterrichtstag, die Zeit, die UV oder jede Angabe zu Klasse, Lehrkraft und Raum.`),
+    const supervisions = this.weekPlan.rows.length ? this.weekPlan.supervisions.getHidden() : [];
+    const total = hidden.length + supervisions.length;
+    box.hidden = !total;
+    if (!total) return;
+    const names = [hidden.length && (hidden.length === 1 ? '1 Stunde' : `${hidden.length} Stunden`),
+      supervisions.length && (supervisions.length === 1 ? '1 Aufsicht' : `${supervisions.length} Aufsichten`)].filter(Boolean).join(' und ');
+    const count = `${names} dieses Plans ${total === 1 ? 'liegt' : 'liegen'}`;
+    const ids = [...hidden, ...supervisions].map(({ id }) => id);
+    box.replaceChildren(el('span', {}, `${count} in keinem Wochenplan. Es fehlt der Unterrichtstag, die Zeit, die UV, der Aufsichtsbereich oder jede Angabe zu Klasse, Lehrkraft und Raum.`),
       el('button', { type: 'button', class: 'btn', onclick: () => this.removeHiddenLessons(ids) }, 'Aus dem Plan nehmen'));
   }
 
   removeHiddenLessons(ids) {
-    const done = this.changeLessons((timetable) => { for (const id of ids) WeekPlan.remove(timetable, id); });
-    if (done) this.notifyCourseUndo('Die Stunden sind aus dem Plan genommen und in ihren UVs wieder offen.', 'Die Stunden stehen wieder im Plan.', done.undo);
+    const done = this.changeLessons((timetable) => {
+      for (const id of ids) WeekPlan.remove(timetable, id);
+      Supervisions.remove(timetable, ids);
+    });
+    if (done) this.notifyCourseUndo('Aus dem Plan genommen. Stunden sind in ihren UVs wieder offen.', 'Alles steht wieder im Plan.', done.undo);
   }
 
   /* ----- Rückgängig und Wiederholen ----- */
@@ -222,7 +265,7 @@ UI.addPart({
 
   /** Esc beendet das Setzen auch, wenn der Fokus noch in der UV-Tabelle steht. */
   handlePlacingKey({ key, target }) {
-    if (key !== 'Escape' || !this.weekPick || this.weekPick.lessonId || this.weekDrag || this.activeView !== 'stundenplan') return;
+    if (key !== 'Escape' || !this.isPlacing() || this.weekDrag || this.activeView !== 'stundenplan') return;
     if (this.choice || document.querySelector('dialog[open]') || target.closest?.('.choice, .cell-input, .choice-button')) return;
     this.clearWeekPick();
   }
@@ -231,21 +274,47 @@ UI.addPart({
 
   handleWeekClick({ target, detail }) {
     const card = target.closest('.week-card');
-    const cell = target.closest('.week-cell[data-slot]');
-    const isPlacing = this.weekPick && !this.weekPick.lessonId;
+    const cell = target.closest('.week-cell');
+    const isPlacing = this.isPlacing();
     if (detail > 1 && this.hasJustPlaced) return;
     this.hasJustPlaced = Boolean(isPlacing && (cell || card));
     if (isPlacing && (cell || card)) {
+      if (this.weekPick.isPalette || !(card?.dataset.lesson || cell?.dataset.slot)) {
+        this.placeOnBreakOrPalette(card, cell);
+        return;
+      }
       // Auf einer Karte zählt deren erste Zeit.
       const [segment] = card ? this.weekPlan.getSegments(this.weekPlan.findLesson(card.dataset.lesson)) : [];
       const day = card ? this.weekPlan.findLesson(card.dataset.lesson).day : Number(cell.dataset.day);
       this.placeCourse(this.weekPick.courseId, day, segment?.start ?? Number(cell.dataset.slot));
+    } else if (card?.dataset.supervision) {
+      this.pickSupervision(card.dataset.supervision);
+      if (detail === 2) this.openSupervision(card.dataset.supervision);
     } else if (card) {
       this.pickLesson(card.dataset.course, card.dataset.lesson);
       if (detail === 2) this.openCourse(card.dataset.course);
     } else if (cell && this.weekPick) {
       this.clearWeekPick();
     }
+  }
+
+  /** Die Auswahl von links passt auf jedes Feld, eine UV nur auf Unterrichtszeiten. */
+  placeOnBreakOrPalette(card, cell) {
+    if (!this.weekPick.isPalette) {
+      this.notify('Eine UV lässt sich nur auf Unterrichtszeiten setzen, nicht auf Pausen.', 'warning');
+      return;
+    }
+    const { rows, supervisions, slots, slotIndexes } = this.weekPlan;
+    const { lesson: lessonId, course: courseId, supervision: supervisionId } = card?.dataset ?? {};
+    const lesson = this.weekPlan.findLesson(lessonId);
+    const supervision = supervisions.find(supervisionId);
+    const periodId = lesson ? slots[this.weekPlan.getSegments(lesson)[0].start].id : supervision?.periodId;
+    const row = cell ? Number(cell.dataset.row) : rows.findIndex(({ period }) => period.id === periodId);
+    const day = cell ? Number(cell.dataset.day) : (lesson ?? supervision).day;
+    const slot = slotIndexes.get(rows[row].period.id);
+    // Mit der Tastatur ist auch das Feld unter einer Karte erreichbar, dort gilt dieselbe Rückfrage.
+    const below = card || rows[row].isBreak ? null : this.weekPlan.getCards(this.weekView, this.weekId).find((item) => item.day === day && item.start <= slot && item.end >= slot);
+    this.dropPalette({ day, row, slot, isBreak: rows[row].isBreak }, { lessonId: lessonId ?? below?.lesson.id, courseId: courseId ?? below?.course.id });
   }
 
   handleWeekKey(event) {
@@ -256,14 +325,14 @@ UI.addPart({
       return;
     }
     const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[key];
-    if (target.matches('.week-card')) this.handleCardKey(event, step);
+    if (target.matches('.is-supervision')) this.handleSupervisionKey(event, step);
+    else if (target.matches('.week-card')) this.handleCardKey(event, step);
     else if (target.matches('.week-cell') && step) {
       event.preventDefault();
-      const { days, slots } = this.weekPlan;
+      const { days } = this.weekPlan;
       const day = days[days.indexOf(Number(target.dataset.day)) + step[0]];
-      const slot = Number(target.dataset.slot) + step[1];
-      if (!day || slot < 0 || slot >= slots.length) return;
-      const next = this.findWeekFocus(`cell-${day}-${slot}`);
+      const next = this.findWeekFocus(`cell-${day}-${Number(target.dataset.row) + step[1]}`);
+      if (!next) return;
       target.tabIndex = -1;
       next.tabIndex = 0;
       next.focus();

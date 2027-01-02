@@ -6,9 +6,12 @@ Hier stehen die sichtbaren Änderungen, die neuesten zuerst.
 
 Diese Neuerungen sind in Version 0.12.4 noch nicht enthalten.
 
+- Aufsichten im Stundenplan: Lehrkräfte auf Pausen einteilen. Der Plan eines Aufsichtsbereichs zeigt, wo er unbesetzt oder nicht ausreichend besetzt ist. Siehe [Aufsichten planen](aufgaben/aufsichten-planen.md).
+- Auswahl links neben dem Wochenplan: Lehrkräfte, Klassen, Räume und Fächer als neue UV in den Plan ziehen, vorhandenen Unterricht ergänzen oder ersetzen. Siehe [Unterricht in den Wochenplan setzen](aufgaben/wochenplan-bearbeiten.md).
+- Ausnahmen ab der 1. Stunde gelten auch für die Aufsicht davor. Unterrichtsfreie erste und letzte Stunden erfassen auch die Aufsicht davor oder danach.
 - Neuer Reiter „Stundenplan“: Sie können Pläne anlegen, kopieren, umbenennen und löschen. Siehe [Stundenpläne verwalten](aufgaben/stundenplaene-verwalten.md).
 - Unterrichtsveranstaltungen (UV) im Stundenplan: eintragen, in der Tabelle ändern, nach Klasse, Lehrkraft oder Raum anzeigen und gleiche zusammenfassen. Siehe [Unterricht planen](aufgaben/unterricht-planen.md).
-- Wochenplan je Klasse, Lehrkraft oder Raum: UVs setzen, verschieben, verlängern und aus dem Plan nehmen, mit Warnungen bei Konflikten. Aufsichten lassen sich nicht eintragen. Siehe [Unterricht in den Wochenplan setzen](aufgaben/wochenplan-bearbeiten.md).
+- Wochenplan je Klasse, Lehrkraft oder Raum: UVs setzen, verschieben, verlängern und aus dem Plan nehmen, mit Warnungen bei Konflikten. Siehe [Unterricht in den Wochenplan setzen](aufgaben/wochenplan-bearbeiten.md).
 - „Rückgängig“ und „Wiederholen“ im Stundenplan, auch mit Strg+Z und Strg+Y.
 - Sperrzeiten für Lehrkräfte, Klassen und Räume, auch für ganze Tage, Stunden und Bereiche. Siehe [Sperrzeiten eintragen](aufgaben/sperrzeiten-eintragen.md).
 - Der volle Import der Lerngruppen nennt vorher, ob der Stundenplan entfallende Lerngruppen noch verwendet.

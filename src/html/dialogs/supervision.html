@@ -1,0 +1,23 @@
+<dialog id="supervision-dialog" aria-labelledby="supervision-title">
+  <h2 id="supervision-title">Aufsicht bearbeiten</h2>
+  <div data-notices aria-live="polite"></div>
+  <form id="supervision-form" method="dialog" autocomplete="off" novalidate>
+    <div class="form-fields">
+      <div class="entry-grid">
+        <div class="field"><label for="supervision-area">Aufsichtsbereich</label><select id="supervision-area" name="areaId"></select></div>
+        <div class="field"><label for="supervision-teachers">Lehrkräfte</label><input type="hidden" name="teacherIds"></div>
+      </div>
+      <div class="entry-grid">
+        <div class="field"><label for="supervision-day">Tag</label><select id="supervision-day" name="day"></select></div>
+        <div class="field"><label for="supervision-period">Pause</label><select id="supervision-period" name="periodId"></select></div>
+        <div class="field"><label for="supervision-cycle">Periode</label><select id="supervision-cycle" name="cycleId"></select></div>
+      </div>
+      <div role="status"><ul class="issue-list" id="supervision-issues"></ul></div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-danger" type="button" id="supervision-delete">Aufsicht löschen</button>
+      <button class="btn" type="button" id="supervision-cancel">Abbrechen</button>
+      <button class="btn btn-primary" type="submit">Speichern</button>
+    </div>
+  </form>
+</dialog>

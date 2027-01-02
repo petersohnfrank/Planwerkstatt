@@ -2,7 +2,7 @@
 
 Im Reiter „Stundenplan“ legen Sie Stundenpläne an, kopieren, benennen und löschen sie.
 
-Ein Plan hat einen Namen, ein Datum und die Angabe, ob er ein Entwurf ist. Er enthält Ihre [Unterrichtsveranstaltungen (UV)](unterricht-planen.md) und [Sperrzeiten](sperrzeiten-eintragen.md). Die UVs setzen Sie [in den Wochenplan](wochenplan-bearbeiten.md). Aufsichten lassen sich nicht eintragen, und den Stundenplan können Sie nicht ausdrucken. Auf die Vertretungen wirkt sich der Plan nicht aus.
+Ein Plan hat einen Namen, ein Datum und die Angabe, ob er ein Entwurf ist. Er enthält Ihre [Unterrichtsveranstaltungen (UV)](unterricht-planen.md), [Aufsichten](aufsichten-planen.md) und [Sperrzeiten](sperrzeiten-eintragen.md). Die UVs setzen Sie [in den Wochenplan](wochenplan-bearbeiten.md). Den Stundenplan können Sie nicht ausdrucken. Auf die Vertretungen wirkt sich der Plan nicht aus.
 
 Oben im Reiter steht der gewählte Plan mit Datum und Status, zum Beispiel „Stundenplan, gültig ab …: Gilt jetzt“. Darunter folgen der Wochenplan und die UV-Tabelle. Alle Pläne sehen Sie, wenn Sie ganz unten auf „Alle Pläne“ klicken.
 
@@ -30,7 +30,7 @@ So bereiten Sie zum Beispiel einen Wechsel im Schuljahr vor.
 5. Lassen Sie den Haken bei „Entwurf“, solange der Plan noch nicht gelten soll.
 6. Klicken Sie auf „Speichern“.
 
-Die Kopie enthält auch die UVs, die gesetzten Stunden und die Sperrzeiten des Plans. Sie ist danach ausgewählt. Änderungen wirken nur in diesem Plan.
+Die Kopie enthält auch die UVs, die gesetzten Stunden, die Aufsichten und die Sperrzeiten des Plans. Sie ist danach ausgewählt. Änderungen wirken nur in diesem Plan.
 
 ## Plan umbenennen, Datum oder Entwurf ändern
 
@@ -47,7 +47,7 @@ Soll ein Entwurf gelten, entfernen Sie hier den Haken bei „Entwurf“.
 2. Klicken Sie auf „Löschen“.
 3. Bestätigen Sie mit „Löschen“.
 
-Mit dem Plan wird sein gesamter Inhalt gelöscht, auch UVs, gesetzte Stunden und Sperrzeiten. Die Meldung danach bietet „Rückgängig“ an. Den letzten Plan können Sie nicht löschen.
+Mit dem Plan wird sein gesamter Inhalt gelöscht, auch UVs, gesetzte Stunden, Aufsichten und Sperrzeiten. Die Meldung danach bietet „Rückgängig“ an. Den letzten Plan können Sie nicht löschen.
 
 ## Welcher Plan gilt?
 

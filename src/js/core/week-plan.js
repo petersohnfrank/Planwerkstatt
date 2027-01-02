@@ -4,6 +4,9 @@
  * slots sind die Unterrichtszeiten der Stundentafel in ihrer Reihenfolge, ohne Pausen.
  */
 class WeekPlan {
+  /** Arten von Plänen; Aufsichtsbereiche haben nur Aufsichten, siehe Supervisions. */
+  static VIEWS = { ...Courses.RESOURCES, area: { title: 'Aufsichten', list: 'supervisionAreas' } };
+
   constructor(timetable, store) {
     Object.assign(this, { timetable, store, cycles: store.data.cycles, days: store.data.settings.schoolDays });
     this.rows = store.sorted('periods').map((period) => ({ period, isBreak: WeekPlan.isBreak(period) }));
@@ -12,6 +15,7 @@ class WeekPlan {
     this.courseGroups = Map.groupBy(timetable.courses, WeekPlan.#getCourseKey);
     this.lessonGroups = Map.groupBy(timetable.lessons, WeekPlan.#getLessonKey);
     this.lessonsByDay = Map.groupBy(timetable.lessons, ({ day }) => day);
+    this.supervisions = new Supervisions(this, store.getSchoolYear().teachingWeeks.map(({ id }) => id));
     this.locks = new Set(timetable.locks.map((lock) => [lock.type, lock.targetId, lock.day, lock.periodId].join('|')));
   }
 
@@ -96,6 +100,7 @@ class WeekPlan {
    * Liegen mehrere zur selben Zeit, teilen sie sich die Breite der Spalte (lane von lanes). Ohne weekId zählen alle Wochen.
    */
   getCards({ type, id }, weekId = null) {
+    if (type === 'area') return [];
     const { key } = Courses.RESOURCES[type];
     return this.days.flatMap((day) => {
       const cards = (this.lessonsByDay.get(day) ?? []).flatMap((lesson) => this.getCoursesOf(lesson)
@@ -151,7 +156,7 @@ class WeekPlan {
 
   /* ----- Konflikte ----- */
 
-  #getName(key, id) {
+  getName(key, id) {
     const { list, missing } = Courses.LINKS[key];
     return this.store.find(list, id)?.[LISTS[list].key] ?? missing;
   }
@@ -170,13 +175,13 @@ class WeekPlan {
     for (const [index, course] of courses.entries()) {
       for (const [type, { key }] of Object.entries(Courses.RESOURCES)) {
         for (const id of course[key]) {
-          if (periodIds.some((periodId) => this.isLocked(type, id, day, periodId))) found.add(`${this.#getName(key, id)} ist gesperrt`);
+          if (periodIds.some((periodId) => this.isLocked(type, id, day, periodId))) found.add(`${this.getName(key, id)} ist gesperrt`);
         }
       }
       // Dieselbe Klasse in mehreren UVs eines Blocks ist gewollt.
       for (const other of courses.slice(index + 1).filter((item) => Courses.meet(course, item, this.cycles))) {
         for (const key of ['teacherIds', 'roomIds']) {
-          for (const id of course[key].filter((value) => other[key].includes(value))) found.add(`${this.#getName(key, id)} ist im Block doppelt belegt`);
+          for (const id of course[key].filter((value) => other[key].includes(value))) found.add(`${this.getName(key, id)} ist im Block doppelt belegt`);
         }
       }
       for (const other of others.flatMap((lesson) => this.getCoursesOf(lesson))) {
@@ -185,9 +190,9 @@ class WeekPlan {
           continue;
         }
         if (!Courses.meet(course, other, this.cycles)) continue;
-        const subject = other.subjectId ? this.#getName('subjectId', other.subjectId) : 'Unterricht';
+        const subject = other.subjectId ? this.getName('subjectId', other.subjectId) : 'Unterricht';
         for (const key of keys) {
-          for (const id of course[key].filter((value) => other[key].includes(value))) found.add(`${this.#getName(key, id)} hat schon ${subject}`);
+          for (const id of course[key].filter((value) => other[key].includes(value))) found.add(`${this.getName(key, id)} hat schon ${subject}`);
         }
       }
     }
@@ -212,7 +217,20 @@ class WeekPlan {
 
   static update(timetable, lessonId, values) {
     const lesson = timetable.lessons.find(({ id }) => id === lessonId);
-    return lesson ? Object.assign(lesson, values) : null;
+    if (!lesson) return null;
+    Object.assign(lesson, values);
+    WeekPlan.#growCourses(timetable, lesson);
+    return lesson;
+  }
+
+  /** Bei einer durch Ablegen entstandenen UV mit einer einzigen Stunde folgen Dauer und Verteilung deren Länge. */
+  static #growCourses(timetable, lesson) {
+    const key = WeekPlan.#getLessonKey(lesson);
+    const courses = timetable.courses.filter((course) => WeekPlan.#getCourseKey(course) === key);
+    if (!courses.every(({ isAuto }) => isAuto)) return;
+    if (timetable.lessons.filter((item) => WeekPlan.#getLessonKey(item) === key).length !== 1) return;
+    const { length } = lesson.periodIds;
+    for (const course of courses) Object.assign(course, { duration: length, distribution: [length] });
   }
 
   static remove(timetable, lessonId) {

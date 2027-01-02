@@ -4,12 +4,19 @@
     <div id="timetable-state"></div>
   </div>
   <div class="week-layout" id="week-layout">
+    <div class="palette" id="palette" role="region" aria-label="Auswahl">
+      <button class="palette-source" type="button" id="palette-source"></button>
+      <p class="hint">Klick wählt einen Wert, Strg + Klick weitere, Umschalt + Klick alle dazwischen; bei Fächern und Aufsichtsbereichen nur einen. Doppelklick zeigt den Plan. <button class="link-button" type="button" id="palette-clear">Auswahl leeren</button></p>
+      <div id="palette-lists"></div>
+    </div>
+    <div class="week-split" id="palette-split" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite der Auswahl" aria-controls="palette" aria-valuemin="10" aria-valuemax="40"></div>
     <div class="week-pane" id="week-pane">
       <div class="week-bar">
         <div role="group" aria-label="Plan anzeigen für">
           <select id="week-view-class" aria-label="Plan einer Klasse"></select>
           <select id="week-view-teacher" aria-label="Plan einer Lehrkraft"></select>
           <select id="week-view-room" aria-label="Plan eines Raums"></select>
+          <select id="week-view-area" aria-label="Plan eines Aufsichtsbereichs"></select>
         </div>
         <div role="group" aria-label="Woche">
           <button class="btn" type="button" id="week-prev" aria-label="Vorherige Woche" title="Vorherige Woche">‹</button>

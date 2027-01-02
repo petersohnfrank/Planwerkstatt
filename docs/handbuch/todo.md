@@ -14,6 +14,9 @@ Erledigte Punkte werden hier und an der markierten Stelle entfernt.
 
 ## Fehlende Bilder
 
+- [ ] [Aufsichten planen](aufgaben/aufsichten-planen.md): Plan eines Aufsichtsbereichs mit eingetragenen und unbesetzten Aufsichten, links die Auswahl
+- [ ] [Aufsichten planen](aufgaben/aufsichten-planen.md): Formular „Aufsicht bearbeiten“ mit Beispieldaten
+- [ ] [Unterricht in den Wochenplan setzen](aufgaben/wochenplan-bearbeiten.md): Auswahl mit Fach, Klasse und Lehrkraft beim Ziehen in den Plan
 - [ ] [Planwerkstatt: Benutzerhandbuch](index.md): Reiter „Vertretungen“ mit Menüband und einem Beispielplan
 - [ ] [Erste Schritte](erste-schritte.md): Leere App nach dem ersten Öffnen, mit der Frage nach der wöchentlichen Update-Suche
 - [ ] [App aktualisieren](aufgaben/app-aktualisieren.md): Dialog „Version … ist verfügbar“
@@ -30,7 +33,7 @@ Erledigte Punkte werden hier und an der markierten Stelle entfernt.
 - [ ] [Sperrzeiten eintragen](aufgaben/sperrzeiten-eintragen.md): Dialog „Sperrzeiten“ mit einigen gesperrten Zeiten einer erfundenen Lehrkraft
 - [ ] [Stundenpläne verwalten](aufgaben/stundenplaene-verwalten.md): Reiter „Stundenplan“ mit zwei Beispielplänen, davon einer als Entwurf
 - [ ] [Unterricht planen](aufgaben/unterricht-planen.md): Reiter „Stundenplan“ mit einigen Beispiel-UVs in der Tabelle
-- [ ] [Unterricht in den Wochenplan setzen](aufgaben/wochenplan-bearbeiten.md): Wochenplan einer Beispielklasse mit einigen gesetzten Stunden, daneben die UV-Tabelle mit der Spalte „Offen“
+- [ ] [Unterricht in den Wochenplan setzen](aufgaben/wochenplan-bearbeiten.md): Wochenplan einer Beispielklasse mit einigen gesetzten Stunden, links die Auswahl, rechts die UV-Tabelle mit der Spalte „Offen“
 - [ ] [Unterricht planen](aufgaben/unterricht-planen.md): Formular „Unterrichtsveranstaltung hinzufügen“ mit Beispieldaten
 - [ ] [Termine importieren und Ferien abrufen](aufgaben/termine-uebernehmen.md): Dialog „Termine übernehmen“
 - [ ] [Vertretung eintragen](aufgaben/vertretung-eintragen.md): Formular „Vertretung hinzufügen“ mit Beispieldaten

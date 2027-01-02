@@ -45,7 +45,8 @@ UI.addPart({
     const original = structuredClone(timetable.locks);
     this.lockDraft = { timetableId: timetable.id, locks: original, original };
     this.lockTarget.replaceChildren(...groups);
-    const { type, id } = this.weekView ?? {};
+    // Für Aufsichtsbereiche gibt es keine Sperrzeiten.
+    const { type, id } = this.weekView?.type === 'area' ? {} : this.weekView ?? {};
     const first = this.lockTarget.querySelector('option[value^="teacher:"]') ?? this.lockTarget.options[0];
     this.lockTarget.value = type ? `${type}:${id}` : first.value;
     this.lockAnchor = null;

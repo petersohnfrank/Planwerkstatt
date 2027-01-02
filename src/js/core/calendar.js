@@ -130,8 +130,13 @@ class FreeTimes {
     const name = day.names.join(', ');
     if (day.isAllDay) return `Der Tag ist laut Kalender unterrichtsfrei (${name}).`;
     const slots = Validator.parsePeriod(entry.period) ?? [];
-    // Eine Pause wie "5/6" ist frei, wenn beide Stunden daneben frei sind.
-    const isFree = (slot) => slot.split('/').every((number) => day.free.has(Number(number)));
+    // Eine Pause wie "5/6" ist frei, wenn beide Stunden daneben frei sind. Vor der ersten und nach der letzten Stunde zählt
+    // nur die eine, die es gibt.
+    const isFree = (slot) => {
+      const parts = slot.split('/').map(Number);
+      const existing = parts.filter((number) => this.numbers.includes(number));
+      return (existing.length ? existing : parts).every((number) => day.free.has(number));
+    };
     return slots.some(isFree) ? `Laut Kalender unterrichtsfrei: ${this.describeHours(day)} (${name}).` : '';
   }
 }
