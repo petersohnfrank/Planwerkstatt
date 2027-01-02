@@ -140,6 +140,8 @@ class UI {
       .some((dialog) => dialog !== openForm?.dialog);
     if (event.repeat || isBlocked) return;
     if (isSave) {
+      // Eine offene Auswahlliste übernimmt erst beim Schließen.
+      this.closeChoice();
       if (openForm) openForm.save();
       else this.saveAppFile();
     } else if (!openForm) {

@@ -49,10 +49,12 @@ UI.addPart({
     const update = () => {
       const isFull = mode.value === 'full';
       const count = plan.removed.length;
+      const uses = isFull && count ? this.store.describeUses(plan.removedIds) : '';
       document.getElementById('import-preview').replaceChildren(
         el('p', {}, `Neu: ${plan.added}, aktualisiert: ${plan.updated}, gelöscht: ${isFull ? count : 0}.`),
         ...(isFull && count
           ? [el('p', { class: 'warning-text' }, `Wird gelöscht: ${plan.removed.join(', ')}`)] : []),
+        ...(uses ? [el('p', { class: 'warning-text' }, uses)] : []),
         ...(plan.unknownTeachers.length ? [el('p', { class: 'hint' },
           `Noch nicht unter „Lehrkräfte“: ${plan.unknownTeachers.join(', ')}. Die Kürzel werden trotzdem bei den Lerngruppen gespeichert.`)] : []));
       const describe = (items, getName) => items.map((item) => (getName(item) ? `${item.short} (${getName(item)})` : item.short)).join(', ');

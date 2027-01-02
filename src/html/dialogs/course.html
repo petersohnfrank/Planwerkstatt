@@ -1,0 +1,44 @@
+<dialog id="course-dialog" aria-labelledby="course-title">
+  <h2 id="course-title"></h2>
+  <div id="course-notices" data-notices aria-live="polite"></div>
+  <form id="course-form" method="dialog" autocomplete="off" novalidate>
+    <div class="form-fields">
+      <!-- Die Auswahlbuttons fügt course-form.js hinter den versteckten Feldern ein. -->
+      <div class="entry-grid">
+        <div class="field"><label for="course-subjectId">Fach</label><input type="hidden" name="subjectId"></div>
+        <div class="field"><label for="course-classIds">Klassen</label><input type="hidden" name="classIds"></div>
+        <div class="field"><label for="course-teacherIds">Lehrkräfte</label><input type="hidden" name="teacherIds"></div>
+        <div class="field"><label for="course-roomIds">Räume</label><input type="hidden" name="roomIds"></div>
+      </div>
+      <div class="entry-grid">
+        <div class="field"><label for="course-duration">Dauer (Stunden)</label><input type="text" inputmode="numeric" id="course-duration" name="duration" data-key="duration"></div>
+        <div class="field">
+          <label for="course-distribution">Verteilung</label><input type="text" id="course-distribution" name="distribution" data-key="distribution" aria-describedby="course-distribution-hint">
+          <p class="hint" id="course-distribution-hint">Zum Beispiel 2-2-2, leer = Einzelstunden</p>
+        </div>
+        <div class="field"><label for="course-cycleId">Periode</label><select id="course-cycleId" name="cycleId"></select></div>
+      </div>
+      <div class="entry-grid">
+        <div class="field">
+          <label for="course-teacherFactor">Faktor Lehrkraft</label><input type="text" inputmode="decimal" id="course-teacherFactor" name="teacherFactor" data-key="teacherFactor" aria-describedby="course-factor-hint">
+          <p class="hint" id="course-factor-hint">Beide Faktoren richten sich nach der Periode.</p>
+        </div>
+        <div class="field"><label for="course-classFactor">Faktor Klasse</label><input type="text" inputmode="decimal" id="course-classFactor" name="classFactor" data-key="classFactor" aria-describedby="course-factor-hint"></div>
+        <div class="field">
+          <label for="course-block">Block</label><input type="text" id="course-block" name="block" data-key="block" list="course-blocks" aria-describedby="course-block-hint">
+          <p class="hint" id="course-block-hint">UVs im selben Block finden immer zur gleichen Zeit statt.</p>
+        </div>
+      </div>
+      <div class="entry-grid">
+        <div class="field"><label for="course-groupId">Lerngruppe</label><input type="hidden" name="groupId"></div>
+        <div class="field"><label for="course-note">Bemerkung</label><input type="text" id="course-note" name="note"></div>
+      </div>
+      <div role="status"><ul class="issue-list" id="course-issues"></ul></div>
+    </div>
+    <div class="actions">
+      <button class="btn" type="button" id="course-cancel">Abbrechen</button>
+      <button class="btn" type="button" id="course-next">Speichern und offen lassen</button>
+      <button class="btn btn-primary" type="submit">Speichern und schließen</button>
+    </div>
+  </form>
+</dialog>

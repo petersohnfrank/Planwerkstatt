@@ -52,6 +52,8 @@ Möglich sind `.xlsx` und CSV (Komma, Semikolon oder Tabulator). Das alte Format
 | Teilimport: fehlende ergänzen, vorhandene aktualisieren | Löscht nichts. |
 | Voller Import: alle gespeicherten Lerngruppen ersetzen | Löscht Lerngruppen, die nicht in der Datei stehen. |
 
+Werden beim vollen Import Lerngruppen gelöscht, die ein Stundenplan noch verwendet, nennt die Vorschau das: „Noch verwendet: …“ Nach dem Import steht bei den betroffenen UVs „fehlende Lerngruppe“.
+
 Beim zweiten Aufbau legt die App fehlende Fächer und Lehrkräfte an. Der Dialog nennt sie vorher. Beim Aufbau mit `LUSD-Name` werden unbekannte Kürzel nur bei der Lerngruppe gespeichert.
 
 Nach dem Import können Sie in der Meldung auf „Rückgängig“ klicken. Das geht nicht mehr, wenn Sie inzwischen Lerngruppen, Klassen, Fächer oder Lehrkräfte geändert haben.

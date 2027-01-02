@@ -849,6 +849,122 @@
     }
     .ribbon .timetable-select.other-view { display: none; }
 
+    /* Unterrichtsveranstaltungen: Die Felder der Tabelle zeigen ihren Rahmen erst bei Bedienung. */
+    .course-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+    .course-toolbar label { font-weight: 600; }
+    .course-toolbar select {
+      min-width: 0;
+      max-width: 100%;
+      min-height: 2.25rem;
+      padding: 0 var(--space-2);
+      color: var(--text-color);
+      font: inherit;
+      background: var(--surface-color);
+      border: 1px solid var(--control-border-color);
+      border-radius: var(--radius);
+    }
+    .choice-button {
+      display: block;
+      width: 100%;
+      min-height: 2rem;
+      padding: 0 var(--space-2);
+      overflow: hidden;
+      color: var(--text-color);
+      font: inherit;
+      text-align: left;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      background: var(--surface-color);
+      border: 1px solid var(--control-border-color);
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+    .field .choice-button { min-height: 2.75rem; }
+    .choice-button:hover, .choice-button[aria-expanded="true"] { background: var(--accent-soft-color); }
+    #course-form .input-warning { border: 2px solid var(--warning-color); }
+    #course-dialog { width: min(52rem, calc(100vw - 2rem)); }
+
+    #course-content td { padding-inline: 0.125rem; }
+    #course-content th { padding-inline: 0.5rem; white-space: nowrap; }
+    #course-content .choice-button { min-width: 4rem; max-width: 12rem; }
+    .cell-input {
+      width: 5rem;
+      min-height: 2rem;
+      padding: 0 var(--space-2);
+      color: var(--text-color);
+      font: inherit;
+      background: none;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+    }
+    .cell-duration { width: 3.5rem; }
+    .cell-distribution, .cell-block { width: 7rem; }
+    .cell-note { width: 12rem; }
+    select.cell-input { width: 9.5rem; background: var(--surface-color); }
+    #course-content .choice-button:not(:hover, :focus-visible, [aria-expanded="true"]) { background: none; border-color: transparent; }
+    #course-content tr:hover :is(.choice-button, .cell-input), .cell-input:focus { border-color: var(--control-border-color); }
+    .course-issues { min-width: 4rem; }
+    @media (pointer: coarse) {
+      .course-toolbar select, .cell-input, .choice-button { min-height: 2.75rem; }
+      #course-content :is(.choice-button, .cell-input) { border-color: var(--border-color); }
+    }
+
+    /* Auswahlliste: liegt über Tabelle und Dialog, die Lage berechnet choice.js. */
+    .choice { position: fixed; inset: auto; min-width: 12rem; max-width: min(24rem, calc(100vw - 1rem)); margin: 0; color: var(--text-color); }
+    .choice input[type="search"] {
+      min-height: 2.25rem;
+      margin-bottom: var(--space-1);
+      padding: 0 var(--space-2);
+      color: var(--text-color);
+      font: inherit;
+      background: var(--surface-color);
+      border: 1px solid var(--control-border-color);
+      border-radius: var(--radius);
+    }
+    .choice .picker-list { padding: 4px; }
+    .choice-option {
+      display: block;
+      width: 100%;
+      min-height: 2.25rem;
+      padding: 0 var(--space-2);
+      color: var(--text-color);
+      font: inherit;
+      text-align: left;
+      background: none;
+      border: 0;
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+    .choice-option[hidden] { display: none; }
+    .choice-option:hover { background: var(--hover-color); }
+    .choice-option[aria-pressed="true"] { font-weight: 600; background: var(--accent-soft-color); }
+
+    /* Sperrzeiten */
+    #lock-dialog { width: min(44rem, calc(100vw - 2rem)); }
+    #lock-form { display: grid; gap: var(--space-2); margin-top: var(--space-3); }
+    #lock-clear { margin-right: auto; }
+    #lock-grid { max-height: 55vh; overflow: auto; }
+    .lock-table { table-layout: fixed; min-width: 22rem; }
+    .lock-table :is(th, td) { padding: 1px; border: 0; }
+    .lock-table :is(thead td, tbody th) { width: 4rem; }
+    .lock-head, .lock-cell {
+      width: 100%;
+      min-height: 2rem;
+      padding: 0;
+      color: var(--text-color);
+      font: inherit;
+      background: none;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+    .lock-head { font-weight: 600; border-color: transparent; }
+    .lock-head:hover, .lock-cell:hover { background: var(--hover-color); }
+    .lock-cell[aria-pressed="true"] { color: var(--warning-color); font-size: 0.85rem; background: var(--warning-soft-color); border-color: currentColor; }
+    @media (pointer: coarse) {
+      .lock-head, .lock-cell { min-height: 2.75rem; }
+    }
+
     /* ===== Meldungen ===== */
     /* Bleibt beim Scrollen am oberen Rand sichtbar. */
     #notices { position: sticky; top: calc(var(--header-height, 0px) + var(--space-2)); z-index: 3; }
@@ -989,6 +1105,7 @@
     <symbol id="icon-copy" viewBox="0 0 24 24">
       <path d="M9 9h11v11H9z"></path><path d="M5 15H4V4h11v1"></path>
     </symbol>
+    <symbol id="icon-merge" viewBox="0 0 24 24"><path d="M4 5h6v5H4z"></path><path d="M4 14h6v5H4z"></path><path d="M14 9.5h6v5h-6z"></path><path d="M10 7.5h2v9h-2"></path></symbol>
     <symbol id="icon-select" viewBox="0 0 24 24"><path d="M4 7l2 2 3-4"></path><path d="M13 7h7"></path><path d="M4 16l2 2 3-4"></path><path d="M13 16h7"></path></symbol>
     <symbol id="icon-adopt" viewBox="0 0 24 24">
       <path d="M4 6h16"></path><path d="M4 12h9"></path><path d="M4 18h7"></path><path d="M18 12v8"></path><path d="M14 16h8"></path>
@@ -1033,11 +1150,19 @@
       <div class="ribbon-group" role="group" aria-labelledby="ribbon-timetable">
         <div>
           <select class="timetable-select" id="timetable-select" data-views="stundenplan" aria-label="Plan auswählen"></select>
-          <button class="btn" type="button" id="copy-timetable" data-views="stundenplan" title="Alt+N oder Strg+N"><svg aria-hidden="true"><use href="#icon-copy"></use></svg><span></span></button>
+          <button class="btn" type="button" id="copy-timetable" data-views="stundenplan"><svg aria-hidden="true"><use href="#icon-copy"></use></svg><span></span></button>
           <button class="btn" type="button" id="rename-timetable" data-views="stundenplan" title="Name, Datum und Entwurf ändern"><svg aria-hidden="true"><use href="#icon-edit"></use></svg>Umbenennen</button>
           <button class="btn btn-danger" type="button" id="delete-timetable" data-views="stundenplan"><svg aria-hidden="true"><use href="#icon-delete"></use></svg>Löschen</button>
         </div>
         <span class="ribbon-label" id="ribbon-timetable">Plan</span>
+      </div>
+      <div class="ribbon-group" role="group" aria-labelledby="ribbon-courses">
+        <div>
+          <button class="btn" type="button" id="add-course" data-views="stundenplan" data-primary="stundenplan" title="Unterrichtsveranstaltung hinzufügen (Alt+N oder Strg+N)"><svg aria-hidden="true"><use href="#icon-add"></use></svg>UV hinzufügen</button>
+          <button class="btn" type="button" id="merge-courses" data-views="stundenplan"><svg aria-hidden="true"><use href="#icon-merge"></use></svg>Zusammenfassen</button>
+          <button class="btn" type="button" id="open-locks" data-views="stundenplan" title="Wann eine Lehrkraft, eine Klasse oder ein Raum nicht verfügbar ist"><svg aria-hidden="true"><use href="#icon-lock"></use></svg>Sperrzeiten</button>
+        </div>
+        <span class="ribbon-label" id="ribbon-courses">Unterricht</span>
       </div>
       <div class="ribbon-group" role="group" aria-labelledby="ribbon-add">
         <div>
@@ -1124,8 +1249,20 @@
 
     <section class="view" data-view="stundenplan" aria-labelledby="timetable-title" hidden>
       <h2 id="timetable-title">Stundenplan</h2>
-      <p class="hint">Jeder Plan hat einen Namen und ein Datum, ab dem er gilt. So lässt sich ein Wechsel im Schuljahr in Ruhe als Entwurf vorbereiten. Unterricht und Aufsichten lassen sich in dieser Version noch nicht eintragen.</p>
-      <div id="timetable-content"></div>
+      <p class="hint">Eine Unterrichtsveranstaltung (UV) legt fest, wer was wo unterrichtet und wie viele Stunden. Die Felder der Tabelle lassen sich direkt ändern. In den Wochenplan setzen lassen sich UVs und Aufsichten in dieser Version noch nicht.</p>
+      <div id="timetable-state"></div>
+      <div class="table-area" id="course-area">
+        <div class="course-toolbar">
+          <label for="course-filter">Anzeigen</label><select id="course-filter"></select>
+          <span class="hint" id="course-sum" role="status"></span>
+        </div>
+        <div id="course-content"></div>
+      </div>
+      <datalist id="course-blocks"></datalist>
+      <details id="timetable-plans">
+        <summary>Alle Pläne</summary>
+        <div id="timetable-content"></div>
+      </details>
     </section>
 
     <section class="view" data-view="plan" aria-labelledby="plan-title">
@@ -1378,7 +1515,7 @@
 
   <dialog id="entry-dialog" aria-labelledby="entry-title">
     <h2 id="entry-title"></h2>
-    <div id="entry-notices" aria-live="polite"></div>
+    <div id="entry-notices" data-notices aria-live="polite"></div>
     <form id="entry-form" method="dialog" autocomplete="off" novalidate>
       <div class="form-fields" id="entry-fields"></div>
       <p class="visually-hidden" id="adopt-status" role="status"></p>
@@ -1424,6 +1561,66 @@
       </div>
       <div class="actions">
         <button class="btn" type="button" id="timetable-cancel">Abbrechen</button>
+        <button class="btn btn-primary" type="submit">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="course-dialog" aria-labelledby="course-title">
+    <h2 id="course-title"></h2>
+    <div id="course-notices" data-notices aria-live="polite"></div>
+    <form id="course-form" method="dialog" autocomplete="off" novalidate>
+      <div class="form-fields">
+        <!-- Die Auswahlbuttons fügt course-form.js hinter den versteckten Feldern ein. -->
+        <div class="entry-grid">
+          <div class="field"><label for="course-subjectId">Fach</label><input type="hidden" name="subjectId"></div>
+          <div class="field"><label for="course-classIds">Klassen</label><input type="hidden" name="classIds"></div>
+          <div class="field"><label for="course-teacherIds">Lehrkräfte</label><input type="hidden" name="teacherIds"></div>
+          <div class="field"><label for="course-roomIds">Räume</label><input type="hidden" name="roomIds"></div>
+        </div>
+        <div class="entry-grid">
+          <div class="field"><label for="course-duration">Dauer (Stunden)</label><input type="text" inputmode="numeric" id="course-duration" name="duration" data-key="duration"></div>
+          <div class="field">
+            <label for="course-distribution">Verteilung</label><input type="text" id="course-distribution" name="distribution" data-key="distribution" aria-describedby="course-distribution-hint">
+            <p class="hint" id="course-distribution-hint">Zum Beispiel 2-2-2, leer = Einzelstunden</p>
+          </div>
+          <div class="field"><label for="course-cycleId">Periode</label><select id="course-cycleId" name="cycleId"></select></div>
+        </div>
+        <div class="entry-grid">
+          <div class="field">
+            <label for="course-teacherFactor">Faktor Lehrkraft</label><input type="text" inputmode="decimal" id="course-teacherFactor" name="teacherFactor" data-key="teacherFactor" aria-describedby="course-factor-hint">
+            <p class="hint" id="course-factor-hint">Beide Faktoren richten sich nach der Periode.</p>
+          </div>
+          <div class="field"><label for="course-classFactor">Faktor Klasse</label><input type="text" inputmode="decimal" id="course-classFactor" name="classFactor" data-key="classFactor" aria-describedby="course-factor-hint"></div>
+          <div class="field">
+            <label for="course-block">Block</label><input type="text" id="course-block" name="block" data-key="block" list="course-blocks" aria-describedby="course-block-hint">
+            <p class="hint" id="course-block-hint">UVs im selben Block finden immer zur gleichen Zeit statt.</p>
+          </div>
+        </div>
+        <div class="entry-grid">
+          <div class="field"><label for="course-groupId">Lerngruppe</label><input type="hidden" name="groupId"></div>
+          <div class="field"><label for="course-note">Bemerkung</label><input type="text" id="course-note" name="note"></div>
+        </div>
+        <div role="status"><ul class="issue-list" id="course-issues"></ul></div>
+      </div>
+      <div class="actions">
+        <button class="btn" type="button" id="course-cancel">Abbrechen</button>
+        <button class="btn" type="button" id="course-next">Speichern und offen lassen</button>
+        <button class="btn btn-primary" type="submit">Speichern und schließen</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="lock-dialog" aria-labelledby="lock-title">
+    <h2 id="lock-title">Sperrzeiten</h2>
+    <!-- Die Auswahl steht außerhalb des Formulars: Der Wechsel allein ist keine ungespeicherte Eingabe. -->
+    <div class="field"><label for="lock-target">Nicht verfügbar ist</label><select id="lock-target"></select></div>
+    <form id="lock-form" method="dialog">
+      <input type="hidden" name="state">
+      <p class="hint">Gesperrte Zeiten anklicken. Ein Klick auf einen Tag oder eine Stunde schaltet die ganze Spalte oder Zeile um. Die Sperrzeiten gelten für alle Wochen dieses Plans.</p>
+      <div id="lock-grid"></div>
+      <p class="hint" id="lock-count" role="status"></p>
+      <div class="actions">
+        <button class="btn" type="button" id="lock-clear">Alle freigeben</button>
+        <button class="btn" type="button" id="lock-cancel">Abbrechen</button>
         <button class="btn btn-primary" type="submit">Speichern</button>
       </div>
     </form>
@@ -3521,6 +3718,58 @@
         return copy;
       }
 
+      /* ----- Rückgängig ----- */
+
+      /** Vergleichbarer Stand eines Datensatzes, unabhängig von der Reihenfolge der Felder. */
+      static #serialize(record) {
+        return record && JSON.stringify(Object.entries(record).sort(([a], [b]) => (a < b ? -1 : 1)));
+      }
+
+      /** Kopie aller Datensätze als Ausgangsstand für getChanges(). */
+      static getSnapshot(timetable) {
+        return structuredClone(Object.fromEntries(Object.keys(Timetables.RECORDS).map((kind) => [kind, timetable[kind]])));
+      }
+
+      /** Was sich seit dem Ausgangsstand je Datensatz geändert hat. */
+      static getChanges(snapshot, timetable) {
+        return Object.keys(Timetables.RECORDS).flatMap((kind) => {
+          const find = (list, id) => list.find((record) => record.id === id);
+          const ids = new Set([...snapshot[kind], ...timetable[kind]].map(({ id }) => id));
+          return [...ids].map((id) => ({
+            kind, id, before: find(snapshot[kind], id), after: Timetables.#serialize(find(timetable[kind], id)),
+            index: snapshot[kind].findIndex((record) => record.id === id)
+          })).filter(({ before, after }) => Timetables.#serialize(before) !== after);
+        });
+      }
+
+      /** Wie viele Stunden und UVs auf einen Block oder eine UV verweisen, die es im Plan nicht gibt. */
+      static #countBroken({ blocks, courses, lessons }) {
+        const ids = new Set([...blocks, ...courses].map(({ id }) => id));
+        return [...courses, ...lessons].filter(({ blockId, courseId = '' }) =>
+          (blockId && !ids.has(blockId)) || (courseId && !ids.has(courseId))).length;
+      }
+
+      /** Nimmt Änderungen zurück. Rückgabe false: Spätere Änderungen stehen im Weg, nichts ist geändert. */
+      static revert(timetable, changes) {
+        const find = (kind, id) => timetable[kind].find((record) => record.id === id);
+        const isOutdated = changes.some(({ kind, id, before, after }) => Timetables.#serialize(find(kind, id)) !== after
+          // Ein Block mit diesem Namen kann inzwischen neu angelegt sein.
+          || (kind === 'blocks' && before && timetable.blocks.some((block) =>
+            block.id !== id && block.name.toLowerCase() === before.name.toLowerCase())));
+        if (isOutdated) return false;
+        const added = new Set(changes.filter(({ before }) => !before).map(({ id }) => id));
+        const next = Object.fromEntries(Object.keys(Timetables.RECORDS).map((kind) =>
+          [kind, timetable[kind].filter(({ id }) => !added.has(id))]));
+        for (const { kind, id, before, index } of changes.filter((change) => change.before)) {
+          const current = next[kind].findIndex((record) => record.id === id);
+          next[kind].splice(current < 0 ? index : current, current < 0 ? 0 : 1, structuredClone(before));
+        }
+        // Zum Beispiel, wenn der Block einer gelöschten UV inzwischen aufgelöst ist.
+        if (Timetables.#countBroken(next) > Timetables.#countBroken(timetable)) return false;
+        Object.assign(timetable, next);
+        return true;
+      }
+
       /* ----- Verwendung ----- */
 
       /** Beschreibt, wie viele Datensätze aller Pläne die Bedingung erfüllen, z. B. "2 Aufsichten"; sonst ''. */
@@ -3540,6 +3789,275 @@
 
       static describeDayUses(timetables, day) {
         return Timetables.#describeMatches(timetables, (record, fields) => Boolean(fields.day) && record.day === day);
+      }
+    }
+    /* ===== Unterrichtsveranstaltungen (UV): Felder, Prüfung, Blöcke, Zusammenfassen und Stundensummen ===== */
+    class Courses {
+      /** Felder mit Stammdaten. missing: Text für Verweise, deren Ziel gelöscht ist. */
+      static LINKS = {
+        subjectId: { label: 'Fach', list: 'subjects', missing: 'fehlendes Fach' },
+        classIds: { label: 'Klassen', list: 'classes', isMulti: true, missing: 'fehlende Klasse' },
+        teacherIds: { label: 'Lehrkräfte', list: 'teachers', isMulti: true, missing: 'fehlende Lehrkraft' },
+        roomIds: { label: 'Räume', list: 'rooms', isMulti: true, missing: 'fehlender Raum' },
+        groupId: { label: 'Lerngruppe', list: 'groups', missing: 'fehlende Lerngruppe' }
+      };
+
+      /** Art der Ressource wie bei Ausnahmen und Sperrzeiten; factor: Feld für die Stundensumme. */
+      static RESOURCES = {
+        class: { title: 'Klassen', list: 'classes', key: 'classIds', factor: 'classFactor' },
+        teacher: { title: 'Lehrkräfte', list: 'teachers', key: 'teacherIds', factor: 'teacherFactor' },
+        room: { title: 'Räume', list: 'rooms', key: 'roomIds', factor: null }
+      };
+
+      static MAX_HOURS = 99;
+
+      /* ----- Felder ----- */
+
+      static getCycleFactor(cycleId, cycles) {
+        return cycles.find(({ id }) => id === cycleId)?.factor || Cycles.DEFAULT_FACTOR;
+      }
+
+      static create(values, cycles) {
+        const factor = Courses.getCycleFactor(values.cycleId, cycles);
+        return {
+          id: createId(), classIds: [], teacherIds: [], roomIds: [], subjectId: '', groupId: '', cycleId: '', blockId: '',
+          note: '', classFactor: factor, teacherFactor: factor, duration: 1, distribution: [], ...values
+        };
+      }
+
+      /** Liest eine Eingabe; null, wenn sie ungültig ist. Ein leerer Faktor steht für den der Periode. */
+      static parse(key, input) {
+        const text = input.trim();
+        const toHours = (value) => (/^\d{1,2}$/.test(value) && Number(value) > 0 ? Number(value) : null);
+        if (key === 'duration') return toHours(text);
+        if (key === 'distribution') {
+          const parts = text.split(/[-–,+\s]+/).filter(Boolean).map(toHours);
+          return parts.includes(null) ? null : parts;
+        }
+        if (key === 'classFactor' || key === 'teacherFactor') {
+          const factor = Timetables.normalizeFactor(text);
+          return text && (!factor || Number(factor) >= 10) ? null : factor;
+        }
+        return text;
+      }
+
+      static format(course, key) {
+        if (key === 'distribution') return course.distribution.join('-');
+        if (key === 'classFactor' || key === 'teacherFactor') return Cycles.formatFactor(course[key]);
+        return String(course[key]);
+      }
+
+      /**
+       * Liest die Texte des Formulars und ersetzt Ungültiges, damit sich immer speichern lässt.
+       * Rückgabe: { values, issues: [{ key, text }] }
+       */
+      static read(texts, cycles) {
+        const values = { ...texts };
+        const issues = [];
+        values.distribution = Courses.parse('distribution', texts.distribution);
+        if (!values.distribution) {
+          values.distribution = [];
+          issues.push({ key: 'distribution', text: 'Die Verteilung bitte wie 2-2-2 eingeben. Sonst gelten Einzelstunden.' });
+        }
+        values.duration = Courses.parse('duration', texts.duration);
+        if (!values.duration) {
+          values.duration = Courses.#sum(values.distribution) || 1;
+          issues.push({ key: 'duration', text: 'Die Dauer fehlt oder ist ungültig. Gespeichert wird die Summe der Verteilung, sonst 1.' });
+        }
+        for (const key of ['teacherFactor', 'classFactor']) {
+          values[key] = Courses.parse(key, texts[key]);
+          if (values[key]) continue;
+          values[key] = Courses.getCycleFactor(texts.cycleId, cycles);
+          issues.push({ key, text: 'Ein Faktor fehlt oder ist ungültig. Gespeichert wird der Faktor der Periode.' });
+        }
+        return { values, issues };
+      }
+
+      static #sum(numbers) {
+        return numbers.reduce((sum, number) => sum + number, 0);
+      }
+
+      /** Länge der einzelnen Stunden; ohne Verteilung sind es Einzelstunden. */
+      static getParts({ duration, distribution }) {
+        return distribution.length ? [...distribution] : Array(Math.min(duration, Courses.MAX_HOURS)).fill(1);
+      }
+
+      /* ----- Prüfung ----- */
+
+      /** Haben beide mindestens eine gemeinsame Kalenderwoche? Ohne Periode findet Unterricht jede Woche statt. */
+      static #meet(first, second, cycles) {
+        const [a, b] = [first, second].map(({ cycleId }) => cycles.find(({ id }) => id === cycleId)?.weeks);
+        return !a || !b || a.some((week) => b.includes(week));
+      }
+
+      /** Nur Warnungen: [{ key, text }]. Die UV kann noch ungespeichert sein. */
+      static check(course, timetable, store) {
+        const issues = [];
+        const add = (key, text) => issues.push({ key, text });
+        if (!course.subjectId) add('subjectId', 'Das Fach fehlt.');
+        if (!course.classIds.length) add('classIds', 'Die Klasse fehlt.');
+        if (!course.teacherIds.length) add('teacherIds', 'Die Lehrkraft fehlt.');
+        if (course.distribution.length && Courses.#sum(course.distribution) !== course.duration) {
+          add('distribution', 'Die Verteilung ergibt nicht die Dauer.');
+        }
+        const others = course.blockId
+          ? timetable.courses.filter(({ id, blockId }) => id !== course.id && blockId === course.blockId) : [];
+        const getShape = (item) => `${item.duration}|${[...item.distribution].sort((a, b) => a - b)}`;
+        if (others.some((item) => getShape(item) !== getShape(course))) {
+          add('block', 'Die UVs dieses Blocks haben verschiedene Dauer oder Verteilung.');
+        }
+        const meeting = others.filter((item) => Courses.#meet(item, course, store.data.cycles));
+        for (const key of ['teacherIds', 'roomIds']) {
+          const { list, missing } = Courses.LINKS[key];
+          for (const id of course[key].filter((value) => meeting.some((item) => item[key].includes(value)))) {
+            add(key, `${store.find(list, id)?.[LISTS[list].key] ?? missing} ist im Block doppelt belegt.`);
+          }
+        }
+        return issues;
+      }
+
+      /** Stunden im Wochendurchschnitt, Dauer × Faktor, z. B. "4,000". */
+      static sumHours(courses, factorKey, cycles) {
+        // In Tausendsteln gerechnet, damit keine Rundungsfehler entstehen.
+        const sum = Courses.#sum(courses.map((course) => course.duration
+          * Math.round(Number(course[factorKey] || Courses.getCycleFactor(course.cycleId, cycles)) * 1000)));
+        return Cycles.formatFactor((sum / 1000).toFixed(3));
+      }
+
+      /* ----- Ändern: immer über Store.changeTimetable() aufrufen ----- */
+
+      static findBlock(timetable, name) {
+        const text = name.trim().toLowerCase();
+        return text ? timetable.blocks.find((block) => block.name.toLowerCase() === text) : undefined;
+      }
+
+      /** values.block nennt den Block mit Namen. Rückgabe: die UV oder null, wenn es sie nicht mehr gibt. */
+      static save(timetable, id, { block, ...values }, cycles) {
+        let course = timetable.courses.find((item) => item.id === id);
+        if (id && !course) return null;
+        if (course) {
+          Object.assign(course, values);
+        } else {
+          course = Courses.create(values, cycles);
+          timetable.courses.push(course);
+        }
+        for (const key of ['classFactor', 'teacherFactor']) course[key] ||= Courses.getCycleFactor(course.cycleId, cycles);
+        if (block !== undefined) Courses.#setBlock(timetable, course, block.trim());
+        return course;
+      }
+
+      static #getLessons(timetable, { id, blockId }) {
+        return timetable.lessons.filter((lesson) => (blockId ? lesson.blockId === blockId : lesson.courseId === id));
+      }
+
+      /**
+       * In einem Block gelten dessen Zeiten. Hat er noch keine, bringt die UV ihre mit; beim Verlassen nimmt sie sie mit.
+       * Hat der neue Block schon Zeiten, entfallen die bisherigen, darauf weist die Oberfläche hin.
+       */
+      static #setBlock(timetable, course, name) {
+        const previous = course.blockId;
+        let block = Courses.findBlock(timetable, name);
+        if (name && !block) {
+          block = { id: createId(), name };
+          timetable.blocks.push(block);
+        }
+        if ((block?.id ?? '') === previous) {
+          // Nur die Schreibweise ist anders.
+          if (block) block.name = name;
+          return;
+        }
+        const lessons = Courses.#getLessons(timetable, course);
+        course.blockId = block?.id ?? '';
+        if (!Courses.#getLessons(timetable, course).length) {
+          timetable.lessons.push(...lessons.map((lesson) => ({
+            ...lesson, id: createId(), courseId: course.blockId ? '' : course.id, blockId: course.blockId
+          })));
+        }
+        if (previous) Courses.#dropEmptyBlocks(timetable, [previous]);
+        else timetable.lessons = timetable.lessons.filter((lesson) => lesson.courseId !== course.id);
+      }
+
+      static #dropEmptyBlocks(timetable, blockIds) {
+        const empty = blockIds.filter((id) => id && !timetable.courses.some(({ blockId }) => blockId === id));
+        timetable.blocks = timetable.blocks.filter(({ id }) => !empty.includes(id));
+        timetable.lessons = timetable.lessons.filter(({ blockId }) => !empty.includes(blockId));
+      }
+
+      /** Löscht UVs samt ihren Stunden im Plan. Die Zeiten eines Blocks bleiben, solange er noch UVs enthält. */
+      static remove(timetable, ids) {
+        const removed = timetable.courses.filter(({ id }) => ids.includes(id));
+        timetable.courses = timetable.courses.filter(({ id }) => !ids.includes(id));
+        timetable.lessons = timetable.lessons.filter(({ courseId }) => !ids.includes(courseId));
+        Courses.#dropEmptyBlocks(timetable, removed.map(({ blockId }) => blockId));
+      }
+
+      /* ----- Zusammenfassen ----- */
+
+      /** Gruppen von UVs, die sich nur in Dauer und Verteilung unterscheiden. UVs in Blöcken bleiben außen vor. */
+      static findAlike(courses) {
+        const groups = new Map();
+        for (const course of courses.filter(({ blockId }) => !blockId)) {
+          const { id, duration, distribution, ...rest } = course;
+          const key = JSON.stringify(Object.entries(rest)
+            .map(([name, value]) => [name, Array.isArray(value) ? [...value].sort() : value])
+            .sort(([a], [b]) => (a < b ? -1 : 1)));
+          groups.set(key, [...(groups.get(key) ?? []), course]);
+        }
+        return [...groups.values()].filter((group) => group.length > 1);
+      }
+
+      /** Dauer und Verteilung der zusammengefassten UV. */
+      static combine(courses) {
+        return {
+          duration: Courses.#sum(courses.map(({ duration }) => duration)),
+          distribution: courses.some(({ distribution }) => distribution.length) ? courses.flatMap(Courses.getParts) : []
+        };
+      }
+
+      /** Vereint jede Gruppe in ihrer ersten UV, soweit die UVs noch gleich sind. Die Stunden bleiben im Plan stehen. */
+      static merge(timetable, groups) {
+        for (const courses of groups.flatMap((ids) => Courses.findAlike(timetable.courses.filter(({ id }) => ids.includes(id))))) {
+          const ids = courses.map(({ id }) => id);
+          const [first] = courses;
+          Object.assign(first, Courses.combine(courses));
+          for (const lesson of timetable.lessons) if (ids.includes(lesson.courseId)) lesson.courseId = first.id;
+          timetable.courses = timetable.courses.filter((course) => course === first || !courses.includes(course));
+        }
+      }
+    }
+    /* ===== Sperrzeiten: wann eine Lehrkraft, eine Klasse oder ein Raum nicht verfügbar ist ===== */
+    /** Gearbeitet wird mit einer Kopie der Sperrzeiten, erst save() übernimmt sie in den Plan. */
+    class Locks {
+      static #getKey({ type, targetId, day, periodId }) {
+        return [type, targetId, day, periodId].join('|');
+      }
+
+      /** Vergleichbarer Stand, unabhängig von der Reihenfolge. */
+      static serialize(locks) {
+        return JSON.stringify(locks.map(Locks.#getKey).sort());
+      }
+
+      static filter(locks, { type, id }) {
+        return locks.filter((lock) => lock.type === type && lock.targetId === id);
+      }
+
+      static has(locks, lock) {
+        const key = Locks.#getKey(lock);
+        return locks.some((item) => Locks.#getKey(item) === key);
+      }
+
+      /** Sperrt die Zeiten oder gibt sie frei. Rückgabe: neue Liste. */
+      static set(locks, cells, isLocked) {
+        const keys = new Set(cells.map(Locks.#getKey));
+        const others = locks.filter((lock) => !keys.has(Locks.#getKey(lock)));
+        return isLocked ? [...others, ...cells] : others;
+      }
+
+      /** Übernimmt nur, was sich gegenüber original geändert hat: Ein anderer Tab kann inzwischen gespeichert haben. */
+      static save(timetable, locks, original) {
+        const removed = original.filter((lock) => !Locks.has(locks, lock));
+        const added = locks.filter((lock) => !Locks.has(original, lock) && !Locks.has(timetable.locks, lock));
+        timetable.locks = [...Locks.set(timetable.locks, removed, false), ...added.map((lock) => ({ id: createId(), ...lock }))];
       }
     }
 
@@ -4589,6 +5107,30 @@
         return timetables.length > 1 && timetables.some((item) => item.id === id) ? this.#deleteWithUndo('timetables', [id]) : null;
       }
 
+      /**
+       * Einzige Stelle für Änderungen am Inhalt eines Plans; change erhält den Plan und darf mehrere Datensätze ändern.
+       * Rückgabe: { result, undo } oder null, wenn es den Plan nicht mehr gibt.
+       * undo liefert false, wenn die betroffenen Datensätze inzwischen anders sind.
+       */
+      changeTimetable(id, change) {
+        const find = () => this.data.timetables.find((item) => item.id === id);
+        const timetable = find();
+        if (!timetable) return null;
+        const snapshot = Timetables.getSnapshot(timetable);
+        const result = change(timetable);
+        const changes = Timetables.getChanges(snapshot, timetable);
+        if (changes.length) this.persist();
+        return {
+          result,
+          undo: () => {
+            const current = find();
+            if (!current || !Timetables.revert(current, changes)) return false;
+            this.persist();
+            return true;
+          }
+        };
+      }
+
       /** Wo Stammdaten im Stundenplan und bei Aufsichtsbereichen vorkommen, als Satz für Rückfragen; sonst ''. */
       describeUses(ids) {
         const areas = this.data.supervisionAreas.filter(({ id, periodIds }) =>
@@ -5018,12 +5560,13 @@
         const existing = new Set(store.data.groups.map((group) => group.name.toLowerCase()));
         const updated = [...items.keys()].filter((key) => existing.has(key)).length;
         const teachers = [...unknownTeachers.values()];
+        const removed = store.sorted('groups').filter((group) => !items.has(group.name.toLowerCase()));
         return {
           items: [...items.values()], added: items.size - updated, updated, skipped,
           keyColumn: layout.columns.name,
           hasSubjects: Boolean(layout.columns.subject),
-          removed: store.sorted('groups').filter((group) => !items.has(group.name.toLowerCase()))
-            .map((group) => group.name),
+          removed: removed.map((group) => group.name),
+          removedIds: removed.map((group) => group.id),
           unknownClasses: [...unknownClasses.values()],
           newSubjects: [...newSubjects.values()],
           newTeachers: layout.createsMissing ? teachers : [],
@@ -5239,6 +5782,8 @@
           .some((dialog) => dialog !== openForm?.dialog);
         if (event.repeat || isBlocked) return;
         if (isSave) {
+          // Eine offene Auswahlliste übernimmt erst beim Schließen.
+          this.closeChoice();
           if (openForm) openForm.save();
           else this.saveAppFile();
         } else if (!openForm) {
@@ -5329,7 +5874,8 @@
         if (action) box.append(el('button', { class: 'btn', type: 'button', onclick: action.run }, action.label));
         box.append(close);
         // Ein offenes Formular verdeckt die Seite, dann erscheint die Meldung darin.
-        (this.entryDialog.open ? this.entryNotices : this.notices).replaceChildren(box);
+        const dialog = this.forms.find((form) => form.dialog.open)?.dialog;
+        (dialog?.querySelector('[data-notices]') ?? this.notices).replaceChildren(box);
       }
 
       confirm(title, text, okLabel, cancelLabel = 'Abbrechen') {
@@ -5518,7 +6064,170 @@
       }
     });
 
-    /* ===== Ansicht „Stundenplan“: Pläne anlegen, kopieren, umbenennen und löschen. ===== */
+    /* ===== Auswahlliste für Felder der UV, die Stammdaten enthalten: im Formular und direkt in der Tabelle. ===== */
+    UI.addPart({
+      setup() {
+        // Offene Liste: { button, panel, close } oder null.
+        this.choice = null;
+        const isOutside = (target) => this.choice && !this.choice.panel.contains(target) && !this.choice.button.contains(target);
+        document.addEventListener('pointerdown', ({ target }) => { if (isOutside(target)) this.closeChoice(); });
+        // Beim Scrollen und Ändern der Fenstergröße bleibt die Liste am Button.
+        document.addEventListener('scroll', ({ target }) => { if (isOutside(target)) this.placeChoice(); }, true);
+        window.addEventListener('resize', () => this.placeChoice());
+      }
+    }, class {
+      /** Kurzform der gewählten Stammdaten, z. B. "1a, 1b"; gelöschte erscheinen als „fehlende Klasse“. */
+      describeLinks(key, ids) {
+        const { list, missing } = Courses.LINKS[key];
+        return ids.map((id) => this.store.find(list, id)?.[LISTS[list].key] ?? missing).join(', ');
+      }
+
+      /**
+       * key: Feld aus Courses.LINKS; getIds liefert die gewählten Kennungen, onChoose erhält die neuen.
+       * getContext ergänzt die Beschriftung für Screenreader, in der Tabelle um die UV.
+       * Rückgabe: { button, update }; update zeigt den aktuellen Stand an.
+       */
+      createChoiceButton(key, getIds, onChoose, attributes = {}, getContext = () => '') {
+        const text = el('span', {});
+        const button = el('button', {
+          class: 'choice-button', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'data-key': key, ...attributes,
+          onclick: () => {
+            if (this.choice?.button === button) this.closeChoice();
+            else this.openChoice(button, key, getIds(), (ids) => { onChoose(ids); update(); });
+          }
+        }, text);
+        const update = () => {
+          const value = this.describeLinks(key, getIds());
+          text.textContent = value;
+          button.title = value;
+          button.setAttribute('aria-label', `${Courses.LINKS[key].label}: ${value || 'leer'}${getContext()}`);
+        };
+        update();
+        return { button, update };
+      }
+
+      /** Übernommen wird beim Schließen; Esc verwirft die Auswahl. */
+      openChoice(button, key, ids, onChoose) {
+        this.closeChoice();
+        const SEARCH_FROM = 9;
+        const { label, list, isMulti = false, missing } = Courses.LINKS[key];
+        let chosen = [...ids];
+        const options = [
+          ...ids.filter((id) => !this.store.find(list, id)).map((id) => [id, missing]),
+          ...this.store.sorted(list).map((item) => [item.id, this.describeOption(list, item)])
+        ];
+        const rows = options.map(([id, text]) => {
+          if (!isMulti) {
+            return el('button', {
+              class: 'choice-option', type: 'button', 'aria-pressed': String(chosen.includes(id)),
+              onclick: () => { chosen = [id]; this.closeChoice(); }
+            }, text);
+          }
+          const box = el('input', {
+            type: 'checkbox', value: id, checked: chosen.includes(id),
+            onchange: () => { chosen = box.checked ? [...chosen, id] : chosen.filter((other) => other !== id); }
+          });
+          return el('label', { class: 'check' }, box, el('span', {}, text));
+        });
+        const search = el('input', {
+          type: 'search', placeholder: 'Suchen', 'aria-label': `${label} suchen`,
+          oninput: () => {
+            const text = search.value.trim().toLowerCase();
+            for (const row of rows) row.hidden = !row.textContent.toLowerCase().includes(text);
+            this.placeChoice();
+          }
+        });
+        const clear = el('button', {
+          class: 'choice-option', type: 'button', onclick: () => { chosen = []; this.closeChoice(); }
+        }, 'Ohne Angabe');
+        const panel = el('div', { class: 'picker choice', popover: 'manual', role: 'dialog', 'aria-label': `${label} auswählen`, tabindex: -1 },
+          ...(rows.length >= SEARCH_FROM ? [search] : []),
+          el('div', { class: 'picker-list' }, ...(rows.length ? [clear, ...rows]
+            : [el('p', { class: 'hint' }, `In den Stammdaten stehen noch keine ${LISTS[list].title}.`)])));
+        panel.addEventListener('keydown', (event) => this.handleChoiceKey(event));
+        panel.addEventListener('focusout', ({ relatedTarget }) => {
+          if (relatedTarget && !panel.contains(relatedTarget) && !button.contains(relatedTarget)) this.closeChoice();
+        });
+
+        const close = (isCancelled) => {
+          // Zuerst merken, dass nichts mehr offen ist: Das Entfernen löst weitere Ereignisse aus.
+          this.choice = null;
+          if (panel.contains(document.activeElement)) button.focus({ preventScroll: true });
+          panel.remove();
+          button.setAttribute('aria-expanded', 'false');
+          // Gespeichert wird in der Reihenfolge der Liste, nicht der Klicks.
+          chosen = options.map(([id]) => id).filter((id) => chosen.includes(id));
+          if (!isCancelled && JSON.stringify(chosen) !== JSON.stringify(ids)) onChoose(chosen);
+        };
+        // Außerhalb eines offenen Dialogs wäre die Liste nicht bedienbar.
+        (button.closest('dialog') ?? document.body).append(panel);
+        this.choice = { button, panel, close };
+        button.setAttribute('aria-expanded', 'true');
+        panel.showPopover();
+        this.placeChoice();
+        // „Ohne Angabe“ zuletzt, sonst leert ein zweites Enter das Feld.
+        const start = ['input[type="search"]', 'input:checked, [aria-pressed="true"]', 'input, [aria-pressed]', '.choice-option']
+          .map((selector) => panel.querySelector(selector)).find(Boolean) ?? panel;
+        start.focus({ preventScroll: true });
+      }
+
+      describeOption(list, item) {
+        const name = list === 'teachers' ? [item.lastName, item.firstName].filter(Boolean).join(', ')
+          : { subjects: item.name, groups: item.title }[list];
+        const short = item[LISTS[list].key];
+        return name ? `${short} – ${name}` : short;
+      }
+
+      closeChoice(isCancelled = false) {
+        this.choice?.close(isCancelled);
+      }
+
+      /** Unter dem Button, bei Platzmangel darüber oder am Rand des Fensters. */
+      placeChoice() {
+        if (!this.choice) return;
+        const { button, panel } = this.choice;
+        const MARGIN = 8;
+        const anchor = button.getBoundingClientRect();
+        const { offsetWidth: width, offsetHeight: height } = panel;
+        const below = anchor.bottom + 4;
+        const top = below + height + MARGIN <= window.innerHeight ? below : anchor.top - height - 4;
+        panel.style.left = `${Math.max(MARGIN, Math.min(anchor.left, window.innerWidth - width - MARGIN))}px`;
+        panel.style.top = `${Math.max(MARGIN, Math.min(top, window.innerHeight - height - MARGIN))}px`;
+      }
+
+      handleChoiceKey(event) {
+        const { key, target } = event;
+        const getItems = () => [...this.choice.panel.querySelectorAll('input, button')].filter((item) => item.getClientRects().length);
+        if (key === 'Escape') {
+          // Esc schließt nur die Liste, nicht das Formular.
+          event.preventDefault();
+          event.stopPropagation();
+          this.closeChoice(true);
+        } else if (key === 'Enter' && event.repeat) {
+          // Gedrückt gehaltenes Enter öffnet nur die Liste.
+          event.preventDefault();
+        } else if (key === 'Enter' && target.type === 'search' && target.value.trim()) {
+          event.preventDefault();
+          // Nur ein eindeutiger Treffer wird übernommen.
+          const found = getItems().filter((item) => item.matches('[type="checkbox"], [aria-pressed]'));
+          if (found.length !== 1) return;
+          if (!found[0].checked) found[0].click();
+          this.closeChoice();
+        } else if (key === 'Enter' && target.matches('input')) {
+          event.preventDefault();
+          this.closeChoice();
+        } else if (key === 'Tab') {
+          // Am Rand der Liste geht es beim Button weiter, von dort zum nächsten Feld.
+          if (target === getItems().at(event.shiftKey ? 0 : -1)) this.closeChoice();
+        } else if (key === 'ArrowDown' || key === 'ArrowUp') {
+          const items = getItems();
+          const next = items[items.indexOf(target) + (key === 'ArrowDown' ? 1 : -1)];
+          event.preventDefault();
+          next?.focus();
+        }
+      }
+    });
+    /* ===== Ansicht „Stundenplan“: Pläne anlegen, kopieren, umbenennen und löschen. Die UVs stehen in courses.js. ===== */
     UI.addPart({
       view: 'stundenplan',
 
@@ -5554,7 +6263,9 @@
       },
 
       create() {
-        this.openTimetableForm(true);
+        // Ohne Plan gibt es noch nichts, dem sich eine UV hinzufügen ließe.
+        if (this.getTimetable()) this.openCourse();
+        else this.openTimetableForm(true);
       }
     }, class {
       /** Der gewählte Plan oder null, solange es keinen gibt. */
@@ -5582,12 +6293,18 @@
         deleteButton.disabled = timetables.length < 2;
         deleteButton.title = timetables.length === 1 ? 'Der letzte Plan lässt sich nicht löschen.' : 'Löscht den gewählten Plan';
 
+        document.getElementById('timetable-plans').hidden = !selected;
+        this.renderCourses();
+        const state = document.getElementById('timetable-state');
         if (!selected) {
-          this.timetableContent.replaceChildren(this.createEmptyState('Noch kein Stundenplan vorhanden.',
+          state.replaceChildren(this.createEmptyState('Noch kein Stundenplan vorhanden.',
             'Über „Ersten Plan anlegen“ beginnt der erste Plan.'));
           return;
         }
         const today = toIsoDate(new Date());
+        const sameStart = Timetables.findSameStart(selected, all);
+        state.replaceChildren(el('strong', {}, selected.name), `, gültig ab ${this.formatDate(selected.validFrom)}: ${Timetables.describeStatus(selected, all, today)}`,
+          ...(sameStart.length ? [el('span', { class: 'warning-text' }, this.describeSameStart(sameStart))] : []));
         this.timetableContent.replaceChildren(this.createTable('Stundenpläne', ['Plan', 'Gültig ab', 'Status'],
           timetables.map((timetable) => {
             const status = el('td', {}, Timetables.describeStatus(timetable, all, today));
@@ -5691,6 +6408,576 @@
             this.timetableSelect.focus();
           }
         });
+      }
+    });
+    /* ===== Stundenplan: Tabelle der Unterrichtsveranstaltungen (UV), direkt bearbeitbar. ===== */
+    UI.addPart({
+      setup() {
+        const byId = (id) => document.getElementById(id);
+        this.courseArea = byId('course-area');
+        this.courseContent = byId('course-content');
+        this.courseFilterSelect = byId('course-filter');
+        this.addCourseButton = byId('add-course');
+        this.mergeCoursesButton = byId('merge-courses');
+        // Gewählte Klasse, Lehrkraft oder Raum als { type, id }; null zeigt alle UVs.
+        this.courseFilter = null;
+        // Aktualisiert die angezeigten Zeilen, ohne sie neu aufzubauen.
+        this.courseRows = [];
+        this.courseSelection = this.createSelection({
+          content: this.courseContent,
+          countLabel: (count) => this.countCourses(count),
+          onClear: () => this.restoreCourseFocus(),
+          onDelete: () => this.deleteCourses(this.courseSelection.getItems().map(({ id }) => id))
+        });
+        this.courseContent.after(this.courseSelection.bar);
+        this.courseFilterSelect.addEventListener('change', () => {
+          const [type, id] = this.courseFilterSelect.value.split(':');
+          this.courseFilter = id ? { type, id } : null;
+          this.renderCourses();
+        });
+        this.addCourseButton.addEventListener('click', () => this.openCourse());
+        this.mergeCoursesButton.addEventListener('click', () => this.mergeCourses());
+        this.courseContent.addEventListener('keydown', (event) => this.handleCourseKey(event));
+        // Für eine wiederhergestellte Eingabe meldet der Browser selbst keine Änderung, siehe keepCourseCell().
+        this.courseContent.addEventListener('focusout', ({ target }) => {
+          if (target.matches('input.cell-input')) target.dispatchEvent(new Event('change'));
+        });
+      }
+    }, class {
+      countCourses(count) {
+        return count === 1 ? '1 UV' : `${count} UVs`;
+      }
+
+      describeCourse(course) {
+        return ['subjectId', 'classIds', 'teacherIds'].map((key) => this.describeLinks(key, [course[key]].flat().filter(Boolean)))
+          .filter(Boolean).join(', ') || 'UV ohne Angaben';
+      }
+
+      /** Auswahl aus Klassen, Lehrkräften und Räumen; value ist "class:<id>". */
+      createResourceGroups(getSuffix = () => '') {
+        return Object.entries(Courses.RESOURCES).map(([type, { title, list }]) => {
+          const items = this.store.sorted(list);
+          return items.length ? el('optgroup', { label: title }, ...items.map((item) =>
+            el('option', { value: `${type}:${item.id}` }, this.describeOption(list, item) + getSuffix(type, item.id)))) : null;
+        }).filter(Boolean);
+      }
+
+      renderCourses() {
+        this.closeChoice();
+        const restoreCell = this.keepCourseCell();
+        const timetable = this.getTimetable();
+        this.courseArea.hidden = !timetable;
+        this.addCourseButton.disabled = !timetable;
+        document.getElementById('open-locks').disabled = !timetable;
+        this.courseRows = [];
+        if (!timetable) {
+          this.mergeCoursesButton.disabled = true;
+          return;
+        }
+        const { type, id } = this.courseFilter ?? {};
+        if (type && !this.store.find(Courses.RESOURCES[type].list, id)) this.courseFilter = null;
+        this.courseFilterSelect.replaceChildren(el('option', { value: '' }, 'Alle UVs'), ...this.createResourceGroups());
+        this.courseFilterSelect.value = this.courseFilter ? `${type}:${id}` : '';
+
+        // Der Vergleich nutzt angezeigte Texte, die je UV nur einmal ermittelt werden.
+        const getText = (key, course) => this.describeLinks(key, [course[key]].flat().filter(Boolean)) || '\uffff';
+        this.shownCourses = this.getFilteredCourses(timetable).map((course) =>
+          [course, ['classIds', 'subjectId', 'teacherIds'].map((key) => getText(key, course))])
+          .sort(([, a], [, b]) => a.reduce((order, text, index) => order || compareText(text, b[index]), 0))
+          .map(([course]) => course);
+        this.courseContent.replaceChildren(this.shownCourses.length ? this.createCourseTable(timetable) : this.createEmptyState(
+          this.courseFilter ? 'Keine UV für diese Auswahl.' : 'Noch keine UVs vorhanden.',
+          'Über „UV hinzufügen“ entsteht eine neue. Sie nennt Fach, Klassen, Lehrkräfte und Räume, aber noch keine Uhrzeit.'));
+        this.courseSelection.show(this.shownCourses);
+        this.updateCourses();
+        restoreCell();
+      }
+
+      /** Ein anderer Tab kann die Tabelle neu aufbauen, während hier getippt wird. Rückgabe: stellt Eingabe und Fokus wieder her. */
+      keepCourseCell() {
+        const cell = document.activeElement;
+        const key = cell?.dataset.key;
+        if (!key || !this.courseContent.contains(cell)) return () => {};
+        const { edit } = cell.closest('tr').querySelector('[data-edit]').dataset;
+        // Das Entfernen des Felds soll nichts speichern.
+        cell.onchange = null;
+        return () => {
+          const next = this.courseContent.querySelector(`[data-edit="${CSS.escape(edit)}"]`)?.closest('tr').querySelector(`[data-key="${key}"]`);
+          next?.focus();
+          if (next?.matches('input')) next.value = cell.value;
+        };
+      }
+
+      getFilteredCourses(timetable) {
+        if (!this.courseFilter) return timetable.courses;
+        const { type, id } = this.courseFilter;
+        return timetable.courses.filter((course) => course[Courses.RESOURCES[type].key].includes(id));
+      }
+
+      createCourseTable(timetable) {
+        const rows = this.shownCourses.map((course) => this.createCourseRow(course, timetable.id));
+        return this.createTable('Unterrichtsveranstaltungen', [
+          this.createSelectBox(this.shownCourses.map(({ id }) => id), 'Alle angezeigten UVs markieren'),
+          'Fach', 'Klassen', 'Lehrkräfte', 'Räume', 'Dauer', 'Verteilung', 'Periode', 'Block', 'Faktor Lehrkraft', 'Faktor Klasse',
+          'Lerngruppe', 'Bemerkung', 'Hinweise', 'Aktionen'], rows);
+      }
+
+      createCourseRow(shown, timetableId) {
+        const { id } = shown;
+        // Nach „Rückgängig“ oder einer Änderung in einem anderen Tab ist es ein neues Objekt.
+        const find = () => this.findTimetable(timetableId)?.courses.find((course) => course.id === id) ?? shown;
+        const change = (values) => this.changeCourse(timetableId, id, values);
+        const updates = [];
+        const getLabel = () => this.describeCourse(find());
+        const label = getLabel();
+
+        const createLink = (key) => {
+          const { isMulti } = Courses.LINKS[key];
+          const { button, update } = this.createChoiceButton(key, () => [find()[key]].flat().filter(Boolean),
+            (ids) => change({ [key]: isMulti ? ids : ids[0] ?? '' }), {}, () => `, UV ${getLabel()}`);
+          updates.push(update);
+          return el('td', {}, button);
+        };
+        const createInput = (key, title) => {
+          const format = () => (key === 'block' ? this.getBlockName(timetableId, find()) : Courses.format(find(), key));
+          const input = el('input', {
+            class: `cell-input cell-${key}`, type: 'text', autocomplete: 'off', 'data-key': key, 'data-title': title,
+            list: key === 'block' ? 'course-blocks' : null,
+            onchange: () => {
+              if (input.value.trim() === format()) return;
+              const value = Courses.parse(key, input.value);
+              if (value === null) this.notify(`„${input.value.trim()}“ passt nicht. ${this.getCourseFieldHint(key)}`, 'warning');
+              else change({ [key]: value });
+              input.value = format();
+            }
+          });
+          updates.push(() => { if (input !== document.activeElement) input.value = format(); });
+          input.value = format();
+          return el('td', {}, input);
+        };
+        const cycle = el('select', {
+          class: 'cell-input', 'data-key': 'cycleId', 'data-title': 'Periode', onchange: () => this.changeCourseCycle(timetableId, find(), cycle.value)
+        }, ...this.createCycleOptions(shown.cycleId));
+        updates.push(() => { cycle.value = find().cycleId; });
+        const issues = el('td', { class: 'course-issues' });
+        updates.push(() => {
+          const timetable = this.findTimetable(timetableId);
+          const text = timetable ? Courses.check(find(), timetable, this.store).map((issue) => issue.text).join(' ') : '';
+          if (issues.textContent !== text) issues.replaceChildren(...(text ? [el('span', { class: 'warning-text' }, text)] : []));
+        });
+        this.courseRows.push(() => updates.forEach((update) => update()));
+        const row = el('tr', {}, this.createSelectCell(id, label),
+          ...['subjectId', 'classIds', 'teacherIds', 'roomIds'].map(createLink),
+          createInput('duration', 'Dauer'), createInput('distribution', 'Verteilung'), el('td', {}, cycle), createInput('block', 'Block'),
+          createInput('teacherFactor', 'Faktor Lehrkraft'), createInput('classFactor', 'Faktor Klasse'),
+          createLink('groupId'), createInput('note', 'Bemerkung'), issues,
+          this.createRowActions(id, label, () => this.openCourse(id), () => this.deleteCourses([id])));
+        // Die Beschriftungen für Screenreader nennen die UV und folgen ihren Änderungen.
+        updates.push(() => {
+          const text = getLabel();
+          for (const cell of row.querySelectorAll('[data-title]')) cell.setAttribute('aria-label', `${cell.dataset.title}, UV ${text}`);
+          row.querySelector('[data-select]').setAttribute('aria-label', `${text} markieren`);
+          row.querySelector('[data-edit]').setAttribute('aria-label', `${text} bearbeiten`);
+          row.querySelector('[data-delete]').setAttribute('aria-label', `${text} löschen`);
+        });
+        return row;
+      }
+
+      /** Eine gelöschte Periode bleibt wählbar, bis eine andere gewählt ist. */
+      createCycleOptions(cycleId) {
+        const isMissing = cycleId && !this.store.find('cycles', cycleId);
+        return [el('option', { value: '' }, 'wöchentlich'),
+          ...(isMissing ? [el('option', { value: cycleId }, 'fehlende Periode')] : []),
+          ...this.store.sorted('cycles').map(({ id, short, name }) => el('option', { value: id }, name || short))];
+      }
+
+      getBlockName(timetableId, { blockId }) {
+        if (!blockId) return '';
+        return this.findTimetable(timetableId)?.blocks.find(({ id }) => id === blockId)?.name ?? 'fehlender Block';
+      }
+
+      getCourseFieldHint(key) {
+        if (key === 'duration') return `Die Dauer ist eine ganze Zahl von 1 bis ${Courses.MAX_HOURS}.`;
+        return key === 'distribution' ? 'Die Verteilung bitte wie 2-2-2 eingeben.' : 'Der Faktor ist eine Zahl ab 0, zum Beispiel 0,500.';
+      }
+
+      /** Übernimmt eine Änderung aus der Tabelle. Die Zeile bleibt an ihrem Platz, auch wenn sich die Sortierung ändert. */
+      changeCourse(timetableId, id, values) {
+        const saved = this.saveCourse(timetableId, id, values);
+        if (!saved) {
+          this.render();
+          this.notify('Die UV ist nicht mehr vorhanden und wurde nicht geändert.', 'warning');
+          return;
+        }
+        this.updateCourses();
+        if (saved.lost) this.notifyLostLessons(saved);
+      }
+
+      /** Gemeinsam für Tabelle und Formular. Rückgabe: { course, lost, undo }, lost ist die Anzahl entfallener Stunden; null, wenn UV oder Plan fehlt. */
+      saveCourse(timetableId, id, values) {
+        const countLessons = () => this.findTimetable(timetableId)?.lessons.length ?? 0;
+        const before = countLessons();
+        const done = this.store.changeTimetable(timetableId, (timetable) => Courses.save(timetable, id, values, this.store.data.cycles));
+        return done?.result ? { course: done.result, lost: Math.max(0, before - countLessons()), undo: done.undo } : null;
+      }
+
+      notifyLostLessons({ course, lost: count, undo }) {
+        this.notifyCourseUndo(`Im Block gelten dessen Zeiten. Aus dem Plan entfallen: ${count === 1 ? '1 Unterrichtsstunde' : `${count} Unterrichtsstunden`}.`,
+          'Der Block ist wieder wie vorher.', undo, course.id);
+      }
+
+      changeCourseCycle(timetableId, course, cycleId) {
+        const { cycles } = this.store.data;
+        const previous = Courses.getCycleFactor(course.cycleId, cycles);
+        const hasOwnFactor = [course.teacherFactor, course.classFactor].some((factor) => factor && factor !== previous);
+        const factor = Courses.getCycleFactor(cycleId, cycles);
+        this.changeCourse(timetableId, course.id, { cycleId, teacherFactor: factor, classFactor: factor });
+        if (hasOwnFactor) this.notify('Von Hand geänderte Faktoren wurden an die neue Periode angepasst.');
+      }
+
+      /** Hinweise anderer Zeilen, Summe und Blöcke hängen an jeder Änderung. */
+      updateCourses() {
+        const timetable = this.getTimetable();
+        for (const update of this.courseRows) update();
+        document.getElementById('course-blocks').replaceChildren(...timetable.blocks.map(({ name }) => name).sort(compareText)
+          .map((name) => el('option', { value: name })));
+        const courses = this.getFilteredCourses(timetable);
+        const { factor } = Courses.RESOURCES[this.courseFilter?.type] ?? {};
+        document.getElementById('course-sum').textContent = this.countCourses(courses.length)
+          + (factor ? `, ${Courses.sumHours(courses, factor, this.store.data.cycles)} Stunden (Dauer × Faktor)` : '');
+        const hasAlike = Courses.findAlike(courses).length > 0;
+        this.mergeCoursesButton.disabled = !hasAlike;
+        this.mergeCoursesButton.title = hasAlike ? 'Macht aus gleichen UVs eine einzige. Sind UVs markiert, gilt es nur für diese.'
+          : 'Keine der angezeigten UVs unterscheidet sich nur in Dauer und Verteilung.';
+      }
+
+      handleCourseKey(event) {
+        const { target, key } = event;
+        if (!target.matches('input.cell-input')) return;
+        if (key === 'Escape') {
+          // Verwirft die Eingabe in dieser Zelle.
+          const course = this.getCourseOfRow(target);
+          if (course) target.value = target.dataset.key === 'block' ? this.getBlockName(this.getTimetable().id, course) : Courses.format(course, target.dataset.key);
+        } else if (key === 'Enter') {
+          target.dispatchEvent(new Event('change'));
+        } else if ((event.ctrlKey || event.metaKey) && key.toLowerCase() === 's') {
+          // Die Eingabe soll schon in der gespeicherten Datei stehen. Bei einer ungültigen bleibt die Warnung sichtbar.
+          if (Courses.parse(target.dataset.key, target.value) === null) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+          target.dispatchEvent(new Event('change'));
+        }
+      }
+
+      getCourseOfRow(target) {
+        const id = target.closest('tr').querySelector('[data-edit]').dataset.edit;
+        return this.getTimetable().courses.find((course) => course.id === id);
+      }
+
+      restoreCourseFocus(id) {
+        if (!this.isFocusLost()) return;
+        const button = id && this.courseContent.querySelector(`[data-edit="${CSS.escape(id)}"]`);
+        (button || this.addCourseButton).focus();
+      }
+
+      async deleteCourses(ids) {
+        const current = this.getTimetable();
+        const { id: timetableId, courses } = current;
+        const names = courses.filter(({ id }) => ids.includes(id)).map((course) => this.describeCourse(course));
+        if (!names.length) return;
+        const label = names.length === 1 ? `„${names[0]}“` : this.countCourses(names.length);
+        const rest = structuredClone(current);
+        Courses.remove(rest, ids);
+        const lessons = current.lessons.length - rest.lessons.length;
+        const text = (names.length === 1 ? `${label} wird aus dem Stundenplan gelöscht.` : `Gelöscht werden: ${this.summarize(names)}.`)
+          + (lessons ? ` Im Plan entfallen: ${lessons === 1 ? '1 Unterrichtsstunde' : `${lessons} Unterrichtsstunden`}.` : '');
+        if (!await this.confirm(names.length === 1 ? 'UV löschen?' : `${label} löschen?`, text, 'Löschen')) return;
+        const done = this.store.changeTimetable(timetableId, (timetable) => Courses.remove(timetable, ids));
+        this.render();
+        this.restoreCourseFocus();
+        if (done) this.notifyCourseUndo(`${label} gelöscht.`, `${label} wiederhergestellt.`, done.undo, ids[0]);
+      }
+
+      /** Meldung mit „Rückgängig“ für Löschen und Zusammenfassen. */
+      notifyCourseUndo(text, undoneText, undo, id) {
+        this.notify(text, 'info', {
+          label: 'Rückgängig',
+          run: () => {
+            const isUndone = undo();
+            this.render();
+            if (isUndone) this.notify(undoneText);
+            else this.notify('Die UVs oder ihre Blöcke wurden inzwischen geändert. Das lässt sich nicht mehr rückgängig machen.', 'warning');
+            this.restoreCourseFocus(id);
+          }
+        });
+      }
+
+      async mergeCourses() {
+        const timetable = this.getTimetable();
+        const marked = this.courseSelection.getItems();
+        const groups = Courses.findAlike(marked.length ? marked : this.getFilteredCourses(timetable));
+        if (!groups.length) {
+          this.notify('Unter den markierten UVs unterscheiden sich keine nur in Dauer und Verteilung.', 'warning');
+          return;
+        }
+        const names = groups.map((group) => {
+          const combined = Courses.combine(group);
+          return `„${this.describeCourse(group[0])}“: ${this.countCourses(group.length)} werden eine mit Dauer ${combined.duration}`
+            + (combined.distribution.length ? ` und Verteilung ${combined.distribution.join('-')}` : '');
+        });
+        if (!await this.confirm('UVs zusammenfassen?', `${this.summarize(names)}.`, 'Zusammenfassen')) return;
+        const ids = groups.map((group) => group.map(({ id }) => id));
+        const done = this.store.changeTimetable(timetable.id, (current) => Courses.merge(current, ids));
+        this.render();
+        this.restoreCourseFocus(ids[0][0]);
+        if (done) this.notifyCourseUndo(`${this.countCourses(ids.flat().length)} zusammengefasst.`, 'Die UVs sind wieder getrennt.', done.undo, ids[0][0]);
+      }
+    });
+    /* ===== Stundenplan: Formular für Unterrichtsveranstaltungen (UV). ===== */
+    UI.addPart({
+      setup() {
+        const byId = (id) => document.getElementById(id);
+        this.courseDialog = byId('course-dialog');
+        this.courseForm = byId('course-form');
+        // id: bearbeitete UV, null beim Anlegen; isSaved: Die Angaben stehen unverändert im Plan.
+        this.courseEditing = { timetableId: null, id: null, lastId: null, isSaved: false };
+        this.courseChoices = Object.keys(Courses.LINKS).map((key) => {
+          const input = this.courseForm.elements[key];
+          const choice = this.createChoiceButton(key, () => input.value.split(' ').filter(Boolean), (ids) => {
+            input.value = ids.join(' ');
+            this.updateCourseIssues();
+          }, { id: `course-${key}` });
+          input.after(choice.button);
+          return choice;
+        });
+        this.registerForm(this.courseDialog, this.courseForm, () => this.submitCourse(false));
+        this.courseForm.addEventListener('input', () => this.updateCourseIssues());
+        this.courseForm.elements.cycleId.addEventListener('change', ({ target }) => {
+          const factor = Cycles.formatFactor(Courses.getCycleFactor(target.value, this.store.data.cycles));
+          this.courseForm.elements.teacherFactor.value = factor;
+          this.courseForm.elements.classFactor.value = factor;
+          this.updateCourseIssues();
+        });
+        this.courseForm.addEventListener('submit', (event) => {
+          event.preventDefault();
+          this.submitCourse(false);
+        });
+        byId('course-next').addEventListener('click', () => this.submitCourse(true));
+        byId('course-cancel').addEventListener('click', () => this.courseDialog.close());
+        this.courseDialog.addEventListener('close', () => {
+          this.closeChoice(true);
+          this.restoreCourseFocus(this.courseEditing.lastId);
+        });
+      }
+    }, class {
+      openCourse(id = null) {
+        const timetable = this.getTimetable();
+        const existing = timetable?.courses.find((course) => course.id === id);
+        if (!timetable || (id && !existing)) return;
+        const { type, id: resourceId } = this.courseFilter ?? {};
+        const course = existing ?? Courses.create(type ? { [Courses.RESOURCES[type].key]: [resourceId] } : {}, this.store.data.cycles);
+        this.courseEditing = { timetableId: timetable.id, id, lastId: id, isSaved: Boolean(id) };
+        document.getElementById('course-title').textContent = `Unterrichtsveranstaltung ${id ? 'bearbeiten' : 'hinzufügen'}`;
+        document.getElementById('course-notices').replaceChildren();
+
+        const { elements } = this.courseForm;
+        for (const key of Object.keys(Courses.LINKS)) elements[key].value = [course[key]].flat().join(' ');
+        for (const key of ['duration', 'distribution', 'teacherFactor', 'classFactor', 'note']) elements[key].value = Courses.format(course, key);
+        elements.block.value = this.getBlockName(timetable.id, course);
+        elements.cycleId.replaceChildren(...this.createCycleOptions(course.cycleId));
+        elements.cycleId.value = course.cycleId;
+        for (const { update } of this.courseChoices) update();
+        this.updateCourseIssues();
+        this.savedFormState = this.getFormState(this.courseForm);
+        this.courseDialog.showModal();
+        document.getElementById('course-subjectId').focus();
+      }
+
+      readCourseForm() {
+        const { elements } = this.courseForm;
+        const texts = Object.fromEntries(['cycleId', 'duration', 'distribution', 'teacherFactor', 'classFactor', 'note', 'block']
+          .map((key) => [key, elements[key].value.trim()]));
+        for (const [key, { isMulti }] of Object.entries(Courses.LINKS)) {
+          const ids = elements[key].value.split(' ').filter(Boolean);
+          texts[key] = isMulti ? ids : ids[0] ?? '';
+        }
+        return Courses.read(texts, this.store.data.cycles);
+      }
+
+      /** Nur Warnungen, sie verhindern das Speichern nicht. */
+      updateCourseIssues() {
+        const { timetableId, id, lastId } = this.courseEditing;
+        const timetable = this.findTimetable(timetableId);
+        if (!timetable) return;
+        const { values, issues } = this.readCourseForm();
+        const isUnchanged = this.courseEditing.isSaved && this.getFormState(this.courseForm) === this.savedFormState;
+        // Unveränderte Angaben sollen nicht vor der eben gespeicherten UV warnen.
+        const candidate = { ...values, id: id ?? (isUnchanged ? lastId : ''), blockId: Courses.findBlock(timetable, values.block)?.id ?? '' };
+        issues.push(...Courses.check(candidate, timetable, this.store));
+        const keys = new Set(issues.map(({ key }) => key));
+        for (const field of this.courseForm.querySelectorAll('[data-key]')) field.classList.toggle('input-warning', keys.has(field.dataset.key));
+        const texts = [...new Set(issues.map(({ text }) => text))];
+        const list = document.getElementById('course-issues');
+        if ([...list.children].map((item) => item.textContent).join('\n') === texts.join('\n')) return;
+        list.replaceChildren(...texts.map((text) => el('li', {}, text)));
+      }
+
+      /** keepOpen: Das Formular bleibt mit allen Angaben offen; neu angelegt wird dann die nächste UV. */
+      submitCourse(keepOpen) {
+        this.closeChoice();
+        const { timetableId, id } = this.courseEditing;
+        // Sonst entstünde dieselbe UV beim Schließen ein zweites Mal.
+        if (this.courseEditing.isSaved && this.getFormState(this.courseForm) === this.savedFormState) {
+          if (!keepOpen) this.courseDialog.close();
+          else this.notify(id ? 'Es wurde nichts geändert.' : 'Diese UV ist schon gespeichert. Für eine weitere bitte zuerst etwas ändern.', 'warning');
+          return;
+        }
+        const { values } = this.readCourseForm();
+        const existing = this.findTimetable(timetableId)?.courses.find((course) => course.id === id);
+        // Unverändert: Der Name eines fehlenden Blocks soll keinen neuen anlegen.
+        if (existing && values.block === this.getBlockName(timetableId, existing)) delete values.block;
+        const done = this.saveCourse(timetableId, id, values);
+        if (!done) {
+          this.courseDialog.close();
+          this.render();
+          this.notify('Der Plan oder die UV ist nicht mehr vorhanden. Es wurde nichts gespeichert.', 'warning');
+          return;
+        }
+        const saved = done.course;
+        Object.assign(this.courseEditing, { lastId: saved.id, isSaved: true });
+        this.savedFormState = this.getFormState(this.courseForm);
+        // Die gespeicherte UV soll in der Tabelle zu sehen sein.
+        if (!this.getFilteredCourses(this.findTimetable(timetableId)).includes(saved)) this.courseFilter = null;
+        this.render();
+        // Entfallen Stunden, schließt das Formular, damit „Rückgängig“ erreichbar ist.
+        if (!keepOpen || done.lost) {
+          this.courseDialog.close();
+          if (done.lost) this.notifyLostLessons(done);
+          return;
+        }
+        this.updateCourseIssues();
+        this.notify(id ? 'Die UV ist gespeichert.'
+          : `„${this.describeCourse(saved)}“ ist gespeichert. Für die nächste UV nur ändern, was abweicht.`);
+        document.getElementById('course-subjectId').focus();
+      }
+    });
+    /* ===== Stundenplan: Sperrzeiten im Wochenraster eintragen. ===== */
+    UI.addPart({
+      setup() {
+        const byId = (id) => document.getElementById(id);
+        this.lockDialog = byId('lock-dialog');
+        this.lockForm = byId('lock-form');
+        this.lockTarget = byId('lock-target');
+        this.lockGrid = byId('lock-grid');
+        // Arbeitskopie aller Sperrzeiten des Plans; so lässt sich zwischen Lehrkräften, Klassen und Räumen wechseln.
+        // original ist der Stand beim Öffnen.
+        this.lockDraft = { timetableId: null, locks: [], original: [] };
+        byId('open-locks').addEventListener('click', () => this.openLocks());
+        byId('lock-cancel').addEventListener('click', () => this.lockDialog.close());
+        byId('lock-clear').addEventListener('click', () => {
+          const own = Locks.filter(this.lockDraft.locks, this.getLockTarget());
+          this.setLocks(own, false);
+        });
+        this.lockTarget.addEventListener('change', () => this.updateLocks());
+        this.lockGrid.addEventListener('click', ({ target }) => {
+          const button = target.closest('button');
+          if (button) this.toggleLocks(button.dataset);
+        });
+        this.registerForm(this.lockDialog, this.lockForm, () => this.submitLocks());
+        this.lockForm.addEventListener('submit', (event) => {
+          event.preventDefault();
+          this.submitLocks();
+        });
+      }
+    }, class {
+      openLocks() {
+        const timetable = this.getTimetable();
+        if (!timetable) return;
+        const groups = this.createResourceGroups();
+        if (!groups.length || !this.store.data.periods.length) {
+          this.notify(`Für Sperrzeiten fehlen in den Stammdaten noch ${groups.length ? 'Zeiten in der Stundentafel' : 'Lehrkräfte, Klassen oder Räume'}.`, 'warning');
+          return;
+        }
+        const original = structuredClone(timetable.locks);
+        this.lockDraft = { timetableId: timetable.id, locks: original, original };
+        this.lockTarget.replaceChildren(...groups);
+        const { type, id } = this.courseFilter ?? {};
+        const first = this.lockTarget.querySelector('option[value^="teacher:"]') ?? this.lockTarget.options[0];
+        this.lockTarget.value = type ? `${type}:${id}` : first.value;
+        this.createLockGrid();
+        this.updateLocks();
+        this.savedFormState = this.getFormState(this.lockForm);
+        this.lockDialog.showModal();
+        this.lockTarget.focus();
+      }
+
+      getLockTarget() {
+        const [type, id] = this.lockTarget.value.split(':');
+        return { type, id };
+      }
+
+      /** Spalten sind die Unterrichtstage, Zeilen alle Zeiten der Stundentafel, auch Pausen. */
+      createLockGrid() {
+        const days = this.store.data.settings.schoolDays;
+        const periods = this.store.sorted('periods');
+        const createHead = (data, text, label) => el('th', { scope: data['data-day'] ? 'col' : 'row' },
+          el('button', { type: 'button', class: 'lock-head', title: label, 'aria-label': label, ...data }, text));
+        this.lockGrid.replaceChildren(el('table', { class: 'lock-table', 'aria-label': 'Nicht verfügbare Zeiten' },
+          el('thead', {}, el('tr', {}, el('td', {}), ...days.map((day) =>
+            createHead({ 'data-day': day }, WEEKDAYS[day - 1].slice(0, 2), `${WEEKDAYS[day - 1]} ganz umschalten`)))),
+          el('tbody', {}, ...periods.map(({ id, short, name, start, end }) => el('tr', {},
+            createHead({ 'data-period': id }, short, `${short} an allen Tagen umschalten`),
+            ...days.map((day) => el('td', {}, el('button', {
+              type: 'button', class: 'lock-cell', 'data-day': day, 'data-period': id,
+              title: [name, start && `${start}–${end}`].filter(Boolean).join(', '),
+              'aria-label': `${WEEKDAYS[day - 1]}, ${short}, nicht verfügbar`
+            }))))))));
+      }
+
+      /** Ein Tag oder eine Zeit allein schaltet die ganze Spalte oder Zeile um. */
+      toggleLocks({ day, period }) {
+        const { type, id } = this.getLockTarget();
+        const cells = [...this.lockGrid.querySelectorAll('.lock-cell')].map(({ dataset }) => dataset)
+          .filter((cell) => (!day || cell.day === day) && (!period || cell.period === period))
+          .map((cell) => ({ type, targetId: id, day: Number(cell.day), periodId: cell.period }));
+        this.setLocks(cells, !cells.every((cell) => Locks.has(this.lockDraft.locks, cell)));
+      }
+
+      setLocks(cells, isLocked) {
+        this.lockDraft.locks = Locks.set(this.lockDraft.locks, cells, isLocked);
+        this.updateLocks();
+      }
+
+      updateLocks() {
+        const { locks } = this.lockDraft;
+        const target = this.getLockTarget();
+        let shown = 0;
+        for (const cell of this.lockGrid.querySelectorAll('.lock-cell')) {
+          const isLocked = Locks.has(locks, { type: target.type, targetId: target.id, day: Number(cell.dataset.day), periodId: cell.dataset.period });
+          cell.setAttribute('aria-pressed', String(isLocked));
+          cell.textContent = isLocked ? 'gesperrt' : '';
+          if (isLocked) shown++;
+        }
+        const own = Locks.filter(locks, target).length;
+        const hidden = own - shown;
+        document.getElementById('lock-count').textContent = `${own === 1 ? '1 Sperrzeit' : `${own} Sperrzeiten`}.`
+          + (hidden ? ` Davon nicht im Raster: ${hidden}, weil es den Unterrichtstag oder die Zeit nicht mehr gibt. „Alle freigeben“ entfernt auch diese.` : '');
+        document.getElementById('lock-clear').disabled = !own;
+        // Das versteckte Feld meldet dem Formularschutz, ob etwas geändert ist.
+        this.lockForm.elements.state.value = Locks.serialize(locks);
+      }
+
+      submitLocks() {
+        const { timetableId, locks, original } = this.lockDraft;
+        const timetable = this.findTimetable(timetableId);
+        const isChanged = timetable && Locks.serialize(original) !== Locks.serialize(locks);
+        if (isChanged) this.store.changeTimetable(timetableId, (current) => Locks.save(current, locks, original));
+        this.lockDialog.close();
+        this.render();
+        if (!timetable) this.notify('Der Plan ist nicht mehr vorhanden. Es wurde nichts gespeichert.', 'warning');
+        else if (isChanged) this.notify('Die Sperrzeiten sind gespeichert.');
+        document.getElementById('open-locks').focus();
       }
     });
 
@@ -8031,10 +9318,12 @@
         const update = () => {
           const isFull = mode.value === 'full';
           const count = plan.removed.length;
+          const uses = isFull && count ? this.store.describeUses(plan.removedIds) : '';
           document.getElementById('import-preview').replaceChildren(
             el('p', {}, `Neu: ${plan.added}, aktualisiert: ${plan.updated}, gelöscht: ${isFull ? count : 0}.`),
             ...(isFull && count
               ? [el('p', { class: 'warning-text' }, `Wird gelöscht: ${plan.removed.join(', ')}`)] : []),
+            ...(uses ? [el('p', { class: 'warning-text' }, uses)] : []),
             ...(plan.unknownTeachers.length ? [el('p', { class: 'hint' },
               `Noch nicht unter „Lehrkräfte“: ${plan.unknownTeachers.join(', ')}. Die Kürzel werden trotzdem bei den Lerngruppen gespeichert.`)] : []));
           const describe = (items, getName) => items.map((item) => (getName(item) ? `${item.short} (${getName(item)})` : item.short)).join(', ');

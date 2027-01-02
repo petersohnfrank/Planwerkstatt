@@ -50,6 +50,27 @@ Nicht gewarnt wird bei gewollten Überschneidungen: bei der Art „Mitbetreuung�
 | Der Plan ist nicht mehr vorhanden oder der letzte. Es wurde nichts gelöscht. | Vorhandene Pläne prüfen. |
 | Der letzte Plan lässt sich nicht löschen. | Zuerst einen weiteren Plan anlegen. |
 
+## Unterricht und Sperrzeiten
+
+Die Hinweise in der Spalte „Hinweise“ stehen unter [Unterricht planen](aufgaben/unterricht-planen.md).
+
+| Meldung oder Problem | Lösung |
+|---|---|
+| Die Verteilung bitte wie 2-2-2 eingeben. Sonst gelten Einzelstunden. | Zahlen mit Bindestrich eingeben oder das Feld leer lassen. |
+| Die Dauer fehlt oder ist ungültig. Gespeichert wird die Summe der Verteilung, sonst 1. | Eine ganze Zahl von 1 bis 99 eingeben. |
+| Ein Faktor fehlt oder ist ungültig. Gespeichert wird der Faktor der Periode. | Eine Zahl ab 0 eingeben, zum Beispiel 0,500. |
+| „…“ passt nicht. … | In der Tabelle war die Eingabe ungültig. Der alte Wert bleibt. Den Hinweis in der Meldung beachten. |
+| Von Hand geänderte Faktoren wurden an die neue Periode angepasst. | Faktoren bei Bedarf erneut eintragen. |
+| Diese UV ist schon gespeichert. Für eine weitere bitte zuerst etwas ändern. | Etwas ändern oder das Formular schließen. |
+| Es wurde nichts geändert. | Die UV ist bereits gespeichert. |
+| Der Button „Zusammenfassen“ ist nicht anklickbar. | Keine der angezeigten UVs unterscheidet sich nur in Dauer und Verteilung. |
+| Unter den markierten UVs unterscheiden sich keine nur in Dauer und Verteilung. | Andere UVs markieren oder die Markierung aufheben. |
+| Die UVs oder ihre Blöcke wurden inzwischen geändert. Das lässt sich nicht mehr rückgängig machen. | Werte von Hand korrigieren. |
+| Die UV ist nicht mehr vorhanden und wurde nicht geändert. / Der Plan oder die UV ist nicht mehr vorhanden. Es wurde nichts gespeichert. | Die UV oder der Plan wurde inzwischen gelöscht, zum Beispiel in einem anderen Tab. |
+| Für Sperrzeiten fehlen in den Stammdaten noch Zeiten in der Stundentafel. | Zeiten unter „Stammdaten“, Bereich „Stundentafel“ anlegen. |
+| Für Sperrzeiten fehlen in den Stammdaten noch Lehrkräfte, Klassen oder Räume. | Diese zuerst in den [Stammdaten](aufgaben/stammdaten-pflegen.md) anlegen. |
+| Der Plan ist nicht mehr vorhanden. Es wurde nichts gespeichert. | Der Plan wurde beim Bearbeiten der Sperrzeiten gelöscht. |
+
 ## Stammdaten und Unterrichtstage
 
 | Meldung | Lösung |

@@ -52,8 +52,8 @@
 
 - **Offene Fragen:** Wer betreibt den Server, Schule oder Schulträger? Wer vergibt die Zugänge? Funktioniert der SPH-Upload auch, wenn die App vom Server geladen wird?
 
-## Geplantes Projektziel: Stundenplanmodul (Stufe 1 umgesetzt)
-**Status:** Stufe 1 (Perioden) und Schritt 1 der Umsetzung (Grundlage) sind umgesetzt. Die weiteren Schritte erst nach ausdrücklicher Freigabe durch den User beginnen, Stufe für Stufe mit Bestätigung.
+## Geplantes Projektziel: Stundenplanmodul (Stufen 1 und 2 umgesetzt)
+**Status:** Stufe 1 (Perioden) und Stufe 2 (Schritte 1 und 2 der Umsetzung) sind umgesetzt. Die weiteren Schritte erst nach ausdrücklicher Freigabe durch den User beginnen, Stufe für Stufe mit Bestätigung.
 
 - **Ziel:** Einen kompletten Stundenplan von Grund auf aus den Stammdaten erstellen und damit Vertretungen gezielter planen.
 - **Zielgruppe:** Kleine Schulen, für die sich ein kostenpflichtiges Planungsprogramm nicht lohnt. **Zuerst Grundschulen**, perspektivisch auch Berufsschulen und andere Schulformen.
@@ -114,14 +114,13 @@ Technische Vorgaben:
 - **Gemeinsames Arbeiten vorbereiten** (Ordner oder Server, Umsetzung später): Jeder Datensatz hat von Anfang an eine dauerhaft eindeutige `id`. Jede Änderung läuft als abgeschlossene Aktion über eine einzige Stelle im Code, auch wenn sie mehrere Datensätze betrifft.
 - Der Zeitpunkt wird je Block nur einmal gespeichert, damit die Stunden nicht auseinanderlaufen.
 - Eine Unterrichtsstunde nennt jede belegte Zeit einzeln (`periodIds`), nicht Beginn und Länge. Sonst würde sich der Unterricht verschieben, wenn eine Zeit gelöscht oder eingefügt wird.
-- Mit Schritt 2: Der volle Lerngruppen-Import löscht Lerngruppen. Seine Vorschau muss dann nennen, ob UVs sie verwenden (`Store.describeUses()`).
 - Stunden über eine Pause hinweg (z. B. 1–4) belegen die Pause nicht, damit Aufsichten dort möglich bleiben.
 
 **Vorschlag für die Umsetzung** (vom User angenommen, nach jedem Schritt Bestätigung durch den User)
 
 1. **Grundlage (umgesetzt: `js/core/timetables.js`, `js/ui/timetable.js`):** Aufsichtsbereiche in den Stammdaten, Datenmodell der Pläne, Reiter „Stundenplan“ mit Plänen verwalten, abschaltbar in den Einstellungen.
-2. **UVs:** Tabelle, Formular, Zusammenfassen und Sperrzeiten.
-3. **Wochenplan:** Ansichten, Wochenauswahl, Setzen, Verschieben und Verlängern per Maus und Tastatur, Blöcke, Warnungen.
+2. **UVs (umgesetzt: `js/core/courses.js`, `js/core/locks.js`, `js/ui/courses.js`, `js/ui/course-form.js`, `js/ui/locks.js`):** Tabelle, Formular, Zusammenfassen und Sperrzeiten.
+3. **Wochenplan:** Die Auswahl „Anzeigen“ über der UV-Tabelle ist ein Ersatz, bis es den Wochenplan gibt. Dazu die Spalte „Offen“, „nur offene“ und „Rückgängig/Wiederholen“ im Menüband. Ansichten, Wochenauswahl, Setzen, Verschieben und Verlängern per Maus und Tastatur, Blöcke, Warnungen.
 4. **Ziehbereich und Aufsichten:** Auswahlboxen links, Ablegen mit Rückfrage, Aufsichten, Plan je Aufsichtsbereich.
 5. **Übersicht:** Konflikte, unbesetzte Aufsichten, zweiter Plan.
 6. **Ausdruck.**

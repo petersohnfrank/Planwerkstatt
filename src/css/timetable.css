@@ -13,3 +13,119 @@
   border-radius: var(--radius);
 }
 .ribbon .timetable-select.other-view { display: none; }
+
+/* Unterrichtsveranstaltungen: Die Felder der Tabelle zeigen ihren Rahmen erst bei Bedienung. */
+.course-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.course-toolbar label { font-weight: 600; }
+.course-toolbar select {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 2.25rem;
+  padding: 0 var(--space-2);
+  color: var(--text-color);
+  font: inherit;
+  background: var(--surface-color);
+  border: 1px solid var(--control-border-color);
+  border-radius: var(--radius);
+}
+.choice-button {
+  display: block;
+  width: 100%;
+  min-height: 2rem;
+  padding: 0 var(--space-2);
+  overflow: hidden;
+  color: var(--text-color);
+  font: inherit;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--surface-color);
+  border: 1px solid var(--control-border-color);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.field .choice-button { min-height: 2.75rem; }
+.choice-button:hover, .choice-button[aria-expanded="true"] { background: var(--accent-soft-color); }
+#course-form .input-warning { border: 2px solid var(--warning-color); }
+#course-dialog { width: min(52rem, calc(100vw - 2rem)); }
+
+#course-content td { padding-inline: 0.125rem; }
+#course-content th { padding-inline: 0.5rem; white-space: nowrap; }
+#course-content .choice-button { min-width: 4rem; max-width: 12rem; }
+.cell-input {
+  width: 5rem;
+  min-height: 2rem;
+  padding: 0 var(--space-2);
+  color: var(--text-color);
+  font: inherit;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+}
+.cell-duration { width: 3.5rem; }
+.cell-distribution, .cell-block { width: 7rem; }
+.cell-note { width: 12rem; }
+select.cell-input { width: 9.5rem; background: var(--surface-color); }
+#course-content .choice-button:not(:hover, :focus-visible, [aria-expanded="true"]) { background: none; border-color: transparent; }
+#course-content tr:hover :is(.choice-button, .cell-input), .cell-input:focus { border-color: var(--control-border-color); }
+.course-issues { min-width: 4rem; }
+@media (pointer: coarse) {
+  .course-toolbar select, .cell-input, .choice-button { min-height: 2.75rem; }
+  #course-content :is(.choice-button, .cell-input) { border-color: var(--border-color); }
+}
+
+/* Auswahlliste: liegt über Tabelle und Dialog, die Lage berechnet choice.js. */
+.choice { position: fixed; inset: auto; min-width: 12rem; max-width: min(24rem, calc(100vw - 1rem)); margin: 0; color: var(--text-color); }
+.choice input[type="search"] {
+  min-height: 2.25rem;
+  margin-bottom: var(--space-1);
+  padding: 0 var(--space-2);
+  color: var(--text-color);
+  font: inherit;
+  background: var(--surface-color);
+  border: 1px solid var(--control-border-color);
+  border-radius: var(--radius);
+}
+.choice .picker-list { padding: 4px; }
+.choice-option {
+  display: block;
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0 var(--space-2);
+  color: var(--text-color);
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.choice-option[hidden] { display: none; }
+.choice-option:hover { background: var(--hover-color); }
+.choice-option[aria-pressed="true"] { font-weight: 600; background: var(--accent-soft-color); }
+
+/* Sperrzeiten */
+#lock-dialog { width: min(44rem, calc(100vw - 2rem)); }
+#lock-form { display: grid; gap: var(--space-2); margin-top: var(--space-3); }
+#lock-clear { margin-right: auto; }
+#lock-grid { max-height: 55vh; overflow: auto; }
+.lock-table { table-layout: fixed; min-width: 22rem; }
+.lock-table :is(th, td) { padding: 1px; border: 0; }
+.lock-table :is(thead td, tbody th) { width: 4rem; }
+.lock-head, .lock-cell {
+  width: 100%;
+  min-height: 2rem;
+  padding: 0;
+  color: var(--text-color);
+  font: inherit;
+  background: none;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.lock-head { font-weight: 600; border-color: transparent; }
+.lock-head:hover, .lock-cell:hover { background: var(--hover-color); }
+.lock-cell[aria-pressed="true"] { color: var(--warning-color); font-size: 0.85rem; background: var(--warning-soft-color); border-color: currentColor; }
+@media (pointer: coarse) {
+  .lock-head, .lock-cell { min-height: 2.75rem; }
+}

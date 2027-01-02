@@ -12,7 +12,8 @@ UI.addPart({
     if (action) box.append(el('button', { class: 'btn', type: 'button', onclick: action.run }, action.label));
     box.append(close);
     // Ein offenes Formular verdeckt die Seite, dann erscheint die Meldung darin.
-    (this.entryDialog.open ? this.entryNotices : this.notices).replaceChildren(box);
+    const dialog = this.forms.find((form) => form.dialog.open)?.dialog;
+    (dialog?.querySelector('[data-notices]') ?? this.notices).replaceChildren(box);
   }
 
   confirm(title, text, okLabel, cancelLabel = 'Abbrechen') {

@@ -2,7 +2,9 @@
 
 Im Reiter „Stundenplan“ legen Sie Stundenpläne an, kopieren, benennen und löschen sie.
 
-**Unterricht und Aufsichten lassen sich noch nicht eintragen.** Ein Plan hat zurzeit nur einen Namen, ein Datum und die Angabe, ob er ein Entwurf ist. Auf die Vertretungen wirkt er sich nicht aus.
+Ein Plan hat einen Namen, ein Datum und die Angabe, ob er ein Entwurf ist. Er enthält Ihre [Unterrichtsveranstaltungen (UV)](unterricht-planen.md) und [Sperrzeiten](sperrzeiten-eintragen.md). In einen Wochenplan setzen lassen sich UVs noch nicht, und Aufsichten lassen sich noch nicht eintragen. Auf die Vertretungen wirkt sich der Plan nicht aus.
+
+Oben im Reiter steht der gewählte Plan mit Datum und Status, zum Beispiel „Stundenplan, gültig ab …: Gilt jetzt“. Darunter folgen die UVs. Alle Pläne sehen Sie, wenn Sie ganz unten auf „Alle Pläne“ klicken.
 
 Wenn Sie keinen Stundenplan brauchen, blenden Sie den Reiter unter [Einstellungen](../einstellungen.md), Bereich „Funktionen“ aus.
 
@@ -28,7 +30,7 @@ So bereiten Sie zum Beispiel einen Wechsel im Schuljahr vor.
 5. Lassen Sie den Haken bei „Entwurf“, solange der Plan noch nicht gelten soll.
 6. Klicken Sie auf „Speichern“.
 
-Die neue Kopie ist ausgewählt. Änderungen wirken nur in diesem Plan.
+Die Kopie enthält auch die UVs und Sperrzeiten des Plans. Sie ist danach ausgewählt. Änderungen wirken nur in diesem Plan.
 
 ## Plan umbenennen, Datum oder Entwurf ändern
 
@@ -45,13 +47,13 @@ Soll ein Entwurf gelten, entfernen Sie hier den Haken bei „Entwurf“.
 2. Klicken Sie auf „Löschen“.
 3. Bestätigen Sie mit „Löschen“.
 
-Die Meldung danach bietet „Rückgängig“ an. Den letzten Plan können Sie nicht löschen.
+Mit dem Plan wird sein gesamter Inhalt gelöscht, auch UVs und Sperrzeiten. Die Meldung danach bietet „Rückgängig“ an. Den letzten Plan können Sie nicht löschen.
 
 ## Welcher Plan gilt?
 
 Es gilt der Plan mit dem jüngsten Datum bei „Gültig ab“, das heute oder früher liegt. Ein Entwurf gilt nie, auch wenn sein Datum erreicht ist. Haben zwei Pläne dasselbe Datum, gilt der zuletzt angelegte.
 
-Die Tabelle zeigt zu jedem Plan den „Status“:
+Die Tabelle unter „Alle Pläne“ zeigt zu jedem Plan den „Status“:
 
 | Status | Bedeutung |
 |---|---|

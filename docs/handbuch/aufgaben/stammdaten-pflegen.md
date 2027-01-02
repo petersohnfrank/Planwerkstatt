@@ -70,6 +70,8 @@ Wird ein Eintrag noch in einem Aufsichtsbereich oder Stundenplan verwendet, nenn
 
 Löschen Sie eine Zeit der Stundentafel, steht beim Aufsichtsbereich danach „fehlende Zeit“. Den Haken bei „fehlende Zeit“ können Sie beim Bearbeiten entfernen.
 
+Bei [Unterrichtsveranstaltungen](unterricht-planen.md) steht nach dem Löschen zum Beispiel „fehlende Klasse“ oder „fehlender Raum“.
+
 Denselben Hinweis sehen Sie beim Löschen mehrerer Einträge und beim Leeren einer Liste.
 
 ## Suchen und blättern

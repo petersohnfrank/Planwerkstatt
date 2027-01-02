@@ -1,5 +1,17 @@
 <section class="view" data-view="stundenplan" aria-labelledby="timetable-title" hidden>
   <h2 id="timetable-title">Stundenplan</h2>
-  <p class="hint">Jeder Plan hat einen Namen und ein Datum, ab dem er gilt. So lässt sich ein Wechsel im Schuljahr in Ruhe als Entwurf vorbereiten. Unterricht und Aufsichten lassen sich in dieser Version noch nicht eintragen.</p>
-  <div id="timetable-content"></div>
+  <p class="hint">Eine Unterrichtsveranstaltung (UV) legt fest, wer was wo unterrichtet und wie viele Stunden. Die Felder der Tabelle lassen sich direkt ändern. In den Wochenplan setzen lassen sich UVs und Aufsichten in dieser Version noch nicht.</p>
+  <div id="timetable-state"></div>
+  <div class="table-area" id="course-area">
+    <div class="course-toolbar">
+      <label for="course-filter">Anzeigen</label><select id="course-filter"></select>
+      <span class="hint" id="course-sum" role="status"></span>
+    </div>
+    <div id="course-content"></div>
+  </div>
+  <datalist id="course-blocks"></datalist>
+  <details id="timetable-plans">
+    <summary>Alle Pläne</summary>
+    <div id="timetable-content"></div>
+  </details>
 </section>

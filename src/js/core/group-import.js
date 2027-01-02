@@ -126,12 +126,13 @@ class GroupImport {
     const existing = new Set(store.data.groups.map((group) => group.name.toLowerCase()));
     const updated = [...items.keys()].filter((key) => existing.has(key)).length;
     const teachers = [...unknownTeachers.values()];
+    const removed = store.sorted('groups').filter((group) => !items.has(group.name.toLowerCase()));
     return {
       items: [...items.values()], added: items.size - updated, updated, skipped,
       keyColumn: layout.columns.name,
       hasSubjects: Boolean(layout.columns.subject),
-      removed: store.sorted('groups').filter((group) => !items.has(group.name.toLowerCase()))
-        .map((group) => group.name),
+      removed: removed.map((group) => group.name),
+      removedIds: removed.map((group) => group.id),
       unknownClasses: [...unknownClasses.values()],
       newSubjects: [...newSubjects.values()],
       newTeachers: layout.createsMissing ? teachers : [],

@@ -7,7 +7,10 @@ Die Nummern folgen dem Muster `Haupt.Neben.Fehler`:
 
 ## Unveröffentlicht
 
-- Neuer Reiter „Stundenplan“, der erste Teil des Stundenplanmoduls: Pläne lassen sich anlegen, kopieren, umbenennen und löschen. Jeder Plan hat ein Datum, ab dem er gilt, oder ist ein Entwurf. Unterricht und Aufsichten lassen sich noch nicht eintragen. Wer keinen Stundenplan braucht, schaltet den Reiter unter „Einstellungen“, Bereich „Funktionen“ aus.
+- Neuer Reiter „Stundenplan“, der erste Teil des Stundenplanmoduls: Pläne lassen sich anlegen, kopieren, umbenennen und löschen. Jeder Plan hat ein Datum, ab dem er gilt, oder ist ein Entwurf. Wer keinen Stundenplan braucht, schaltet den Reiter unter „Einstellungen“, Bereich „Funktionen“ aus.
+- Unterrichtsveranstaltungen (UV) im Stundenplan: wer was wo unterrichtet, mit Dauer, Verteilung, Periode, Block und Faktoren. Sie lassen sich im Formular oder direkt in der Tabelle bearbeiten und nach Klasse, Lehrkraft oder Raum anzeigen, mit Summe der Stunden. Gleiche UVs lassen sich zusammenfassen. In den Wochenplan setzen lassen sie sich noch nicht, auch Aufsichten folgen später.
+- Sperrzeiten im Stundenplan: wann eine Lehrkraft, eine Klasse oder ein Raum nicht verfügbar ist.
+- Der volle Import der Lerngruppen nennt vorher, ob der Stundenplan entfallende Lerngruppen noch verwendet.
 - Neue Liste „Aufsichtsbereiche“ in den Stammdaten mit der Anzahl der benötigten Lehrkräfte und den Zeiten, zu denen der Bereich besetzt sein muss.
 
 ## 0.12.4

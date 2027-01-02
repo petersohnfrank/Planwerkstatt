@@ -1,4 +1,4 @@
-/* ===== Ansicht „Stundenplan“: Pläne anlegen, kopieren, umbenennen und löschen. ===== */
+/* ===== Ansicht „Stundenplan“: Pläne anlegen, kopieren, umbenennen und löschen. Die UVs stehen in courses.js. ===== */
 UI.addPart({
   view: 'stundenplan',
 
@@ -34,7 +34,9 @@ UI.addPart({
   },
 
   create() {
-    this.openTimetableForm(true);
+    // Ohne Plan gibt es noch nichts, dem sich eine UV hinzufügen ließe.
+    if (this.getTimetable()) this.openCourse();
+    else this.openTimetableForm(true);
   }
 }, class {
   /** Der gewählte Plan oder null, solange es keinen gibt. */
@@ -62,12 +64,18 @@ UI.addPart({
     deleteButton.disabled = timetables.length < 2;
     deleteButton.title = timetables.length === 1 ? 'Der letzte Plan lässt sich nicht löschen.' : 'Löscht den gewählten Plan';
 
+    document.getElementById('timetable-plans').hidden = !selected;
+    this.renderCourses();
+    const state = document.getElementById('timetable-state');
     if (!selected) {
-      this.timetableContent.replaceChildren(this.createEmptyState('Noch kein Stundenplan vorhanden.',
+      state.replaceChildren(this.createEmptyState('Noch kein Stundenplan vorhanden.',
         'Über „Ersten Plan anlegen“ beginnt der erste Plan.'));
       return;
     }
     const today = toIsoDate(new Date());
+    const sameStart = Timetables.findSameStart(selected, all);
+    state.replaceChildren(el('strong', {}, selected.name), `, gültig ab ${this.formatDate(selected.validFrom)}: ${Timetables.describeStatus(selected, all, today)}`,
+      ...(sameStart.length ? [el('span', { class: 'warning-text' }, this.describeSameStart(sameStart))] : []));
     this.timetableContent.replaceChildren(this.createTable('Stundenpläne', ['Plan', 'Gültig ab', 'Status'],
       timetables.map((timetable) => {
         const status = el('td', {}, Timetables.describeStatus(timetable, all, today));

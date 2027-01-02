@@ -85,7 +85,9 @@ Der Aufbau eines Vertretungsplan-Eintrags orientiert sich zwingend an der SPH-CS
 - Ausnahmen gehen weder an das SPH noch in Ausdruck oder E-Mails. Krankheitsangaben sollen nicht erfasst werden.
 
 ## Stundenplan
-- Vor Arbeiten am Stundenplan den Abschnitt „Stundenplanmodul“ in `docs/geplant.md` lesen. Umgesetzt ist Schritt 1: eigener Reiter `#stundenplan` vor „Vertretungen“ mit Planverwaltung, Datenmodell in `js/core/timetables.js`, gespeichert als `timetables`.
+- Vor Arbeiten am Stundenplan den Abschnitt „Stundenplanmodul“ in `docs/geplant.md` lesen. Umgesetzt sind die Schritte 1 und 2: eigener Reiter `#stundenplan` vor „Vertretungen“ mit Planverwaltung, UVs (`js/core/courses.js`) und Sperrzeiten (`js/core/locks.js`), Datenmodell in `js/core/timetables.js`, gespeichert als `timetables`.
+- **Änderungen am Inhalt eines Plans** laufen immer über `Store.changeTimetable()`. Es liefert auch das „Rückgängig“, das nur die betroffenen Datensätze zurücknimmt.
+- **UV-Tabelle:** direkt bearbeitbar. Nach einer Änderung werden die Zeilen nur aktualisiert, nicht neu aufgebaut, sonst gehen Fokus und Klicks verloren. Felder mit Stammdaten nutzen `createChoiceButton()` (`js/ui/choice.js`).
 - **Verweise** laufen immer über die `id`, auch auf die Zeiten der Stundentafel. Fehlt das Ziel, bleibt der Verweis stehen. Vor dem Löschen verwendeter Stammdaten nennt `Store.describeUses()` die betroffenen Stellen, entfernt wird dort nichts (vom User so entschieden).
 - **Gültigkeit:** Es gilt der Plan mit dem jüngsten erreichten „gültig ab“. Entwürfe gelten nie, eine Kopie ist zunächst ein Entwurf. Bei gleichem Datum gilt der zuletzt angelegte, mit Warnung.
 - Der letzte Plan lässt sich nicht löschen. Der Import „Nur Stammdaten“ lässt die Pläne unverändert.
@@ -150,7 +152,7 @@ Aufbau von `src/` (Einzelheiten in `README.md`):
 ## Geplante Projektziele (noch nicht umgesetzt)
 - **Kalender:** Verknüpfung mit Ausnahmen (`docs/geplant.md`).
 - **Gemeinsame Plandatei** (zurückgestellt), **Server im Schulnetz** (später, freiwillig) und **Stundenplanmodul** (geplant, zuerst für Grundschulen): Beschreibung in `docs/geplant.md`.
-- Alle erst nach ausdrücklicher Freigabe durch den User beginnen, das Stundenplanmodul Stufe für Stufe mit Bestätigung. Umgesetzt sind Stufe 1 (Perioden) und Schritt 1 der Stufe 2 (Grundlage).
+- Alle erst nach ausdrücklicher Freigabe durch den User beginnen, das Stundenplanmodul Stufe für Stufe mit Bestätigung. Umgesetzt sind Stufe 1 (Perioden) und Stufe 2 (Schritte 1 und 2: Grundlage, UVs und Sperrzeiten).
 
 ## Anweisungen für die KI
 - Achte penibel darauf, dass der Code in `src/` und die erzeugte `planwerkstatt.html` nicht durch fehlende schließende Tags oder Syntaxfehler zerstört wird.

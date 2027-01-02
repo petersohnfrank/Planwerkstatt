@@ -1,0 +1,16 @@
+<dialog id="lock-dialog" aria-labelledby="lock-title">
+  <h2 id="lock-title">Sperrzeiten</h2>
+  <!-- Die Auswahl steht außerhalb des Formulars: Der Wechsel allein ist keine ungespeicherte Eingabe. -->
+  <div class="field"><label for="lock-target">Nicht verfügbar ist</label><select id="lock-target"></select></div>
+  <form id="lock-form" method="dialog">
+    <input type="hidden" name="state">
+    <p class="hint">Gesperrte Zeiten anklicken. Ein Klick auf einen Tag oder eine Stunde schaltet die ganze Spalte oder Zeile um. Die Sperrzeiten gelten für alle Wochen dieses Plans.</p>
+    <div id="lock-grid"></div>
+    <p class="hint" id="lock-count" role="status"></p>
+    <div class="actions">
+      <button class="btn" type="button" id="lock-clear">Alle freigeben</button>
+      <button class="btn" type="button" id="lock-cancel">Abbrechen</button>
+      <button class="btn btn-primary" type="submit">Speichern</button>
+    </div>
+  </form>
+</dialog>

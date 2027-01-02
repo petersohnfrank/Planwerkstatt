@@ -10,11 +10,19 @@
   <div class="ribbon-group" role="group" aria-labelledby="ribbon-timetable">
     <div>
       <select class="timetable-select" id="timetable-select" data-views="stundenplan" aria-label="Plan auswählen"></select>
-      <button class="btn" type="button" id="copy-timetable" data-views="stundenplan" title="Alt+N oder Strg+N"><svg aria-hidden="true"><use href="#icon-copy"></use></svg><span></span></button>
+      <button class="btn" type="button" id="copy-timetable" data-views="stundenplan"><svg aria-hidden="true"><use href="#icon-copy"></use></svg><span></span></button>
       <button class="btn" type="button" id="rename-timetable" data-views="stundenplan" title="Name, Datum und Entwurf ändern"><svg aria-hidden="true"><use href="#icon-edit"></use></svg>Umbenennen</button>
       <button class="btn btn-danger" type="button" id="delete-timetable" data-views="stundenplan"><svg aria-hidden="true"><use href="#icon-delete"></use></svg>Löschen</button>
     </div>
     <span class="ribbon-label" id="ribbon-timetable">Plan</span>
+  </div>
+  <div class="ribbon-group" role="group" aria-labelledby="ribbon-courses">
+    <div>
+      <button class="btn" type="button" id="add-course" data-views="stundenplan" data-primary="stundenplan" title="Unterrichtsveranstaltung hinzufügen (Alt+N oder Strg+N)"><svg aria-hidden="true"><use href="#icon-add"></use></svg>UV hinzufügen</button>
+      <button class="btn" type="button" id="merge-courses" data-views="stundenplan"><svg aria-hidden="true"><use href="#icon-merge"></use></svg>Zusammenfassen</button>
+      <button class="btn" type="button" id="open-locks" data-views="stundenplan" title="Wann eine Lehrkraft, eine Klasse oder ein Raum nicht verfügbar ist"><svg aria-hidden="true"><use href="#icon-lock"></use></svg>Sperrzeiten</button>
+    </div>
+    <span class="ribbon-label" id="ribbon-courses">Unterricht</span>
   </div>
   <div class="ribbon-group" role="group" aria-labelledby="ribbon-add">
     <div>

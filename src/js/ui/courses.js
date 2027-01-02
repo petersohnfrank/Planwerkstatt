@@ -1,0 +1,324 @@
+/* ===== Stundenplan: Tabelle der Unterrichtsveranstaltungen (UV), direkt bearbeitbar. ===== */
+UI.addPart({
+  setup() {
+    const byId = (id) => document.getElementById(id);
+    this.courseArea = byId('course-area');
+    this.courseContent = byId('course-content');
+    this.courseFilterSelect = byId('course-filter');
+    this.addCourseButton = byId('add-course');
+    this.mergeCoursesButton = byId('merge-courses');
+    // Gewählte Klasse, Lehrkraft oder Raum als { type, id }; null zeigt alle UVs.
+    this.courseFilter = null;
+    // Aktualisiert die angezeigten Zeilen, ohne sie neu aufzubauen.
+    this.courseRows = [];
+    this.courseSelection = this.createSelection({
+      content: this.courseContent,
+      countLabel: (count) => this.countCourses(count),
+      onClear: () => this.restoreCourseFocus(),
+      onDelete: () => this.deleteCourses(this.courseSelection.getItems().map(({ id }) => id))
+    });
+    this.courseContent.after(this.courseSelection.bar);
+    this.courseFilterSelect.addEventListener('change', () => {
+      const [type, id] = this.courseFilterSelect.value.split(':');
+      this.courseFilter = id ? { type, id } : null;
+      this.renderCourses();
+    });
+    this.addCourseButton.addEventListener('click', () => this.openCourse());
+    this.mergeCoursesButton.addEventListener('click', () => this.mergeCourses());
+    this.courseContent.addEventListener('keydown', (event) => this.handleCourseKey(event));
+    // Für eine wiederhergestellte Eingabe meldet der Browser selbst keine Änderung, siehe keepCourseCell().
+    this.courseContent.addEventListener('focusout', ({ target }) => {
+      if (target.matches('input.cell-input')) target.dispatchEvent(new Event('change'));
+    });
+  }
+}, class {
+  countCourses(count) {
+    return count === 1 ? '1 UV' : `${count} UVs`;
+  }
+
+  describeCourse(course) {
+    return ['subjectId', 'classIds', 'teacherIds'].map((key) => this.describeLinks(key, [course[key]].flat().filter(Boolean)))
+      .filter(Boolean).join(', ') || 'UV ohne Angaben';
+  }
+
+  /** Auswahl aus Klassen, Lehrkräften und Räumen; value ist "class:<id>". */
+  createResourceGroups(getSuffix = () => '') {
+    return Object.entries(Courses.RESOURCES).map(([type, { title, list }]) => {
+      const items = this.store.sorted(list);
+      return items.length ? el('optgroup', { label: title }, ...items.map((item) =>
+        el('option', { value: `${type}:${item.id}` }, this.describeOption(list, item) + getSuffix(type, item.id)))) : null;
+    }).filter(Boolean);
+  }
+
+  renderCourses() {
+    this.closeChoice();
+    const restoreCell = this.keepCourseCell();
+    const timetable = this.getTimetable();
+    this.courseArea.hidden = !timetable;
+    this.addCourseButton.disabled = !timetable;
+    document.getElementById('open-locks').disabled = !timetable;
+    this.courseRows = [];
+    if (!timetable) {
+      this.mergeCoursesButton.disabled = true;
+      return;
+    }
+    const { type, id } = this.courseFilter ?? {};
+    if (type && !this.store.find(Courses.RESOURCES[type].list, id)) this.courseFilter = null;
+    this.courseFilterSelect.replaceChildren(el('option', { value: '' }, 'Alle UVs'), ...this.createResourceGroups());
+    this.courseFilterSelect.value = this.courseFilter ? `${type}:${id}` : '';
+
+    // Der Vergleich nutzt angezeigte Texte, die je UV nur einmal ermittelt werden.
+    const getText = (key, course) => this.describeLinks(key, [course[key]].flat().filter(Boolean)) || '\uffff';
+    this.shownCourses = this.getFilteredCourses(timetable).map((course) =>
+      [course, ['classIds', 'subjectId', 'teacherIds'].map((key) => getText(key, course))])
+      .sort(([, a], [, b]) => a.reduce((order, text, index) => order || compareText(text, b[index]), 0))
+      .map(([course]) => course);
+    this.courseContent.replaceChildren(this.shownCourses.length ? this.createCourseTable(timetable) : this.createEmptyState(
+      this.courseFilter ? 'Keine UV für diese Auswahl.' : 'Noch keine UVs vorhanden.',
+      'Über „UV hinzufügen“ entsteht eine neue. Sie nennt Fach, Klassen, Lehrkräfte und Räume, aber noch keine Uhrzeit.'));
+    this.courseSelection.show(this.shownCourses);
+    this.updateCourses();
+    restoreCell();
+  }
+
+  /** Ein anderer Tab kann die Tabelle neu aufbauen, während hier getippt wird. Rückgabe: stellt Eingabe und Fokus wieder her. */
+  keepCourseCell() {
+    const cell = document.activeElement;
+    const key = cell?.dataset.key;
+    if (!key || !this.courseContent.contains(cell)) return () => {};
+    const { edit } = cell.closest('tr').querySelector('[data-edit]').dataset;
+    // Das Entfernen des Felds soll nichts speichern.
+    cell.onchange = null;
+    return () => {
+      const next = this.courseContent.querySelector(`[data-edit="${CSS.escape(edit)}"]`)?.closest('tr').querySelector(`[data-key="${key}"]`);
+      next?.focus();
+      if (next?.matches('input')) next.value = cell.value;
+    };
+  }
+
+  getFilteredCourses(timetable) {
+    if (!this.courseFilter) return timetable.courses;
+    const { type, id } = this.courseFilter;
+    return timetable.courses.filter((course) => course[Courses.RESOURCES[type].key].includes(id));
+  }
+
+  createCourseTable(timetable) {
+    const rows = this.shownCourses.map((course) => this.createCourseRow(course, timetable.id));
+    return this.createTable('Unterrichtsveranstaltungen', [
+      this.createSelectBox(this.shownCourses.map(({ id }) => id), 'Alle angezeigten UVs markieren'),
+      'Fach', 'Klassen', 'Lehrkräfte', 'Räume', 'Dauer', 'Verteilung', 'Periode', 'Block', 'Faktor Lehrkraft', 'Faktor Klasse',
+      'Lerngruppe', 'Bemerkung', 'Hinweise', 'Aktionen'], rows);
+  }
+
+  createCourseRow(shown, timetableId) {
+    const { id } = shown;
+    // Nach „Rückgängig“ oder einer Änderung in einem anderen Tab ist es ein neues Objekt.
+    const find = () => this.findTimetable(timetableId)?.courses.find((course) => course.id === id) ?? shown;
+    const change = (values) => this.changeCourse(timetableId, id, values);
+    const updates = [];
+    const getLabel = () => this.describeCourse(find());
+    const label = getLabel();
+
+    const createLink = (key) => {
+      const { isMulti } = Courses.LINKS[key];
+      const { button, update } = this.createChoiceButton(key, () => [find()[key]].flat().filter(Boolean),
+        (ids) => change({ [key]: isMulti ? ids : ids[0] ?? '' }), {}, () => `, UV ${getLabel()}`);
+      updates.push(update);
+      return el('td', {}, button);
+    };
+    const createInput = (key, title) => {
+      const format = () => (key === 'block' ? this.getBlockName(timetableId, find()) : Courses.format(find(), key));
+      const input = el('input', {
+        class: `cell-input cell-${key}`, type: 'text', autocomplete: 'off', 'data-key': key, 'data-title': title,
+        list: key === 'block' ? 'course-blocks' : null,
+        onchange: () => {
+          if (input.value.trim() === format()) return;
+          const value = Courses.parse(key, input.value);
+          if (value === null) this.notify(`„${input.value.trim()}“ passt nicht. ${this.getCourseFieldHint(key)}`, 'warning');
+          else change({ [key]: value });
+          input.value = format();
+        }
+      });
+      updates.push(() => { if (input !== document.activeElement) input.value = format(); });
+      input.value = format();
+      return el('td', {}, input);
+    };
+    const cycle = el('select', {
+      class: 'cell-input', 'data-key': 'cycleId', 'data-title': 'Periode', onchange: () => this.changeCourseCycle(timetableId, find(), cycle.value)
+    }, ...this.createCycleOptions(shown.cycleId));
+    updates.push(() => { cycle.value = find().cycleId; });
+    const issues = el('td', { class: 'course-issues' });
+    updates.push(() => {
+      const timetable = this.findTimetable(timetableId);
+      const text = timetable ? Courses.check(find(), timetable, this.store).map((issue) => issue.text).join(' ') : '';
+      if (issues.textContent !== text) issues.replaceChildren(...(text ? [el('span', { class: 'warning-text' }, text)] : []));
+    });
+    this.courseRows.push(() => updates.forEach((update) => update()));
+    const row = el('tr', {}, this.createSelectCell(id, label),
+      ...['subjectId', 'classIds', 'teacherIds', 'roomIds'].map(createLink),
+      createInput('duration', 'Dauer'), createInput('distribution', 'Verteilung'), el('td', {}, cycle), createInput('block', 'Block'),
+      createInput('teacherFactor', 'Faktor Lehrkraft'), createInput('classFactor', 'Faktor Klasse'),
+      createLink('groupId'), createInput('note', 'Bemerkung'), issues,
+      this.createRowActions(id, label, () => this.openCourse(id), () => this.deleteCourses([id])));
+    // Die Beschriftungen für Screenreader nennen die UV und folgen ihren Änderungen.
+    updates.push(() => {
+      const text = getLabel();
+      for (const cell of row.querySelectorAll('[data-title]')) cell.setAttribute('aria-label', `${cell.dataset.title}, UV ${text}`);
+      row.querySelector('[data-select]').setAttribute('aria-label', `${text} markieren`);
+      row.querySelector('[data-edit]').setAttribute('aria-label', `${text} bearbeiten`);
+      row.querySelector('[data-delete]').setAttribute('aria-label', `${text} löschen`);
+    });
+    return row;
+  }
+
+  /** Eine gelöschte Periode bleibt wählbar, bis eine andere gewählt ist. */
+  createCycleOptions(cycleId) {
+    const isMissing = cycleId && !this.store.find('cycles', cycleId);
+    return [el('option', { value: '' }, 'wöchentlich'),
+      ...(isMissing ? [el('option', { value: cycleId }, 'fehlende Periode')] : []),
+      ...this.store.sorted('cycles').map(({ id, short, name }) => el('option', { value: id }, name || short))];
+  }
+
+  getBlockName(timetableId, { blockId }) {
+    if (!blockId) return '';
+    return this.findTimetable(timetableId)?.blocks.find(({ id }) => id === blockId)?.name ?? 'fehlender Block';
+  }
+
+  getCourseFieldHint(key) {
+    if (key === 'duration') return `Die Dauer ist eine ganze Zahl von 1 bis ${Courses.MAX_HOURS}.`;
+    return key === 'distribution' ? 'Die Verteilung bitte wie 2-2-2 eingeben.' : 'Der Faktor ist eine Zahl ab 0, zum Beispiel 0,500.';
+  }
+
+  /** Übernimmt eine Änderung aus der Tabelle. Die Zeile bleibt an ihrem Platz, auch wenn sich die Sortierung ändert. */
+  changeCourse(timetableId, id, values) {
+    const saved = this.saveCourse(timetableId, id, values);
+    if (!saved) {
+      this.render();
+      this.notify('Die UV ist nicht mehr vorhanden und wurde nicht geändert.', 'warning');
+      return;
+    }
+    this.updateCourses();
+    if (saved.lost) this.notifyLostLessons(saved);
+  }
+
+  /** Gemeinsam für Tabelle und Formular. Rückgabe: { course, lost, undo }, lost ist die Anzahl entfallener Stunden; null, wenn UV oder Plan fehlt. */
+  saveCourse(timetableId, id, values) {
+    const countLessons = () => this.findTimetable(timetableId)?.lessons.length ?? 0;
+    const before = countLessons();
+    const done = this.store.changeTimetable(timetableId, (timetable) => Courses.save(timetable, id, values, this.store.data.cycles));
+    return done?.result ? { course: done.result, lost: Math.max(0, before - countLessons()), undo: done.undo } : null;
+  }
+
+  notifyLostLessons({ course, lost: count, undo }) {
+    this.notifyCourseUndo(`Im Block gelten dessen Zeiten. Aus dem Plan entfallen: ${count === 1 ? '1 Unterrichtsstunde' : `${count} Unterrichtsstunden`}.`,
+      'Der Block ist wieder wie vorher.', undo, course.id);
+  }
+
+  changeCourseCycle(timetableId, course, cycleId) {
+    const { cycles } = this.store.data;
+    const previous = Courses.getCycleFactor(course.cycleId, cycles);
+    const hasOwnFactor = [course.teacherFactor, course.classFactor].some((factor) => factor && factor !== previous);
+    const factor = Courses.getCycleFactor(cycleId, cycles);
+    this.changeCourse(timetableId, course.id, { cycleId, teacherFactor: factor, classFactor: factor });
+    if (hasOwnFactor) this.notify('Von Hand geänderte Faktoren wurden an die neue Periode angepasst.');
+  }
+
+  /** Hinweise anderer Zeilen, Summe und Blöcke hängen an jeder Änderung. */
+  updateCourses() {
+    const timetable = this.getTimetable();
+    for (const update of this.courseRows) update();
+    document.getElementById('course-blocks').replaceChildren(...timetable.blocks.map(({ name }) => name).sort(compareText)
+      .map((name) => el('option', { value: name })));
+    const courses = this.getFilteredCourses(timetable);
+    const { factor } = Courses.RESOURCES[this.courseFilter?.type] ?? {};
+    document.getElementById('course-sum').textContent = this.countCourses(courses.length)
+      + (factor ? `, ${Courses.sumHours(courses, factor, this.store.data.cycles)} Stunden (Dauer × Faktor)` : '');
+    const hasAlike = Courses.findAlike(courses).length > 0;
+    this.mergeCoursesButton.disabled = !hasAlike;
+    this.mergeCoursesButton.title = hasAlike ? 'Macht aus gleichen UVs eine einzige. Sind UVs markiert, gilt es nur für diese.'
+      : 'Keine der angezeigten UVs unterscheidet sich nur in Dauer und Verteilung.';
+  }
+
+  handleCourseKey(event) {
+    const { target, key } = event;
+    if (!target.matches('input.cell-input')) return;
+    if (key === 'Escape') {
+      // Verwirft die Eingabe in dieser Zelle.
+      const course = this.getCourseOfRow(target);
+      if (course) target.value = target.dataset.key === 'block' ? this.getBlockName(this.getTimetable().id, course) : Courses.format(course, target.dataset.key);
+    } else if (key === 'Enter') {
+      target.dispatchEvent(new Event('change'));
+    } else if ((event.ctrlKey || event.metaKey) && key.toLowerCase() === 's') {
+      // Die Eingabe soll schon in der gespeicherten Datei stehen. Bei einer ungültigen bleibt die Warnung sichtbar.
+      if (Courses.parse(target.dataset.key, target.value) === null) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      target.dispatchEvent(new Event('change'));
+    }
+  }
+
+  getCourseOfRow(target) {
+    const id = target.closest('tr').querySelector('[data-edit]').dataset.edit;
+    return this.getTimetable().courses.find((course) => course.id === id);
+  }
+
+  restoreCourseFocus(id) {
+    if (!this.isFocusLost()) return;
+    const button = id && this.courseContent.querySelector(`[data-edit="${CSS.escape(id)}"]`);
+    (button || this.addCourseButton).focus();
+  }
+
+  async deleteCourses(ids) {
+    const current = this.getTimetable();
+    const { id: timetableId, courses } = current;
+    const names = courses.filter(({ id }) => ids.includes(id)).map((course) => this.describeCourse(course));
+    if (!names.length) return;
+    const label = names.length === 1 ? `„${names[0]}“` : this.countCourses(names.length);
+    const rest = structuredClone(current);
+    Courses.remove(rest, ids);
+    const lessons = current.lessons.length - rest.lessons.length;
+    const text = (names.length === 1 ? `${label} wird aus dem Stundenplan gelöscht.` : `Gelöscht werden: ${this.summarize(names)}.`)
+      + (lessons ? ` Im Plan entfallen: ${lessons === 1 ? '1 Unterrichtsstunde' : `${lessons} Unterrichtsstunden`}.` : '');
+    if (!await this.confirm(names.length === 1 ? 'UV löschen?' : `${label} löschen?`, text, 'Löschen')) return;
+    const done = this.store.changeTimetable(timetableId, (timetable) => Courses.remove(timetable, ids));
+    this.render();
+    this.restoreCourseFocus();
+    if (done) this.notifyCourseUndo(`${label} gelöscht.`, `${label} wiederhergestellt.`, done.undo, ids[0]);
+  }
+
+  /** Meldung mit „Rückgängig“ für Löschen und Zusammenfassen. */
+  notifyCourseUndo(text, undoneText, undo, id) {
+    this.notify(text, 'info', {
+      label: 'Rückgängig',
+      run: () => {
+        const isUndone = undo();
+        this.render();
+        if (isUndone) this.notify(undoneText);
+        else this.notify('Die UVs oder ihre Blöcke wurden inzwischen geändert. Das lässt sich nicht mehr rückgängig machen.', 'warning');
+        this.restoreCourseFocus(id);
+      }
+    });
+  }
+
+  async mergeCourses() {
+    const timetable = this.getTimetable();
+    const marked = this.courseSelection.getItems();
+    const groups = Courses.findAlike(marked.length ? marked : this.getFilteredCourses(timetable));
+    if (!groups.length) {
+      this.notify('Unter den markierten UVs unterscheiden sich keine nur in Dauer und Verteilung.', 'warning');
+      return;
+    }
+    const names = groups.map((group) => {
+      const combined = Courses.combine(group);
+      return `„${this.describeCourse(group[0])}“: ${this.countCourses(group.length)} werden eine mit Dauer ${combined.duration}`
+        + (combined.distribution.length ? ` und Verteilung ${combined.distribution.join('-')}` : '');
+    });
+    if (!await this.confirm('UVs zusammenfassen?', `${this.summarize(names)}.`, 'Zusammenfassen')) return;
+    const ids = groups.map((group) => group.map(({ id }) => id));
+    const done = this.store.changeTimetable(timetable.id, (current) => Courses.merge(current, ids));
+    this.render();
+    this.restoreCourseFocus(ids[0][0]);
+    if (done) this.notifyCourseUndo(`${this.countCourses(ids.flat().length)} zusammengefasst.`, 'Die UVs sind wieder getrennt.', done.undo, ids[0][0]);
+  }
+});

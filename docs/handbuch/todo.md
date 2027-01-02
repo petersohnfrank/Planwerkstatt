@@ -27,7 +27,10 @@ Erledigte Punkte werden hier und an der markierten Stelle entfernt.
 - [ ] [Stammdaten importieren](aufgaben/stammdaten-importieren.md): Dialog „Lerngruppen importieren“ mit Vorschau
 - [ ] [Stammdaten pflegen](aufgaben/stammdaten-pflegen.md): Formular „Aufsichtsbereich hinzufügen“ mit Beispieldaten und angekreuzten Zeiten
 - [ ] [Stammdaten pflegen](aufgaben/stammdaten-pflegen.md): Liste „Lehrkräfte“ mit Suche und Seitenleiste
+- [ ] [Sperrzeiten eintragen](aufgaben/sperrzeiten-eintragen.md): Dialog „Sperrzeiten“ mit einigen gesperrten Zeiten einer erfundenen Lehrkraft
 - [ ] [Stundenpläne verwalten](aufgaben/stundenplaene-verwalten.md): Reiter „Stundenplan“ mit zwei Beispielplänen, davon einer als Entwurf
+- [ ] [Unterricht planen](aufgaben/unterricht-planen.md): Reiter „Stundenplan“ mit einigen Beispiel-UVs in der Tabelle
+- [ ] [Unterricht planen](aufgaben/unterricht-planen.md): Formular „Unterrichtsveranstaltung hinzufügen“ mit Beispieldaten
 - [ ] [Termine importieren und Ferien abrufen](aufgaben/termine-uebernehmen.md): Dialog „Termine übernehmen“
 - [ ] [Vertretung eintragen](aufgaben/vertretung-eintragen.md): Formular „Vertretung hinzufügen“ mit Beispieldaten
 - [ ] [Vertretungen finden, ändern und löschen](aufgaben/vertretungen-bearbeiten.md): Plan mit zwei Tagen, Spaltenfiltern und einem Eintrag mit Warnsymbol

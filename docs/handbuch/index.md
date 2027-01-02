@@ -16,7 +16,7 @@ Oben finden Sie die Reiter:
 
 | Reiter | Wofür |
 |---|---|
-| Stundenplan | Stundenpläne anlegen und verwalten |
+| Stundenplan | Stundenpläne verwalten, Unterricht und Sperrzeiten eintragen |
 | Vertretungen | Den Vertretungsplan führen (Startseite) |
 | Ausnahmen | Abwesende Lehrkräfte und Klassen, gesperrte Räume |
 | Kalender | Termine und unterrichtsfreie Zeiten |
@@ -36,6 +36,8 @@ Unter den Reitern liegt das Menüband. Es zeigt je Reiter nur die Buttons, die d
 ### Stundenplan
 
 - [Stundenpläne verwalten](aufgaben/stundenplaene-verwalten.md)
+- [Unterricht planen](aufgaben/unterricht-planen.md)
+- [Sperrzeiten eintragen](aufgaben/sperrzeiten-eintragen.md)
 
 ### Vertretungsplan
 

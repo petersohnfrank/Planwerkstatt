@@ -144,6 +144,58 @@ class Timetables {
     return copy;
   }
 
+  /* ----- Rückgängig ----- */
+
+  /** Vergleichbarer Stand eines Datensatzes, unabhängig von der Reihenfolge der Felder. */
+  static #serialize(record) {
+    return record && JSON.stringify(Object.entries(record).sort(([a], [b]) => (a < b ? -1 : 1)));
+  }
+
+  /** Kopie aller Datensätze als Ausgangsstand für getChanges(). */
+  static getSnapshot(timetable) {
+    return structuredClone(Object.fromEntries(Object.keys(Timetables.RECORDS).map((kind) => [kind, timetable[kind]])));
+  }
+
+  /** Was sich seit dem Ausgangsstand je Datensatz geändert hat. */
+  static getChanges(snapshot, timetable) {
+    return Object.keys(Timetables.RECORDS).flatMap((kind) => {
+      const find = (list, id) => list.find((record) => record.id === id);
+      const ids = new Set([...snapshot[kind], ...timetable[kind]].map(({ id }) => id));
+      return [...ids].map((id) => ({
+        kind, id, before: find(snapshot[kind], id), after: Timetables.#serialize(find(timetable[kind], id)),
+        index: snapshot[kind].findIndex((record) => record.id === id)
+      })).filter(({ before, after }) => Timetables.#serialize(before) !== after);
+    });
+  }
+
+  /** Wie viele Stunden und UVs auf einen Block oder eine UV verweisen, die es im Plan nicht gibt. */
+  static #countBroken({ blocks, courses, lessons }) {
+    const ids = new Set([...blocks, ...courses].map(({ id }) => id));
+    return [...courses, ...lessons].filter(({ blockId, courseId = '' }) =>
+      (blockId && !ids.has(blockId)) || (courseId && !ids.has(courseId))).length;
+  }
+
+  /** Nimmt Änderungen zurück. Rückgabe false: Spätere Änderungen stehen im Weg, nichts ist geändert. */
+  static revert(timetable, changes) {
+    const find = (kind, id) => timetable[kind].find((record) => record.id === id);
+    const isOutdated = changes.some(({ kind, id, before, after }) => Timetables.#serialize(find(kind, id)) !== after
+      // Ein Block mit diesem Namen kann inzwischen neu angelegt sein.
+      || (kind === 'blocks' && before && timetable.blocks.some((block) =>
+        block.id !== id && block.name.toLowerCase() === before.name.toLowerCase())));
+    if (isOutdated) return false;
+    const added = new Set(changes.filter(({ before }) => !before).map(({ id }) => id));
+    const next = Object.fromEntries(Object.keys(Timetables.RECORDS).map((kind) =>
+      [kind, timetable[kind].filter(({ id }) => !added.has(id))]));
+    for (const { kind, id, before, index } of changes.filter((change) => change.before)) {
+      const current = next[kind].findIndex((record) => record.id === id);
+      next[kind].splice(current < 0 ? index : current, current < 0 ? 0 : 1, structuredClone(before));
+    }
+    // Zum Beispiel, wenn der Block einer gelöschten UV inzwischen aufgelöst ist.
+    if (Timetables.#countBroken(next) > Timetables.#countBroken(timetable)) return false;
+    Object.assign(timetable, next);
+    return true;
+  }
+
   /* ----- Verwendung ----- */
 
   /** Beschreibt, wie viele Datensätze aller Pläne die Bedingung erfüllen, z. B. "2 Aufsichten"; sonst ''. */

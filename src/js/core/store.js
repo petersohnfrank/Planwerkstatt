@@ -348,6 +348,30 @@ class Store {
     return timetables.length > 1 && timetables.some((item) => item.id === id) ? this.#deleteWithUndo('timetables', [id]) : null;
   }
 
+  /**
+   * Einzige Stelle für Änderungen am Inhalt eines Plans; change erhält den Plan und darf mehrere Datensätze ändern.
+   * Rückgabe: { result, undo } oder null, wenn es den Plan nicht mehr gibt.
+   * undo liefert false, wenn die betroffenen Datensätze inzwischen anders sind.
+   */
+  changeTimetable(id, change) {
+    const find = () => this.data.timetables.find((item) => item.id === id);
+    const timetable = find();
+    if (!timetable) return null;
+    const snapshot = Timetables.getSnapshot(timetable);
+    const result = change(timetable);
+    const changes = Timetables.getChanges(snapshot, timetable);
+    if (changes.length) this.persist();
+    return {
+      result,
+      undo: () => {
+        const current = find();
+        if (!current || !Timetables.revert(current, changes)) return false;
+        this.persist();
+        return true;
+      }
+    };
+  }
+
   /** Wo Stammdaten im Stundenplan und bei Aufsichtsbereichen vorkommen, als Satz für Rückfragen; sonst ''. */
   describeUses(ids) {
     const areas = this.data.supervisionAreas.filter(({ id, periodIds }) =>
