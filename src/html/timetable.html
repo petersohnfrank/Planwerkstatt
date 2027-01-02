@@ -1,13 +1,45 @@
 <section class="view" data-view="stundenplan" aria-labelledby="timetable-title" hidden>
-  <h2 id="timetable-title">Stundenplan</h2>
-  <p class="hint">Eine Unterrichtsveranstaltung (UV) legt fest, wer was wo unterrichtet und wie viele Stunden. Die Felder der Tabelle lassen sich direkt ändern. In den Wochenplan setzen lassen sich UVs und Aufsichten in dieser Version noch nicht.</p>
-  <div id="timetable-state"></div>
-  <div class="table-area" id="course-area">
-    <div class="course-toolbar">
-      <label for="course-filter">Anzeigen</label><select id="course-filter"></select>
-      <span class="hint" id="course-sum" role="status"></span>
+  <div class="timetable-title">
+    <h2 id="timetable-title">Stundenplan</h2>
+    <div id="timetable-state"></div>
+  </div>
+  <div class="week-layout" id="week-layout">
+    <div class="week-pane" id="week-pane">
+      <div class="week-bar">
+        <div role="group" aria-label="Plan anzeigen für">
+          <select id="week-view-class" aria-label="Plan einer Klasse"></select>
+          <select id="week-view-teacher" aria-label="Plan einer Lehrkraft"></select>
+          <select id="week-view-room" aria-label="Plan eines Raums"></select>
+        </div>
+        <div role="group" aria-label="Woche">
+          <button class="btn" type="button" id="week-prev" aria-label="Vorherige Woche" title="Vorherige Woche">‹</button>
+          <select id="week-select" aria-label="Kalenderwoche"></select>
+          <button class="btn" type="button" id="week-next" aria-label="Nächste Woche" title="Nächste Woche">›</button>
+          <button class="btn" type="button" id="week-all" aria-pressed="true">Alle Wochen</button>
+        </div>
+      </div>
+      <p class="week-note" id="week-note" hidden></p>
+      <div class="week-note" id="week-hidden" hidden></div>
+      <div id="week-empty"></div>
+      <div id="week-body">
+        <div class="week-scroll" id="week-scroll"><div class="week-grid" id="week-grid" role="group"></div></div>
+        <p class="week-status" id="week-status" role="status"></p>
+        <div class="week-foot">
+          <label for="week-row-height">Zeilenhöhe</label><input type="range" id="week-row-height">
+          <button class="btn" type="button" id="week-fit" title="Zeigt den ganzen Tag ohne Scrollen">Einpassen</button>
+          <span class="hint">Tastatur: Pfeiltasten verschieben, mit Umschalt ändern sie die Länge, Entf nimmt heraus.</span>
+        </div>
+      </div>
     </div>
-    <div id="course-content"></div>
+    <div class="week-split" id="week-split" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite der UV-Tabelle" aria-controls="course-area" aria-valuemin="20" aria-valuemax="75"></div>
+    <div class="table-area" id="course-area">
+      <div class="course-toolbar">
+        <label for="course-filter">UVs</label><select id="course-filter"></select>
+        <label class="check-label"><input type="checkbox" id="course-open">nur offene</label>
+        <span class="hint" id="course-sum" role="status"></span>
+      </div>
+      <div id="course-content"></div>
+    </div>
   </div>
   <datalist id="course-blocks"></datalist>
   <details id="timetable-plans">

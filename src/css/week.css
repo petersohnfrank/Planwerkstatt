@@ -1,0 +1,181 @@
+/* ===== Wochenplan ===== */
+.timetable-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); }
+.week-layout { display: grid; grid-template-columns: minmax(0, 1fr) 0.75rem var(--course-width, 45%); align-items: start; }
+.week-layout.is-wide { grid-template-columns: minmax(0, 1fr); }
+.week-layout.is-wide > :is(.week-split, #course-area) { display: none; }
+.week-layout > #course-area { width: 100%; align-content: start; }
+.week-pane, #week-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+
+.week-layout { --pane-height: max(18rem, calc(100vh - var(--header-height, 0px) - 15rem)); }
+#course-content .table-wrap { max-height: var(--pane-height); overflow: auto; }
+#course-content thead th { position: sticky; top: 0; z-index: 1; background: var(--surface-color); }
+
+/* Trennlinie zum Ziehen */
+.week-split { align-self: stretch; cursor: col-resize; touch-action: none; }
+.week-split::after { content: ""; display: block; width: 3px; height: 100%; margin: auto; background: var(--border-color); border-radius: 2px; }
+.week-split:is(:hover, :focus-visible)::after { background: var(--accent-color); }
+
+/* Auswahl über dem Plan */
+.week-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); }
+.week-bar > div { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.week-bar select {
+  width: 8.5rem;
+  min-height: 2.25rem;
+  padding: 0 var(--space-1);
+  color: var(--muted-color);
+  font: inherit;
+  background: var(--surface-color);
+  border: 1px solid var(--control-border-color);
+  border-radius: var(--radius);
+}
+.week-bar #week-select { width: 12.5rem; color: var(--text-color); }
+.week-bar select.is-shown { color: var(--text-color); font-weight: 600; background: var(--accent-soft-color); border: 2px solid var(--accent-color); }
+.week-bar option { color: var(--text-color); font-weight: 400; background: var(--surface-color); }
+.week-bar .btn { min-height: 2.25rem; padding-block: 0; }
+.week-bar .btn[aria-pressed="true"] { color: var(--accent-color); background: var(--accent-soft-color); }
+.week-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  color: var(--warning-color);
+  background: var(--warning-soft-color);
+  border-radius: var(--radius);
+}
+
+/* Raster: Karten und Felder liegen im selben CSS-Raster, dadurch braucht ihre Lage keine Berechnung. */
+/* Waagerechtes Wischen soll nicht zur vorigen Seite führen. */
+html:has([data-view="stundenplan"]:not([hidden])) { overscroll-behavior-x: none; }
+.week-scroll { max-height: var(--pane-height); overflow: auto; background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius); }
+.week-grid {
+  --break-height: 1.75rem;
+  display: grid;
+  grid-template-columns: 3.75rem repeat(var(--days, 5), minmax(6rem, 1fr));
+  isolation: isolate;
+}
+.week-head {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  grid-row: 1;
+  padding: var(--space-1);
+  font-weight: 600;
+  text-align: center;
+  background: var(--group-color);
+  border-left: 1px solid var(--border-color);
+}
+.week-head small, .week-time small { display: block; color: var(--muted-color); font-size: 0.9rem; font-weight: 400; }
+.week-corner { left: 0; z-index: 6; grid-column: 1; border-left: 0; }
+.week-time {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  grid-column: 1;
+  padding: 0.125rem var(--space-1);
+  overflow: hidden;
+  font-weight: 600;
+  line-height: 1.25;
+  background: var(--surface-color);
+  border-bottom: 1px solid var(--border-color);
+}
+.week-time.is-break { color: var(--muted-color); font-weight: 400; background: var(--stripe-color); }
+.week-cell {
+  position: relative;
+  min-width: 0;
+  padding: 0.125rem var(--space-1);
+  overflow: hidden;
+  color: var(--muted-color);
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--border-color);
+  border-left: 1px solid var(--border-color);
+  border-radius: 0;
+}
+button.week-cell { display: flex; align-items: flex-start; }
+.week-cell.is-break { background: var(--stripe-color); }
+.week-cell.is-locked { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--group-color) 6px 10px); }
+/* Der Rahmen liegt über einer Karte, ihre Klicks gehen trotzdem an die Karte. */
+.week-cell:focus-visible { outline: none; }
+.week-cell:focus-visible::after { content: ""; position: absolute; z-index: 3; inset: 0; border: 3px solid var(--accent-color); pointer-events: none; }
+.week-layout.is-placing button.week-cell { cursor: copy; }
+.week-layout.is-placing button.week-cell:hover { background-color: var(--accent-soft-color); }
+
+.week-card {
+  --card-color: hsl(var(--hue) 55% 91%);
+  --card-border-color: hsl(var(--hue) 35% 45%);
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  margin-block: 1px 2px;
+  overflow: hidden;
+  background: var(--card-color);
+  border: 1px solid var(--card-border-color);
+  border-radius: var(--radius);
+  cursor: grab;
+  user-select: none;
+}
+:root[data-theme="dark"] .week-card { --card-color: hsl(var(--hue) 28% 22%); --card-border-color: hsl(var(--hue) 35% 58%); }
+.week-card.has-conflict { border: 2px solid var(--error-color); }
+.week-card.is-picked { z-index: 2; outline: 3px solid var(--accent-color); outline-offset: -1px; touch-action: none; }
+.week-card.is-picked .week-card-text { touch-action: none; }
+.week-card:focus-visible { z-index: 3; outline: 3px solid var(--text-color); outline-offset: -1px; }
+.week-card.is-moving { opacity: 0.4; }
+.week-card-text { position: absolute; inset: 0 0 0.6rem; padding: 0.125rem var(--space-1); overflow: hidden auto; line-height: 1.25; overflow-wrap: anywhere; scrollbar-width: thin; }
+.week-warning { color: var(--error-color); font-weight: 700; }
+.week-cycle { padding: 0 var(--space-1); font-size: 0.9rem; background: var(--surface-color); border-radius: 3px; }
+.week-grip { position: absolute; inset: auto 0 0; height: 0.7rem; cursor: ns-resize; }
+.week-grip::after { content: ""; position: absolute; bottom: 2px; left: calc(50% - 0.75rem); width: 1.5rem; height: 3px; background: var(--card-border-color); border-radius: 2px; }
+
+.week-jump {
+  z-index: 7;
+  display: flex;
+  align-self: start;
+  gap: 2px;
+  padding: 2px;
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+  transform: translateY(-100%);
+}
+.week-jump button { min-width: 2rem; min-height: 1.6rem; padding: 0 var(--space-1); color: var(--muted-color); font: inherit; white-space: nowrap; background: none; border: 0; border-radius: 4px; cursor: pointer; }
+.week-jump button:hover:enabled { color: var(--accent-color); background: var(--accent-soft-color); }
+.week-jump button[aria-pressed="true"] { color: var(--text-color); font-weight: 600; background: var(--group-color); }
+.week-jump button:disabled { cursor: default; opacity: 0.6; }
+
+/* Ziehen */
+.week-drop { z-index: 3; background: color-mix(in srgb, var(--accent-color) 22%, transparent); border: 2px solid var(--accent-color); border-radius: var(--radius); pointer-events: none; }
+.week-drop.has-conflict { background: color-mix(in srgb, var(--error-color) 20%, transparent); border-color: var(--error-color); }
+.week-ghost { position: fixed; z-index: 20; max-width: 20rem; padding: var(--space-1) var(--space-2); color: var(--surface-color); background: var(--text-color); border-radius: var(--radius); pointer-events: none; }
+.is-dragging { user-select: none; }
+.is-dragging .week-jump { display: none; }
+#course-area.is-drop { outline: 3px dashed var(--accent-color); outline-offset: 2px; }
+
+.week-status { min-height: 1.5rem; }
+.week-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.week-foot input { width: 8rem; accent-color: var(--accent-color); }
+.week-foot .btn { min-height: 2rem; padding-block: 0; }
+
+/* Offene Stunden in der UV-Tabelle */
+.place-button { min-height: 2rem; padding: 0 var(--space-2); color: var(--muted-color); font: inherit; white-space: nowrap; background: none; border: 1px solid transparent; border-radius: var(--radius); }
+.place-button:enabled { color: var(--warning-color); font-weight: 600; background: var(--warning-soft-color); border-color: currentColor; cursor: grab; touch-action: none; }
+.place-button[aria-pressed="true"] { color: var(--surface-color); background: var(--accent-color); }
+#course-content tr.is-picked { --row-color: var(--accent-soft-color); }
+.check-label { display: inline-flex; align-items: center; gap: var(--space-1); }
+.course-toolbar .check-label { font-weight: 400; }
+.check-label input { width: 1.2rem; height: 1.2rem; margin: 0; accent-color: var(--accent-color); }
+
+/* Schmale Fenster: Die UVs stehen unter dem Plan. */
+@media (max-width: 1000px) {
+  .week-layout { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+  .week-split { display: none; }
+}
+@media (pointer: coarse) {
+  .week-bar :is(select, .btn), .place-button, .week-foot .btn { min-height: 2.75rem; }
+  .week-jump button { min-width: 2.75rem; min-height: 2.5rem; }
+  .week-grip { height: 1.1rem; }
+}

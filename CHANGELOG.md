@@ -8,8 +8,10 @@ Die Nummern folgen dem Muster `Haupt.Neben.Fehler`:
 ## Unveröffentlicht
 
 - Neuer Reiter „Stundenplan“, der erste Teil des Stundenplanmoduls: Pläne lassen sich anlegen, kopieren, umbenennen und löschen. Jeder Plan hat ein Datum, ab dem er gilt, oder ist ein Entwurf. Wer keinen Stundenplan braucht, schaltet den Reiter unter „Einstellungen“, Bereich „Funktionen“ aus.
-- Unterrichtsveranstaltungen (UV) im Stundenplan: wer was wo unterrichtet, mit Dauer, Verteilung, Periode, Block und Faktoren. Sie lassen sich im Formular oder direkt in der Tabelle bearbeiten und nach Klasse, Lehrkraft oder Raum anzeigen, mit Summe der Stunden. Gleiche UVs lassen sich zusammenfassen. In den Wochenplan setzen lassen sie sich noch nicht, auch Aufsichten folgen später.
-- Sperrzeiten im Stundenplan: wann eine Lehrkraft, eine Klasse oder ein Raum nicht verfügbar ist.
+- Unterrichtsveranstaltungen (UV) im Stundenplan: wer was wo unterrichtet, mit Dauer, Verteilung, Periode, Block und Faktoren. Sie lassen sich im Formular oder direkt in der Tabelle bearbeiten und nach Klasse, Lehrkraft oder Raum anzeigen, mit Summe der Stunden. Gleiche UVs lassen sich zusammenfassen. Aufsichten folgen später.
+- Wochenplan im Stundenplan, je Klasse, Lehrkraft oder Raum, für alle Wochen oder eine einzelne: UVs werden in den Plan gezogen oder per Klick gesetzt, Stunden lassen sich verschieben, verlängern und herausnehmen, auch mit der Tastatur. Überschneidungen und Sperrzeiten werden mit Begründung gemeldet und verhindern nichts. Die UV-Tabelle daneben zeigt, welche Stunden noch offen sind.
+- „Rückgängig“ und „Wiederholen“ für alle Änderungen am Inhalt eines Stundenplans, auch mit Strg+Z und Strg+Y.
+- Sperrzeiten im Stundenplan: wann eine Lehrkraft, eine Klasse oder ein Raum nicht verfügbar ist. Auswählen lassen sich einzelne Zeiten, ganze Tage und Stunden und mit Umschalt + Klick ganze Bereiche.
 - Der volle Import der Lerngruppen nennt vorher, ob der Stundenplan entfallende Lerngruppen noch verwendet.
 - Neue Liste „Aufsichtsbereiche“ in den Stammdaten mit der Anzahl der benötigten Lehrkräfte und den Zeiten, zu denen der Bereich besetzt sein muss.
 

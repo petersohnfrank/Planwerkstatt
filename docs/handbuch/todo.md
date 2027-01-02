@@ -30,6 +30,7 @@ Erledigte Punkte werden hier und an der markierten Stelle entfernt.
 - [ ] [Sperrzeiten eintragen](aufgaben/sperrzeiten-eintragen.md): Dialog „Sperrzeiten“ mit einigen gesperrten Zeiten einer erfundenen Lehrkraft
 - [ ] [Stundenpläne verwalten](aufgaben/stundenplaene-verwalten.md): Reiter „Stundenplan“ mit zwei Beispielplänen, davon einer als Entwurf
 - [ ] [Unterricht planen](aufgaben/unterricht-planen.md): Reiter „Stundenplan“ mit einigen Beispiel-UVs in der Tabelle
+- [ ] [Unterricht in den Wochenplan setzen](aufgaben/wochenplan-bearbeiten.md): Wochenplan einer Beispielklasse mit einigen gesetzten Stunden, daneben die UV-Tabelle mit der Spalte „Offen“
 - [ ] [Unterricht planen](aufgaben/unterricht-planen.md): Formular „Unterrichtsveranstaltung hinzufügen“ mit Beispieldaten
 - [ ] [Termine importieren und Ferien abrufen](aufgaben/termine-uebernehmen.md): Dialog „Termine übernehmen“
 - [ ] [Vertretung eintragen](aufgaben/vertretung-eintragen.md): Formular „Vertretung hinzufügen“ mit Beispieldaten

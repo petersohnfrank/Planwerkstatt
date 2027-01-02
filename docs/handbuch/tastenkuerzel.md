@@ -6,12 +6,31 @@
 |---|---|
 | Strg+S | Datei speichern. In einem geöffneten Formular: das Formular speichern. |
 | Alt+N oder Strg+N | Neu anlegen: in „Stundenplan“ eine UV (ohne Plan: den ersten Plan), in „Ausnahmen“ eine Ausnahme, in „Kalender“ einen Termin, sonst eine Vertretung. |
+| Strg+Z | Im Reiter „Stundenplan“: letzte Änderung am Plan rückgängig machen |
+| Strg+Y oder Strg+Umschalt+Z | Im Reiter „Stundenplan“: wiederholen |
 | Strg+P | Drucken: Vertretungsplan, Zeitraum aus „Export & Log“ oder Kalender, je nach Reiter. |
 | Esc | Formular oder Auswahlliste schließen. Bei geänderten Eingaben fragt die App „Eingaben verwerfen?“. |
 | Tab | Zum nächsten Feld |
 | Enter | Formular absenden |
 
 Viele Browser verwenden Strg+N selbst für ein neues Fenster. Nehmen Sie dann Alt+N.
+
+Strg+Z und Strg+Y wirken nicht in Textfeldern, bei offenen Dialogen und offenen Auswahllisten.
+
+## Im Wochenplan
+
+| Taste | Wirkung |
+|---|---|
+| Pfeiltasten im Zeitraster | Zum Nachbarfeld |
+| Enter auf einem Feld | Beim Setzen: Stunde hier setzen |
+| Enter oder Leertaste auf einer Stunde | Stunde auswählen. Noch einmal: Formular der UV öffnen. |
+| Pfeiltasten auf einer Stunde | Stunde verschieben |
+| Umschalt + Pfeil nach oben oder unten | Stunde kürzen oder verlängern |
+| Entf auf einer Stunde | Aus dem Plan nehmen |
+| Esc | Setzen beenden, Auswahl aufheben oder Ziehen abbrechen |
+| Pfeil nach links oder rechts auf der Trennlinie | UV-Tabelle breiter oder schmaler |
+
+Wie Sie eine UV mit der Tastatur setzen, steht unter [Unterricht in den Wochenplan setzen](aufgaben/wochenplan-bearbeiten.md).
 
 ## In der Tabelle der UVs
 
@@ -40,6 +59,9 @@ Für die Textfelder wie „Dauer“ oder „Bemerkung“ im Reiter [Stundenplan]
 |---|---|
 | Strg + Klick auf eine Tabellenzeile | Zeile zusätzlich markieren oder Markierung aufheben |
 | Umschalt + Klick | Bereich ab der zuletzt angeklickten Zeile markieren, nur auf der angezeigten Seite |
+| Doppelklick auf eine Stunde im Wochenplan | Formular der UV öffnen |
+| Umschalt + Klick bei den Sperrzeiten | [Bereich sperren oder freigeben](aufgaben/sperrzeiten-eintragen.md) |
+| Strg + Klick bei den Sperrzeiten | Einzelnes weiteres Feld umschalten |
 
 ## Tablet
 
@@ -48,3 +70,5 @@ Die App lässt sich auch auf einem Tablet bedienen. Bei Bedienung mit dem Finger
 ## Rückfragen und Rückgängig
 
 Vor dem Löschen fragt die App nach. Danach bietet die Meldung „Rückgängig“ an, solange sie angezeigt wird.
+
+Im Reiter „Stundenplan“ gibt es zusätzlich „Rückgängig“ und „Wiederholen“ im [Menüband](aufgaben/wochenplan-bearbeiten.md).

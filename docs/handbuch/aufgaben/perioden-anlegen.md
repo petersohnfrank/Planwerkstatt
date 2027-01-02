@@ -4,7 +4,7 @@ Eine Periode beschreibt Unterricht, der nicht jede Woche stattfindet, zum Beispi
 
 Der wöchentliche Unterricht mit Faktor 1,000 ist immer vorhanden. Er steht nicht in der Liste.
 
-Perioden wirken sich derzeit nicht auf Vertretungen, Ausdruck oder Upload aus.
+Im [Wochenplan](wochenplan-bearbeiten.md) bestimmen Perioden, in welchen Wochen Unterricht erscheint. Auf Vertretungen, Ausdruck oder Upload wirken sie sich nicht aus.
 
 ## Vorher festlegen
 

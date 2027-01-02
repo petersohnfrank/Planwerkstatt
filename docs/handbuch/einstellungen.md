@@ -76,3 +76,6 @@ Diese Werte wählen Sie direkt in der jeweiligen Ansicht. Sie gelten nur für de
 | Zeilen je Seite in Stammdaten und Vorlagen | 50 |
 | Gruppierung beim Drucken | Tagen |
 | Jede Gruppe auf eine neue Seite | aus |
+| Zeilenhöhe im Wochenplan | mittlere Höhe, einstellbar mit dem Regler |
+| Breite der UV-Tabelle neben dem Wochenplan | 45 % |
+| UV-Tabelle anzeigen („UVs zeigen“) | ein |

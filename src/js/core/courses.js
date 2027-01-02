@@ -92,7 +92,7 @@ class Courses {
   /* ----- Prüfung ----- */
 
   /** Haben beide mindestens eine gemeinsame Kalenderwoche? Ohne Periode findet Unterricht jede Woche statt. */
-  static #meet(first, second, cycles) {
+  static meet(first, second, cycles) {
     const [a, b] = [first, second].map(({ cycleId }) => cycles.find(({ id }) => id === cycleId)?.weeks);
     return !a || !b || a.some((week) => b.includes(week));
   }
@@ -113,7 +113,7 @@ class Courses {
     if (others.some((item) => getShape(item) !== getShape(course))) {
       add('block', 'Die UVs dieses Blocks haben verschiedene Dauer oder Verteilung.');
     }
-    const meeting = others.filter((item) => Courses.#meet(item, course, store.data.cycles));
+    const meeting = others.filter((item) => Courses.meet(item, course, store.data.cycles));
     for (const key of ['teacherIds', 'roomIds']) {
       const { list, missing } = Courses.LINKS[key];
       for (const id of course[key].filter((value) => meeting.some((item) => item[key].includes(value)))) {

@@ -15,11 +15,18 @@ UI.addPart({
       const own = Locks.filter(this.lockDraft.locks, this.getLockTarget());
       this.setLocks(own, false);
     });
-    this.lockTarget.addEventListener('change', () => this.updateLocks());
-    this.lockGrid.addEventListener('click', ({ target }) => {
-      const button = target.closest('button');
-      if (button) this.toggleLocks(button.dataset);
+    this.lockTarget.addEventListener('change', () => {
+      this.lockAnchor = null;
+      this.updateLocks();
     });
+    // Zuletzt angeklicktes Feld, von dem aus Umschalt + Klick einen Bereich bildet.
+    this.lockAnchor = null;
+    this.lockGrid.addEventListener('click', ({ target, shiftKey }) => {
+      const button = target.closest('button');
+      if (button) this.clickLock(button.dataset, shiftKey);
+    });
+    // Sonst markiert der Browser beim Klick mit Umschalt auch Text.
+    this.lockGrid.addEventListener('mousedown', (event) => { if (event.shiftKey) event.preventDefault(); });
     this.registerForm(this.lockDialog, this.lockForm, () => this.submitLocks());
     this.lockForm.addEventListener('submit', (event) => {
       event.preventDefault();
@@ -38,9 +45,10 @@ UI.addPart({
     const original = structuredClone(timetable.locks);
     this.lockDraft = { timetableId: timetable.id, locks: original, original };
     this.lockTarget.replaceChildren(...groups);
-    const { type, id } = this.courseFilter ?? {};
+    const { type, id } = this.weekView ?? {};
     const first = this.lockTarget.querySelector('option[value^="teacher:"]') ?? this.lockTarget.options[0];
     this.lockTarget.value = type ? `${type}:${id}` : first.value;
+    this.lockAnchor = null;
     this.createLockGrid();
     this.updateLocks();
     this.savedFormState = this.getFormState(this.lockForm);
@@ -71,13 +79,35 @@ UI.addPart({
         }))))))));
   }
 
-  /** Ein Tag oder eine Zeit allein schaltet die ganze Spalte oder Zeile um. */
-  toggleLocks({ day, period }) {
+  /**
+   * Ein Tag oder eine Zeit allein schaltet die ganze Spalte oder Zeile um. Mit oder ohne Strg bleibt das Übrige stehen.
+   * Mit Umschalt erhält das Rechteck ab dem zuletzt angeklickten Feld dessen Zustand.
+   */
+  clickLock({ day, period }, isRange) {
+    const { anchor, isLocked } = this.lockAnchor ?? {};
+    if (isRange && anchor) {
+      this.setLocks(this.getLockCells([anchor.day, day], [anchor.period, period]), isLocked);
+      return;
+    }
+    const cells = this.getLockCells([day, day], [period, period]);
+    const isNowLocked = !cells.every((cell) => Locks.has(this.lockDraft.locks, cell));
+    this.lockAnchor = { anchor: { day, period }, isLocked: isNowLocked };
+    this.setLocks(cells, isNowLocked);
+  }
+
+  /** Felder zwischen zwei Tagen und zwei Zeiten; fehlt auf einer Seite der Tag oder die Zeit, zählen alle. */
+  getLockCells(dayRange, periodRange) {
     const { type, id } = this.getLockTarget();
-    const cells = [...this.lockGrid.querySelectorAll('.lock-cell')].map(({ dataset }) => dataset)
-      .filter((cell) => (!day || cell.day === day) && (!period || cell.period === period))
+    const cells = [...this.lockGrid.querySelectorAll('.lock-cell')].map(({ dataset }) => dataset);
+    const getRange = (key, range) => {
+      const all = [...new Set(cells.map((cell) => cell[key]))];
+      if (range.includes(undefined)) return all;
+      const [start, end] = range.map((value) => all.indexOf(value)).sort((a, b) => a - b);
+      return all.slice(start, end + 1);
+    };
+    const [days, periods] = [getRange('day', dayRange), getRange('period', periodRange)];
+    return cells.filter((cell) => days.includes(cell.day) && periods.includes(cell.period))
       .map((cell) => ({ type, targetId: id, day: Number(cell.day), periodId: cell.period }));
-    this.setLocks(cells, !cells.every((cell) => Locks.has(this.lockDraft.locks, cell)));
   }
 
   setLocks(cells, isLocked) {

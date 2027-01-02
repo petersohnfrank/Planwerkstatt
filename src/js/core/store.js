@@ -25,6 +25,9 @@ class Store {
     this.newerVersion = null;
     // { isBackedUp } nach der Umstellung auf ein neues Datenformat, bis es gemeldet ist.
     this.upgrade = null;
+    // Änderungen an Plänen für „Rückgängig“ und „Wiederholen“: [{ timetableId, changes }], nur bis zum Schließen der Seite.
+    this.undoStack = [];
+    this.redoStack = [];
     // App-Version, die den geladenen Stand gespeichert hat.
     this.savedVersion = '';
   }
@@ -354,22 +357,57 @@ class Store {
    * undo liefert false, wenn die betroffenen Datensätze inzwischen anders sind.
    */
   changeTimetable(id, change) {
-    const find = () => this.data.timetables.find((item) => item.id === id);
-    const timetable = find();
+    const MAX_STEPS = 100;
+    const timetable = this.data.timetables.find((item) => item.id === id);
     if (!timetable) return null;
     const snapshot = Timetables.getSnapshot(timetable);
     const result = change(timetable);
     const changes = Timetables.getChanges(snapshot, timetable);
-    if (changes.length) this.persist();
-    return {
-      result,
-      undo: () => {
-        const current = find();
-        if (!current || !Timetables.revert(current, changes)) return false;
-        this.persist();
-        return true;
-      }
-    };
+    const entry = { timetableId: id, changes };
+    if (changes.length) {
+      this.undoStack = [...this.undoStack, entry].slice(-MAX_STEPS);
+      this.redoStack = this.redoStack.filter(({ timetableId }) => timetableId !== id);
+      this.persist();
+    }
+    return { result, undo: () => this.#revertEntry(entry) };
+  }
+
+  /** Nimmt einen Schritt zurück und merkt ihn zum Wiederholen. Rückgabe false: nicht mehr möglich. */
+  #revertEntry(entry) {
+    // Bereits über das Menüband zurückgenommen.
+    if (this.redoStack.includes(entry)) return true;
+    const timetable = this.data.timetables.find(({ id }) => id === entry.timetableId);
+    const isDone = timetable && this.undoStack.includes(entry) && Timetables.revert(timetable, entry.changes);
+    this.undoStack = this.undoStack.filter((item) => item !== entry);
+    if (!isDone) return false;
+    this.redoStack.push(entry);
+    this.persist();
+    return true;
+  }
+
+  canUndo(timetableId) {
+    return this.undoStack.some((entry) => entry.timetableId === timetableId);
+  }
+
+  canRedo(timetableId) {
+    return this.redoStack.some((entry) => entry.timetableId === timetableId);
+  }
+
+  /** Nimmt die letzte Änderung an diesem Plan zurück. Rückgabe: Erfolg. */
+  undoTimetable(timetableId) {
+    const entry = this.undoStack.findLast((item) => item.timetableId === timetableId);
+    return Boolean(entry) && this.#revertEntry(entry);
+  }
+
+  redoTimetable(timetableId) {
+    const entry = this.redoStack.findLast((item) => item.timetableId === timetableId);
+    const timetable = this.data.timetables.find(({ id }) => id === timetableId);
+    if (!entry || !timetable) return false;
+    this.redoStack = this.redoStack.filter((item) => item !== entry);
+    if (!Timetables.revert(timetable, Timetables.invert(entry.changes))) return false;
+    this.undoStack.push(entry);
+    this.persist();
+    return true;
   }
 
   /** Wo Stammdaten im Stundenplan und bei Aufsichtsbereichen vorkommen, als Satz für Rückfragen; sonst ''. */
@@ -482,6 +520,8 @@ class Store {
   async replaceAll(data, vault = null) {
     this.#keepApiKey(data);
     this.data = data;
+    this.undoStack = [];
+    this.redoStack = [];
     if (vault) return this.storage.protect(vault);
     this.persist();
     return this.storage.whenSaved();

@@ -2,7 +2,7 @@
 
 Im Reiter „Stundenplan“ tragen Sie ein, wer was wo unterrichtet und wie viele Stunden. Dafür legen Sie Unterrichtsveranstaltungen an, kurz UV.
 
-**Eine UV hat noch keine Uhrzeit.** In den Wochenplan setzen lassen sich UVs in dieser Version noch nicht. Auch Aufsichten lassen sich noch nicht eintragen. UVs wirken sich nicht auf die Vertretungen aus.
+**Eine UV selbst hat keine Uhrzeit.** Tag und Stunde legen Sie fest, indem Sie die UV [in den Wochenplan setzen](wochenplan-bearbeiten.md). Aufsichten lassen sich nicht eintragen. UVs wirken sich nicht auf die Vertretungen aus.
 
 ## Was ist eine UV?
 
@@ -95,6 +95,8 @@ UVs mit demselben Blocknamen finden immer zur gleichen Zeit statt. Groß- und Kl
 
 Die UVs eines Blocks sollen dieselbe Dauer und Verteilung haben.
 
+Im [Wochenplan](wochenplan-bearbeiten.md) haben sie gemeinsame Stunden. Nehmen Sie eine UV in einen Block auf, der schon Stunden hat, gelten dessen Zeiten. Die bisherigen Stunden der UV entfallen. Die Meldung nennt das und bietet „Rückgängig“ an.
+
 ### Beispiel: Religion und Ethik
 
 Die Klasse 3a hat gleichzeitig Religion bei MUS und Ethik bei BEI, jeweils 2 Stunden. Jedes Kind besucht nur eines von beiden. Die Klasse soll deshalb 2 Stunden zählen, nicht 4.
@@ -118,20 +120,33 @@ Passt eine Eingabe nicht, meldet die App das und behält den alten Wert.
 
 Wollen Sie alle Felder auf einmal sehen, klicken Sie am Ende der Zeile auf „Bearbeiten“.
 
-## Nach Klasse, Lehrkraft oder Raum anzeigen
+## Welche UVs die Tabelle zeigt
 
-1. Wählen Sie über der Tabelle bei „Anzeigen“ eine Klasse, eine Lehrkraft oder einen Raum.
-2. Wählen Sie „Alle UVs“, um wieder alles zu sehen.
+Die Tabelle folgt dem Wochenplan. Zeigt er zum Beispiel die Klasse 3a, sehen Sie nur deren UVs.
 
-Neben der Liste steht die Anzahl der UVs. Bei einer Klasse oder Lehrkraft steht dort auch die Summe der Stunden, zum Beispiel:
+1. Wählen Sie über dem Wochenplan eine Klasse, eine Lehrkraft oder einen Raum.
+2. Wählen Sie über der Tabelle bei „UVs“ den Eintrag „Nur …“ oder „Alle“.
+3. Setzen Sie bei Bedarf den Haken bei „nur offene“. Dann sehen Sie nur UVs, von denen noch Stunden im Plan fehlen.
+
+Neben der Liste steht die Anzahl der UVs. Bei „Nur …“ für eine Klasse oder Lehrkraft steht dort auch die Summe der Stunden, zum Beispiel:
 
 „3 UVs, 12,000 Stunden (Dauer × Faktor)“
 
-Bei einer Klasse zählt der „Faktor Klasse“, bei einer Lehrkraft der „Faktor Lehrkraft“.
+Bei einer Klasse zählt der „Faktor Klasse“, bei einer Lehrkraft der „Faktor Lehrkraft“. Mit dem Haken bei „nur offene“ zählen nur die angezeigten UVs.
 
-Legen Sie bei gewählter Anzeige eine neue UV an, ist die Klasse, die Lehrkraft oder der Raum schon eingetragen.
+Legen Sie bei „Nur …“ eine neue UV an, ist die Klasse, die Lehrkraft oder der Raum schon eingetragen.
 
 Die Tabelle ist nach Klassen, dann Fach, dann Lehrkräften sortiert.
+
+### Die Spalte „Offen“
+
+| Anzeige | Bedeutung |
+|---|---|
+| 3 von 5 | 3 der 5 Stunden stehen noch nicht im Plan. |
+| keine | Alle Stunden stehen im Plan. |
+| 1 zu viel | Im Plan steht eine Stunde mehr, als die „Dauer“ angibt. |
+
+Solange Stunden offen sind, können Sie die UV über dieses Feld [in den Plan setzen](wochenplan-bearbeiten.md).
 
 ## UVs löschen
 
@@ -146,7 +161,9 @@ Mehrere UVs:
 2. Klicken Sie unten auf „Markierte löschen“.
 3. Bestätigen Sie mit „Löschen“.
 
-Die Meldung danach bietet „Rückgängig“ an. Haben Sie die UVs oder ihre Blöcke inzwischen geändert, geht das nicht mehr.
+Beim Löschen werden auch die Stunden dieser UVs aus dem Wochenplan entfernt. Die Rückfrage nennt ihre Anzahl. Stunden eines Blocks bleiben, solange der Block noch UVs enthält.
+
+Die Meldung danach bietet „Rückgängig“ an. Haben Sie die UVs oder ihre Blöcke inzwischen geändert, geht das nicht mehr. Siehe auch [Änderungen zurücknehmen](wochenplan-bearbeiten.md).
 
 ## Gleiche UVs zusammenfassen
 
@@ -180,5 +197,6 @@ Wurde etwas in den Stammdaten gelöscht, steht in der Tabelle zum Beispiel „fe
 
 ## Siehe auch
 
+- [Unterricht in den Wochenplan setzen](wochenplan-bearbeiten.md)
 - [Sperrzeiten eintragen](sperrzeiten-eintragen.md)
 - [Tastenkürzel und Bedienung](../tastenkuerzel.md)

@@ -189,6 +189,7 @@
       border-color: transparent;
     }
     .ribbon .btn.other-view { display: none; }
+    .ribbon .btn[aria-pressed="true"] { color: var(--accent-color); background: var(--accent-soft-color); }
     .ribbon svg {
       width: 1.25rem;
       height: 1.25rem;
@@ -958,11 +959,193 @@
       border-radius: var(--radius);
       cursor: pointer;
     }
-    .lock-head { font-weight: 600; border-color: transparent; }
-    .lock-head:hover, .lock-cell:hover { background: var(--hover-color); }
+    .lock-head { font-weight: 600; color: var(--accent-color); background: var(--accent-soft-color); border-color: var(--control-border-color); }
+    .lock-cell:hover { background: var(--hover-color); }
+    .lock-head:hover { border-color: var(--accent-color); }
     .lock-cell[aria-pressed="true"] { color: var(--warning-color); font-size: 0.85rem; background: var(--warning-soft-color); border-color: currentColor; }
     @media (pointer: coarse) {
       .lock-head, .lock-cell { min-height: 2.75rem; }
+    }
+    /* ===== Wochenplan ===== */
+    .timetable-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); }
+    .week-layout { display: grid; grid-template-columns: minmax(0, 1fr) 0.75rem var(--course-width, 45%); align-items: start; }
+    .week-layout.is-wide { grid-template-columns: minmax(0, 1fr); }
+    .week-layout.is-wide > :is(.week-split, #course-area) { display: none; }
+    .week-layout > #course-area { width: 100%; align-content: start; }
+    .week-pane, #week-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+
+    .week-layout { --pane-height: max(18rem, calc(100vh - var(--header-height, 0px) - 15rem)); }
+    #course-content .table-wrap { max-height: var(--pane-height); overflow: auto; }
+    #course-content thead th { position: sticky; top: 0; z-index: 1; background: var(--surface-color); }
+
+    /* Trennlinie zum Ziehen */
+    .week-split { align-self: stretch; cursor: col-resize; touch-action: none; }
+    .week-split::after { content: ""; display: block; width: 3px; height: 100%; margin: auto; background: var(--border-color); border-radius: 2px; }
+    .week-split:is(:hover, :focus-visible)::after { background: var(--accent-color); }
+
+    /* Auswahl über dem Plan */
+    .week-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); }
+    .week-bar > div { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+    .week-bar select {
+      width: 8.5rem;
+      min-height: 2.25rem;
+      padding: 0 var(--space-1);
+      color: var(--muted-color);
+      font: inherit;
+      background: var(--surface-color);
+      border: 1px solid var(--control-border-color);
+      border-radius: var(--radius);
+    }
+    .week-bar #week-select { width: 12.5rem; color: var(--text-color); }
+    .week-bar select.is-shown { color: var(--text-color); font-weight: 600; background: var(--accent-soft-color); border: 2px solid var(--accent-color); }
+    .week-bar option { color: var(--text-color); font-weight: 400; background: var(--surface-color); }
+    .week-bar .btn { min-height: 2.25rem; padding-block: 0; }
+    .week-bar .btn[aria-pressed="true"] { color: var(--accent-color); background: var(--accent-soft-color); }
+    .week-note {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-1) var(--space-2);
+      color: var(--warning-color);
+      background: var(--warning-soft-color);
+      border-radius: var(--radius);
+    }
+
+    /* Raster: Karten und Felder liegen im selben CSS-Raster, dadurch braucht ihre Lage keine Berechnung. */
+    /* Waagerechtes Wischen soll nicht zur vorigen Seite führen. */
+    html:has([data-view="stundenplan"]:not([hidden])) { overscroll-behavior-x: none; }
+    .week-scroll { max-height: var(--pane-height); overflow: auto; background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius); }
+    .week-grid {
+      --break-height: 1.75rem;
+      display: grid;
+      grid-template-columns: 3.75rem repeat(var(--days, 5), minmax(6rem, 1fr));
+      isolation: isolate;
+    }
+    .week-head {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      grid-row: 1;
+      padding: var(--space-1);
+      font-weight: 600;
+      text-align: center;
+      background: var(--group-color);
+      border-left: 1px solid var(--border-color);
+    }
+    .week-head small, .week-time small { display: block; color: var(--muted-color); font-size: 0.9rem; font-weight: 400; }
+    .week-corner { left: 0; z-index: 6; grid-column: 1; border-left: 0; }
+    .week-time {
+      position: sticky;
+      left: 0;
+      z-index: 4;
+      grid-column: 1;
+      padding: 0.125rem var(--space-1);
+      overflow: hidden;
+      font-weight: 600;
+      line-height: 1.25;
+      background: var(--surface-color);
+      border-bottom: 1px solid var(--border-color);
+    }
+    .week-time.is-break { color: var(--muted-color); font-weight: 400; background: var(--stripe-color); }
+    .week-cell {
+      position: relative;
+      min-width: 0;
+      padding: 0.125rem var(--space-1);
+      overflow: hidden;
+      color: var(--muted-color);
+      font: inherit;
+      font-size: 0.9rem;
+      text-align: left;
+      background: none;
+      border: 0;
+      border-bottom: 1px solid var(--border-color);
+      border-left: 1px solid var(--border-color);
+      border-radius: 0;
+    }
+    button.week-cell { display: flex; align-items: flex-start; }
+    .week-cell.is-break { background: var(--stripe-color); }
+    .week-cell.is-locked { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--group-color) 6px 10px); }
+    /* Der Rahmen liegt über einer Karte, ihre Klicks gehen trotzdem an die Karte. */
+    .week-cell:focus-visible { outline: none; }
+    .week-cell:focus-visible::after { content: ""; position: absolute; z-index: 3; inset: 0; border: 3px solid var(--accent-color); pointer-events: none; }
+    .week-layout.is-placing button.week-cell { cursor: copy; }
+    .week-layout.is-placing button.week-cell:hover { background-color: var(--accent-soft-color); }
+
+    .week-card {
+      --card-color: hsl(var(--hue) 55% 91%);
+      --card-border-color: hsl(var(--hue) 35% 45%);
+      position: relative;
+      z-index: 1;
+      min-width: 0;
+      margin-block: 1px 2px;
+      overflow: hidden;
+      background: var(--card-color);
+      border: 1px solid var(--card-border-color);
+      border-radius: var(--radius);
+      cursor: grab;
+      user-select: none;
+    }
+    :root[data-theme="dark"] .week-card { --card-color: hsl(var(--hue) 28% 22%); --card-border-color: hsl(var(--hue) 35% 58%); }
+    .week-card.has-conflict { border: 2px solid var(--error-color); }
+    .week-card.is-picked { z-index: 2; outline: 3px solid var(--accent-color); outline-offset: -1px; touch-action: none; }
+    .week-card.is-picked .week-card-text { touch-action: none; }
+    .week-card:focus-visible { z-index: 3; outline: 3px solid var(--text-color); outline-offset: -1px; }
+    .week-card.is-moving { opacity: 0.4; }
+    .week-card-text { position: absolute; inset: 0 0 0.6rem; padding: 0.125rem var(--space-1); overflow: hidden auto; line-height: 1.25; overflow-wrap: anywhere; scrollbar-width: thin; }
+    .week-warning { color: var(--error-color); font-weight: 700; }
+    .week-cycle { padding: 0 var(--space-1); font-size: 0.9rem; background: var(--surface-color); border-radius: 3px; }
+    .week-grip { position: absolute; inset: auto 0 0; height: 0.7rem; cursor: ns-resize; }
+    .week-grip::after { content: ""; position: absolute; bottom: 2px; left: calc(50% - 0.75rem); width: 1.5rem; height: 3px; background: var(--card-border-color); border-radius: 2px; }
+
+    .week-jump {
+      z-index: 7;
+      display: flex;
+      align-self: start;
+      gap: 2px;
+      padding: 2px;
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+      transform: translateY(-100%);
+    }
+    .week-jump button { min-width: 2rem; min-height: 1.6rem; padding: 0 var(--space-1); color: var(--muted-color); font: inherit; white-space: nowrap; background: none; border: 0; border-radius: 4px; cursor: pointer; }
+    .week-jump button:hover:enabled { color: var(--accent-color); background: var(--accent-soft-color); }
+    .week-jump button[aria-pressed="true"] { color: var(--text-color); font-weight: 600; background: var(--group-color); }
+    .week-jump button:disabled { cursor: default; opacity: 0.6; }
+
+    /* Ziehen */
+    .week-drop { z-index: 3; background: color-mix(in srgb, var(--accent-color) 22%, transparent); border: 2px solid var(--accent-color); border-radius: var(--radius); pointer-events: none; }
+    .week-drop.has-conflict { background: color-mix(in srgb, var(--error-color) 20%, transparent); border-color: var(--error-color); }
+    .week-ghost { position: fixed; z-index: 20; max-width: 20rem; padding: var(--space-1) var(--space-2); color: var(--surface-color); background: var(--text-color); border-radius: var(--radius); pointer-events: none; }
+    .is-dragging { user-select: none; }
+    .is-dragging .week-jump { display: none; }
+    #course-area.is-drop { outline: 3px dashed var(--accent-color); outline-offset: 2px; }
+
+    .week-status { min-height: 1.5rem; }
+    .week-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+    .week-foot input { width: 8rem; accent-color: var(--accent-color); }
+    .week-foot .btn { min-height: 2rem; padding-block: 0; }
+
+    /* Offene Stunden in der UV-Tabelle */
+    .place-button { min-height: 2rem; padding: 0 var(--space-2); color: var(--muted-color); font: inherit; white-space: nowrap; background: none; border: 1px solid transparent; border-radius: var(--radius); }
+    .place-button:enabled { color: var(--warning-color); font-weight: 600; background: var(--warning-soft-color); border-color: currentColor; cursor: grab; touch-action: none; }
+    .place-button[aria-pressed="true"] { color: var(--surface-color); background: var(--accent-color); }
+    #course-content tr.is-picked { --row-color: var(--accent-soft-color); }
+    .check-label { display: inline-flex; align-items: center; gap: var(--space-1); }
+    .course-toolbar .check-label { font-weight: 400; }
+    .check-label input { width: 1.2rem; height: 1.2rem; margin: 0; accent-color: var(--accent-color); }
+
+    /* Schmale Fenster: Die UVs stehen unter dem Plan. */
+    @media (max-width: 1000px) {
+      .week-layout { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+      .week-split { display: none; }
+    }
+    @media (pointer: coarse) {
+      .week-bar :is(select, .btn), .place-button, .week-foot .btn { min-height: 2.75rem; }
+      .week-jump button { min-width: 2.75rem; min-height: 2.5rem; }
+      .week-grip { height: 1.1rem; }
     }
 
     /* ===== Meldungen ===== */
@@ -1105,6 +1288,9 @@
     <symbol id="icon-copy" viewBox="0 0 24 24">
       <path d="M9 9h11v11H9z"></path><path d="M5 15H4V4h11v1"></path>
     </symbol>
+    <symbol id="icon-undo" viewBox="0 0 24 24"><path d="M8 5L3 10l5 5"></path><path d="M3 10h11a6 6 0 0 1 0 12h-3"></path></symbol>
+    <symbol id="icon-redo" viewBox="0 0 24 24"><path d="M16 5l5 5-5 5"></path><path d="M21 10H10a6 6 0 0 0 0 12h3"></path></symbol>
+    <symbol id="icon-remove" viewBox="0 0 24 24"><path d="M4 5h10v14H4z"></path><path d="M10 12h11"></path><path d="M17 8l4 4-4 4"></path></symbol>
     <symbol id="icon-merge" viewBox="0 0 24 24"><path d="M4 5h6v5H4z"></path><path d="M4 14h6v5H4z"></path><path d="M14 9.5h6v5h-6z"></path><path d="M10 7.5h2v9h-2"></path></symbol>
     <symbol id="icon-select" viewBox="0 0 24 24"><path d="M4 7l2 2 3-4"></path><path d="M13 7h7"></path><path d="M4 16l2 2 3-4"></path><path d="M13 16h7"></path></symbol>
     <symbol id="icon-adopt" viewBox="0 0 24 24">
@@ -1163,6 +1349,15 @@
           <button class="btn" type="button" id="open-locks" data-views="stundenplan" title="Wann eine Lehrkraft, eine Klasse oder ein Raum nicht verfügbar ist"><svg aria-hidden="true"><use href="#icon-lock"></use></svg>Sperrzeiten</button>
         </div>
         <span class="ribbon-label" id="ribbon-courses">Unterricht</span>
+      </div>
+      <div class="ribbon-group" role="group" aria-labelledby="ribbon-week">
+        <div>
+          <button class="btn" type="button" id="undo-timetable" data-views="stundenplan" title="Letzte Änderung am Plan zurücknehmen (Strg+Z)"><svg aria-hidden="true"><use href="#icon-undo"></use></svg>Rückgängig</button>
+          <button class="btn" type="button" id="redo-timetable" data-views="stundenplan" title="Zurückgenommene Änderung wiederholen (Strg+Y)"><svg aria-hidden="true"><use href="#icon-redo"></use></svg>Wiederholen</button>
+          <button class="btn" type="button" id="remove-lesson" data-views="stundenplan" title="Nimmt die ausgewählte Stunde aus dem Plan (Entf), die UV bleibt erhalten"><svg aria-hidden="true"><use href="#icon-remove"></use></svg>Aus dem Plan</button>
+          <button class="btn" type="button" id="toggle-courses" data-views="stundenplan" title="UV-Tabelle neben dem Wochenplan ein- oder ausblenden"><svg aria-hidden="true"><use href="#icon-list"></use></svg>UVs zeigen</button>
+        </div>
+        <span class="ribbon-label" id="ribbon-week">Wochenplan</span>
       </div>
       <div class="ribbon-group" role="group" aria-labelledby="ribbon-add">
         <div>
@@ -1248,15 +1443,47 @@
     </div>
 
     <section class="view" data-view="stundenplan" aria-labelledby="timetable-title" hidden>
-      <h2 id="timetable-title">Stundenplan</h2>
-      <p class="hint">Eine Unterrichtsveranstaltung (UV) legt fest, wer was wo unterrichtet und wie viele Stunden. Die Felder der Tabelle lassen sich direkt ändern. In den Wochenplan setzen lassen sich UVs und Aufsichten in dieser Version noch nicht.</p>
-      <div id="timetable-state"></div>
-      <div class="table-area" id="course-area">
-        <div class="course-toolbar">
-          <label for="course-filter">Anzeigen</label><select id="course-filter"></select>
-          <span class="hint" id="course-sum" role="status"></span>
+      <div class="timetable-title">
+        <h2 id="timetable-title">Stundenplan</h2>
+        <div id="timetable-state"></div>
+      </div>
+      <div class="week-layout" id="week-layout">
+        <div class="week-pane" id="week-pane">
+          <div class="week-bar">
+            <div role="group" aria-label="Plan anzeigen für">
+              <select id="week-view-class" aria-label="Plan einer Klasse"></select>
+              <select id="week-view-teacher" aria-label="Plan einer Lehrkraft"></select>
+              <select id="week-view-room" aria-label="Plan eines Raums"></select>
+            </div>
+            <div role="group" aria-label="Woche">
+              <button class="btn" type="button" id="week-prev" aria-label="Vorherige Woche" title="Vorherige Woche">‹</button>
+              <select id="week-select" aria-label="Kalenderwoche"></select>
+              <button class="btn" type="button" id="week-next" aria-label="Nächste Woche" title="Nächste Woche">›</button>
+              <button class="btn" type="button" id="week-all" aria-pressed="true">Alle Wochen</button>
+            </div>
+          </div>
+          <p class="week-note" id="week-note" hidden></p>
+          <div class="week-note" id="week-hidden" hidden></div>
+          <div id="week-empty"></div>
+          <div id="week-body">
+            <div class="week-scroll" id="week-scroll"><div class="week-grid" id="week-grid" role="group"></div></div>
+            <p class="week-status" id="week-status" role="status"></p>
+            <div class="week-foot">
+              <label for="week-row-height">Zeilenhöhe</label><input type="range" id="week-row-height">
+              <button class="btn" type="button" id="week-fit" title="Zeigt den ganzen Tag ohne Scrollen">Einpassen</button>
+              <span class="hint">Tastatur: Pfeiltasten verschieben, mit Umschalt ändern sie die Länge, Entf nimmt heraus.</span>
+            </div>
+          </div>
         </div>
-        <div id="course-content"></div>
+        <div class="week-split" id="week-split" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite der UV-Tabelle" aria-controls="course-area" aria-valuemin="20" aria-valuemax="75"></div>
+        <div class="table-area" id="course-area">
+          <div class="course-toolbar">
+            <label for="course-filter">UVs</label><select id="course-filter"></select>
+            <label class="check-label"><input type="checkbox" id="course-open">nur offene</label>
+            <span class="hint" id="course-sum" role="status"></span>
+          </div>
+          <div id="course-content"></div>
+        </div>
       </div>
       <datalist id="course-blocks"></datalist>
       <details id="timetable-plans">
@@ -1615,7 +1842,7 @@
     <div class="field"><label for="lock-target">Nicht verfügbar ist</label><select id="lock-target"></select></div>
     <form id="lock-form" method="dialog">
       <input type="hidden" name="state">
-      <p class="hint">Gesperrte Zeiten anklicken. Ein Klick auf einen Tag oder eine Stunde schaltet die ganze Spalte oder Zeile um. Die Sperrzeiten gelten für alle Wochen dieses Plans.</p>
+      <p class="hint">Zeiten anklicken, zu denen kein Unterricht möglich ist. Ganzer Tag: oben auf den Tag klicken. Ganze Stunde: links auf die Zeit klicken. Mehrere auf einmal: Umschalt + Klick gibt allen Feldern ab dem zuletzt angeklickten denselben Zustand wie diesem, Strg + Klick schaltet einzelne weitere um. Die Sperrzeiten gelten für alle Wochen dieses Plans.</p>
       <div id="lock-grid"></div>
       <p class="hint" id="lock-count" role="status"></p>
       <div class="actions">
@@ -3736,10 +3963,17 @@
           const find = (list, id) => list.find((record) => record.id === id);
           const ids = new Set([...snapshot[kind], ...timetable[kind]].map(({ id }) => id));
           return [...ids].map((id) => ({
-            kind, id, before: find(snapshot[kind], id), after: Timetables.#serialize(find(timetable[kind], id)),
-            index: snapshot[kind].findIndex((record) => record.id === id)
-          })).filter(({ before, after }) => Timetables.#serialize(before) !== after);
+            kind, id, before: find(snapshot[kind], id), after: structuredClone(find(timetable[kind], id)),
+            index: snapshot[kind].findIndex((record) => record.id === id),
+            nextIndex: timetable[kind].findIndex((record) => record.id === id)
+          })).filter(({ before, after }) => Timetables.#serialize(before) !== Timetables.#serialize(after));
         });
+      }
+
+      /** Umgekehrte Änderungen, um Zurückgenommenes zu wiederholen. */
+      static invert(changes) {
+        return changes.map(({ before, after, index, nextIndex, ...rest }) =>
+          ({ ...rest, before: after, after: before, index: nextIndex, nextIndex: index }));
       }
 
       /** Wie viele Stunden und UVs auf einen Block oder eine UV verweisen, die es im Plan nicht gibt. */
@@ -3752,7 +3986,7 @@
       /** Nimmt Änderungen zurück. Rückgabe false: Spätere Änderungen stehen im Weg, nichts ist geändert. */
       static revert(timetable, changes) {
         const find = (kind, id) => timetable[kind].find((record) => record.id === id);
-        const isOutdated = changes.some(({ kind, id, before, after }) => Timetables.#serialize(find(kind, id)) !== after
+        const isOutdated = changes.some(({ kind, id, before, after }) => Timetables.#serialize(find(kind, id)) !== Timetables.#serialize(after)
           // Ein Block mit diesem Namen kann inzwischen neu angelegt sein.
           || (kind === 'blocks' && before && timetable.blocks.some((block) =>
             block.id !== id && block.name.toLowerCase() === before.name.toLowerCase())));
@@ -3885,7 +4119,7 @@
       /* ----- Prüfung ----- */
 
       /** Haben beide mindestens eine gemeinsame Kalenderwoche? Ohne Periode findet Unterricht jede Woche statt. */
-      static #meet(first, second, cycles) {
+      static meet(first, second, cycles) {
         const [a, b] = [first, second].map(({ cycleId }) => cycles.find(({ id }) => id === cycleId)?.weeks);
         return !a || !b || a.some((week) => b.includes(week));
       }
@@ -3906,7 +4140,7 @@
         if (others.some((item) => getShape(item) !== getShape(course))) {
           add('block', 'Die UVs dieses Blocks haben verschiedene Dauer oder Verteilung.');
         }
-        const meeting = others.filter((item) => Courses.#meet(item, course, store.data.cycles));
+        const meeting = others.filter((item) => Courses.meet(item, course, store.data.cycles));
         for (const key of ['teacherIds', 'roomIds']) {
           const { list, missing } = Courses.LINKS[key];
           for (const id of course[key].filter((value) => meeting.some((item) => item[key].includes(value)))) {
@@ -4058,6 +4292,251 @@
         const removed = original.filter((lock) => !Locks.has(locks, lock));
         const added = locks.filter((lock) => !Locks.has(original, lock) && !Locks.has(timetable.locks, lock));
         timetable.locks = [...Locks.set(timetable.locks, removed, false), ...added.map((lock) => ({ id: createId(), ...lock }))];
+      }
+    }
+    /* ===== Wochenplan: Lage der Unterrichtsstunden im Raster, offene Stunden und Konflikte ===== */
+    /**
+     * Sicht auf einen Plan für eine Anzeige oder Prüfung; nach einer Änderung neu anlegen.
+     * slots sind die Unterrichtszeiten der Stundentafel in ihrer Reihenfolge, ohne Pausen.
+     */
+    class WeekPlan {
+      constructor(timetable, store) {
+        Object.assign(this, { timetable, store, cycles: store.data.cycles, days: store.data.settings.schoolDays });
+        this.rows = store.sorted('periods').map((period) => ({ period, isBreak: WeekPlan.isBreak(period) }));
+        this.slots = this.rows.filter(({ isBreak }) => !isBreak).map(({ period }) => period);
+        this.slotIndexes = new Map(this.slots.map(({ id }, index) => [id, index]));
+        this.courseGroups = Map.groupBy(timetable.courses, WeekPlan.#getCourseKey);
+        this.lessonGroups = Map.groupBy(timetable.lessons, WeekPlan.#getLessonKey);
+        this.lessonsByDay = Map.groupBy(timetable.lessons, ({ day }) => day);
+        this.locks = new Set(timetable.locks.map((lock) => [lock.type, lock.targetId, lock.day, lock.periodId].join('|')));
+      }
+
+      /** Pausen heißen in der Stundentafel wie im SPH, z. B. "2/3". */
+      static isBreak({ short }) {
+        return short.includes('/');
+      }
+
+      static #getCourseKey({ id, blockId }) {
+        return blockId || id;
+      }
+
+      static #getLessonKey({ courseId, blockId }) {
+        return blockId || courseId;
+      }
+
+      /* ----- Zusammenhang von UV und Stunden ----- */
+
+      findCourse(id) {
+        return this.timetable.courses.find((course) => course.id === id);
+      }
+
+      findLesson(id) {
+        return this.timetable.lessons.find((lesson) => lesson.id === id);
+      }
+
+      /** Alle UVs, die zu dieser Stunde stattfinden; im Block sind es mehrere. */
+      getCoursesOf(lesson) {
+        return this.courseGroups.get(WeekPlan.#getLessonKey(lesson)) ?? [];
+      }
+
+      /** Die UV und alle weiteren ihres Blocks. */
+      getCourseGroup(course) {
+        return this.courseGroups.get(WeekPlan.#getCourseKey(course)) ?? [course];
+      }
+
+      getLessonsOf(course) {
+        return this.lessonGroups.get(WeekPlan.#getCourseKey(course)) ?? [];
+      }
+
+      /**
+       * open: noch nicht gesetzte Stunden; next: Länge der nächsten laut Verteilung, 0 wenn nichts offen ist;
+       * isOdd: Der Plan weicht von Dauer oder Verteilung ab.
+       */
+      getState(course) {
+        const rest = Courses.getParts(course);
+        const lengths = this.getLessonsOf(course).map(({ periodIds }) => periodIds.length);
+        let isOdd = false;
+        for (const length of lengths) {
+          const index = rest.indexOf(length);
+          if (index < 0) isOdd = true;
+          else rest.splice(index, 1);
+        }
+        const open = course.duration - lengths.reduce((sum, length) => sum + length, 0);
+        return { open, isOdd: isOdd || open < 0, next: open > 0 ? Math.min(rest[0] ?? 1, open) : 0 };
+      }
+
+      /* ----- Lage im Raster ----- */
+
+      /** Zusammenhängende Abschnitte [{ start, end }] in Unterrichtszeiten; nach einer Änderung der Stundentafel können es mehrere sein. */
+      getSegments({ periodIds }) {
+        const indexes = periodIds.map((id) => this.slotIndexes.get(id)).filter((index) => index !== undefined).sort((a, b) => a - b);
+        const segments = [];
+        for (const index of indexes) {
+          const last = segments.at(-1);
+          if (last && last.end === index - 1) last.end = index;
+          else segments.push({ start: index, end: index });
+        }
+        return segments;
+      }
+
+      /** Stunden, die in keinem Plan zu sehen sind, weil Unterrichtstag, Zeit, UV oder alle Klassen, Lehrkräfte und Räume fehlen. */
+      getHiddenLessons() {
+        const resources = Object.values(Courses.RESOURCES);
+        const known = new Set(resources.flatMap(({ list }) => this.store.data[list].map(({ id }) => id)));
+        return this.timetable.lessons.filter((lesson) => !this.days.includes(lesson.day) || !this.getSegments(lesson).length
+          || !this.getCoursesOf(lesson).some((course) => resources.some(({ key }) => course[key].some((id) => known.has(id)))));
+      }
+
+      /**
+       * Stunden einer Klasse, einer Lehrkraft oder eines Raums mit ihrer Lage: [{ lesson, course, day, start, end, lane, lanes }].
+       * Liegen mehrere zur selben Zeit, teilen sie sich die Breite der Spalte (lane von lanes). Ohne weekId zählen alle Wochen.
+       */
+      getCards({ type, id }, weekId = null) {
+        const { key } = Courses.RESOURCES[type];
+        return this.days.flatMap((day) => {
+          const cards = (this.lessonsByDay.get(day) ?? []).flatMap((lesson) => this.getCoursesOf(lesson)
+            .filter((course) => course[key].includes(id) && (!weekId || this.isInWeek(course, weekId)))
+            .flatMap((course) => this.getSegments(lesson).map((segment) => ({ lesson, course, day, ...segment }))))
+            .sort((a, b) => a.start - b.start || b.end - a.end);
+          let cluster = [];
+          const finish = () => {
+            const lanes = Math.max(0, ...cluster.map(({ lane }) => lane + 1));
+            for (const card of cluster) card.lanes = lanes;
+            cluster = [];
+          };
+          for (const card of cards) {
+            if (cluster.every(({ end }) => end < card.start)) finish();
+            const used = cluster.filter(({ end }) => end >= card.start).map(({ lane }) => lane);
+            card.lane = 0;
+            while (used.includes(card.lane)) card.lane++;
+            cluster.push(card);
+          }
+          finish();
+          return cards;
+        });
+      }
+
+      /** Aufeinanderfolgende Zeiten ab start; passt die Länge nicht mehr in den Tag, beginnt sie früher. */
+      getPeriodIds(start, length) {
+        const first = Math.max(0, Math.min(start, this.slots.length - length));
+        return this.slots.slice(first, first + length).map(({ id }) => id);
+      }
+
+      describePeriods(periodIds) {
+        const names = periodIds.map((id) => this.slots[this.slotIndexes.get(id)]?.short ?? 'fehlende Zeit');
+        return names.length > 1 ? `${names[0]} bis ${names.at(-1)}` : names[0] ?? 'ohne Zeit';
+      }
+
+      /* ----- Wochen ----- */
+
+      isInWeek({ cycleId }, weekId) {
+        const weeks = this.cycles.find(({ id }) => id === cycleId)?.weeks;
+        return !weeks || weeks.includes(weekId);
+      }
+
+      /** Hinweis, wenn in dieser Woche ein anderer Plan gilt. */
+      describeValidity(week, timetables) {
+        const format = (date) => parseDate(date).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        const { validFrom, isDraft } = this.timetable;
+        if (isDraft) return 'Dieser Plan ist ein Entwurf.';
+        if (validFrom && week.to < validFrom) return `Dieser Plan gilt erst ab ${format(validFrom)}.`;
+        const next = timetables.filter((item) => !item.isDraft && item.validFrom > validFrom && item.validFrom <= week.from)
+          .map((item) => item.validFrom).sort()[0];
+        return next ? `Ab ${format(next)} gilt ein anderer Plan.` : '';
+      }
+
+      /* ----- Konflikte ----- */
+
+      #getName(key, id) {
+        const { list, missing } = Courses.LINKS[key];
+        return this.store.find(list, id)?.[LISTS[list].key] ?? missing;
+      }
+
+      isLocked(type, targetId, day, periodId) {
+        return this.locks.has([type, targetId, day, periodId].join('|'));
+      }
+
+      /** Gründe für Warnungen, wenn die UVs zu dieser Zeit liegen. skipId: Stunde, die gerade verschoben wird. */
+      getConflicts(courses, day, periodIds, skipId = null) {
+        const found = new Set();
+        const keys = Object.values(Courses.RESOURCES).map(({ key }) => key);
+        const others = (this.lessonsByDay.get(day) ?? []).filter((lesson) =>
+          lesson.id !== skipId && lesson.periodIds.some((id) => periodIds.includes(id)));
+        const ownIds = new Set(courses.map(({ id }) => id));
+        for (const [index, course] of courses.entries()) {
+          for (const [type, { key }] of Object.entries(Courses.RESOURCES)) {
+            for (const id of course[key]) {
+              if (periodIds.some((periodId) => this.isLocked(type, id, day, periodId))) found.add(`${this.#getName(key, id)} ist gesperrt`);
+            }
+          }
+          // Dieselbe Klasse in mehreren UVs eines Blocks ist gewollt.
+          for (const other of courses.slice(index + 1).filter((item) => Courses.meet(course, item, this.cycles))) {
+            for (const key of ['teacherIds', 'roomIds']) {
+              for (const id of course[key].filter((value) => other[key].includes(value))) found.add(`${this.#getName(key, id)} ist im Block doppelt belegt`);
+            }
+          }
+          for (const other of others.flatMap((lesson) => this.getCoursesOf(lesson))) {
+            if (ownIds.has(other.id)) {
+              found.add('Dieselbe UV liegt hier schon');
+              continue;
+            }
+            if (!Courses.meet(course, other, this.cycles)) continue;
+            const subject = other.subjectId ? this.#getName('subjectId', other.subjectId) : 'Unterricht';
+            for (const key of keys) {
+              for (const id of course[key].filter((value) => other[key].includes(value))) found.add(`${this.#getName(key, id)} hat schon ${subject}`);
+            }
+          }
+        }
+        return [...found];
+      }
+
+      getLessonConflicts(lesson) {
+        return this.getConflicts(this.getCoursesOf(lesson), lesson.day, lesson.periodIds, lesson.id);
+      }
+
+      /* ----- Ändern: immer über Store.changeTimetable() aufrufen ----- */
+
+      /** Setzt eine Stunde der UV. Im Block steht der Zeitpunkt nur einmal und gilt für alle. */
+      static place(timetable, courseId, day, periodIds) {
+        const course = timetable.courses.find(({ id }) => id === courseId);
+        if (!course) return null;
+        const { blockId } = course;
+        const lesson = { id: createId(), courseId: blockId ? '' : courseId, blockId, day, periodIds };
+        timetable.lessons.push(lesson);
+        return lesson;
+      }
+
+      static update(timetable, lessonId, values) {
+        const lesson = timetable.lessons.find(({ id }) => id === lessonId);
+        return lesson ? Object.assign(lesson, values) : null;
+      }
+
+      static remove(timetable, lessonId) {
+        timetable.lessons = timetable.lessons.filter(({ id }) => id !== lessonId);
+      }
+    }
+    /* ===== Ansichtseinstellungen des Stundenplans: Zahlen und Schalter, die nur für diesen Browser gelten ===== */
+    class ViewSettings {
+      /** Das Präfix ist nötig, damit „Daten löschen“ die Werte mit entfernt. */
+      static PREFIX = 'vertretungsplan.timetable.';
+
+      /** limits: { min, max, standard } */
+      static getNumber(key, { min, max, standard }) {
+        try {
+          const text = localStorage.getItem(ViewSettings.PREFIX + key);
+          const value = text === null ? NaN : Number(text);
+          return Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : standard;
+        } catch {
+          return standard;
+        }
+      }
+
+      static set(key, value) {
+        try {
+          localStorage.setItem(ViewSettings.PREFIX + key, String(value));
+        } catch {
+          // Ohne Speicherzugriff gilt die Auswahl nur bis zum Schließen der Seite.
+        }
       }
     }
 
@@ -4784,6 +5263,9 @@
         this.newerVersion = null;
         // { isBackedUp } nach der Umstellung auf ein neues Datenformat, bis es gemeldet ist.
         this.upgrade = null;
+        // Änderungen an Plänen für „Rückgängig“ und „Wiederholen“: [{ timetableId, changes }], nur bis zum Schließen der Seite.
+        this.undoStack = [];
+        this.redoStack = [];
         // App-Version, die den geladenen Stand gespeichert hat.
         this.savedVersion = '';
       }
@@ -5113,22 +5595,57 @@
        * undo liefert false, wenn die betroffenen Datensätze inzwischen anders sind.
        */
       changeTimetable(id, change) {
-        const find = () => this.data.timetables.find((item) => item.id === id);
-        const timetable = find();
+        const MAX_STEPS = 100;
+        const timetable = this.data.timetables.find((item) => item.id === id);
         if (!timetable) return null;
         const snapshot = Timetables.getSnapshot(timetable);
         const result = change(timetable);
         const changes = Timetables.getChanges(snapshot, timetable);
-        if (changes.length) this.persist();
-        return {
-          result,
-          undo: () => {
-            const current = find();
-            if (!current || !Timetables.revert(current, changes)) return false;
-            this.persist();
-            return true;
-          }
-        };
+        const entry = { timetableId: id, changes };
+        if (changes.length) {
+          this.undoStack = [...this.undoStack, entry].slice(-MAX_STEPS);
+          this.redoStack = this.redoStack.filter(({ timetableId }) => timetableId !== id);
+          this.persist();
+        }
+        return { result, undo: () => this.#revertEntry(entry) };
+      }
+
+      /** Nimmt einen Schritt zurück und merkt ihn zum Wiederholen. Rückgabe false: nicht mehr möglich. */
+      #revertEntry(entry) {
+        // Bereits über das Menüband zurückgenommen.
+        if (this.redoStack.includes(entry)) return true;
+        const timetable = this.data.timetables.find(({ id }) => id === entry.timetableId);
+        const isDone = timetable && this.undoStack.includes(entry) && Timetables.revert(timetable, entry.changes);
+        this.undoStack = this.undoStack.filter((item) => item !== entry);
+        if (!isDone) return false;
+        this.redoStack.push(entry);
+        this.persist();
+        return true;
+      }
+
+      canUndo(timetableId) {
+        return this.undoStack.some((entry) => entry.timetableId === timetableId);
+      }
+
+      canRedo(timetableId) {
+        return this.redoStack.some((entry) => entry.timetableId === timetableId);
+      }
+
+      /** Nimmt die letzte Änderung an diesem Plan zurück. Rückgabe: Erfolg. */
+      undoTimetable(timetableId) {
+        const entry = this.undoStack.findLast((item) => item.timetableId === timetableId);
+        return Boolean(entry) && this.#revertEntry(entry);
+      }
+
+      redoTimetable(timetableId) {
+        const entry = this.redoStack.findLast((item) => item.timetableId === timetableId);
+        const timetable = this.data.timetables.find(({ id }) => id === timetableId);
+        if (!entry || !timetable) return false;
+        this.redoStack = this.redoStack.filter((item) => item !== entry);
+        if (!Timetables.revert(timetable, Timetables.invert(entry.changes))) return false;
+        this.undoStack.push(entry);
+        this.persist();
+        return true;
       }
 
       /** Wo Stammdaten im Stundenplan und bei Aufsichtsbereichen vorkommen, als Satz für Rückfragen; sonst ''. */
@@ -5241,6 +5758,8 @@
       async replaceAll(data, vault = null) {
         this.#keepApiKey(data);
         this.data = data;
+        this.undoStack = [];
+        this.redoStack = [];
         if (vault) return this.storage.protect(vault);
         this.persist();
         return this.storage.whenSaved();
@@ -6419,8 +6938,9 @@
         this.courseFilterSelect = byId('course-filter');
         this.addCourseButton = byId('add-course');
         this.mergeCoursesButton = byId('merge-courses');
-        // Gewählte Klasse, Lehrkraft oder Raum als { type, id }; null zeigt alle UVs.
-        this.courseFilter = null;
+        this.openCoursesBox = byId('course-open');
+        // Zeigt alle UVs statt nur die des angezeigten Wochenplans.
+        this.showsAllCourses = false;
         // Aktualisiert die angezeigten Zeilen, ohne sie neu aufzubauen.
         this.courseRows = [];
         this.courseSelection = this.createSelection({
@@ -6431,10 +6951,10 @@
         });
         this.courseContent.after(this.courseSelection.bar);
         this.courseFilterSelect.addEventListener('change', () => {
-          const [type, id] = this.courseFilterSelect.value.split(':');
-          this.courseFilter = id ? { type, id } : null;
+          this.showsAllCourses = this.courseFilterSelect.value === 'all';
           this.renderCourses();
         });
+        this.openCoursesBox.addEventListener('change', () => this.renderCourses());
         this.addCourseButton.addEventListener('click', () => this.openCourse());
         this.mergeCoursesButton.addEventListener('click', () => this.mergeCourses());
         this.courseContent.addEventListener('keydown', (event) => this.handleCourseKey(event));
@@ -6446,6 +6966,11 @@
     }, class {
       countCourses(count) {
         return count === 1 ? '1 UV' : `${count} UVs`;
+      }
+
+      /** Klasse, Lehrkraft oder Raum, auf die sich die Tabelle beschränkt, als { type, id }; null bei allen UVs. */
+      getCourseFilter() {
+        return this.showsAllCourses ? null : this.weekView;
       }
 
       describeCourse(course) {
@@ -6466,18 +6991,20 @@
         this.closeChoice();
         const restoreCell = this.keepCourseCell();
         const timetable = this.getTimetable();
-        this.courseArea.hidden = !timetable;
+        this.weekLayout.hidden = !timetable;
         this.addCourseButton.disabled = !timetable;
         document.getElementById('open-locks').disabled = !timetable;
         this.courseRows = [];
         if (!timetable) {
-          this.mergeCoursesButton.disabled = true;
+          for (const button of [this.mergeCoursesButton, this.undoButton, this.redoButton, this.removeLessonButton]) button.disabled = true;
           return;
         }
-        const { type, id } = this.courseFilter ?? {};
-        if (type && !this.store.find(Courses.RESOURCES[type].list, id)) this.courseFilter = null;
-        this.courseFilterSelect.replaceChildren(el('option', { value: '' }, 'Alle UVs'), ...this.createResourceGroups());
-        this.courseFilterSelect.value = this.courseFilter ? `${type}:${id}` : '';
+        this.weekPlan = new WeekPlan(timetable, this.store);
+        this.checkWeekView();
+        this.applyCourseBox();
+        this.courseFilterSelect.replaceChildren(el('option', { value: 'all' }, 'Alle'),
+          ...(this.weekView ? [el('option', { value: 'view' }, `Nur ${this.describeWeekView()}`)] : []));
+        this.courseFilterSelect.value = this.getCourseFilter() ? 'view' : 'all';
 
         // Der Vergleich nutzt angezeigte Texte, die je UV nur einmal ermittelt werden.
         const getText = (key, course) => this.describeLinks(key, [course[key]].flat().filter(Boolean)) || '\uffff';
@@ -6486,8 +7013,9 @@
           .sort(([, a], [, b]) => a.reduce((order, text, index) => order || compareText(text, b[index]), 0))
           .map(([course]) => course);
         this.courseContent.replaceChildren(this.shownCourses.length ? this.createCourseTable(timetable) : this.createEmptyState(
-          this.courseFilter ? 'Keine UV für diese Auswahl.' : 'Noch keine UVs vorhanden.',
-          'Über „UV hinzufügen“ entsteht eine neue. Sie nennt Fach, Klassen, Lehrkräfte und Räume, aber noch keine Uhrzeit.'));
+          timetable.courses.length ? 'Keine UV für diese Auswahl.' : 'Noch keine UVs vorhanden.',
+          this.openCoursesBox.checked && timetable.courses.length ? 'Gezeigt werden nur UVs mit offenen Stunden.'
+            : 'Eine Unterrichtsveranstaltung (UV) legt fest, wer was wo unterrichtet und wie viele Stunden. Über „UV hinzufügen“ entsteht eine neue.'));
         this.courseSelection.show(this.shownCourses);
         this.updateCourses();
         restoreCell();
@@ -6508,17 +7036,23 @@
         };
       }
 
+      isInCourseFilter(course) {
+        const { type, id } = this.getCourseFilter() ?? {};
+        return !type || course[Courses.RESOURCES[type].key].includes(id);
+      }
+
       getFilteredCourses(timetable) {
-        if (!this.courseFilter) return timetable.courses;
-        const { type, id } = this.courseFilter;
-        return timetable.courses.filter((course) => course[Courses.RESOURCES[type].key].includes(id));
+        const courses = timetable.courses.filter((course) => this.isInCourseFilter(course));
+        if (!this.openCoursesBox.checked) return courses;
+        const plan = new WeekPlan(timetable, this.store);
+        return courses.filter((course) => plan.getState(course).open > 0);
       }
 
       createCourseTable(timetable) {
         const rows = this.shownCourses.map((course) => this.createCourseRow(course, timetable.id));
         return this.createTable('Unterrichtsveranstaltungen', [
           this.createSelectBox(this.shownCourses.map(({ id }) => id), 'Alle angezeigten UVs markieren'),
-          'Fach', 'Klassen', 'Lehrkräfte', 'Räume', 'Dauer', 'Verteilung', 'Periode', 'Block', 'Faktor Lehrkraft', 'Faktor Klasse',
+          'Offen', 'Fach', 'Klassen', 'Lehrkräfte', 'Räume', 'Dauer', 'Verteilung', 'Periode', 'Block', 'Faktor Lehrkraft', 'Faktor Klasse',
           'Lerngruppe', 'Bemerkung', 'Hinweise', 'Aktionen'], rows);
       }
 
@@ -6555,6 +7089,13 @@
           input.value = format();
           return el('td', {}, input);
         };
+        const place = el('button', { type: 'button', class: 'place-button', 'data-place': id, 'data-title': 'Offene Stunden', onclick: () => this.pickCourse(id) });
+        updates.push(() => {
+          const { open, next } = this.weekPlan.getState(find());
+          place.disabled = !next;
+          place.textContent = open < 0 ? `${-open} zu viel` : open ? `${open} von ${find().duration}` : 'keine';
+          place.title = next ? 'In den Plan ziehen, oder anklicken und dann im Plan die Zeit wählen' : '';
+        });
         const cycle = el('select', {
           class: 'cell-input', 'data-key': 'cycleId', 'data-title': 'Periode', onchange: () => this.changeCourseCycle(timetableId, find(), cycle.value)
         }, ...this.createCycleOptions(shown.cycleId));
@@ -6566,7 +7107,7 @@
           if (issues.textContent !== text) issues.replaceChildren(...(text ? [el('span', { class: 'warning-text' }, text)] : []));
         });
         this.courseRows.push(() => updates.forEach((update) => update()));
-        const row = el('tr', {}, this.createSelectCell(id, label),
+        const row = el('tr', {}, this.createSelectCell(id, label), el('td', {}, place),
           ...['subjectId', 'classIds', 'teacherIds', 'roomIds'].map(createLink),
           createInput('duration', 'Dauer'), createInput('distribution', 'Verteilung'), el('td', {}, cycle), createInput('block', 'Block'),
           createInput('teacherFactor', 'Faktor Lehrkraft'), createInput('classFactor', 'Faktor Klasse'),
@@ -6575,7 +7116,7 @@
         // Die Beschriftungen für Screenreader nennen die UV und folgen ihren Änderungen.
         updates.push(() => {
           const text = getLabel();
-          for (const cell of row.querySelectorAll('[data-title]')) cell.setAttribute('aria-label', `${cell.dataset.title}, UV ${text}`);
+          for (const cell of row.querySelectorAll('[data-title]')) cell.setAttribute('aria-label', `${cell.dataset.title}${cell === place ? ` ${place.textContent}` : ''}, UV ${text}`);
           row.querySelector('[data-select]').setAttribute('aria-label', `${text} markieren`);
           row.querySelector('[data-edit]').setAttribute('aria-label', `${text} bearbeiten`);
           row.querySelector('[data-delete]').setAttribute('aria-label', `${text} löschen`);
@@ -6635,20 +7176,23 @@
         if (hasOwnFactor) this.notify('Von Hand geänderte Faktoren wurden an die neue Periode angepasst.');
       }
 
-      /** Hinweise anderer Zeilen, Summe und Blöcke hängen an jeder Änderung. */
+      /** Hinweise anderer Zeilen, Summe, Blöcke und Wochenplan hängen an jeder Änderung. */
       updateCourses() {
         const timetable = this.getTimetable();
+        this.weekPlan = new WeekPlan(timetable, this.store);
         for (const update of this.courseRows) update();
         document.getElementById('course-blocks').replaceChildren(...timetable.blocks.map(({ name }) => name).sort(compareText)
           .map((name) => el('option', { value: name })));
         const courses = this.getFilteredCourses(timetable);
-        const { factor } = Courses.RESOURCES[this.courseFilter?.type] ?? {};
+        const { factor } = Courses.RESOURCES[this.getCourseFilter()?.type] ?? {};
         document.getElementById('course-sum').textContent = this.countCourses(courses.length)
           + (factor ? `, ${Courses.sumHours(courses, factor, this.store.data.cycles)} Stunden (Dauer × Faktor)` : '');
         const hasAlike = Courses.findAlike(courses).length > 0;
         this.mergeCoursesButton.disabled = !hasAlike;
         this.mergeCoursesButton.title = hasAlike ? 'Macht aus gleichen UVs eine einzige. Sind UVs markiert, gilt es nur für diese.'
           : 'Keine der angezeigten UVs unterscheidet sich nur in Dauer und Verteilung.';
+        this.renderWeek();
+        this.updatePickedCourse(false);
       }
 
       handleCourseKey(event) {
@@ -6707,7 +7251,7 @@
             const isUndone = undo();
             this.render();
             if (isUndone) this.notify(undoneText);
-            else this.notify('Die UVs oder ihre Blöcke wurden inzwischen geändert. Das lässt sich nicht mehr rückgängig machen.', 'warning');
+            else this.notify('Der Plan wurde inzwischen an dieser Stelle geändert. Das lässt sich nicht mehr rückgängig machen.', 'warning');
             this.restoreCourseFocus(id);
           }
         });
@@ -6732,6 +7276,753 @@
         this.render();
         this.restoreCourseFocus(ids[0][0]);
         if (done) this.notifyCourseUndo(`${this.countCourses(ids.flat().length)} zusammengefasst.`, 'Die UVs sind wieder getrennt.', done.undo, ids[0][0]);
+      }
+    });
+    /* ===== Stundenplan: Wochenplan je Klasse, Lehrkraft oder Raum. Setzen und Ändern steht in week-edit.js. ===== */
+    UI.addPart({
+      setup() {
+        const byId = (id) => document.getElementById(id);
+        this.weekLayout = byId('week-layout');
+        this.weekScroll = byId('week-scroll');
+        this.weekGrid = byId('week-grid');
+        this.weekSelect = byId('week-select');
+        // Angezeigter Plan als { type, id }, siehe Courses.RESOURCES; null, solange es keine Stammdaten gibt.
+        this.weekView = null;
+        // Kennung der Kalenderwoche, null für alle Wochen.
+        this.weekId = null;
+        this.weekPlan = null;
+        this.viewSelects = Object.fromEntries(Object.keys(Courses.RESOURCES).map((type) => [type, byId(`week-view-${type}`)]));
+        for (const [type, select] of Object.entries(this.viewSelects)) {
+          select.addEventListener('change', () => {
+            if (select.value) this.showWeekView(type, select.value);
+            else this.renderWeek();
+          });
+        }
+        this.weekSelect.addEventListener('change', () => this.showWeek(this.weekSelect.value || null));
+        byId('week-prev').addEventListener('click', () => this.stepWeek(-1));
+        byId('week-next').addEventListener('click', () => this.stepWeek(1));
+        byId('week-all').addEventListener('click', () => this.showWeek(null));
+
+        // Diese Werte gelten nur für den Browser.
+        this.rowHeight = { min: 1.5, max: 12, standard: 4 };
+        this.courseWidth = { min: 20, max: 75, standard: 45 };
+        const slider = byId('week-row-height');
+        const applyHeight = (value) => {
+          const height = Math.max(this.rowHeight.min, Math.min(this.rowHeight.max, value));
+          slider.value = height;
+          this.weekGrid.style.setProperty('--row-height', `${height}rem`);
+          return height;
+        };
+        const setHeight = (value) => ViewSettings.set('rowHeight', applyHeight(value));
+        Object.assign(slider, { min: this.rowHeight.min, max: this.rowHeight.max, step: 0.1 });
+        slider.addEventListener('input', () => setHeight(Number(slider.value)));
+        byId('week-fit').addEventListener('click', () => setHeight(this.getFittingHeight()));
+        applyHeight(ViewSettings.getNumber('rowHeight', this.rowHeight));
+        this.setCourseWidth(ViewSettings.getNumber('courseWidth', this.courseWidth));
+        byId('toggle-courses').addEventListener('click', () => {
+          ViewSettings.set('coursesHidden', this.weekLayout.classList.contains('is-wide') ? 0 : 1);
+          this.applyCourseBox();
+        });
+      }
+    }, class {
+      /** Ein Plan gehört immer zu einer Klasse, einer Lehrkraft oder einem Raum; ohne gültige Wahl zur ersten Klasse. */
+      checkWeekView() {
+        const { type, id } = this.weekView ?? {};
+        if (type && this.store.find(Courses.RESOURCES[type].list, id)) return;
+        this.weekView = null;
+        for (const [key, { list }] of Object.entries(Courses.RESOURCES)) {
+          const [first] = this.store.sorted(list);
+          if (first) {
+            this.weekView = { type: key, id: first.id };
+            return;
+          }
+        }
+      }
+
+      showWeekView(type, id) {
+        this.weekView = { type, id };
+        this.renderCourses();
+      }
+
+      /** Kurzname der angezeigten Klasse, Lehrkraft oder des Raums. */
+      describeWeekView() {
+        const { type, id } = this.weekView;
+        return this.describeLinks(Courses.RESOURCES[type].key, [id]);
+      }
+
+      /* ----- Wochen ----- */
+
+      showWeek(id) {
+        this.weekId = id;
+        this.renderWeek();
+      }
+
+      getTeachingWeeks() {
+        return this.store.getSchoolYear().teachingWeeks;
+      }
+
+      /** Aus „Alle Wochen“ führt der erste Schritt zur laufenden Woche, außerhalb des Schuljahres zur ersten. */
+      stepWeek(step) {
+        const weeks = this.getTeachingWeeks();
+        const index = weeks.findIndex(({ id }) => id === this.weekId);
+        const today = toIsoDate(new Date());
+        const next = index < 0 ? weeks.find(({ to }) => to >= today) ?? weeks[0] : weeks[index + step];
+        if (next) this.showWeek(next.id);
+      }
+
+      renderWeekBar(weeks) {
+        const week = weeks.find(({ id }) => id === this.weekId);
+        for (const [type, select] of Object.entries(this.viewSelects)) {
+          const { title, list } = Courses.RESOURCES[type];
+          const isShown = this.weekView?.type === type;
+          select.replaceChildren(el('option', { value: '' }, title),
+            ...this.store.sorted(list).map((item) => el('option', { value: item.id }, this.describeOption(list, item))));
+          select.value = isShown ? this.weekView.id : '';
+          select.disabled = select.options.length < 2;
+          select.classList.toggle('is-shown', isShown);
+        }
+        const format = (date) => parseDate(date).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
+        this.weekSelect.replaceChildren(el('option', { value: '' }, 'Alle Wochen'), ...weeks.map(({ id, number, from, to }) =>
+          el('option', { value: id }, `KW ${number}: ${format(from)}–${format(to)}`)));
+        this.weekSelect.value = week?.id ?? '';
+        this.weekSelect.disabled = !weeks.length;
+        this.weekSelect.title = weeks.length ? '' : 'Einzelne Wochen gibt es, sobald in den Einstellungen das Schuljahr festgelegt ist.';
+        document.getElementById('week-prev').disabled = !weeks.length || week === weeks[0];
+        document.getElementById('week-next').disabled = !weeks.length || week === weeks.at(-1);
+        document.getElementById('week-all').setAttribute('aria-pressed', String(!week));
+      }
+
+      /* ----- Raster ----- */
+
+      /** Zeichnet das Raster neu. Fokus und Scrollstand bleiben erhalten. */
+      renderWeek() {
+        this.cancelWeekDrag();
+        const timetable = this.getTimetable();
+        if (!timetable) return;
+        const weeks = this.getTeachingWeeks();
+        const week = weeks.find(({ id }) => id === this.weekId) ?? null;
+        if (!week) this.weekId = null;
+        this.checkWeekPick();
+        this.renderWeekBar(weeks);
+
+        const plan = this.weekPlan;
+        const isReady = Boolean(this.weekView && plan.slots.length);
+        document.getElementById('week-body').hidden = !isReady;
+        document.getElementById('week-empty').replaceChildren(...(isReady ? [] : [this.createEmptyState('Der Wochenplan ist noch leer.',
+          `Es fehlen in den Stammdaten noch ${plan.slots.length ? 'Klassen, Lehrkräfte oder Räume' : 'Unterrichtszeiten in der Stundentafel'}.`)]));
+        const note = document.getElementById('week-note');
+        note.hidden = !week;
+        note.textContent = week ? `Änderungen gelten für alle Wochen, nicht nur für diese. ${plan.describeValidity(week, this.store.data.timetables)}` : '';
+        this.renderHiddenLessons();
+        this.updateWeekButtons();
+        this.weekLayout.classList.toggle('is-placing', Boolean(this.weekPick && !this.weekPick.lessonId));
+        if (!isReady) return;
+
+        const focusKey = this.weekGrid.contains(document.activeElement) ? document.activeElement.dataset.focus : null;
+        const { scrollTop, scrollLeft } = this.weekScroll;
+        const textScroll = new Map([...this.weekGrid.querySelectorAll('.week-card')]
+          .map((card) => [card.dataset.focus, card.firstElementChild.scrollTop]));
+        this.weekGrid.style.setProperty('--days', plan.days.length);
+        this.weekGrid.style.gridTemplateRows = `auto ${plan.rows.map(({ isBreak }) => `var(--${isBreak ? 'break' : 'row'}-height)`).join(' ')}`;
+        this.weekGrid.setAttribute('aria-label', `Wochenplan ${this.describeWeekView()}`);
+        const cards = plan.getCards(this.weekView, week?.id);
+        this.weekGrid.replaceChildren(...this.createWeekFrame(week),
+          ...plan.days.flatMap((day, index) => [
+            ...this.createWeekCells(day, index), ...cards.filter((card) => card.day === day).map((card) => this.createWeekCard(card, index))
+          ]), ...this.createJumpBar(cards));
+        Object.assign(this.weekScroll, { scrollTop, scrollLeft });
+        for (const [key, top] of textScroll) if (top) this.findWeekFocus(key)?.firstElementChild?.scrollTo(0, top);
+        if (focusKey) this.findWeekFocus(focusKey)?.focus({ preventScroll: true });
+        this.showWeekStatus();
+      }
+
+      findWeekFocus(key) {
+        return this.weekGrid.querySelector(`[data-focus="${CSS.escape(key)}"]`);
+      }
+
+      /** Zeile im CSS-Raster zu einer Zeile der Stundentafel; die erste enthält die Tage. */
+      getGridRow(period) {
+        return this.weekPlan.rows.findIndex((row) => row.period === period) + 2;
+      }
+
+      /** Kopfzeile mit Tagen und Spalte mit Zeiten. */
+      createWeekFrame(week) {
+        const { days, rows } = this.weekPlan;
+        const getDate = (day) => {
+          const date = parseDate(week.from);
+          return new Date(date.getFullYear(), date.getMonth(), date.getDate() + day - 1);
+        };
+        return [el('div', { class: 'week-head week-corner' }),
+          ...days.map((day, index) => el('div', { class: 'week-head', style: `grid-column: ${index + 2}` }, WEEKDAYS[day - 1],
+            ...(week ? [el('small', {}, getDate(day).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }))] : []))),
+          ...rows.map(({ period, isBreak }, index) => el('div', {
+            class: `week-time${isBreak ? ' is-break' : ''}`, style: `grid-row: ${index + 2}`, title: [period.name, period.start && `${period.start}–${period.end}`].filter(Boolean).join(', ')
+          }, period.short, ...(period.start && !isBreak ? [el('small', {}, period.start)] : [])))];
+      }
+
+      createWeekCells(day, dayIndex) {
+        const plan = this.weekPlan;
+        const { type, id } = this.weekView;
+        return plan.rows.map(({ period, isBreak }, index) => {
+          const isLocked = plan.isLocked(type, id, day, period.id);
+          const slot = plan.slotIndexes.get(period.id);
+          const isFirst = dayIndex === 0 && slot === 0;
+          return el(isBreak ? 'div' : 'button', {
+            class: `week-cell${isBreak ? ' is-break' : ''}${isLocked ? ' is-locked' : ''}`, 'data-day': day, 'data-row': index,
+            style: `grid-column: ${dayIndex + 2}; grid-row: ${index + 2}`,
+            ...(isBreak ? {} : {
+              type: 'button', 'data-slot': slot, 'data-focus': `cell-${day}-${slot}`, tabindex: isFirst ? 0 : -1,
+              'aria-label': `${WEEKDAYS[day - 1]}, ${period.short}${isLocked ? ', gesperrt' : ''}`
+            })
+          }, isLocked ? 'gesperrt' : '');
+        });
+      }
+
+      /** Eine Stunde im Plan. Stunden zur selben Zeit stehen nebeneinander. */
+      createWeekCard({ lesson, course, day, start, end, lane, lanes }, dayIndex) {
+        const plan = this.weekPlan;
+        const conflicts = plan.getLessonConflicts(lesson);
+        const subject = this.describeLinks('subjectId', [course.subjectId].filter(Boolean)) || 'Ohne Fach';
+        const details = Object.entries(Courses.RESOURCES).filter(([type, { key }]) => type !== this.weekView.type || course[key].length > 1)
+          .map(([, { key }]) => this.describeLinks(key, course[key])).filter(Boolean);
+        const cycle = course.cycleId && this.describeCycle(course.cycleId);
+        const block = course.blockId && `Block ${this.getBlockName(plan.timetable.id, course)}`;
+        const isPicked = this.weekPick?.lessonId === lesson.id && this.weekPick.courseId === course.id;
+        const subjectIndex = this.store.sorted('subjects').findIndex(({ id }) => id === course.subjectId);
+        const reason = conflicts.length ? `Konflikt: ${conflicts.join('; ')}` : '';
+        return el('div', {
+          class: `week-card${isPicked ? ' is-picked' : ''}${reason ? ' has-conflict' : ''}`, role: 'button', tabindex: 0,
+          'aria-pressed': String(isPicked), 'data-lesson': lesson.id, 'data-course': course.id, 'data-focus': `card-${lesson.id}-${course.id}-${start}`,
+          'aria-label': [subject, ...details, cycle, block, WEEKDAYS[day - 1], plan.describePeriods(lesson.periodIds), reason].filter(Boolean).join(', '),
+          title: [reason, block, 'Doppelklick: UV bearbeiten'].filter(Boolean).join('\n'),
+          // Der goldene Winkel gibt benachbarten Fächern deutlich verschiedene Farbtöne.
+          style: `--hue: ${Math.round((subjectIndex + 1) * 137.5) % 360}; grid-column: ${dayIndex + 2};`
+            + ` grid-row: ${this.getGridRow(plan.slots[start])} / ${this.getGridRow(plan.slots[end]) + 1};`
+            + ` width: calc(${100 / lanes}% - 2px); margin-left: calc(${100 * lane / lanes}% + 1px)`
+        }, el('div', { class: 'week-card-text' },
+          ...(reason ? [el('span', { class: 'week-warning' }, '⚠ ')] : []), el('strong', {}, subject),
+          ...(cycle ? [' ', el('span', { class: 'week-cycle' }, cycle)] : []), el('div', {}, details.join(' · '))),
+        el('div', { class: 'week-grip', 'data-grip': true }));
+      }
+
+      describeCycle(cycleId) {
+        const cycle = this.store.find('cycles', cycleId);
+        return cycle ? cycle.short || cycle.name : 'fehlende Periode';
+      }
+
+      /** Dezente Buttons an der gewählten Stunde: Wechsel zum Plan ihrer Klasse, Lehrkraft oder ihres Raums. */
+      createJumpBar(cards) {
+        const { courseId, lessonId } = this.weekPick ?? {};
+        const card = cards.find(({ lesson, course }) => lesson.id === lessonId && course.id === courseId);
+        if (!card) return [];
+        const dayIndex = this.weekPlan.days.indexOf(card.day);
+        return [el('div', {
+          class: 'week-jump', role: 'group', 'aria-label': 'Plan wechseln',
+          style: `grid-column: ${dayIndex + 2}; grid-row: ${this.getGridRow(this.weekPlan.slots[card.start])}; justify-self: ${dayIndex < this.weekPlan.days.length / 2 ? 'start' : 'end'}`
+        }, ...Object.entries(Courses.RESOURCES).map(([type, { key, title, list }]) => {
+          // Gelöschte Stammdaten haben keinen Plan.
+          const ids = card.course[key].filter((id) => this.store.find(list, id));
+          const isShown = this.weekView.type === type;
+          // Im gezeigten Plan führt jeder Klick zum nächsten Wert.
+          const next = ids[(isShown ? ids.indexOf(this.weekView.id) + 1 : 0) % ids.length];
+          const shown = isShown ? this.weekView.id : ids[0];
+          return el('button', {
+            type: 'button', 'data-focus': `jump-${type}`, 'aria-pressed': String(isShown), disabled: !ids.length,
+            title: ids.length ? `Plan von ${this.describeLinks(key, [next])} zeigen` : `${title}: keine Angabe`,
+            'aria-label': ids.length ? `Plan von ${this.describeLinks(key, [next])} zeigen` : `${title}: keine Angabe`,
+            onclick: () => this.showWeekView(type, next)
+          }, ids.length ? this.describeLinks(key, [shown]) + (ids.length > 1 ? ` +${ids.length - 1}` : '') : '–');
+        }))];
+      }
+
+      /* ----- Größen ----- */
+
+      /** Zeilenhöhe in rem, bei der alle Zeiten ohne Scrollen zu sehen sind. */
+      getFittingHeight() {
+        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+        const style = getComputedStyle(this.weekGrid);
+        const breaks = this.weekPlan.rows.filter(({ isBreak }) => isBreak).length * parseFloat(style.getPropertyValue('--break-height'));
+        const head = this.weekGrid.firstElementChild.offsetHeight;
+        // Bis zum unteren Fensterrand, wenn die Seite ganz oben steht; darunter bleibt Platz für Status und Zeilenhöhe.
+        const top = this.weekScroll.getBoundingClientRect().top + window.scrollY;
+        const limit = Math.min(parseFloat(getComputedStyle(this.weekScroll).maxHeight), Math.max(18 * rem, window.innerHeight - top - 7 * rem));
+        const free = limit - head - 4;
+        return Math.floor((free / rem - breaks) / this.weekPlan.slots.length * 10) / 10;
+      }
+
+      /** Breite der UV-Box in Prozent. */
+      setCourseWidth(value) {
+        const { min, max } = this.courseWidth;
+        const width = Math.round(Math.max(min, Math.min(max, value)) * 10) / 10;
+        this.weekLayout.style.setProperty('--course-width', `${width}%`);
+        document.getElementById('week-split').setAttribute('aria-valuenow', Math.round(width));
+        return width;
+      }
+
+      applyCourseBox() {
+        const isHidden = ViewSettings.getNumber('coursesHidden', { min: 0, max: 1, standard: 0 }) === 1;
+        this.weekLayout.classList.toggle('is-wide', isHidden);
+        document.getElementById('toggle-courses').setAttribute('aria-pressed', String(!isHidden));
+      }
+    });
+    /* ===== Stundenplan: Stunden im Wochenplan auswählen, setzen, verschieben, verlängern und herausnehmen. ===== */
+    UI.addPart({
+      setup() {
+        const byId = (id) => document.getElementById(id);
+        // Auswahl: { courseId, lessonId }. Ohne lessonId wartet die UV darauf, im Plan gesetzt zu werden.
+        this.weekPick = null;
+        this.undoButton = byId('undo-timetable');
+        this.redoButton = byId('redo-timetable');
+        this.removeLessonButton = byId('remove-lesson');
+        this.undoButton.addEventListener('click', () => this.undoWeek(false));
+        this.redoButton.addEventListener('click', () => this.undoWeek(true));
+        this.removeLessonButton.addEventListener('click', () => this.removeLesson());
+        this.weekGrid.addEventListener('click', (event) => this.handleWeekClick(event));
+        this.weekGrid.addEventListener('keydown', (event) => this.handleWeekKey(event));
+        // Der erste Klick eines Doppelklicks hat schon eine Stunde gesetzt.
+        this.hasJustPlaced = false;
+        document.addEventListener('keydown', (event) => {
+          this.handleUndoKey(event);
+          this.handlePlacingKey(event);
+        });
+      }
+    }, class {
+      /* ----- Auswahl ----- */
+
+      /** Nach Änderungen kann es die gewählte UV oder Stunde nicht mehr geben. */
+      checkWeekPick() {
+        const { courseId, lessonId } = this.weekPick ?? {};
+        const plan = this.weekPlan;
+        const course = plan.findCourse(courseId);
+        const lesson = plan.findLesson(lessonId);
+        const isValid = course && (lessonId ? lesson && plan.getCoursesOf(lesson).includes(course) : plan.getState(course).next > 0);
+        if (!isValid) this.weekPick = null;
+      }
+
+      pickLesson(courseId, lessonId) {
+        this.weekPick = { courseId, lessonId };
+        this.updatePickedCourse(true);
+        this.renderWeek();
+      }
+
+      /** Wählt eine UV zum Setzen; ein zweiter Klick beendet das Setzen. */
+      pickCourse(courseId) {
+        const isActive = this.weekPick?.courseId === courseId && !this.weekPick.lessonId;
+        this.weekPick = isActive ? null : { courseId, lessonId: null };
+        this.updatePickedCourse(false);
+        this.renderWeek();
+      }
+
+      clearWeekPick() {
+        this.weekPick = null;
+        this.updatePickedCourse(false);
+        this.renderWeek();
+      }
+
+      /** Hebt die Zeile der gewählten UV in der Tabelle hervor. */
+      updatePickedCourse(isScrolling) {
+        for (const button of this.courseContent.querySelectorAll('[data-place]')) {
+          const isPicked = button.dataset.place === this.weekPick?.courseId;
+          const row = button.closest('tr');
+          row.classList.toggle('is-picked', isPicked);
+          button.setAttribute('aria-pressed', String(isPicked && !this.weekPick.lessonId));
+          // Nur innerhalb der UV-Box scrollen, die Seite bleibt stehen.
+          const box = button.closest('.table-wrap');
+          if (!isPicked || !isScrolling) continue;
+          const [view, area] = [row.getBoundingClientRect(), box.getBoundingClientRect()];
+          const head = box.querySelector('thead').offsetHeight;
+          if (view.top < area.top + head) box.scrollTop -= area.top + head - view.top;
+          else if (view.bottom > area.bottom) box.scrollTop += view.bottom - area.bottom;
+        }
+      }
+
+      updateWeekButtons() {
+        const { id } = this.getTimetable();
+        this.undoButton.disabled = !this.store.canUndo(id);
+        this.redoButton.disabled = !this.store.canRedo(id);
+        this.removeLessonButton.disabled = !this.weekPick?.lessonId;
+      }
+
+      /** Beschreibt die Auswahl samt Warnungen mit Begründung. */
+      showWeekStatus() {
+        const status = document.getElementById('week-status');
+        const { courseId, lessonId } = this.weekPick ?? {};
+        const plan = this.weekPlan;
+        const course = plan.findCourse(courseId);
+        let text = 'Eine Stunde anklicken, um ihre UV zu sehen. Setzen: eine UV am Feld „Offen“ in den Plan ziehen oder dort anklicken und dann die Zeit wählen.';
+        const warnings = [];
+        if (course) {
+          const { next, isOdd } = plan.getState(course);
+          const others = plan.getCourseGroup(course).length - 1;
+          const block = others ? ` Im Block mit ${others === 1 ? '1 weiteren UV' : `${others} weiteren UVs`}.` : '';
+          if (lessonId) {
+            const lesson = plan.findLesson(lessonId);
+            text = `${this.describeCourse(course)}: ${WEEKDAYS[lesson.day - 1]}, ${plan.describePeriods(lesson.periodIds)}, `
+              + `${course.cycleId ? this.describeCycle(course.cycleId) : 'wöchentlich'}.${block}`;
+            warnings.push(...plan.getLessonConflicts(lesson));
+          } else {
+            text = `${this.describeCourse(course)}: Zeit im Plan anklicken, gesetzt ${next === 1 ? 'wird 1 Stunde' : `werden ${next} Stunden`}. Esc beendet das Setzen.${block}`;
+          }
+          if (isOdd) warnings.push('Der Plan weicht von Dauer oder Verteilung der UV ab');
+        }
+        const content = [el('span', {}, text), ...(warnings.length ? [el('span', { class: 'warning-text' }, `⚠ ${warnings.join('; ')}.`)] : [])];
+        // Nur bei neuem Inhalt ersetzen, sonst liest ein Screenreader ihn erneut vor.
+        if (status.textContent !== content.map((node) => node.textContent).join('')) status.replaceChildren(...content);
+      }
+
+      /* ----- Ändern ----- */
+
+      /** Gemeinsamer Ablauf aller Änderungen an Stunden. change erhält den Plan. */
+      changeLessons(change) {
+        const done = this.store.changeTimetable(this.getTimetable().id, change);
+        if (done) this.refreshWeek();
+        else this.render();
+        return done;
+      }
+
+      /** Mit „nur offene“ kann sich die Auswahl der Zeilen ändern, sonst reicht es, sie zu aktualisieren. */
+      refreshWeek() {
+        if (this.openCoursesBox.checked) this.renderCourses();
+        else this.updateCourses();
+      }
+
+      /** Setzt die nächste Stunde laut Verteilung. slot ist die Nummer der Unterrichtszeit. */
+      placeCourse(courseId, day, slot) {
+        const plan = this.weekPlan;
+        const course = plan.findCourse(courseId);
+        const { next } = course ? plan.getState(course) : { next: 0 };
+        if (!next) {
+          this.notify('Alle Stunden dieser UV stehen schon im Plan.', 'warning');
+          return;
+        }
+        const hadFocus = document.activeElement?.matches('.week-cell');
+        const wasPlacing = this.weekPick?.courseId === courseId && !this.weekPick.lessonId;
+        const done = this.changeLessons((timetable) => WeekPlan.place(timetable, courseId, day, plan.getPeriodIds(slot, next)));
+        const lesson = done?.result;
+        if (!lesson) return;
+        // Solange Stunden offen sind, geht das Setzen mit dem nächsten Klick weiter; ein Konflikt soll aber gleich zu lesen sein.
+        const isContinued = wasPlacing && this.weekPlan.getState(course).next > 0 && !this.weekPlan.getLessonConflicts(lesson).length;
+        this.pickLesson(courseId, lesson.id);
+        if (isContinued) this.pickCourse(courseId);
+        else if (hadFocus) this.focusLesson(courseId, lesson.id);
+        const shown = this.weekPlan.getCourseGroup(course).filter((item) => item[Courses.RESOURCES[this.weekView.type].key].includes(this.weekView.id));
+        if (!shown.length) {
+          this.notify(`Die Stunde ist gesetzt. Im Plan ${this.describeWeekView()} erscheint sie nicht, weil die UV dort nicht dazugehört.`, 'warning');
+        } else if (this.weekId && !shown.some((item) => this.weekPlan.isInWeek(item, this.weekId))) {
+          this.notify('Die Stunde ist gesetzt. In dieser Woche erscheint sie nicht, weil die UV nach ihrer Periode nicht stattfindet.', 'warning');
+        }
+      }
+
+      /** Verschiebt eine Stunde oder ändert ihre Länge; im Block gilt das für alle seine UVs. */
+      setLessonTime(courseId, lessonId, day, slot, length) {
+        const plan = this.weekPlan;
+        const lesson = plan.findLesson(lessonId);
+        if (!lesson) return;
+        const periodIds = plan.getPeriodIds(slot, length);
+        this.weekPick = { courseId, lessonId };
+        if (lesson.day !== day || lesson.periodIds.join() !== periodIds.join()) {
+          this.changeLessons((timetable) => WeekPlan.update(timetable, lessonId, { day, periodIds }));
+        }
+        this.pickLesson(courseId, lessonId);
+      }
+
+      removeLesson(lessonId = this.weekPick?.lessonId) {
+        const plan = this.weekPlan;
+        const lesson = plan.findLesson(lessonId);
+        if (!lesson) return;
+        const [segment] = plan.getSegments(lesson);
+        const [course] = plan.getCoursesOf(lesson);
+        this.weekPick = null;
+        const done = this.changeLessons((timetable) => WeekPlan.remove(timetable, lessonId));
+        if (this.isFocusLost()) this.findWeekFocus(`cell-${lesson.day}-${segment?.start ?? 0}`)?.focus({ preventScroll: true });
+        if (done) {
+          this.notifyCourseUndo('Aus dem Plan genommen. Die UV bleibt mit offenen Stunden erhalten.', 'Die Stunde steht wieder im Plan.', done.undo, course?.id);
+        }
+      }
+
+      /* ----- Stunden außerhalb des Rasters ----- */
+
+      /** Nach Änderungen an Unterrichtstagen oder Stundentafel passen Stunden womöglich nicht mehr ins Raster. */
+      renderHiddenLessons() {
+        const box = document.getElementById('week-hidden');
+        const hidden = this.weekPlan.slots.length ? this.weekPlan.getHiddenLessons() : [];
+        box.hidden = !hidden.length;
+        if (!hidden.length) return;
+        const count = hidden.length === 1 ? '1 Stunde dieses Plans liegt' : `${hidden.length} Stunden dieses Plans liegen`;
+        const ids = hidden.map(({ id }) => id);
+        box.replaceChildren(el('span', {}, `${count} in keinem Wochenplan. Es fehlt der Unterrichtstag, die Zeit, die UV oder jede Angabe zu Klasse, Lehrkraft und Raum.`),
+          el('button', { type: 'button', class: 'btn', onclick: () => this.removeHiddenLessons(ids) }, 'Aus dem Plan nehmen'));
+      }
+
+      removeHiddenLessons(ids) {
+        const done = this.changeLessons((timetable) => { for (const id of ids) WeekPlan.remove(timetable, id); });
+        if (done) this.notifyCourseUndo('Die Stunden sind aus dem Plan genommen und in ihren UVs wieder offen.', 'Die Stunden stehen wieder im Plan.', done.undo);
+      }
+
+      /* ----- Rückgängig und Wiederholen ----- */
+
+      undoWeek(isRedo) {
+        const { id } = this.getTimetable() ?? {};
+        if (!id) return;
+        const button = isRedo ? this.redoButton : this.undoButton;
+        const hadFocus = document.activeElement === button;
+        const isDone = isRedo ? this.store.redoTimetable(id) : this.store.undoTimetable(id);
+        this.renderCourses();
+        // Ein gesperrter Button verliert den Fokus.
+        if (hadFocus && button.disabled) (isRedo ? this.undoButton : this.redoButton).focus();
+        // Ohne Meldung am Seitenanfang, sonst verschiebt sich der Plan bei jedem Schritt.
+        if (isDone) document.getElementById('week-status').textContent = isRedo ? 'Die Änderung ist wiederholt.' : 'Die letzte Änderung am Plan ist rückgängig gemacht.';
+        else this.notify('Der Plan wurde inzwischen anders geändert. Dieser Schritt lässt sich nicht mehr ausführen.', 'warning');
+      }
+
+      handleUndoKey(event) {
+        const key = event.key.toLowerCase();
+        if (!(event.ctrlKey || event.metaKey) || event.altKey || !['z', 'y'].includes(key)) return;
+        // In Textfeldern nimmt der Browser die Eingabe zurück.
+        // Eine offene Auswahlliste würde ihre angefangene Auswahl noch nachträglich speichern.
+        if (this.activeView !== 'stundenplan' || !this.getTimetable() || this.choice || document.querySelector('dialog[open]')
+          || event.target.closest?.('input[type="text"], input[type="search"], textarea')) return;
+        event.preventDefault();
+        const isRedo = key === 'y' || event.shiftKey;
+        if (!(isRedo ? this.redoButton : this.undoButton).disabled) this.undoWeek(isRedo);
+      }
+
+      /** Esc beendet das Setzen auch, wenn der Fokus noch in der UV-Tabelle steht. */
+      handlePlacingKey({ key, target }) {
+        if (key !== 'Escape' || !this.weekPick || this.weekPick.lessonId || this.weekDrag || this.activeView !== 'stundenplan') return;
+        if (this.choice || document.querySelector('dialog[open]') || target.closest?.('.choice, .cell-input, .choice-button')) return;
+        this.clearWeekPick();
+      }
+
+      /* ----- Maus und Tastatur ----- */
+
+      handleWeekClick({ target, detail }) {
+        const card = target.closest('.week-card');
+        const cell = target.closest('.week-cell[data-slot]');
+        const isPlacing = this.weekPick && !this.weekPick.lessonId;
+        if (detail > 1 && this.hasJustPlaced) return;
+        this.hasJustPlaced = Boolean(isPlacing && (cell || card));
+        if (isPlacing && (cell || card)) {
+          // Auf einer Karte zählt deren erste Zeit.
+          const [segment] = card ? this.weekPlan.getSegments(this.weekPlan.findLesson(card.dataset.lesson)) : [];
+          const day = card ? this.weekPlan.findLesson(card.dataset.lesson).day : Number(cell.dataset.day);
+          this.placeCourse(this.weekPick.courseId, day, segment?.start ?? Number(cell.dataset.slot));
+        } else if (card) {
+          this.pickLesson(card.dataset.course, card.dataset.lesson);
+          if (detail === 2) this.openCourse(card.dataset.course);
+        } else if (cell && this.weekPick) {
+          this.clearWeekPick();
+        }
+      }
+
+      handleWeekKey(event) {
+        const { target, key } = event;
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        if (key === 'Escape' && this.weekPick) {
+          this.clearWeekPick();
+          return;
+        }
+        const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[key];
+        if (target.matches('.week-card')) this.handleCardKey(event, step);
+        else if (target.matches('.week-cell') && step) {
+          event.preventDefault();
+          const { days, slots } = this.weekPlan;
+          const day = days[days.indexOf(Number(target.dataset.day)) + step[0]];
+          const slot = Number(target.dataset.slot) + step[1];
+          if (!day || slot < 0 || slot >= slots.length) return;
+          const next = this.findWeekFocus(`cell-${day}-${slot}`);
+          target.tabIndex = -1;
+          next.tabIndex = 0;
+          next.focus();
+        }
+      }
+
+      /** Pfeiltasten verschieben, mit Umschalt ändern sie die Länge. */
+      handleCardKey(event, step) {
+        const { lesson: lessonId, course: courseId } = event.target.dataset;
+        const isPicked = this.weekPick?.lessonId === lessonId && this.weekPick.courseId === courseId;
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          if (event.repeat) return;
+          if (isPicked) this.openCourse(courseId);
+          else event.target.click();
+        } else if (event.key === 'Delete') {
+          event.preventDefault();
+          this.removeLesson(lessonId);
+        } else if (step) {
+          event.preventDefault();
+          const { days, slots } = this.weekPlan;
+          const lesson = this.weekPlan.findLesson(lessonId);
+          const [{ start }] = this.weekPlan.getSegments(lesson);
+          const length = lesson.periodIds.length;
+          if (event.shiftKey) {
+            const next = length + step[1];
+            if (step[1] && next > 0 && start + next <= slots.length) this.setLessonTime(courseId, lessonId, lesson.day, start, next);
+          } else {
+            const day = days[days.indexOf(lesson.day) + step[0]];
+            const slot = start + step[1];
+            // Beim Tageswechsel rückt eine Stunde, deren Zeit gelöscht ist, wie beim Ziehen passend ins Raster.
+            if (day && slot >= 0 && (step[0] || slot + length <= slots.length)) this.setLessonTime(courseId, lessonId, day, slot, length);
+          }
+          this.focusLesson(courseId, lessonId);
+        }
+      }
+
+      /** Nach dem Verschieben hat die Karte eine andere Lage und damit eine andere Kennung. */
+      focusLesson(courseId, lessonId) {
+        const card = [...this.weekGrid.querySelectorAll('.week-card')]
+          .find(({ dataset }) => dataset.lesson === lessonId && dataset.course === courseId);
+        card?.focus({ preventScroll: true });
+        card?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+    });
+    /* ===== Stundenplan: Ziehen mit Maus, Stift oder Finger im Wochenplan und aus der UV-Tabelle. ===== */
+    UI.addPart({
+      setup() {
+        // Laufender Vorgang: { kind: move|size|place|split, pointerId, x, y, isActive, … }
+        this.weekDrag = null;
+        this.weekGhost = el('div', { class: 'week-ghost', hidden: true, 'aria-hidden': 'true' });
+        this.weekDrop = el('div', { class: 'week-drop', 'aria-hidden': 'true' });
+        document.body.append(this.weekGhost);
+        this.weekGrid.addEventListener('pointerdown', (event) => this.startWeekDrag(event));
+        this.courseContent.addEventListener('pointerdown', (event) => this.startWeekDrag(event));
+        const split = document.getElementById('week-split');
+        split.addEventListener('pointerdown', (event) => this.startWeekDrag(event));
+        split.addEventListener('keydown', (event) => {
+          const step = { ArrowLeft: 2, ArrowRight: -2 }[event.key];
+          if (!step) return;
+          event.preventDefault();
+          ViewSettings.set('courseWidth', this.setCourseWidth(Number(split.getAttribute('aria-valuenow')) + step));
+        });
+        document.addEventListener('pointermove', (event) => this.moveWeekDrag(event));
+        document.addEventListener('pointerup', (event) => this.endWeekDrag(event));
+        document.addEventListener('pointercancel', () => this.cancelWeekDrag());
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape' && this.weekDrag) this.cancelWeekDrag();
+        });
+      }
+    }, class {
+      startWeekDrag({ target, button, pointerType, pointerId, clientX, clientY }) {
+        if (button || this.weekDrag) return;
+        const base = { pointerId, x: clientX, y: clientY, isActive: false };
+        const card = target.closest('.week-card');
+        const handle = target.closest('[data-place]');
+        if (target.closest('#week-split')) {
+          this.weekDrag = { ...base, kind: 'split' };
+        } else if (handle) {
+          if (!handle.disabled) this.weekDrag = { ...base, kind: 'place', courseId: handle.dataset.place };
+        } else if (card) {
+          // Mit dem Finger scrollt der Plan, bis eine Stunde ausgewählt ist. Erst dann lässt sie sich ziehen.
+          if (pointerType === 'touch' && !card.classList.contains('is-picked')) return;
+          const { lesson: lessonId, course: courseId } = card.dataset;
+          const lesson = this.weekPlan.findLesson(lessonId);
+          const [{ start }] = this.weekPlan.getSegments(lesson);
+          // Die Stunde bleibt dort am Mauszeiger, wo sie angefasst wurde.
+          const offset = Math.max(0, (this.findWeekCell(clientX, clientY)?.slot ?? start) - start);
+          this.weekDrag = { ...base, kind: target.closest('[data-grip]') ? 'size' : 'move', lessonId, courseId, card, start, offset };
+        }
+      }
+
+      moveWeekDrag(event) {
+        const drag = this.weekDrag;
+        if (!drag || event.pointerId !== drag.pointerId) return;
+        // Das Loslassen kann verloren gehen, etwa bei einem Fensterwechsel.
+        if (event.pointerType === 'mouse' && !event.buttons) {
+          this.cancelWeekDrag();
+          return;
+        }
+        const { clientX: x, clientY: y } = event;
+        if (!drag.isActive && Math.hypot(x - drag.x, y - drag.y) < 5) return;
+        drag.isActive = true;
+        event.preventDefault();
+        document.body.classList.add('is-dragging');
+        if (drag.kind === 'split') {
+          const area = this.weekLayout.getBoundingClientRect();
+          drag.width = this.setCourseWidth(100 * (area.right - x) / area.width);
+          return;
+        }
+        this.scrollWhileDragging(x, y);
+        drag.card?.classList.toggle('is-moving', drag.kind === 'move');
+        this.showGhost(x, y, this.updateDropTarget(drag, x, y));
+      }
+
+      /** Ermittelt, wohin das Loslassen führt, zeigt es im Raster und liefert den Text am Mauszeiger. */
+      updateDropTarget(drag, x, y) {
+        const plan = this.weekPlan;
+        const isOut = drag.kind === 'move' && Boolean(document.elementFromPoint(x, y)?.closest('#course-area'));
+        this.courseArea.classList.toggle('is-drop', isOut);
+        const cell = this.findWeekCell(x, y);
+        drag.isOut = isOut;
+        drag.to = null;
+        if (isOut || !cell) {
+          this.weekDrop.remove();
+          return isOut ? 'Aus dem Plan nehmen' : drag.kind === 'size' ? '' : 'In den Plan ziehen';
+        }
+        const lesson = plan.findLesson(drag.lessonId);
+        const course = plan.findCourse(drag.courseId);
+        const courses = lesson ? plan.getCoursesOf(lesson) : plan.getCourseGroup(course);
+        const isSize = drag.kind === 'size';
+        const length = isSize ? Math.max(1, cell.slot - drag.start + 1) : lesson?.periodIds.length ?? plan.getState(course).next;
+        const day = isSize ? lesson.day : cell.day;
+        const periodIds = plan.getPeriodIds(isSize ? drag.start : cell.slot - (drag.offset ?? 0), length);
+        const slot = plan.slotIndexes.get(periodIds[0]);
+        const conflicts = plan.getConflicts(courses, day, periodIds, drag.lessonId);
+        drag.to = { day, slot, length };
+        this.weekDrop.classList.toggle('has-conflict', conflicts.length > 0);
+        this.weekDrop.style.gridColumn = plan.days.indexOf(day) + 2;
+        this.weekDrop.style.gridRow = `${this.getGridRow(plan.slots[slot])} / ${this.getGridRow(plan.slots[slot + periodIds.length - 1]) + 1}`;
+        this.weekGrid.append(this.weekDrop);
+        return [isSize && (length === 1 ? '1 Stunde' : `${length} Stunden`), conflicts.length ? `Konflikt: ${conflicts.join('; ')}` : 'Frei',
+          courses.length > 1 && `Block mit ${courses.length} UVs`].filter(Boolean).join(' · ');
+      }
+
+      /** Feld unter dem Zeiger, auch unter einer Karte. Auf einer Pause zählt die Stunde danach. */
+      findWeekCell(x, y) {
+        const cell = document.elementsFromPoint(x, y).find((node) => node.matches('#week-grid .week-cell'));
+        // Die feststehenden Köpfe verdecken Felder, die darunter durchscrollen.
+        if (!cell || document.elementsFromPoint(x, y).some((node) => node.matches('.week-head, .week-time'))) return null;
+        const { rows, slotIndexes, slots } = this.weekPlan;
+        const next = rows.slice(Number(cell.dataset.row)).find(({ isBreak }) => !isBreak);
+        return { day: Number(cell.dataset.day), slot: next ? slotIndexes.get(next.period.id) : slots.length - 1 };
+      }
+
+      scrollWhileDragging(x, y) {
+        const area = this.weekScroll.getBoundingClientRect();
+        if (x < area.left || x > area.right || y < area.top || y > area.bottom) return;
+        const head = this.weekGrid.firstElementChild.offsetHeight;
+        if (y > area.bottom - 24) this.weekScroll.scrollTop += 10;
+        else if (y < area.top + head + 24) this.weekScroll.scrollTop -= 10;
+      }
+
+      showGhost(x, y, text) {
+        this.weekGhost.hidden = !text;
+        this.weekGhost.textContent = text;
+        this.weekGhost.style.left = `${Math.max(8, Math.min(x + 14, innerWidth - this.weekGhost.offsetWidth - 8))}px`;
+        this.weekGhost.style.top = `${Math.min(y + 18, innerHeight - this.weekGhost.offsetHeight - 8)}px`;
+      }
+
+      endWeekDrag({ pointerId }) {
+        const drag = this.weekDrag;
+        if (!drag || pointerId !== drag.pointerId) return;
+        this.cancelWeekDrag();
+        if (!drag.isActive) return;
+        const { kind, courseId, lessonId, to } = drag;
+        if (kind === 'split') ViewSettings.set('courseWidth', drag.width);
+        else if (drag.isOut) this.removeLesson(lessonId);
+        else if (to && kind === 'place') this.placeCourse(courseId, to.day, to.slot);
+        else if (to) this.setLessonTime(courseId, lessonId, to.day, to.slot, to.length);
+      }
+
+      /** Beendet das Ziehen, ohne etwas zu ändern. */
+      cancelWeekDrag() {
+        if (!this.weekDrag) return;
+        const { card } = this.weekDrag;
+        this.weekDrag = null;
+        card?.classList.remove('is-moving');
+        document.body.classList.remove('is-dragging');
+        this.courseArea.classList.remove('is-drop');
+        this.weekGhost.hidden = true;
+        this.weekDrop.remove();
       }
     });
     /* ===== Stundenplan: Formular für Unterrichtsveranstaltungen (UV). ===== */
@@ -6775,7 +8066,7 @@
         const timetable = this.getTimetable();
         const existing = timetable?.courses.find((course) => course.id === id);
         if (!timetable || (id && !existing)) return;
-        const { type, id: resourceId } = this.courseFilter ?? {};
+        const { type, id: resourceId } = this.getCourseFilter() ?? {};
         const course = existing ?? Courses.create(type ? { [Courses.RESOURCES[type].key]: [resourceId] } : {}, this.store.data.cycles);
         this.courseEditing = { timetableId: timetable.id, id, lastId: id, isSaved: Boolean(id) };
         document.getElementById('course-title').textContent = `Unterrichtsveranstaltung ${id ? 'bearbeiten' : 'hinzufügen'}`;
@@ -6848,7 +8139,7 @@
         Object.assign(this.courseEditing, { lastId: saved.id, isSaved: true });
         this.savedFormState = this.getFormState(this.courseForm);
         // Die gespeicherte UV soll in der Tabelle zu sehen sein.
-        if (!this.getFilteredCourses(this.findTimetable(timetableId)).includes(saved)) this.courseFilter = null;
+        if (!this.isInCourseFilter(saved)) this.showsAllCourses = true;
         this.render();
         // Entfallen Stunden, schließt das Formular, damit „Rückgängig“ erreichbar ist.
         if (!keepOpen || done.lost) {
@@ -6879,11 +8170,18 @@
           const own = Locks.filter(this.lockDraft.locks, this.getLockTarget());
           this.setLocks(own, false);
         });
-        this.lockTarget.addEventListener('change', () => this.updateLocks());
-        this.lockGrid.addEventListener('click', ({ target }) => {
-          const button = target.closest('button');
-          if (button) this.toggleLocks(button.dataset);
+        this.lockTarget.addEventListener('change', () => {
+          this.lockAnchor = null;
+          this.updateLocks();
         });
+        // Zuletzt angeklicktes Feld, von dem aus Umschalt + Klick einen Bereich bildet.
+        this.lockAnchor = null;
+        this.lockGrid.addEventListener('click', ({ target, shiftKey }) => {
+          const button = target.closest('button');
+          if (button) this.clickLock(button.dataset, shiftKey);
+        });
+        // Sonst markiert der Browser beim Klick mit Umschalt auch Text.
+        this.lockGrid.addEventListener('mousedown', (event) => { if (event.shiftKey) event.preventDefault(); });
         this.registerForm(this.lockDialog, this.lockForm, () => this.submitLocks());
         this.lockForm.addEventListener('submit', (event) => {
           event.preventDefault();
@@ -6902,9 +8200,10 @@
         const original = structuredClone(timetable.locks);
         this.lockDraft = { timetableId: timetable.id, locks: original, original };
         this.lockTarget.replaceChildren(...groups);
-        const { type, id } = this.courseFilter ?? {};
+        const { type, id } = this.weekView ?? {};
         const first = this.lockTarget.querySelector('option[value^="teacher:"]') ?? this.lockTarget.options[0];
         this.lockTarget.value = type ? `${type}:${id}` : first.value;
+        this.lockAnchor = null;
         this.createLockGrid();
         this.updateLocks();
         this.savedFormState = this.getFormState(this.lockForm);
@@ -6935,13 +8234,35 @@
             }))))))));
       }
 
-      /** Ein Tag oder eine Zeit allein schaltet die ganze Spalte oder Zeile um. */
-      toggleLocks({ day, period }) {
+      /**
+       * Ein Tag oder eine Zeit allein schaltet die ganze Spalte oder Zeile um. Mit oder ohne Strg bleibt das Übrige stehen.
+       * Mit Umschalt erhält das Rechteck ab dem zuletzt angeklickten Feld dessen Zustand.
+       */
+      clickLock({ day, period }, isRange) {
+        const { anchor, isLocked } = this.lockAnchor ?? {};
+        if (isRange && anchor) {
+          this.setLocks(this.getLockCells([anchor.day, day], [anchor.period, period]), isLocked);
+          return;
+        }
+        const cells = this.getLockCells([day, day], [period, period]);
+        const isNowLocked = !cells.every((cell) => Locks.has(this.lockDraft.locks, cell));
+        this.lockAnchor = { anchor: { day, period }, isLocked: isNowLocked };
+        this.setLocks(cells, isNowLocked);
+      }
+
+      /** Felder zwischen zwei Tagen und zwei Zeiten; fehlt auf einer Seite der Tag oder die Zeit, zählen alle. */
+      getLockCells(dayRange, periodRange) {
         const { type, id } = this.getLockTarget();
-        const cells = [...this.lockGrid.querySelectorAll('.lock-cell')].map(({ dataset }) => dataset)
-          .filter((cell) => (!day || cell.day === day) && (!period || cell.period === period))
+        const cells = [...this.lockGrid.querySelectorAll('.lock-cell')].map(({ dataset }) => dataset);
+        const getRange = (key, range) => {
+          const all = [...new Set(cells.map((cell) => cell[key]))];
+          if (range.includes(undefined)) return all;
+          const [start, end] = range.map((value) => all.indexOf(value)).sort((a, b) => a - b);
+          return all.slice(start, end + 1);
+        };
+        const [days, periods] = [getRange('day', dayRange), getRange('period', periodRange)];
+        return cells.filter((cell) => days.includes(cell.day) && periods.includes(cell.period))
           .map((cell) => ({ type, targetId: id, day: Number(cell.day), periodId: cell.period }));
-        this.setLocks(cells, !cells.every((cell) => Locks.has(this.lockDraft.locks, cell)));
       }
 
       setLocks(cells, isLocked) {

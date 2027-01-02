@@ -39,7 +39,7 @@ UI.addPart({
     const timetable = this.getTimetable();
     const existing = timetable?.courses.find((course) => course.id === id);
     if (!timetable || (id && !existing)) return;
-    const { type, id: resourceId } = this.courseFilter ?? {};
+    const { type, id: resourceId } = this.getCourseFilter() ?? {};
     const course = existing ?? Courses.create(type ? { [Courses.RESOURCES[type].key]: [resourceId] } : {}, this.store.data.cycles);
     this.courseEditing = { timetableId: timetable.id, id, lastId: id, isSaved: Boolean(id) };
     document.getElementById('course-title').textContent = `Unterrichtsveranstaltung ${id ? 'bearbeiten' : 'hinzufügen'}`;
@@ -112,7 +112,7 @@ UI.addPart({
     Object.assign(this.courseEditing, { lastId: saved.id, isSaved: true });
     this.savedFormState = this.getFormState(this.courseForm);
     // Die gespeicherte UV soll in der Tabelle zu sehen sein.
-    if (!this.getFilteredCourses(this.findTimetable(timetableId)).includes(saved)) this.courseFilter = null;
+    if (!this.isInCourseFilter(saved)) this.showsAllCourses = true;
     this.render();
     // Entfallen Stunden, schließt das Formular, damit „Rückgängig“ erreichbar ist.
     if (!keepOpen || done.lost) {

@@ -7,8 +7,9 @@ UI.addPart({
     this.courseFilterSelect = byId('course-filter');
     this.addCourseButton = byId('add-course');
     this.mergeCoursesButton = byId('merge-courses');
-    // Gewählte Klasse, Lehrkraft oder Raum als { type, id }; null zeigt alle UVs.
-    this.courseFilter = null;
+    this.openCoursesBox = byId('course-open');
+    // Zeigt alle UVs statt nur die des angezeigten Wochenplans.
+    this.showsAllCourses = false;
     // Aktualisiert die angezeigten Zeilen, ohne sie neu aufzubauen.
     this.courseRows = [];
     this.courseSelection = this.createSelection({
@@ -19,10 +20,10 @@ UI.addPart({
     });
     this.courseContent.after(this.courseSelection.bar);
     this.courseFilterSelect.addEventListener('change', () => {
-      const [type, id] = this.courseFilterSelect.value.split(':');
-      this.courseFilter = id ? { type, id } : null;
+      this.showsAllCourses = this.courseFilterSelect.value === 'all';
       this.renderCourses();
     });
+    this.openCoursesBox.addEventListener('change', () => this.renderCourses());
     this.addCourseButton.addEventListener('click', () => this.openCourse());
     this.mergeCoursesButton.addEventListener('click', () => this.mergeCourses());
     this.courseContent.addEventListener('keydown', (event) => this.handleCourseKey(event));
@@ -34,6 +35,11 @@ UI.addPart({
 }, class {
   countCourses(count) {
     return count === 1 ? '1 UV' : `${count} UVs`;
+  }
+
+  /** Klasse, Lehrkraft oder Raum, auf die sich die Tabelle beschränkt, als { type, id }; null bei allen UVs. */
+  getCourseFilter() {
+    return this.showsAllCourses ? null : this.weekView;
   }
 
   describeCourse(course) {
@@ -54,18 +60,20 @@ UI.addPart({
     this.closeChoice();
     const restoreCell = this.keepCourseCell();
     const timetable = this.getTimetable();
-    this.courseArea.hidden = !timetable;
+    this.weekLayout.hidden = !timetable;
     this.addCourseButton.disabled = !timetable;
     document.getElementById('open-locks').disabled = !timetable;
     this.courseRows = [];
     if (!timetable) {
-      this.mergeCoursesButton.disabled = true;
+      for (const button of [this.mergeCoursesButton, this.undoButton, this.redoButton, this.removeLessonButton]) button.disabled = true;
       return;
     }
-    const { type, id } = this.courseFilter ?? {};
-    if (type && !this.store.find(Courses.RESOURCES[type].list, id)) this.courseFilter = null;
-    this.courseFilterSelect.replaceChildren(el('option', { value: '' }, 'Alle UVs'), ...this.createResourceGroups());
-    this.courseFilterSelect.value = this.courseFilter ? `${type}:${id}` : '';
+    this.weekPlan = new WeekPlan(timetable, this.store);
+    this.checkWeekView();
+    this.applyCourseBox();
+    this.courseFilterSelect.replaceChildren(el('option', { value: 'all' }, 'Alle'),
+      ...(this.weekView ? [el('option', { value: 'view' }, `Nur ${this.describeWeekView()}`)] : []));
+    this.courseFilterSelect.value = this.getCourseFilter() ? 'view' : 'all';
 
     // Der Vergleich nutzt angezeigte Texte, die je UV nur einmal ermittelt werden.
     const getText = (key, course) => this.describeLinks(key, [course[key]].flat().filter(Boolean)) || '\uffff';
@@ -74,8 +82,9 @@ UI.addPart({
       .sort(([, a], [, b]) => a.reduce((order, text, index) => order || compareText(text, b[index]), 0))
       .map(([course]) => course);
     this.courseContent.replaceChildren(this.shownCourses.length ? this.createCourseTable(timetable) : this.createEmptyState(
-      this.courseFilter ? 'Keine UV für diese Auswahl.' : 'Noch keine UVs vorhanden.',
-      'Über „UV hinzufügen“ entsteht eine neue. Sie nennt Fach, Klassen, Lehrkräfte und Räume, aber noch keine Uhrzeit.'));
+      timetable.courses.length ? 'Keine UV für diese Auswahl.' : 'Noch keine UVs vorhanden.',
+      this.openCoursesBox.checked && timetable.courses.length ? 'Gezeigt werden nur UVs mit offenen Stunden.'
+        : 'Eine Unterrichtsveranstaltung (UV) legt fest, wer was wo unterrichtet und wie viele Stunden. Über „UV hinzufügen“ entsteht eine neue.'));
     this.courseSelection.show(this.shownCourses);
     this.updateCourses();
     restoreCell();
@@ -96,17 +105,23 @@ UI.addPart({
     };
   }
 
+  isInCourseFilter(course) {
+    const { type, id } = this.getCourseFilter() ?? {};
+    return !type || course[Courses.RESOURCES[type].key].includes(id);
+  }
+
   getFilteredCourses(timetable) {
-    if (!this.courseFilter) return timetable.courses;
-    const { type, id } = this.courseFilter;
-    return timetable.courses.filter((course) => course[Courses.RESOURCES[type].key].includes(id));
+    const courses = timetable.courses.filter((course) => this.isInCourseFilter(course));
+    if (!this.openCoursesBox.checked) return courses;
+    const plan = new WeekPlan(timetable, this.store);
+    return courses.filter((course) => plan.getState(course).open > 0);
   }
 
   createCourseTable(timetable) {
     const rows = this.shownCourses.map((course) => this.createCourseRow(course, timetable.id));
     return this.createTable('Unterrichtsveranstaltungen', [
       this.createSelectBox(this.shownCourses.map(({ id }) => id), 'Alle angezeigten UVs markieren'),
-      'Fach', 'Klassen', 'Lehrkräfte', 'Räume', 'Dauer', 'Verteilung', 'Periode', 'Block', 'Faktor Lehrkraft', 'Faktor Klasse',
+      'Offen', 'Fach', 'Klassen', 'Lehrkräfte', 'Räume', 'Dauer', 'Verteilung', 'Periode', 'Block', 'Faktor Lehrkraft', 'Faktor Klasse',
       'Lerngruppe', 'Bemerkung', 'Hinweise', 'Aktionen'], rows);
   }
 
@@ -143,6 +158,13 @@ UI.addPart({
       input.value = format();
       return el('td', {}, input);
     };
+    const place = el('button', { type: 'button', class: 'place-button', 'data-place': id, 'data-title': 'Offene Stunden', onclick: () => this.pickCourse(id) });
+    updates.push(() => {
+      const { open, next } = this.weekPlan.getState(find());
+      place.disabled = !next;
+      place.textContent = open < 0 ? `${-open} zu viel` : open ? `${open} von ${find().duration}` : 'keine';
+      place.title = next ? 'In den Plan ziehen, oder anklicken und dann im Plan die Zeit wählen' : '';
+    });
     const cycle = el('select', {
       class: 'cell-input', 'data-key': 'cycleId', 'data-title': 'Periode', onchange: () => this.changeCourseCycle(timetableId, find(), cycle.value)
     }, ...this.createCycleOptions(shown.cycleId));
@@ -154,7 +176,7 @@ UI.addPart({
       if (issues.textContent !== text) issues.replaceChildren(...(text ? [el('span', { class: 'warning-text' }, text)] : []));
     });
     this.courseRows.push(() => updates.forEach((update) => update()));
-    const row = el('tr', {}, this.createSelectCell(id, label),
+    const row = el('tr', {}, this.createSelectCell(id, label), el('td', {}, place),
       ...['subjectId', 'classIds', 'teacherIds', 'roomIds'].map(createLink),
       createInput('duration', 'Dauer'), createInput('distribution', 'Verteilung'), el('td', {}, cycle), createInput('block', 'Block'),
       createInput('teacherFactor', 'Faktor Lehrkraft'), createInput('classFactor', 'Faktor Klasse'),
@@ -163,7 +185,7 @@ UI.addPart({
     // Die Beschriftungen für Screenreader nennen die UV und folgen ihren Änderungen.
     updates.push(() => {
       const text = getLabel();
-      for (const cell of row.querySelectorAll('[data-title]')) cell.setAttribute('aria-label', `${cell.dataset.title}, UV ${text}`);
+      for (const cell of row.querySelectorAll('[data-title]')) cell.setAttribute('aria-label', `${cell.dataset.title}${cell === place ? ` ${place.textContent}` : ''}, UV ${text}`);
       row.querySelector('[data-select]').setAttribute('aria-label', `${text} markieren`);
       row.querySelector('[data-edit]').setAttribute('aria-label', `${text} bearbeiten`);
       row.querySelector('[data-delete]').setAttribute('aria-label', `${text} löschen`);
@@ -223,20 +245,23 @@ UI.addPart({
     if (hasOwnFactor) this.notify('Von Hand geänderte Faktoren wurden an die neue Periode angepasst.');
   }
 
-  /** Hinweise anderer Zeilen, Summe und Blöcke hängen an jeder Änderung. */
+  /** Hinweise anderer Zeilen, Summe, Blöcke und Wochenplan hängen an jeder Änderung. */
   updateCourses() {
     const timetable = this.getTimetable();
+    this.weekPlan = new WeekPlan(timetable, this.store);
     for (const update of this.courseRows) update();
     document.getElementById('course-blocks').replaceChildren(...timetable.blocks.map(({ name }) => name).sort(compareText)
       .map((name) => el('option', { value: name })));
     const courses = this.getFilteredCourses(timetable);
-    const { factor } = Courses.RESOURCES[this.courseFilter?.type] ?? {};
+    const { factor } = Courses.RESOURCES[this.getCourseFilter()?.type] ?? {};
     document.getElementById('course-sum').textContent = this.countCourses(courses.length)
       + (factor ? `, ${Courses.sumHours(courses, factor, this.store.data.cycles)} Stunden (Dauer × Faktor)` : '');
     const hasAlike = Courses.findAlike(courses).length > 0;
     this.mergeCoursesButton.disabled = !hasAlike;
     this.mergeCoursesButton.title = hasAlike ? 'Macht aus gleichen UVs eine einzige. Sind UVs markiert, gilt es nur für diese.'
       : 'Keine der angezeigten UVs unterscheidet sich nur in Dauer und Verteilung.';
+    this.renderWeek();
+    this.updatePickedCourse(false);
   }
 
   handleCourseKey(event) {
@@ -295,7 +320,7 @@ UI.addPart({
         const isUndone = undo();
         this.render();
         if (isUndone) this.notify(undoneText);
-        else this.notify('Die UVs oder ihre Blöcke wurden inzwischen geändert. Das lässt sich nicht mehr rückgängig machen.', 'warning');
+        else this.notify('Der Plan wurde inzwischen an dieser Stelle geändert. Das lässt sich nicht mehr rückgängig machen.', 'warning');
         this.restoreCourseFocus(id);
       }
     });

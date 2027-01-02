@@ -81,13 +81,14 @@ Der Aufbau eines Vertretungsplan-Eintrags orientiert sich zwingend an der SPH-CS
 - **Zeitraumfilter:** Von/Bis mittig über der Tabelle wie im Plan. Es zählen alle Ausnahmen, die sich mit dem Zeitraum überschneiden. Standard ist ab heute ohne Ende, damit spätere Ausnahmen nicht übersehen werden.
 - **Abgleich:** Je Schultag wird gezählt, wie viele Planeinträge die Ausnahme berücksichtigen (`Lehrer`, `Klasse`/`Klasse_alt`, `Raum_alt`). Ein Klick auf den Tag legt einen vorbelegten Eintrag an.
 - **Warnungen im Plan:** fehlende Lehrkraft als Vertreter, abwesende Klasse (außer bei „Entfall“ und „Freisetzung“), gesperrter Raum.
-- Die App kennt keinen Stundenplan und kann deshalb nicht prüfen, ob jede betroffene Stunde vertreten ist.
+- Die Ausnahmen werden nicht mit dem Stundenplan abgeglichen. Die App kann deshalb nicht prüfen, ob jede betroffene Stunde vertreten ist.
 - Ausnahmen gehen weder an das SPH noch in Ausdruck oder E-Mails. Krankheitsangaben sollen nicht erfasst werden.
 
 ## Stundenplan
-- Vor Arbeiten am Stundenplan den Abschnitt „Stundenplanmodul“ in `docs/geplant.md` lesen. Umgesetzt sind die Schritte 1 und 2: eigener Reiter `#stundenplan` vor „Vertretungen“ mit Planverwaltung, UVs (`js/core/courses.js`) und Sperrzeiten (`js/core/locks.js`), Datenmodell in `js/core/timetables.js`, gespeichert als `timetables`.
-- **Änderungen am Inhalt eines Plans** laufen immer über `Store.changeTimetable()`. Es liefert auch das „Rückgängig“, das nur die betroffenen Datensätze zurücknimmt.
+- Vor Arbeiten am Stundenplan den Abschnitt „Stundenplanmodul“ in `docs/geplant.md` lesen. Umgesetzt sind die Schritte 1 bis 3: eigener Reiter `#stundenplan` vor „Vertretungen“ mit Planverwaltung, UVs (`js/core/courses.js`), Sperrzeiten (`js/core/locks.js`) und Wochenplan (`js/core/week-plan.js`, Oberfläche in `week.js`, `week-edit.js`, `week-drag.js`), Datenmodell in `js/core/timetables.js`, gespeichert als `timetables`.
+- **Änderungen am Inhalt eines Plans** laufen immer über `Store.changeTimetable()`. Es liefert auch das „Rückgängig“, das nur die betroffenen Datensätze zurücknimmt, und füllt den Verlauf für „Rückgängig“ und „Wiederholen“ im Menüband (je Plan, nur bis zum Neuladen).
 - **UV-Tabelle:** direkt bearbeitbar. Nach einer Änderung werden die Zeilen nur aktualisiert, nicht neu aufgebaut, sonst gehen Fokus und Klicks verloren. Felder mit Stammdaten nutzen `createChoiceButton()` (`js/ui/choice.js`).
+- **Wochenplan:** `WeekPlan` ist eine Sicht auf den Plan und wird nach jeder Änderung neu angelegt (`updateCourses()`). Alles, was Ziehen kann, muss auch mit Klick und Tastatur gehen. Zeilenhöhe und Breite der UV-Box gelten nur für den Browser (`ViewSettings`, `vertretungsplan.timetable.…`).
 - **Verweise** laufen immer über die `id`, auch auf die Zeiten der Stundentafel. Fehlt das Ziel, bleibt der Verweis stehen. Vor dem Löschen verwendeter Stammdaten nennt `Store.describeUses()` die betroffenen Stellen, entfernt wird dort nichts (vom User so entschieden).
 - **Gültigkeit:** Es gilt der Plan mit dem jüngsten erreichten „gültig ab“. Entwürfe gelten nie, eine Kopie ist zunächst ein Entwurf. Bei gleichem Datum gilt der zuletzt angelegte, mit Warnung.
 - Der letzte Plan lässt sich nicht löschen. Der Import „Nur Stammdaten“ lässt die Pläne unverändert.
@@ -152,7 +153,7 @@ Aufbau von `src/` (Einzelheiten in `README.md`):
 ## Geplante Projektziele (noch nicht umgesetzt)
 - **Kalender:** Verknüpfung mit Ausnahmen (`docs/geplant.md`).
 - **Gemeinsame Plandatei** (zurückgestellt), **Server im Schulnetz** (später, freiwillig) und **Stundenplanmodul** (geplant, zuerst für Grundschulen): Beschreibung in `docs/geplant.md`.
-- Alle erst nach ausdrücklicher Freigabe durch den User beginnen, das Stundenplanmodul Stufe für Stufe mit Bestätigung. Umgesetzt sind Stufe 1 (Perioden) und Stufe 2 (Schritte 1 und 2: Grundlage, UVs und Sperrzeiten).
+- Alle erst nach ausdrücklicher Freigabe durch den User beginnen, das Stundenplanmodul Stufe für Stufe mit Bestätigung. Umgesetzt sind Stufe 1 (Perioden), Stufe 2 (Schritte 1 und 2: Grundlage, UVs und Sperrzeiten) und von Stufe 3 der Schritt 3 (Wochenplan).
 
 ## Anweisungen für die KI
 - Achte penibel darauf, dass der Code in `src/` und die erzeugte `planwerkstatt.html` nicht durch fehlende schließende Tags oder Syntaxfehler zerstört wird.

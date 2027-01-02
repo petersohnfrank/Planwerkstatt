@@ -34,7 +34,7 @@ Die Spalte „Abgleich mit dem Plan“ zeigt die Unterrichtstage der Ausnahme. B
 | Unterrichtsfrei, keine Vertretung nötig. | Alle Tage sind laut Kalender frei. |
 | Trotzdem eingeplant: … | Ein Eintrag plant die Lehrkraft, Klasse oder den Raum ein. |
 
-Die App kennt keinen Stundenplan. Sie kann deshalb **nicht prüfen, ob jede betroffene Stunde vertreten ist**.
+Die Ausnahmen werden nicht mit dem Stundenplan abgeglichen. Die App kann deshalb **nicht prüfen, ob jede betroffene Stunde vertreten ist**.
 
 ## Aus der Ausnahme eine Vertretung anlegen
 

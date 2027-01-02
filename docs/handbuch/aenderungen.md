@@ -7,8 +7,10 @@ Hier stehen die sichtbaren Änderungen, die neuesten zuerst.
 Diese Neuerungen sind in Version 0.12.4 noch nicht enthalten.
 
 - Neuer Reiter „Stundenplan“: Sie können Pläne anlegen, kopieren, umbenennen und löschen. Siehe [Stundenpläne verwalten](aufgaben/stundenplaene-verwalten.md).
-- Unterrichtsveranstaltungen (UV) im Stundenplan: eintragen, in der Tabelle ändern, nach Klasse, Lehrkraft oder Raum anzeigen und gleiche zusammenfassen. In den Wochenplan setzen lassen sie sich noch nicht, Aufsichten lassen sich noch nicht eintragen. Siehe [Unterricht planen](aufgaben/unterricht-planen.md).
-- Sperrzeiten für Lehrkräfte, Klassen und Räume. Siehe [Sperrzeiten eintragen](aufgaben/sperrzeiten-eintragen.md).
+- Unterrichtsveranstaltungen (UV) im Stundenplan: eintragen, in der Tabelle ändern, nach Klasse, Lehrkraft oder Raum anzeigen und gleiche zusammenfassen. Siehe [Unterricht planen](aufgaben/unterricht-planen.md).
+- Wochenplan je Klasse, Lehrkraft oder Raum: UVs setzen, verschieben, verlängern und aus dem Plan nehmen, mit Warnungen bei Konflikten. Aufsichten lassen sich nicht eintragen. Siehe [Unterricht in den Wochenplan setzen](aufgaben/wochenplan-bearbeiten.md).
+- „Rückgängig“ und „Wiederholen“ im Stundenplan, auch mit Strg+Z und Strg+Y.
+- Sperrzeiten für Lehrkräfte, Klassen und Räume, auch für ganze Tage, Stunden und Bereiche. Siehe [Sperrzeiten eintragen](aufgaben/sperrzeiten-eintragen.md).
 - Der volle Import der Lerngruppen nennt vorher, ob der Stundenplan entfallende Lerngruppen noch verwendet.
 - Im Reiter „Stundenplan“ fügt Alt+N oder Strg+N jetzt eine UV hinzu.
 - Neue Liste „Aufsichtsbereiche“ in den Stammdaten. Siehe [Stammdaten pflegen](aufgaben/stammdaten-pflegen.md).

@@ -162,10 +162,17 @@ class Timetables {
       const find = (list, id) => list.find((record) => record.id === id);
       const ids = new Set([...snapshot[kind], ...timetable[kind]].map(({ id }) => id));
       return [...ids].map((id) => ({
-        kind, id, before: find(snapshot[kind], id), after: Timetables.#serialize(find(timetable[kind], id)),
-        index: snapshot[kind].findIndex((record) => record.id === id)
-      })).filter(({ before, after }) => Timetables.#serialize(before) !== after);
+        kind, id, before: find(snapshot[kind], id), after: structuredClone(find(timetable[kind], id)),
+        index: snapshot[kind].findIndex((record) => record.id === id),
+        nextIndex: timetable[kind].findIndex((record) => record.id === id)
+      })).filter(({ before, after }) => Timetables.#serialize(before) !== Timetables.#serialize(after));
     });
+  }
+
+  /** Umgekehrte Änderungen, um Zurückgenommenes zu wiederholen. */
+  static invert(changes) {
+    return changes.map(({ before, after, index, nextIndex, ...rest }) =>
+      ({ ...rest, before: after, after: before, index: nextIndex, nextIndex: index }));
   }
 
   /** Wie viele Stunden und UVs auf einen Block oder eine UV verweisen, die es im Plan nicht gibt. */
@@ -178,7 +185,7 @@ class Timetables {
   /** Nimmt Änderungen zurück. Rückgabe false: Spätere Änderungen stehen im Weg, nichts ist geändert. */
   static revert(timetable, changes) {
     const find = (kind, id) => timetable[kind].find((record) => record.id === id);
-    const isOutdated = changes.some(({ kind, id, before, after }) => Timetables.#serialize(find(kind, id)) !== after
+    const isOutdated = changes.some(({ kind, id, before, after }) => Timetables.#serialize(find(kind, id)) !== Timetables.#serialize(after)
       // Ein Block mit diesem Namen kann inzwischen neu angelegt sein.
       || (kind === 'blocks' && before && timetable.blocks.some((block) =>
         block.id !== id && block.name.toLowerCase() === before.name.toLowerCase())));

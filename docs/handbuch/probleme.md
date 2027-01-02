@@ -65,11 +65,29 @@ Die Hinweise in der Spalte „Hinweise“ stehen unter [Unterricht planen](aufga
 | Es wurde nichts geändert. | Die UV ist bereits gespeichert. |
 | Der Button „Zusammenfassen“ ist nicht anklickbar. | Keine der angezeigten UVs unterscheidet sich nur in Dauer und Verteilung. |
 | Unter den markierten UVs unterscheiden sich keine nur in Dauer und Verteilung. | Andere UVs markieren oder die Markierung aufheben. |
-| Die UVs oder ihre Blöcke wurden inzwischen geändert. Das lässt sich nicht mehr rückgängig machen. | Werte von Hand korrigieren. |
+| Der Plan wurde inzwischen an dieser Stelle geändert. Das lässt sich nicht mehr rückgängig machen. | Werte von Hand korrigieren. |
 | Die UV ist nicht mehr vorhanden und wurde nicht geändert. / Der Plan oder die UV ist nicht mehr vorhanden. Es wurde nichts gespeichert. | Die UV oder der Plan wurde inzwischen gelöscht, zum Beispiel in einem anderen Tab. |
 | Für Sperrzeiten fehlen in den Stammdaten noch Zeiten in der Stundentafel. | Zeiten unter „Stammdaten“, Bereich „Stundentafel“ anlegen. |
 | Für Sperrzeiten fehlen in den Stammdaten noch Lehrkräfte, Klassen oder Räume. | Diese zuerst in den [Stammdaten](aufgaben/stammdaten-pflegen.md) anlegen. |
 | Der Plan ist nicht mehr vorhanden. Es wurde nichts gespeichert. | Der Plan wurde beim Bearbeiten der Sperrzeiten gelöscht. |
+
+## Wochenplan
+
+Die Warnungen zu Konflikten und Sperrzeiten stehen unter [Unterricht in den Wochenplan setzen](aufgaben/wochenplan-bearbeiten.md).
+
+| Meldung oder Problem | Lösung |
+|---|---|
+| Der Wochenplan ist noch leer. Es fehlen in den Stammdaten noch … | Zeiten in der Stundentafel oder Klassen, Lehrkräfte oder Räume in den [Stammdaten](aufgaben/stammdaten-pflegen.md) anlegen. |
+| Die Wochenliste ist nicht anklickbar. | Unter „Einstellungen“, Bereich „Planung“ das Schuljahr festlegen. |
+| Alle Stunden dieser UV stehen schon im Plan. | Nichts zu tun. Für mehr Stunden die „Dauer“ der UV erhöhen. |
+| Die Stunde ist gesetzt. Im Plan … erscheint sie nicht, weil die UV dort nicht dazugehört. | Den Plan der passenden Klasse, Lehrkraft oder des Raums wählen. |
+| Die Stunde ist gesetzt. In dieser Woche erscheint sie nicht, weil die UV nach ihrer Periode nicht stattfindet. | Auf „Alle Wochen“ klicken. |
+| Der Plan weicht von Dauer oder Verteilung der UV ab. | Stunde verlängern, kürzen oder entfernen, oder „Dauer“ und „Verteilung“ der UV ändern. |
+| … in keinem Wochenplan. | Fehlende Angabe ergänzen oder [„Aus dem Plan nehmen“](aufgaben/wochenplan-bearbeiten.md). |
+| Der Plan wurde inzwischen anders geändert. Dieser Schritt lässt sich nicht mehr ausführen. | Die gewünschte Änderung von Hand vornehmen. |
+| Im Block gelten dessen Zeiten. Aus dem Plan entfallen: … | Sind die Zeiten falsch, in der Meldung „Rückgängig“ wählen. |
+| Eine Stunde lässt sich mit dem Finger nicht ziehen. | Die Stunde zuerst antippen. |
+| Die UV-Tabelle fehlt. | Im Menüband auf „UVs zeigen“ klicken. |
 
 ## Stammdaten und Unterrichtstage
 

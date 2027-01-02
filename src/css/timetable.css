@@ -123,8 +123,9 @@ select.cell-input { width: 9.5rem; background: var(--surface-color); }
   border-radius: var(--radius);
   cursor: pointer;
 }
-.lock-head { font-weight: 600; border-color: transparent; }
-.lock-head:hover, .lock-cell:hover { background: var(--hover-color); }
+.lock-head { font-weight: 600; color: var(--accent-color); background: var(--accent-soft-color); border-color: var(--control-border-color); }
+.lock-cell:hover { background: var(--hover-color); }
+.lock-head:hover { border-color: var(--accent-color); }
 .lock-cell[aria-pressed="true"] { color: var(--warning-color); font-size: 0.85rem; background: var(--warning-soft-color); border-color: currentColor; }
 @media (pointer: coarse) {
   .lock-head, .lock-cell { min-height: 2.75rem; }
