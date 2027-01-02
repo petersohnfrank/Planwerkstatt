@@ -1,0 +1,67 @@
+# Ablegen unter: .github/workflows/wiki-sync.yml
+# Kopiert docs/handbuch/ bei jedem Push in das GitHub-Wiki.
+# Achtung: Das Wiki wird dabei ersetzt. Aenderungen nur in docs/handbuch/ machen.
+name: Handbuch ins Wiki
+
+on:
+  push:
+    branches: [main, master]
+    paths: ['docs/handbuch/**', '.github/workflows/wiki-sync.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wiki-sync
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Projekt holen
+        uses: actions/checkout@v4
+
+      - name: Wiki holen
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository }}.wiki
+          path: .wiki
+
+      - name: Umwandeln und hochladen
+        run: |
+          set -euo pipefail
+          SRC=docs/handbuch
+          OUT=$(mktemp -d)
+          URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/wiki"
+          test -f "$SRC/index.md"
+
+          # Wiki-Seiten haben flache Adressen: gleiche Dateinamen waeren mehrdeutig
+          DOPPELT=$(find "$SRC" -name '*.md' -printf '%f\n' | sort | uniq -d)
+          if [ -n "$DOPPELT" ]; then
+            echo "::error::Dateiname mehrfach vorhanden: $DOPPELT"; exit 1
+          fi
+
+          # Bilder u. a. uebernehmen, Seiten flach ablegen
+          cp -r "$SRC/." "$OUT/"
+          find "$OUT" \( -name '*.md' -o -name '.*' \) -type f -delete
+          find "$OUT" -mindepth 1 -type d -empty -delete
+          find "$SRC" -name '*.md' -exec cp {} "$OUT/" \;
+          mv "$OUT/index.md" "$OUT/Home.md"
+
+          # Links auf .md-Dateien in Wiki-Adressen umwandeln, ../bilder/ -> bilder/
+          sed -i -E \
+            -e "s~\]\(([^):# ]*/)?([^):#/ ]+)\.md(#[^)]*)?\)~](${URL}/\2\3)~g" \
+            -e "s~\(${URL}/index([#)])~(${URL}/Home\1~g" \
+            -e 's~\]\((\.\./)+~](~g' \
+            "$OUT"/*.md
+
+          find .wiki -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -r "$OUT/." .wiki/
+          cd .wiki
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Keine Aenderungen"; exit 0; fi
+          git commit -m "Handbuch aus ${GITHUB_SHA::7}"
+          git push

@@ -149,3 +149,5 @@ Aufbau von `src/` (Einzelheiten in `README.md`):
 - Nutze für Tabellen (`<table>`) sauberes, barrierefreies HTML.
 - Wenn du Bibliotheken für PDF/Excel-Export vorschlägst, müssen diese als **minified Inline-Script** in die HTML-Datei kopiert werden können. (Alternativ: Nutze native Browser-Print-Funktionen für PDF und reine String-Manipulation für CSV/Excel).
 - Antworte auf Deutsch.
+- Nach jeder fertigen Änderung in `src/` den Subagenten code-pruefer aufrufen und seine Funde klären, bevor der handbuch-pfleger läuft und committet wird.
+- Nach jeder fertigen Änderung, die Nutzer sehen oder bedienen, den Subagenten handbuch-pfleger aufrufen, bevor committet wird.
