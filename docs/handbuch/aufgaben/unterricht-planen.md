@@ -124,6 +124,8 @@ Wollen Sie alle Felder auf einmal sehen, klicken Sie am Ende der Zeile auf „Be
 
 ## Welche UVs die Tabelle zeigt
 
+Die Tabelle steht rechts neben dem Wochenplan. Sehen Sie dort den [zweiten Plan](wochenplan-bearbeiten.md), klicken Sie oben in der Box auf „UVs“.
+
 Die Tabelle folgt dem Wochenplan. Zeigt er zum Beispiel die Klasse 3a, sehen Sie nur deren UVs.
 
 1. Wählen Sie über dem Wochenplan eine Klasse, eine Lehrkraft oder einen Raum.

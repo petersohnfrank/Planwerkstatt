@@ -11,8 +11,10 @@ UI.addPart({
     this.undoButton.addEventListener('click', () => this.undoWeek(false));
     this.redoButton.addEventListener('click', () => this.undoWeek(true));
     this.removeLessonButton.addEventListener('click', () => this.removeLesson());
-    this.weekGrid.addEventListener('click', (event) => this.handleWeekClick(event));
-    this.weekGrid.addEventListener('keydown', (event) => this.handleWeekKey(event));
+    for (const { grid } of this.weekPanes) {
+      grid.addEventListener('click', (event) => this.handleWeekClick(event));
+      grid.addEventListener('keydown', (event) => this.handleWeekKey(event));
+    }
     // Der erste Klick eines Doppelklicks hat schon eine Stunde gesetzt.
     this.hasJustPlaced = false;
     document.addEventListener('keydown', (event) => {
@@ -45,6 +47,7 @@ UI.addPart({
   /** Die Boxen links zeigen danach die Angaben der UV. */
   pickLesson(courseId, lessonId) {
     this.weekPick = { courseId, lessonId };
+    this.pickPane = this.activePane;
     const { teacherIds, classIds, roomIds, subjectId } = this.weekPlan.findCourse(courseId) ?? {};
     this.fillPalette({ teacher: teacherIds, class: classIds, room: roomIds, subject: [subjectId] });
     this.updatePickedCourse(true);
@@ -104,7 +107,9 @@ UI.addPart({
     const { courseId, lessonId, supervisionId, isPalette } = this.weekPick ?? {};
     const plan = this.weekPlan;
     const course = plan.findCourse(courseId);
-    let text = this.weekView.type === 'area' ? this.describeAreaPlan() : 'Eine Stunde anklicken, um ihre UV zu sehen. Setzen: eine UV am Feld „Offen“ in den Plan ziehen oder dort anklicken und dann die Zeit wählen.';
+    let text = this.weekView.type === 'area' ? this.describeAreaPlan()
+      : this.isSideShown('courses', 'courses') ? 'Eine Stunde anklicken, um ihre UV zu sehen. Setzen: eine UV am Feld „Offen“ in den Plan ziehen oder dort anklicken und dann die Zeit wählen.'
+        : 'Eine Stunde anklicken, um sie zu verschieben, oder doppelklicken, um ihre UV zu bearbeiten. Offene UVs stehen rechts unter „UVs“.';
     const warnings = [];
     if (supervisionId) {
       const status = this.describeSupervisionStatus(plan.supervisions.find(supervisionId));

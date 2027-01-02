@@ -63,9 +63,11 @@ UI.addPart({
     this.weekLayout.hidden = !timetable;
     this.addCourseButton.disabled = !timetable;
     document.getElementById('open-locks').disabled = !timetable;
+    for (const tab of ['palette', 'conflicts', 'courses', 'plan']) document.getElementById(`toggle-${tab}`).disabled = !timetable;
     this.courseRows = [];
     if (!timetable) {
       for (const button of [this.mergeCoursesButton, this.undoButton, this.redoButton, this.removeLessonButton]) button.disabled = true;
+      this.renderConflicts();
       return;
     }
     this.weekPlan = new WeekPlan(timetable, this.store);
@@ -257,12 +259,16 @@ UI.addPart({
     const { factor } = Courses.RESOURCES[this.getCourseFilter()?.type] ?? {};
     document.getElementById('course-sum').textContent = this.countCourses(courses.length)
       + (factor ? `, ${Courses.sumHours(courses, factor, this.store.data.cycles)} Stunden (Dauer × Faktor)` : '');
-    const hasAlike = Courses.findAlike(courses).length > 0;
+    this.updateMergeButton();
+    this.renderWeek();
+    this.updatePickedCourse(false);
+  }
+
+  updateMergeButton() {
+    const hasAlike = Courses.findAlike(this.getFilteredCourses(this.getTimetable())).length > 0;
     this.mergeCoursesButton.disabled = !hasAlike;
     this.mergeCoursesButton.title = hasAlike ? 'Macht aus gleichen UVs eine einzige. Sind UVs markiert, gilt es nur für diese.'
       : 'Keine der angezeigten UVs unterscheidet sich nur in Dauer und Verteilung.';
-    this.renderWeek();
-    this.updatePickedCourse(false);
   }
 
   handleCourseKey(event) {
@@ -291,7 +297,13 @@ UI.addPart({
 
   restoreCourseFocus(id) {
     if (!this.isFocusLost()) return;
-    const button = id && this.courseContent.querySelector(`[data-edit="${CSS.escape(id)}"]`);
+    // Ohne sichtbare UV-Tabelle geht es an der Stunde im Plan weiter.
+    const { courseId, lessonId } = this.weekPick ?? {};
+    if (lessonId && !this.courseContent.offsetParent) {
+      this.focusLesson(courseId, lessonId);
+      if (!this.isFocusLost()) return;
+    }
+    const button = this.courseContent.offsetParent && id && this.courseContent.querySelector(`[data-edit="${CSS.escape(id)}"]`);
     (button || this.addCourseButton).focus();
   }
 

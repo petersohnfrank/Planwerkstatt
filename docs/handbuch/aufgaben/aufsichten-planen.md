@@ -2,7 +2,7 @@
 
 Im Reiter „Stundenplan“ teilen Sie Lehrkräfte für Aufsichten in den Pausen ein, zum Beispiel für den Schulhof. Sie sehen auch, wo ein Bereich noch nicht ausreichend besetzt ist.
 
-Aufsichten werden nicht in den Vertretungsplan übernommen. Eine Liste aller unbesetzten Aufsichten und eine Übersicht aller Konflikte gibt es nicht, und den Stundenplan können Sie nicht ausdrucken.
+Alle unbesetzten Aufsichten und alle Konflikte finden Sie in der [Übersicht](konflikte-pruefen.md). Aufsichten werden nicht in den Vertretungsplan übernommen, und den Stundenplan können Sie nicht ausdrucken.
 
 ## Voraussetzungen
 
@@ -67,7 +67,7 @@ Auf eine Unterrichtsstunde lässt sie sich nicht verschieben. Bei Bedienung mit 
 1. Klicken Sie auf die Aufsicht.
 2. Klicken Sie im Menüband auf „Aufsicht löschen“ oder drücken Sie Entf.
 
-Sie können die Aufsicht auch auf die UV-Tabelle ziehen oder im Formular auf „Aufsicht löschen“ klicken. Die App fragt nicht nach. Die Meldung „Aufsicht gelöscht.“ bietet „Rückgängig“ an.
+Sie können die Aufsicht auch auf die UV-Tabelle ziehen, wenn diese rechts angezeigt wird, oder im Formular auf „Aufsicht löschen“ klicken. Die App fragt nicht nach. Die Meldung „Aufsicht gelöscht.“ bietet „Rückgängig“ an.
 
 ## Warnungen
 
@@ -94,4 +94,5 @@ Die Tasten für eingetragene Aufsichten stehen unter [Tastenkürzel und Bedienun
 ## Siehe auch
 
 - [Unterricht in den Wochenplan setzen](wochenplan-bearbeiten.md)
+- [Konflikte und unbesetzte Aufsichten prüfen](konflikte-pruefen.md)
 - [Stammdaten pflegen](stammdaten-pflegen.md)

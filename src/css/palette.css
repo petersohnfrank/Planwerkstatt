@@ -1,5 +1,6 @@
 /* ===== Auswahl links neben dem Wochenplan ===== */
-.palette { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); max-height: calc(var(--pane-height) + 6rem); overflow-y: auto; }
+.palette, #palette-box, #conflict-box { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); align-content: start; }
+.palette { max-height: calc(var(--pane-height) + 6rem); overflow-y: auto; }
 .palette-source {
   display: grid;
   gap: 0.125rem;
@@ -36,6 +37,29 @@
 .palette [role="option"][aria-selected="true"] { color: var(--surface-color); background: var(--accent-color); }
 .palette [role="option"]:focus-visible { outline-color: var(--text-color); outline-offset: -2px; }
 
+/* Übersicht der Konflikte */
+#conflict-box h3 { margin: 0; font-size: 1.1rem; }
+#conflict-box summary { font-weight: 600; cursor: pointer; }
+.overview h4 { margin: var(--space-2) 0 var(--space-1); font-size: 1rem; }
+.overview ul { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.overview button {
+  width: 100%;
+  padding: var(--space-1) var(--space-2);
+  color: var(--text-color);
+  font: inherit;
+  line-height: 1.35;
+  text-align: left;
+  overflow-wrap: anywhere;
+  background: var(--surface-color);
+  border: 1px solid var(--control-border-color);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.overview button:hover { background: var(--hover-color); }
+.overview button[aria-current] { background: var(--accent-soft-color); border-color: var(--accent-color); box-shadow: inset 3px 0 var(--accent-color); }
+.overview-time { font-weight: 600; }
+.overview-detail { display: block; color: var(--muted-color); }
+
 /* Rückfrage beim Ablegen auf eine belegte Zeit */
 #drop-dialog { width: min(34rem, calc(100vw - 2rem)); }
 #drop-scope { margin: var(--space-3) 0 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--border-color); border-radius: var(--radius); }
@@ -46,5 +70,5 @@
 #supervision-delete { margin-right: auto; }
 @media (pointer: coarse) {
   .palette [role="option"] { display: flex; align-items: center; min-height: 2.75rem; padding-inline: 0.8rem; }
-  .link-button { min-height: 2.75rem; }
+  .link-button, .overview button { min-height: 2.75rem; }
 }

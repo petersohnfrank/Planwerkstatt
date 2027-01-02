@@ -1,10 +1,10 @@
 # Unterricht in den Wochenplan setzen
 
-Im Wochenplan legen Sie fest, an welchem Tag und in welcher Stunde eine [Unterrichtsveranstaltung (UV)](unterricht-planen.md) stattfindet. Er steht im Reiter „Stundenplan“. Auf breiten Bildschirmen steht links daneben die Auswahl und rechts die UV-Tabelle. In schmalen Fenstern stehen die Bereiche untereinander.
+Im Wochenplan legen Sie fest, an welchem Tag und in welcher Stunde eine [Unterrichtsveranstaltung (UV)](unterricht-planen.md) stattfindet. Er steht im Reiter „Stundenplan“. Auf breiten Bildschirmen steht links daneben eine Box mit der Auswahl oder den [Konflikten](konflikte-pruefen.md) und rechts eine Box mit der UV-Tabelle oder einem zweiten Plan. In schmalen Fenstern stehen die Bereiche untereinander.
 
 Eine gesetzte Zeit heißt hier „Stunde“. Eine Doppelstunde ist eine Stunde im Plan, die zwei Zeiten belegt.
 
-Der Wochenplan wirkt sich nicht auf die Vertretungen aus. Für die Pausen siehe [Aufsichten planen](aufsichten-planen.md). Den Stundenplan können Sie nicht ausdrucken, und Sie können nicht zwei Pläne nebeneinander anzeigen. Eine Übersicht aller Konflikte gibt es nicht.
+Der Wochenplan wirkt sich nicht auf die Vertretungen aus. Für die Pausen siehe [Aufsichten planen](aufsichten-planen.md). Den Stundenplan können Sie nicht ausdrucken.
 
 <!-- SCREENSHOT: Wochenplan einer Beispielklasse mit einigen gesetzten Stunden, links die Auswahl, rechts die UV-Tabelle mit der Spalte „Offen“ -->
 
@@ -22,6 +22,52 @@ Pausen erkennt die App an einem Schrägstrich im Kürzel der Stundentafel, zum B
 
 Die benutzte Liste ist hervorgehoben. Zu Beginn sehen Sie den Plan der ersten Klasse.
 
+## Zwei Pläne nebeneinander
+
+So sehen Sie zum Beispiel eine Lehrkraft und eine Klasse gleichzeitig.
+
+1. Klicken Sie im Menüband auf „2. Plan“. Oben in der rechten Box geht das auch.
+2. Wählen Sie über dem zweiten Plan eine Klasse, eine Lehrkraft, einen Raum oder einen Aufsichtsbereich.
+
+Der zweite Plan steht an der Stelle der UV-Tabelle. Mit „UVs“ oben in der Box holen Sie die Tabelle zurück. Ein zweiter Klick auf „2. Plan“ im Menüband blendet die rechte Box aus.
+
+Beide Pläne zeigen dieselbe Woche, haben dieselbe Zeilenhöhe und scrollen gemeinsam. Status und Zeilenhöhe stehen unter dem ersten Plan.
+
+<!-- SCREENSHOT: Erster Plan einer Lehrkraft und zweiter Plan einer Klasse nebeneinander, Haken „Folgt der Auswahl im ersten Plan“ sichtbar -->
+
+### Der zuletzt benutzte Plan
+
+Der Plan, den Sie zuletzt angeklickt haben, ist umrandet. Auf ihn wirken:
+
+- der Doppelklick auf einen Wert in der Auswahl,
+- die Vorauswahl bei „Sperrzeiten“,
+- „UV hinzufügen“: Klasse, Lehrkraft oder Raum dieses Plans sind vorausgefüllt, solange über der UV-Tabelle nicht „Alle“ gewählt ist.
+
+Die kleinen Buttons zum Wechseln des Plans an einer Stunde erscheinen nur in diesem Plan.
+
+### Von einem Plan in den anderen ziehen
+
+Sie können Stunden, Aufsichten und das oberste Feld der Auswahl auch in den anderen Plan ziehen. Beim Verschieben ändern sich nur Tag und Zeit. Klasse, Lehrkraft und Raum bleiben gleich.
+
+Solange der zweite Plan sichtbar ist, nimmt Ziehen nach rechts nichts aus dem Plan. Nutzen Sie dafür „Aus dem Plan“ oder die Taste Entf.
+
+### Den zweiten Plan folgen lassen
+
+Unter dem zweiten Plan steht der Haken „Folgt der Auswahl im ersten Plan“. Er ist zu Beginn gesetzt. Klicken Sie dann im ersten Plan auf eine Stunde oder Aufsicht, zeigt der zweite Plan einen passenden:
+
+| Im ersten Plan sehen Sie | Der zweite Plan zeigt |
+|---|---|
+| eine Klasse | die Lehrkraft, sonst den Raum |
+| eine Lehrkraft | die Klasse, sonst den Aufsichtsbereich oder Raum |
+| einen Raum | die Klasse, sonst die Lehrkraft |
+| einen Aufsichtsbereich | die Lehrkraft |
+
+Hat der Eintrag einen Konflikt mit einem anderen, zeigt der zweite Plan nach Möglichkeit den anderen Eintrag. Dieser ist rot gestrichelt umrandet.
+
+Ein schon passender zweiter Plan bleibt stehen. Soll er sich nicht ändern, entfernen Sie den Haken.
+
+Ob der zweite Plan angezeigt wird und ob er folgt, gilt nur für diesen Browser.
+
 ## Eine einzelne Woche ansehen
 
 Dafür muss unter [Einstellungen](../einstellungen.md), Bereich „Planung“ das Schuljahr festgelegt sein.
@@ -34,6 +80,8 @@ Bei einer einzelnen Woche stehen unter den Wochentagen die Daten. Sie sehen nur 
 **Änderungen gelten immer für alle Wochen, auch wenn Sie nur eine ansehen.** Darauf weist die App über dem Plan hin. Gilt in dieser Woche ein anderer Plan, steht das ebenfalls dort, zum Beispiel „Dieser Plan gilt erst ab …“.
 
 ## Eine UV in den Plan setzen
+
+Sehen Sie rechts den zweiten Plan, klicken Sie zuerst oben in der rechten Box auf „UVs“.
 
 In der UV-Tabelle zeigt die Spalte „Offen“, wie viele Stunden noch nicht im Plan stehen, zum Beispiel „3 von 5“. Steht dort „keine“, ist die UV vollständig gesetzt.
 
@@ -107,8 +155,8 @@ Die Wahl „für alle Stunden der UV“ oder „nur für diese Stunde“ gilt nu
 
 ### Auswahl anpassen
 
-- **Ein- und ausblenden:** Klicken Sie im Menüband auf „Auswahl zeigen“. In schmalen Fenstern ist die Auswahl zunächst ausgeblendet.
-- **Breite:** Ziehen Sie die Trennlinie zwischen Auswahl und Plan. In schmalen Fenstern gibt es die Linie nicht.
+- **Ein- und ausblenden:** Klicken Sie im Menüband auf „Auswahl“. In schmalen Fenstern ist die linke Box zunächst ausgeblendet.
+- **Breite:** Ziehen Sie die Trennlinie zwischen linker Box und Plan. In schmalen Fenstern gibt es die Linie nicht.
 
 Beides gilt nur für diesen Browser.
 
@@ -140,7 +188,7 @@ Passt die Länge dann nicht mehr zu „Dauer“ oder „Verteilung“ der UV, me
 1. Klicken Sie auf die Stunde.
 2. Klicken Sie im Menüband auf „Aus dem Plan“ oder drücken Sie Entf.
 
-Sie können die Stunde auch auf die UV-Tabelle ziehen. Die UV bleibt erhalten, die Stunden sind wieder offen. Die Meldung danach bietet „Rückgängig“ an.
+Sehen Sie rechts die UV-Tabelle, können Sie die Stunde auch darauf ziehen. Die UV bleibt erhalten, die Stunden sind wieder offen. Die Meldung danach bietet „Rückgängig“ an.
 
 ## Blöcke
 
@@ -148,7 +196,7 @@ Stunden eines [Blocks](unterricht-planen.md) wandern gemeinsam. Setzen, verschie
 
 ## Konflikte und Sperrzeiten
 
-Warnungen verhindern nichts. Eine Stunde mit Konflikt hat einen roten Rahmen und das Zeichen ⚠. Wählen Sie die Stunde aus, um die Begründung unter dem Plan zu lesen.
+Warnungen verhindern nichts. Eine Stunde mit Konflikt hat einen roten Rahmen und das Zeichen ⚠. Wählen Sie die Stunde aus, um die Begründung unter dem Plan zu lesen. Der andere beteiligte Eintrag ist rot gestrichelt umrandet, wenn er in einem angezeigten Plan steht. Alle Konflikte auf einmal zeigt die [Übersicht](konflikte-pruefen.md).
 
 | Warnung | Bedeutung |
 |---|---|
@@ -199,13 +247,14 @@ Die Tasten für gesetzte Stunden stehen unter [Tastenkürzel und Bedienung](../t
 
 - **Zeilenhöhe:** Stellen Sie den Regler „Zeilenhöhe“ unter dem Plan ein.
 - **Ganzer Tag ohne Scrollen:** Klicken Sie auf „Einpassen“.
-- **Breite der UV-Tabelle:** Ziehen Sie die Trennlinie zwischen Plan und Tabelle. In schmalen Fenstern gibt es die Linie nicht.
-- **UV-Tabelle ausblenden:** Klicken Sie im Menüband auf „UVs zeigen“. Ein zweiter Klick blendet sie wieder ein.
+- **Breite der rechten Box:** Ziehen Sie die Trennlinie zwischen Plan und Box. In schmalen Fenstern gibt es die Linie nicht.
+- **UV-Tabelle ausblenden:** Klicken Sie im Menüband auf „UVs“. Ein zweiter Klick blendet sie wieder ein.
 
-Diese drei Werte (Zeilenhöhe, Breite und Anzeige der Tabelle) gelten nur für diesen Browser.
+Die Buttons „Auswahl“, „Konflikte“, „UVs“ und „2. Plan“ stehen im Menüband in der Gruppe „Anzeige“. Zeilenhöhe, Breiten und die Anzeige der Boxen gelten nur für diesen Browser.
 
 ## Siehe auch
 
+- [Konflikte und unbesetzte Aufsichten prüfen](konflikte-pruefen.md)
 - [Unterricht planen](unterricht-planen.md)
 - [Aufsichten planen](aufsichten-planen.md)
 - [Sperrzeiten eintragen](sperrzeiten-eintragen.md)

@@ -3,13 +3,13 @@ UI.addPart({
   setup() {
     const byId = (id) => document.getElementById(id);
     this.dropDialog = byId('drop-dialog');
-    // Ziel der Rückfrage: { timetableId, courseId, lessonId, selection, view, day, periodId }.
+    // Ziel der Rückfrage: { timetableId, courseId, lessonId, selection, pane, view, day, periodId }.
     this.dropTarget = null;
     byId('drop-add').addEventListener('click', () => this.applyDrop(false));
     byId('drop-replace').addEventListener('click', () => this.applyDrop(true));
     byId('drop-beside').addEventListener('click', () => {
       const { timetableId, selection, view, day, periodId } = this.dropTarget;
-      this.dropDialog.close();
+      this.closeDrop();
       // Inzwischen kann ein anderer Tab den Plan, die Zeit oder die gezeigte Ressource gelöscht haben.
       const slot = this.weekPlan.slotIndexes.get(periodId);
       const isCurrent = this.getTimetable()?.id === timetableId && this.weekView?.type === view.type && this.weekView.id === view.id;
@@ -41,7 +41,7 @@ UI.addPart({
       this.createDroppedCourse(selection, day, slot);
       return;
     }
-    this.dropTarget = { timetableId: this.getTimetable().id, courseId, lessonId, selection, view: { ...this.weekView }, day, periodId: this.weekPlan.slots[slot].id };
+    this.dropTarget = { timetableId: this.getTimetable().id, courseId, lessonId, selection, pane: this.activePane, view: { ...this.weekView }, day, periodId: this.weekPlan.slots[slot].id };
     const lesson = this.weekPlan.findLesson(lessonId);
     document.getElementById('drop-text').textContent = `${WEEKDAYS[lesson.day - 1]}, ${this.weekPlan.describePeriods(lesson.periodIds)}: `
       + `${this.describeCourse(course)}. Abgelegt wird: ${this.describeSelection({ ...selection, area: [] })}.`;
@@ -62,11 +62,18 @@ UI.addPart({
     this.finishDrop(course.id, lesson.id);
   }
 
+  /** Der Browser gibt den Fokus beim Schließen womöglich in den anderen Plan zurück, aktiv bleibt der, auf dem abgelegt wurde. */
+  closeDrop() {
+    this.dropDialog.close();
+    const { pane } = this.dropTarget;
+    if (this.getShownPanes().includes(pane)) this.setPane(pane);
+  }
+
   applyDrop(isReplacing) {
     const { timetableId, courseId, lessonId, selection } = this.dropTarget;
     const scope = document.getElementById('drop-scope');
     const isSingle = !scope.hidden && scope.querySelector('[value="one"]').checked;
-    this.dropDialog.close();
+    this.closeDrop();
     // Inzwischen kann ein anderer Tab den Plan geändert haben.
     const done = this.getTimetable()?.id === timetableId && this.changeLessons((timetable) =>
       CourseDrop.apply(timetable, courseId, lessonId, selection, { isReplacing, isSingle }), true);

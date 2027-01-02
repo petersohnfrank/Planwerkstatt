@@ -91,12 +91,14 @@ Die Warnungen zu Konflikten und Sperrzeiten stehen unter [Unterricht in den Woch
 | Eine UV lässt sich nur auf Unterrichtszeiten setzen, nicht auf Pausen. | Eine Unterrichtsstunde anklicken. |
 | Der Plan wurde inzwischen geändert. Es wurde nichts eingetragen. / Die Stunde ist nicht mehr vorhanden. Es wurde nichts geändert. | Der Plan wurde inzwischen geändert, zum Beispiel in einem anderen Tab. Erneut versuchen. |
 | Die Aufsicht ist nicht mehr vorhanden. Es wurde nichts gespeichert. | Die Aufsicht wurde inzwischen gelöscht. Bei Bedarf neu eintragen. |
-| Die Auswahl links fehlt. | Im Menüband auf „Auswahl zeigen“ klicken. |
+| Die Auswahl links fehlt. | Im Menüband auf „Auswahl“ klicken. |
+| Ziehen nach rechts nimmt die Stunde nicht aus dem Plan. | Rechts steht der zweite Plan. „Aus dem Plan“ klicken oder Entf drücken. |
+| Der zweite Plan wechselt von selbst. | Unter ihm den Haken „Folgt der Auswahl im ersten Plan“ entfernen. |
 | … in keinem Wochenplan. | Fehlende Angabe ergänzen oder [„Aus dem Plan nehmen“](aufgaben/wochenplan-bearbeiten.md). |
 | Der Plan wurde inzwischen anders geändert. Dieser Schritt lässt sich nicht mehr ausführen. | Die gewünschte Änderung von Hand vornehmen. |
 | Im Block gelten dessen Zeiten. Aus dem Plan entfallen: … | Sind die Zeiten falsch, in der Meldung „Rückgängig“ wählen. |
 | Eine Stunde lässt sich mit dem Finger nicht ziehen. | Die Stunde zuerst antippen. |
-| Die UV-Tabelle fehlt. | Im Menüband auf „UVs zeigen“ klicken. |
+| Die UV-Tabelle fehlt. | Im Menüband auf „UVs“ klicken. |
 
 ## Stammdaten und Unterrichtstage
 

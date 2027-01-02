@@ -166,7 +166,9 @@ class WeekPlan {
   }
 
   /** Gründe für Warnungen, wenn die UVs zu dieser Zeit liegen. skipId: Stunde, die gerade verschoben wird. */
-  getConflicts(courses, day, periodIds, skipId = null) {
+  getConflicts(courses, day, allPeriodIds, skipId = null) {
+    // Gelöschte Zeiten stehen in keinem Plan und zählen nicht.
+    const periodIds = allPeriodIds.filter((id) => this.slotIndexes.has(id));
     const found = new Set();
     const keys = Object.values(Courses.RESOURCES).map(({ key }) => key);
     const others = (this.lessonsByDay.get(day) ?? []).filter((lesson) =>
@@ -201,6 +203,12 @@ class WeekPlan {
 
   getLessonConflicts(lesson) {
     return this.getConflicts(this.getCoursesOf(lesson), lesson.day, lesson.periodIds, lesson.id);
+  }
+
+  /** Alle Konflikte des Plans, siehe Conflicts. */
+  getClashes() {
+    this.clashes ??= Conflicts.list(this);
+    return this.clashes;
   }
 
   /* ----- Ändern: immer über Store.changeTimetable() aufrufen ----- */

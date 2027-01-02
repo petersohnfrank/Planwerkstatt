@@ -29,10 +29,17 @@
       <button class="btn" type="button" id="undo-timetable" data-views="stundenplan" title="Letzte Änderung am Plan zurücknehmen (Strg+Z)"><svg aria-hidden="true"><use href="#icon-undo"></use></svg>Rückgängig</button>
       <button class="btn" type="button" id="redo-timetable" data-views="stundenplan" title="Zurückgenommene Änderung wiederholen (Strg+Y)"><svg aria-hidden="true"><use href="#icon-redo"></use></svg>Wiederholen</button>
       <button class="btn" type="button" id="remove-lesson" data-views="stundenplan" title="Nimmt die ausgewählte Stunde aus dem Plan oder löscht die ausgewählte Aufsicht (Entf)"><svg aria-hidden="true"><use href="#icon-remove"></use></svg><span>Aus dem Plan</span></button>
-      <button class="btn" type="button" id="toggle-palette" data-views="stundenplan" title="Auswahl von Lehrkräften, Klassen, Räumen, Fächern und Aufsichtsbereichen ein- oder ausblenden"><svg aria-hidden="true"><use href="#icon-select"></use></svg>Auswahl zeigen</button>
-      <button class="btn" type="button" id="toggle-courses" data-views="stundenplan" title="UV-Tabelle neben dem Wochenplan ein- oder ausblenden"><svg aria-hidden="true"><use href="#icon-list"></use></svg>UVs zeigen</button>
     </div>
     <span class="ribbon-label" id="ribbon-week">Wochenplan</span>
+  </div>
+  <div class="ribbon-group" role="group" aria-labelledby="ribbon-boxes">
+    <div>
+      <button class="btn" type="button" id="toggle-palette" data-views="stundenplan" title="Auswahl von Lehrkräften, Klassen, Räumen, Fächern und Aufsichtsbereichen links ein- oder ausblenden"><svg aria-hidden="true"><use href="#icon-select"></use></svg>Auswahl</button>
+      <button class="btn" type="button" id="toggle-conflicts" data-views="stundenplan" title="Alle Konflikte des Plans und unbesetzte Aufsichten links ein- oder ausblenden"><svg aria-hidden="true"><use href="#icon-warning"></use></svg><span>Konflikte</span></button>
+      <button class="btn" type="button" id="toggle-courses" data-views="stundenplan" title="UV-Tabelle rechts ein- oder ausblenden"><svg aria-hidden="true"><use href="#icon-list"></use></svg>UVs</button>
+      <button class="btn" type="button" id="toggle-plan" data-views="stundenplan" title="Zweiten Plan rechts neben dem ersten ein- oder ausblenden"><svg aria-hidden="true"><use href="#icon-two"></use></svg>2. Plan</button>
+    </div>
+    <span class="ribbon-label" id="ribbon-boxes">Anzeige</span>
   </div>
   <div class="ribbon-group" role="group" aria-labelledby="ribbon-add">
     <div>

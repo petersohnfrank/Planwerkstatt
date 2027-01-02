@@ -6,7 +6,7 @@ UI.addPart({
     this.weekGhost = el('div', { class: 'week-ghost', hidden: true, 'aria-hidden': 'true' });
     this.weekDrop = el('div', { class: 'week-drop', 'aria-hidden': 'true' });
     document.body.append(this.weekGhost);
-    this.weekGrid.addEventListener('pointerdown', (event) => this.startWeekDrag(event));
+    for (const { grid } of this.weekPanes) grid.addEventListener('pointerdown', (event) => this.startWeekDrag(event));
     this.courseContent.addEventListener('pointerdown', (event) => this.startWeekDrag(event));
     this.paletteSource.addEventListener('pointerdown', (event) => this.startWeekDrag(event));
     for (const [key, { split }] of Object.entries(this.sideBoxes)) {
@@ -15,7 +15,7 @@ UI.addPart({
         const step = { ArrowLeft: -2, ArrowRight: 2 }[event.key];
         if (!step) return;
         event.preventDefault();
-        // Die UV-Box liegt rechts, sie wird nach links breiter.
+        // Die rechte Box wird nach links breiter.
         const width = Number(split.getAttribute('aria-valuenow')) + (key === 'courseWidth' ? -step : step);
         ViewSettings.set(key, this.setBoxWidth(key, width));
       });
@@ -30,7 +30,7 @@ UI.addPart({
 }, class {
   startWeekDrag({ target, button, pointerType, pointerId, clientX, clientY }) {
     if (button || this.weekDrag) return;
-    const base = { pointerId, x: clientX, y: clientY, isActive: false };
+    const base = { pointerId, pane: this.activePane, x: clientX, y: clientY, isActive: false };
     const card = target.closest('.week-card');
     const handle = target.closest('[data-place]');
     const [boxKey] = Object.entries(this.sideBoxes).find(([, { split }]) => split === target) ?? [];
@@ -82,9 +82,9 @@ UI.addPart({
 
   /** Ermittelt, wohin das Loslassen führt, zeigt es im Raster und liefert den Text am Mauszeiger. */
   updateDropTarget(drag, x, y) {
-    const plan = this.weekPlan;
     const isSupervision = drag.kind === 'supervision';
-    const isOut = (drag.kind === 'move' || isSupervision) && Boolean(document.elementFromPoint(x, y)?.closest('#course-area'));
+    // Steht rechts der zweite Plan, nimmt Ziehen nichts heraus.
+    const isOut = !this.hasTwoPlans() && (drag.kind === 'move' || isSupervision) && Boolean(document.elementFromPoint(x, y)?.closest('#course-area'));
     this.courseArea.classList.toggle('is-drop', isOut);
     const cell = this.findWeekCell(x, y);
     drag.isOut = isOut;
@@ -93,7 +93,16 @@ UI.addPart({
       this.weekDrop.remove();
       return isOut ? (isSupervision ? 'Aufsicht löschen' : 'Aus dem Plan nehmen') : drag.kind === 'size' ? '' : 'In den Plan ziehen';
     }
-    if (isSupervision || drag.kind === 'palette') return this.updatePaletteTarget(drag, cell);
+    // Die Länge ändert sich in dem Plan, in dem das Ziehen begonnen hat.
+    const pane = drag.kind === 'size' ? drag.pane : cell.pane;
+    const text = this.withPane(pane, () => (isSupervision || drag.kind === 'palette' ? this.updatePaletteTarget(drag, cell) : this.updateLessonTarget(drag, cell)));
+    if (drag.to) drag.to.pane = pane;
+    return text;
+  }
+
+  /** Ziel einer Stunde oder einer UV aus der Tabelle. */
+  updateLessonTarget(drag, cell) {
+    const plan = this.weekPlan;
     if (this.weekView.type === 'area') {
       this.weekDrop.remove();
       return 'Hier nur Aufsichten';
@@ -147,27 +156,30 @@ UI.addPart({
   }
 
   /**
-   * Feld unter dem Zeiger, auch unter einer Karte: { day, row, slot, isBreak, card }.
+   * Feld unter dem Zeiger, auch unter einer Karte: { pane, day, row, slot, isBreak, card }.
    * slot ist auf einer Pause die Stunde danach, card die Unterrichtsstunde an dieser Stelle.
    */
   findWeekCell(x, y) {
     const nodes = document.elementsFromPoint(x, y);
-    const cell = nodes.find((node) => node.matches('#week-grid .week-cell'));
+    const cell = nodes.find((node) => node.matches('.week-grid .week-cell'));
     // Die feststehenden Köpfe verdecken Felder, die darunter durchscrollen.
     if (!cell || nodes.some((node) => node.matches('.week-head, .week-time'))) return null;
     const { rows, slotIndexes, slots } = this.weekPlan;
     const row = Number(cell.dataset.row);
     const next = rows.slice(row).find(({ isBreak }) => !isBreak);
     const card = nodes.find((node) => node.matches('.week-card[data-lesson]'));
-    return { day: Number(cell.dataset.day), row, isBreak: rows[row].isBreak, card: card && { ...card.dataset }, slot: next ? slotIndexes.get(next.period.id) : slots.length - 1 };
+    const pane = this.weekPanes.findIndex(({ grid }) => grid.contains(cell));
+    return { pane, day: Number(cell.dataset.day), row, isBreak: rows[row].isBreak, card: card && { ...card.dataset }, slot: next ? slotIndexes.get(next.period.id) : slots.length - 1 };
   }
 
   scrollWhileDragging(x, y) {
-    const area = this.weekScroll.getBoundingClientRect();
-    if (x < area.left || x > area.right || y < area.top || y > area.bottom) return;
-    const head = this.weekGrid.firstElementChild.offsetHeight;
-    if (y > area.bottom - 24) this.weekScroll.scrollTop += 10;
-    else if (y < area.top + head + 24) this.weekScroll.scrollTop -= 10;
+    for (const index of this.getShownPanes()) {
+      const { scroll, grid } = this.weekPanes[index];
+      const area = scroll.getBoundingClientRect();
+      if (x < area.left || x > area.right || y < area.top || y > area.bottom) continue;
+      if (y > area.bottom - 24) scroll.scrollTop += 10;
+      else if (y < area.top + grid.firstElementChild.offsetHeight + 24) scroll.scrollTop -= 10;
+    }
   }
 
   showGhost(x, y, text) {
@@ -182,7 +194,9 @@ UI.addPart({
     if (!drag || pointerId !== drag.pointerId) return;
     this.cancelWeekDrag();
     if (!drag.isActive) return;
-    const { kind, courseId, lessonId, to } = drag;
+    const { kind, courseId, lessonId, supervisionId, to } = drag;
+    // Beim Verschieben ändert sich nur die Zeit. Gehört der Eintrag nicht zum Plan unter dem Zeiger, bleibt der bisherige aktiv.
+    if (to && (!(lessonId || supervisionId) || this.getEntryViews({ courseId, supervisionId })[this.weekPanes[to.pane].view.type]?.includes(this.weekPanes[to.pane].view.id))) this.setPane(to.pane);
     if (kind === 'split') ViewSettings.set(drag.boxKey, drag.width);
     else if (kind === 'supervision') {
       if (drag.isOut) this.deleteSupervision(drag.supervisionId);

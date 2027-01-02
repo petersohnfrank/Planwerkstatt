@@ -53,7 +53,7 @@
 - **Offene Fragen:** Wer betreibt den Server, Schule oder Schulträger? Wer vergibt die Zugänge? Funktioniert der SPH-Upload auch, wenn die App vom Server geladen wird?
 
 ## Geplantes Projektziel: Stundenplanmodul (Stufen 1 und 2 umgesetzt)
-**Status:** Stufe 1 (Perioden), Stufe 2 (Schritte 1 und 2 der Umsetzung) und von Stufe 3 die Schritte 3 (Wochenplan) und 4 (Ziehbereich und Aufsichten) sind umgesetzt. Die weiteren Schritte erst nach ausdrücklicher Freigabe durch den User beginnen, Stufe für Stufe mit Bestätigung.
+**Status:** Stufe 1 (Perioden), Stufe 2 (Schritte 1 und 2 der Umsetzung) und von Stufe 3 die Schritte 3 (Wochenplan), 4 (Ziehbereich und Aufsichten) und 5 (Übersicht, zweiter Plan) sind umgesetzt. Die weiteren Schritte erst nach ausdrücklicher Freigabe durch den User beginnen, Stufe für Stufe mit Bestätigung.
 
 - **Ziel:** Einen kompletten Stundenplan von Grund auf aus den Stammdaten erstellen und damit Vertretungen gezielter planen.
 - **Zielgruppe:** Kleine Schulen, für die sich ein kostenpflichtiges Planungsprogramm nicht lohnt. **Zuerst Grundschulen**, perspektivisch auch Berufsschulen und andere Schulformen.
@@ -122,7 +122,7 @@ Technische Vorgaben:
 2. **UVs (umgesetzt: `js/core/courses.js`, `js/core/locks.js`, `js/ui/courses.js`, `js/ui/course-form.js`, `js/ui/locks.js`):** Tabelle, Formular, Zusammenfassen und Sperrzeiten.
 3. **Wochenplan (umgesetzt: `js/core/week-plan.js`, `js/ui/week.js`, `js/ui/week-edit.js`, `js/ui/week-drag.js`):** Dazu die Spalte „Offen“, „nur offene“ und „Rückgängig/Wiederholen“ im Menüband. Ansichten, Wochenauswahl, Setzen, Verschieben und Verlängern per Maus und Tastatur, Blöcke, Warnungen.
 4. **Ziehbereich und Aufsichten (umgesetzt: `js/core/supervisions.js`, `js/core/course-drop.js`, `js/ui/palette.js`, `js/ui/palette-drop.js`, `js/ui/supervisions.js`):** Auswahlboxen links, Ablegen mit Rückfrage, Aufsichten, Plan je Aufsichtsbereich.
-5. **Übersicht:** Konflikte, unbesetzte Aufsichten, zweiter Plan.
+5. **Übersicht (umgesetzt: `js/core/conflicts.js`, `js/ui/conflicts.js`, `js/ui/week-panes.js`):** Konflikte, unbesetzte Aufsichten, zweiter Plan.
 6. **Ausdruck.**
 
 Die Schritte 1 und 2 entsprechen Stufe 2, die Schritte 3 bis 6 Stufe 3.

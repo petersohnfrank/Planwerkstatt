@@ -11,8 +11,21 @@
 .week-layout.no-courses { grid-template-columns: var(--left) minmax(0, 1fr); }
 .week-layout.no-palette.no-courses { grid-template-columns: minmax(0, 1fr); }
 .week-layout.no-palette > :is(#palette, #palette-split), .week-layout.no-courses > :is(#week-split, #course-area) { display: none; }
-.week-layout > #course-area { width: 100%; align-content: start; }
-.week-pane, #week-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+#course-area { align-content: start; }
+#course-box { width: 100%; }
+.week-layout [hidden] { display: none; }
+
+/* Umschalten zwischen zwei Inhalten einer Box */
+.side-tabs { display: flex; gap: var(--space-1); }
+.side-tabs .btn { flex: 1; min-height: 2.25rem; padding: 0 var(--space-2); white-space: nowrap; }
+.side-tabs .btn[aria-pressed="true"] { color: var(--accent-color); font-weight: 600; background: var(--accent-soft-color); border-color: var(--accent-color); }
+#course-area > .side-tabs .btn { flex: none; min-width: 6rem; }
+.side-tabs .has-conflicts:not([aria-pressed="true"]), #toggle-conflicts.has-conflicts:not([aria-pressed="true"]) { color: var(--error-color); }
+
+/* Zwei Pläne: Der zuletzt benutzte ist hervorgehoben. Beide zeigen die untere Leiste, damit sie gleich weit scrollen. */
+.has-two-plans .week-scroll { overflow-x: scroll; }
+.has-two-plans .week-pane.is-active .week-scroll { border-color: var(--accent-color); box-shadow: 0 0 0 2px var(--accent-color); }
+.week-pane, #week-body, #week-body-2, #course-area { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 
 .week-layout { --pane-height: max(18rem, calc(100vh - var(--header-height, 0px) - 15rem)); }
 #course-content .table-wrap { max-height: var(--pane-height); overflow: auto; }
@@ -132,6 +145,8 @@ button.week-cell.is-short { align-items: flex-end; justify-content: center; }
 .week-card.has-conflict { border: 2px solid var(--error-color); }
 .week-card.is-picked { z-index: 2; outline: 3px solid var(--accent-color); outline-offset: -1px; touch-action: none; }
 .week-card.is-picked .week-card-text { touch-action: none; }
+/* Eintrag, der mit dem ausgewählten zusammenstößt */
+.week-card.is-mate { z-index: 2; outline: 3px dashed var(--error-color); outline-offset: -1px; }
 .week-card:focus-visible { z-index: 3; outline: 3px solid var(--text-color); outline-offset: -1px; }
 .week-card.is-moving { opacity: 0.4; }
 .week-card-text { position: absolute; inset: 0 0 0.6rem; padding: 0.125rem var(--space-1); overflow: hidden auto; line-height: 1.25; overflow-wrap: anywhere; scrollbar-width: thin; }
@@ -161,8 +176,11 @@ button.week-cell.is-short { align-items: flex-end; justify-content: center; }
 /* Mit :root, damit die Farben auch im dunklen Design gelten. Aufsichten liegen über Stunden, auch über ausgewählten. */
 :root .week-card.is-supervision { z-index: 3; --card-color: var(--surface-color); --card-border-color: var(--control-border-color); }
 .week-card.is-supervision .week-card-text { inset: 0; }
-.week-layout:not(.is-area) .is-supervision .week-card-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.week-layout:not(.has-high-breaks) .is-supervision .week-card-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .week-card.is-supervision.is-short { margin-bottom: 1.4rem; }
+
+/* Zeigt ein Plan einen Aufsichtsbereich und der andere nicht, sind Stunden und Pausen hoch. */
+.week-layout.has-high-rows .week-grid { --break-height: 3.25rem; }
 
 /* Ziehen */
 .week-drop { z-index: 3; background: color-mix(in srgb, var(--accent-color) 22%, transparent); border: 2px solid var(--accent-color); border-radius: var(--radius); pointer-events: none; }

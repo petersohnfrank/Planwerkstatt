@@ -39,6 +39,7 @@ Unter den Reitern liegt das Menüband. Es zeigt je Reiter nur die Buttons, die d
 - [Unterricht planen](aufgaben/unterricht-planen.md)
 - [Unterricht in den Wochenplan setzen](aufgaben/wochenplan-bearbeiten.md)
 - [Aufsichten planen](aufgaben/aufsichten-planen.md)
+- [Konflikte und unbesetzte Aufsichten prüfen](aufgaben/konflikte-pruefen.md)
 - [Sperrzeiten eintragen](aufgaben/sperrzeiten-eintragen.md)
 
 ### Vertretungsplan

@@ -45,14 +45,15 @@ UI.addPart({
     const area = `Aufsicht ${this.describeArea(areaId)}`;
     const cycle = cycleId && this.describeCycle(cycleId);
     const isPicked = this.weekPick?.supervisionId === id;
+    const isMate = this.isWeekMate({ supervisionId: id });
     const reason = conflicts.length ? `Konflikt: ${conflicts.join('; ')}` : '';
     const { period } = plan.rows.find((row) => row.period.id === periodId);
     const areaItem = isAreaPlan && this.store.find('supervisionAreas', areaId);
     const isShort = areaItem && this.describeShortStaff(areaItem, day, periodId);
     return el('div', {
-      class: `week-card is-supervision${isShort ? ' is-short' : ''}${isPicked ? ' is-picked' : ''}${reason ? ' has-conflict' : ''}`, role: 'button', tabindex: 0,
+      class: `week-card is-supervision${isShort ? ' is-short' : ''}${isPicked ? ' is-picked' : ''}${isMate ? ' is-mate' : ''}${reason ? ' has-conflict' : ''}`, role: 'button', tabindex: 0,
       'aria-pressed': String(isPicked), 'data-supervision': id, 'data-focus': `supervision-${id}`,
-      'aria-label': [area, teachers, cycle, WEEKDAYS[day - 1], period.short, reason].filter(Boolean).join(', '),
+      'aria-label': [area, teachers, cycle, WEEKDAYS[day - 1], period.short, reason, isMate && 'stößt mit der Auswahl zusammen'].filter(Boolean).join(', '),
       title: [reason, `${area}: ${teachers}`, 'Doppelklick: Aufsicht bearbeiten'].filter(Boolean).join('\n'),
       style: `grid-column: ${dayIndex + 2}; grid-row: ${this.getGridRow(period)};`
         + ` width: calc(${100 / lanes}% - 2px); margin-left: calc(${100 * lane / lanes}% + 1px)`
@@ -64,9 +65,12 @@ UI.addPart({
 
   /** Hinweis im Feld einer Pause, wenn der gezeigte Bereich nicht ausreichend besetzt ist, sonst ''. */
   describeShortStaff(area, day, periodId) {
-    const { count, required, isShort, isVarying } = this.weekPlan.supervisions.getStaff(area, day, periodId, this.weekId);
-    if (!isShort) return '';
-    return `⚠ ${isVarying ? 'zeitweise ' : ''}${count ? `${count} von ${required} besetzt` : 'unbesetzt'}`;
+    const staff = this.weekPlan.supervisions.getStaff(area, day, periodId, this.weekId);
+    return staff.isShort ? `⚠ ${this.describeStaff(staff)}` : '';
+  }
+
+  describeStaff({ count, required, isVarying }) {
+    return `${isVarying ? 'zeitweise ' : ''}${count ? `${count} von ${required} besetzt` : 'unbesetzt'}`;
   }
 
   /** Text und Warnungen für die Statuszeile. */
@@ -92,11 +96,12 @@ UI.addPart({
     const count = this.weekPlan.timetable.supervisions.filter(({ areaId }) => areaId === area.id).length;
     const required = Supervisions.getRequired(area);
     return `${this.describeArea(area.id)}: ${count === 1 ? '1 Aufsicht' : `${count} Aufsichten`}, benötigt ${required === 1 ? 'wird 1 Lehrkraft' : `werden ${required} Lehrkräfte`}. `
-      + 'Einteilen: links Lehrkräfte auswählen und auf eine Pause ziehen.';
+      + 'Einteilen: links unter „Auswahl“ Lehrkräfte wählen und auf eine Pause ziehen.';
   }
 
   pickSupervision(id) {
     this.weekPick = { supervisionId: id };
+    this.pickPane = this.activePane;
     const { areaId, teacherIds } = this.weekPlan.supervisions.find(id);
     this.fillPalette({ area: [areaId], teacher: teacherIds });
     this.updatePickedCourse(false);

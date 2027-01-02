@@ -28,7 +28,7 @@ Strg+Z und Strg+Y wirken nicht in Textfeldern, bei offenen Dialogen und offenen 
 | Umschalt + Pfeil nach oben oder unten | Stunde kürzen oder verlängern |
 | Entf auf einer Stunde | Aus dem Plan nehmen |
 | Esc | Setzen beenden, Auswahl aufheben oder Ziehen abbrechen |
-| Pfeil nach links oder rechts auf der Trennlinie | Auswahl oder UV-Tabelle breiter oder schmaler |
+| Pfeil nach links oder rechts auf der Trennlinie | Linke oder rechte Box breiter oder schmaler |
 | Enter oder Leertaste auf einer Aufsicht | Aufsicht auswählen. Noch einmal: Formular öffnen. |
 | Pfeil nach links oder rechts auf einer Aufsicht | Zum Nachbartag verschieben |
 | Pfeil nach oben oder unten auf einer Aufsicht | Zur vorigen oder nächsten Pause verschieben |

@@ -4,7 +4,7 @@ Im Reiter „Stundenplan“ legen Sie Stundenpläne an, kopieren, benennen und l
 
 Ein Plan hat einen Namen, ein Datum und die Angabe, ob er ein Entwurf ist. Er enthält Ihre [Unterrichtsveranstaltungen (UV)](unterricht-planen.md), [Aufsichten](aufsichten-planen.md) und [Sperrzeiten](sperrzeiten-eintragen.md). Die UVs setzen Sie [in den Wochenplan](wochenplan-bearbeiten.md). Den Stundenplan können Sie nicht ausdrucken. Auf die Vertretungen wirkt sich der Plan nicht aus.
 
-Oben im Reiter steht der gewählte Plan mit Datum und Status, zum Beispiel „Stundenplan, gültig ab …: Gilt jetzt“. Darunter folgen der Wochenplan und die UV-Tabelle. Alle Pläne sehen Sie, wenn Sie ganz unten auf „Alle Pläne“ klicken.
+Oben im Reiter steht der gewählte Plan mit Datum und Status, zum Beispiel „Stundenplan, gültig ab …: Gilt jetzt“. Darunter folgen der Wochenplan und daneben die UV-Tabelle. Alle Pläne sehen Sie, wenn Sie ganz unten auf „Alle Pläne“ klicken.
 
 Wenn Sie keinen Stundenplan brauchen, blenden Sie den Reiter unter [Einstellungen](../einstellungen.md), Bereich „Funktionen“ aus.
 

@@ -979,8 +979,21 @@
     .week-layout.no-courses { grid-template-columns: var(--left) minmax(0, 1fr); }
     .week-layout.no-palette.no-courses { grid-template-columns: minmax(0, 1fr); }
     .week-layout.no-palette > :is(#palette, #palette-split), .week-layout.no-courses > :is(#week-split, #course-area) { display: none; }
-    .week-layout > #course-area { width: 100%; align-content: start; }
-    .week-pane, #week-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+    #course-area { align-content: start; }
+    #course-box { width: 100%; }
+    .week-layout [hidden] { display: none; }
+
+    /* Umschalten zwischen zwei Inhalten einer Box */
+    .side-tabs { display: flex; gap: var(--space-1); }
+    .side-tabs .btn { flex: 1; min-height: 2.25rem; padding: 0 var(--space-2); white-space: nowrap; }
+    .side-tabs .btn[aria-pressed="true"] { color: var(--accent-color); font-weight: 600; background: var(--accent-soft-color); border-color: var(--accent-color); }
+    #course-area > .side-tabs .btn { flex: none; min-width: 6rem; }
+    .side-tabs .has-conflicts:not([aria-pressed="true"]), #toggle-conflicts.has-conflicts:not([aria-pressed="true"]) { color: var(--error-color); }
+
+    /* Zwei Pläne: Der zuletzt benutzte ist hervorgehoben. Beide zeigen die untere Leiste, damit sie gleich weit scrollen. */
+    .has-two-plans .week-scroll { overflow-x: scroll; }
+    .has-two-plans .week-pane.is-active .week-scroll { border-color: var(--accent-color); box-shadow: 0 0 0 2px var(--accent-color); }
+    .week-pane, #week-body, #week-body-2, #course-area { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
 
     .week-layout { --pane-height: max(18rem, calc(100vh - var(--header-height, 0px) - 15rem)); }
     #course-content .table-wrap { max-height: var(--pane-height); overflow: auto; }
@@ -1100,6 +1113,8 @@
     .week-card.has-conflict { border: 2px solid var(--error-color); }
     .week-card.is-picked { z-index: 2; outline: 3px solid var(--accent-color); outline-offset: -1px; touch-action: none; }
     .week-card.is-picked .week-card-text { touch-action: none; }
+    /* Eintrag, der mit dem ausgewählten zusammenstößt */
+    .week-card.is-mate { z-index: 2; outline: 3px dashed var(--error-color); outline-offset: -1px; }
     .week-card:focus-visible { z-index: 3; outline: 3px solid var(--text-color); outline-offset: -1px; }
     .week-card.is-moving { opacity: 0.4; }
     .week-card-text { position: absolute; inset: 0 0 0.6rem; padding: 0.125rem var(--space-1); overflow: hidden auto; line-height: 1.25; overflow-wrap: anywhere; scrollbar-width: thin; }
@@ -1129,8 +1144,11 @@
     /* Mit :root, damit die Farben auch im dunklen Design gelten. Aufsichten liegen über Stunden, auch über ausgewählten. */
     :root .week-card.is-supervision { z-index: 3; --card-color: var(--surface-color); --card-border-color: var(--control-border-color); }
     .week-card.is-supervision .week-card-text { inset: 0; }
-    .week-layout:not(.is-area) .is-supervision .week-card-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .week-layout:not(.has-high-breaks) .is-supervision .week-card-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .week-card.is-supervision.is-short { margin-bottom: 1.4rem; }
+
+    /* Zeigt ein Plan einen Aufsichtsbereich und der andere nicht, sind Stunden und Pausen hoch. */
+    .week-layout.has-high-rows .week-grid { --break-height: 3.25rem; }
 
     /* Ziehen */
     .week-drop { z-index: 3; background: color-mix(in srgb, var(--accent-color) 22%, transparent); border: 2px solid var(--accent-color); border-radius: var(--radius); pointer-events: none; }
@@ -1165,7 +1183,8 @@
       .week-grip { height: 1.1rem; }
     }
     /* ===== Auswahl links neben dem Wochenplan ===== */
-    .palette { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); max-height: calc(var(--pane-height) + 6rem); overflow-y: auto; }
+    .palette, #palette-box, #conflict-box { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); align-content: start; }
+    .palette { max-height: calc(var(--pane-height) + 6rem); overflow-y: auto; }
     .palette-source {
       display: grid;
       gap: 0.125rem;
@@ -1202,6 +1221,29 @@
     .palette [role="option"][aria-selected="true"] { color: var(--surface-color); background: var(--accent-color); }
     .palette [role="option"]:focus-visible { outline-color: var(--text-color); outline-offset: -2px; }
 
+    /* Übersicht der Konflikte */
+    #conflict-box h3 { margin: 0; font-size: 1.1rem; }
+    #conflict-box summary { font-weight: 600; cursor: pointer; }
+    .overview h4 { margin: var(--space-2) 0 var(--space-1); font-size: 1rem; }
+    .overview ul { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+    .overview button {
+      width: 100%;
+      padding: var(--space-1) var(--space-2);
+      color: var(--text-color);
+      font: inherit;
+      line-height: 1.35;
+      text-align: left;
+      overflow-wrap: anywhere;
+      background: var(--surface-color);
+      border: 1px solid var(--control-border-color);
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+    .overview button:hover { background: var(--hover-color); }
+    .overview button[aria-current] { background: var(--accent-soft-color); border-color: var(--accent-color); box-shadow: inset 3px 0 var(--accent-color); }
+    .overview-time { font-weight: 600; }
+    .overview-detail { display: block; color: var(--muted-color); }
+
     /* Rückfrage beim Ablegen auf eine belegte Zeit */
     #drop-dialog { width: min(34rem, calc(100vw - 2rem)); }
     #drop-scope { margin: var(--space-3) 0 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--border-color); border-radius: var(--radius); }
@@ -1212,7 +1254,7 @@
     #supervision-delete { margin-right: auto; }
     @media (pointer: coarse) {
       .palette [role="option"] { display: flex; align-items: center; min-height: 2.75rem; padding-inline: 0.8rem; }
-      .link-button { min-height: 2.75rem; }
+      .link-button, .overview button { min-height: 2.75rem; }
     }
 
     /* ===== Meldungen ===== */
@@ -1359,6 +1401,7 @@
     <symbol id="icon-redo" viewBox="0 0 24 24"><path d="M16 5l5 5-5 5"></path><path d="M21 10H10a6 6 0 0 0 0 12h3"></path></symbol>
     <symbol id="icon-remove" viewBox="0 0 24 24"><path d="M4 5h10v14H4z"></path><path d="M10 12h11"></path><path d="M17 8l4 4-4 4"></path></symbol>
     <symbol id="icon-merge" viewBox="0 0 24 24"><path d="M4 5h6v5H4z"></path><path d="M4 14h6v5H4z"></path><path d="M14 9.5h6v5h-6z"></path><path d="M10 7.5h2v9h-2"></path></symbol>
+    <symbol id="icon-two" viewBox="0 0 24 24"><path d="M3 5h8v14H3z"></path><path d="M13 5h8v14h-8z"></path></symbol>
     <symbol id="icon-select" viewBox="0 0 24 24"><path d="M4 7l2 2 3-4"></path><path d="M13 7h7"></path><path d="M4 16l2 2 3-4"></path><path d="M13 16h7"></path></symbol>
     <symbol id="icon-adopt" viewBox="0 0 24 24">
       <path d="M4 6h16"></path><path d="M4 12h9"></path><path d="M4 18h7"></path><path d="M18 12v8"></path><path d="M14 16h8"></path>
@@ -1422,10 +1465,17 @@
           <button class="btn" type="button" id="undo-timetable" data-views="stundenplan" title="Letzte Änderung am Plan zurücknehmen (Strg+Z)"><svg aria-hidden="true"><use href="#icon-undo"></use></svg>Rückgängig</button>
           <button class="btn" type="button" id="redo-timetable" data-views="stundenplan" title="Zurückgenommene Änderung wiederholen (Strg+Y)"><svg aria-hidden="true"><use href="#icon-redo"></use></svg>Wiederholen</button>
           <button class="btn" type="button" id="remove-lesson" data-views="stundenplan" title="Nimmt die ausgewählte Stunde aus dem Plan oder löscht die ausgewählte Aufsicht (Entf)"><svg aria-hidden="true"><use href="#icon-remove"></use></svg><span>Aus dem Plan</span></button>
-          <button class="btn" type="button" id="toggle-palette" data-views="stundenplan" title="Auswahl von Lehrkräften, Klassen, Räumen, Fächern und Aufsichtsbereichen ein- oder ausblenden"><svg aria-hidden="true"><use href="#icon-select"></use></svg>Auswahl zeigen</button>
-          <button class="btn" type="button" id="toggle-courses" data-views="stundenplan" title="UV-Tabelle neben dem Wochenplan ein- oder ausblenden"><svg aria-hidden="true"><use href="#icon-list"></use></svg>UVs zeigen</button>
         </div>
         <span class="ribbon-label" id="ribbon-week">Wochenplan</span>
+      </div>
+      <div class="ribbon-group" role="group" aria-labelledby="ribbon-boxes">
+        <div>
+          <button class="btn" type="button" id="toggle-palette" data-views="stundenplan" title="Auswahl von Lehrkräften, Klassen, Räumen, Fächern und Aufsichtsbereichen links ein- oder ausblenden"><svg aria-hidden="true"><use href="#icon-select"></use></svg>Auswahl</button>
+          <button class="btn" type="button" id="toggle-conflicts" data-views="stundenplan" title="Alle Konflikte des Plans und unbesetzte Aufsichten links ein- oder ausblenden"><svg aria-hidden="true"><use href="#icon-warning"></use></svg><span>Konflikte</span></button>
+          <button class="btn" type="button" id="toggle-courses" data-views="stundenplan" title="UV-Tabelle rechts ein- oder ausblenden"><svg aria-hidden="true"><use href="#icon-list"></use></svg>UVs</button>
+          <button class="btn" type="button" id="toggle-plan" data-views="stundenplan" title="Zweiten Plan rechts neben dem ersten ein- oder ausblenden"><svg aria-hidden="true"><use href="#icon-two"></use></svg>2. Plan</button>
+        </div>
+        <span class="ribbon-label" id="ribbon-boxes">Anzeige</span>
       </div>
       <div class="ribbon-group" role="group" aria-labelledby="ribbon-add">
         <div>
@@ -1516,12 +1566,28 @@
         <div id="timetable-state"></div>
       </div>
       <div class="week-layout" id="week-layout">
-        <div class="palette" id="palette" role="region" aria-label="Auswahl">
+        <div class="palette" id="palette" role="region" aria-label="Auswahl und Konflikte">
+          <div class="side-tabs" role="group" aria-label="Inhalt der linken Box">
+            <button class="btn" type="button" id="tab-palette">Auswahl</button>
+            <button class="btn" type="button" id="tab-conflicts"><span>Konflikte</span></button>
+          </div>
+          <div id="palette-box">
           <button class="palette-source" type="button" id="palette-source"></button>
           <p class="hint">Klick wählt einen Wert, Strg + Klick weitere, Umschalt + Klick alle dazwischen; bei Fächern und Aufsichtsbereichen nur einen. Doppelklick zeigt den Plan. <button class="link-button" type="button" id="palette-clear">Auswahl leeren</button></p>
           <div id="palette-lists"></div>
+          </div>
+          <div id="conflict-box" hidden>
+            <h3>Konflikte</h3>
+            <p class="hint" id="clash-hint"></p>
+            <div class="overview" id="clash-list"></div>
+            <details open>
+              <summary id="gap-title">Unbesetzte Aufsichten</summary>
+              <p class="hint" id="gap-hint"></p>
+              <div class="overview" id="gap-list"></div>
+            </details>
+          </div>
         </div>
-        <div class="week-split" id="palette-split" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite der Auswahl" aria-controls="palette" aria-valuemin="10" aria-valuemax="40"></div>
+        <div class="week-split" id="palette-split" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite der linken Box" aria-controls="palette" aria-valuemin="10" aria-valuemax="40"></div>
         <div class="week-pane" id="week-pane">
           <div class="week-bar">
             <div role="group" aria-label="Plan anzeigen für">
@@ -1550,14 +1616,34 @@
             </div>
           </div>
         </div>
-        <div class="week-split" id="week-split" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite der UV-Tabelle" aria-controls="course-area" aria-valuemin="20" aria-valuemax="75"></div>
-        <div class="table-area" id="course-area">
+        <div class="week-split" id="week-split" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite der rechten Box" aria-controls="course-area" aria-valuemin="20" aria-valuemax="75"></div>
+        <div id="course-area">
+          <div class="side-tabs" role="group" aria-label="Inhalt der rechten Box">
+            <button class="btn" type="button" id="tab-courses">UVs</button>
+            <button class="btn" type="button" id="tab-plan">2. Plan</button>
+          </div>
+          <div class="table-area" id="course-box">
           <div class="course-toolbar">
             <label for="course-filter">UVs</label><select id="course-filter"></select>
             <label class="check-label"><input type="checkbox" id="course-open">nur offene</label>
             <span class="hint" id="course-sum" role="status"></span>
           </div>
           <div id="course-content"></div>
+          </div>
+          <div class="week-pane" id="week-pane-2" role="region" aria-label="Zweiter Plan" hidden>
+            <div class="week-bar">
+              <div role="group" aria-label="Zweiten Plan anzeigen für">
+                <select id="week-view-class-2" aria-label="Zweiter Plan: Klasse"></select>
+                <select id="week-view-teacher-2" aria-label="Zweiter Plan: Lehrkraft"></select>
+                <select id="week-view-room-2" aria-label="Zweiter Plan: Raum"></select>
+                <select id="week-view-area-2" aria-label="Zweiter Plan: Aufsichtsbereich"></select>
+              </div>
+            </div>
+            <div id="week-body-2">
+              <div class="week-scroll" id="week-scroll-2"><div class="week-grid" id="week-grid-2" role="group"></div></div>
+              <label class="check-label" title="Zeigt zur gewählten Stunde des ersten Plans den passenden zweiten"><input type="checkbox" id="week-follow">Folgt der Auswahl im ersten Plan</label>
+            </div>
+          </div>
         </div>
       </div>
       <datalist id="course-blocks"></datalist>
@@ -4590,7 +4676,9 @@
       }
 
       /** Gründe für Warnungen, wenn die UVs zu dieser Zeit liegen. skipId: Stunde, die gerade verschoben wird. */
-      getConflicts(courses, day, periodIds, skipId = null) {
+      getConflicts(courses, day, allPeriodIds, skipId = null) {
+        // Gelöschte Zeiten stehen in keinem Plan und zählen nicht.
+        const periodIds = allPeriodIds.filter((id) => this.slotIndexes.has(id));
         const found = new Set();
         const keys = Object.values(Courses.RESOURCES).map(({ key }) => key);
         const others = (this.lessonsByDay.get(day) ?? []).filter((lesson) =>
@@ -4625,6 +4713,12 @@
 
       getLessonConflicts(lesson) {
         return this.getConflicts(this.getCoursesOf(lesson), lesson.day, lesson.periodIds, lesson.id);
+      }
+
+      /** Alle Konflikte des Plans, siehe Conflicts. */
+      getClashes() {
+        this.clashes ??= Conflicts.list(this);
+        return this.clashes;
       }
 
       /* ----- Ändern: immer über Store.changeTimetable() aufrufen ----- */
@@ -4757,6 +4851,159 @@
 
       static remove(timetable, ids) {
         timetable.supervisions = timetable.supervisions.filter(({ id }) => !ids.includes(id));
+      }
+    }
+    /* ===== Übersicht eines Stundenplans: alle Konflikte und nicht ausreichend besetzte Aufsichten ===== */
+    /**
+     * Konflikte stehen je einmal in der Liste, nach Tag und Zeit sortiert:
+     * { key, day, row, time, text, detail, view, first, second }
+     * first und second sind { lessonId, courseId } oder { supervisionId }, bei Sperrzeiten ist second null.
+     * view nennt einen Plan als { type, id }, in dem der Konflikt zu sehen ist.
+     */
+    class Conflicts {
+      #plan;
+      #found = new Map();
+
+      static list(plan) {
+        return new Conflicts(plan).#collect();
+      }
+
+      constructor(plan) {
+        this.#plan = plan;
+      }
+
+      #collect() {
+        const plan = this.#plan;
+        for (const day of plan.days) {
+          const lessons = (plan.lessonsByDay.get(day) ?? []).map((lesson) => ({
+            lesson, courses: plan.getCoursesOf(lesson), periodIds: lesson.periodIds.filter((id) => plan.slotIndexes.has(id))
+          })).filter(({ courses, periodIds }) => courses.length && periodIds.length);
+          lessons.forEach((item, index) => {
+            this.#checkLesson(day, item);
+            for (const other of lessons.slice(index + 1)) this.#compareLessons(day, item, other);
+          });
+          for (const { period } of plan.rows) this.#checkSupervisions(day, period, lessons);
+        }
+        return [...this.#found.values()].sort((a, b) => a.day - b.day || a.row - b.row || compareText(a.text, b.text));
+      }
+
+      /** Sperrzeiten und doppelte Belegung innerhalb eines Blocks. */
+      #checkLesson(day, { lesson, courses, periodIds }) {
+        const plan = this.#plan;
+        for (const [index, course] of courses.entries()) {
+          const first = { lessonId: lesson.id, courseId: course.id };
+          for (const [type, { key }] of Object.entries(Courses.RESOURCES)) {
+            for (const id of course[key]) {
+              const locked = periodIds.filter((periodId) => plan.isLocked(type, id, day, periodId));
+              // Im Block kann dieselbe Klasse zu mehreren UVs gehören, die Sperrzeit ist trotzdem nur ein Konflikt.
+              if (locked.length) this.#add(['lock', lesson.id, type, id], { day, periodIds: locked, shared: [[type, id]], reason: 'gesperrt', detail: this.#describe(course), first });
+            }
+          }
+          for (const other of courses.slice(index + 1)) {
+            const shared = this.#getShared(course, other).filter(([type]) => type !== 'class');
+            if (shared.length) this.#add(['block', lesson.id, course.id, other.id], { day, periodIds, shared, reason: 'im Block doppelt belegt', detail: `${this.#describe(course)} und ${this.#describe(other)}`, first, second: { lessonId: lesson.id, courseId: other.id } });
+          }
+        }
+      }
+
+      #compareLessons(day, item, other) {
+        const periodIds = item.periodIds.filter((id) => other.periodIds.includes(id));
+        if (!periodIds.length) return;
+        if (item.courses === other.courses) {
+          const [course] = item.courses;
+          const shared = Object.entries(Courses.RESOURCES).flatMap(([type, { key }]) => course[key].map((id) => [type, id]));
+          this.#add(['twice', item.lesson.id, other.lesson.id], {
+            day, periodIds, shared, text: 'Dieselbe UV liegt zweimal hier', detail: this.#describe(course),
+            first: { lessonId: item.lesson.id, courseId: course.id }, second: { lessonId: other.lesson.id, courseId: course.id }
+          });
+          return;
+        }
+        // Liegt ein Block auf einer Stunde, stoßen mehrere seiner UVs mit ihr zusammen. Das ist trotzdem nur ein Konflikt.
+        const pairs = item.courses.flatMap((course) => other.courses.map((match) => ({ course, match, shared: this.#getShared(course, match) })))
+          .filter(({ shared }) => shared.length);
+        if (!pairs.length) return;
+        const describeAll = (key) => [...new Set(pairs.map((pair) => pair[key]))].map((course) => this.#describe(course)).join(', ');
+        // Der erste Eintrag bestimmt Plan und Markierung.
+        const [{ course, match }] = pairs;
+        this.#add(['lessons', item.lesson.id, other.lesson.id], {
+          day, periodIds, shared: pairs.flatMap(({ shared }) => shared), reason: 'doppelt belegt', detail: `${describeAll('course')} und ${describeAll('match')}`,
+          first: { lessonId: item.lesson.id, courseId: course.id }, second: { lessonId: other.lesson.id, courseId: match.id }
+        });
+      }
+
+      #checkSupervisions(day, period, lessons) {
+        const plan = this.#plan;
+        const all = plan.supervisions.getAt(day, period.id);
+        for (const [index, item] of all.entries()) {
+          const base = { day, periodIds: [period.id], first: { supervisionId: item.id } };
+          const meets = (other) => Courses.meet(item, other, plan.cycles);
+          for (const id of item.teacherIds) {
+            const shared = [['teacher', id]];
+            const detail = this.#describeSupervision(item);
+            if (plan.isLocked('teacher', id, day, period.id)) this.#add(['lock', item.id, id], { ...base, shared, reason: 'gesperrt', detail });
+            for (const other of all.slice(index + 1).filter((value) => value.teacherIds.includes(id) && meets(value))) {
+              this.#add(['supervisions', item.id, other.id, id], { ...base, shared, reason: 'mit zwei Aufsichten', detail: `${detail} und ${this.#describeSupervision(other)}`, second: { supervisionId: other.id } });
+            }
+            for (const { lesson, courses } of lessons.filter((value) => value.lesson.periodIds.includes(period.id))) {
+              const course = courses.find((value) => value.teacherIds.includes(id) && meets(value));
+              if (course) this.#add(['both', item.id, lesson.id, id], { ...base, shared, reason: 'mit Aufsicht und Unterricht', detail: `${detail} und ${this.#describe(course)}`, second: { lessonId: lesson.id, courseId: course.id } });
+            }
+          }
+        }
+      }
+
+      /** shared: betroffene Ressourcen als [[type, id]]; aus ihnen entstehen Text und passender Plan. */
+      #add(parts, { day, periodIds, shared, reason, text, detail, first, second = null }) {
+        const key = parts.join('|');
+        if (this.#found.has(key)) return;
+        const plan = this.#plan;
+        const names = shared.map(([type, id]) => plan.getName(Courses.RESOURCES[type].key, id));
+        const findView = (views) => views.find(([type, id]) => plan.store.find(WeekPlan.VIEWS[type].list, id));
+        // Sind die betroffenen Stammdaten gelöscht, genügt ein Plan, in dem wenigstens ein Eintrag steht. Er wird dann der erste.
+        const getOwn = ({ courseId, supervisionId } = {}) => {
+          const course = plan.findCourse(courseId);
+          return course ? Object.entries(Courses.RESOURCES).flatMap(([type, resource]) => course[resource.key].map((id) => [type, id]))
+            : [['area', plan.supervisions.find(supervisionId)?.areaId]];
+        };
+        let entries = [first, second];
+        let view = findView([...shared, ...getOwn(first)]);
+        if (!view && second) {
+          view = findView(getOwn(second));
+          entries = [second, first];
+        }
+        if (!view) return;
+        const rows = periodIds.map((id) => plan.rows.findIndex(({ period }) => period.id === id)).sort((a, b) => a - b);
+        const [start, end] = [rows[0], rows.at(-1)].map((row) => plan.rows[row].period.short);
+        this.#found.set(key, {
+          key, day, row: rows[0], time: start === end ? start : `${start} bis ${end}`,
+          text: text ?? `${[...new Set(names)].join(', ')} ${reason}`, detail, view: { type: view[0], id: view[1] }, first: entries[0], second: entries[1]
+        });
+      }
+
+      /** Gemeinsame Klassen, Lehrkräfte und Räume zweier UVs, wenn beide in mindestens einer Woche zusammentreffen. */
+      #getShared(course, other) {
+        const shared = Object.entries(Courses.RESOURCES).flatMap(([type, { key }]) =>
+          course[key].filter((id) => other[key].includes(id)).map((id) => [type, id]));
+        return shared.length && Courses.meet(course, other, this.#plan.cycles) ? shared : [];
+      }
+
+      /** Zum Beispiel "Deu (1a)". */
+      #describe({ subjectId, classIds }) {
+        const subject = subjectId ? this.#plan.getName('subjectId', subjectId) : 'Ohne Fach';
+        return `${subject} (${classIds.map((id) => this.#plan.getName('classIds', id)).join(', ') || 'ohne Klasse'})`;
+      }
+
+      #describeSupervision({ areaId }) {
+        const area = this.#plan.store.find('supervisionAreas', areaId);
+        return `Aufsicht ${area ? area.name || area.short : 'ohne Bereich'}`;
+      }
+
+      /** Pausen, in denen ein Aufsichtsbereich nicht ausreichend besetzt ist: [{ key, area, day, row, time, staff }]. */
+      static listGaps(plan) {
+        const areas = plan.store.sorted('supervisionAreas');
+        return plan.days.flatMap((day) => plan.rows.flatMap(({ period }, row) => areas.map((area) => ({
+          key: [area.id, day, period.id].join('|'), area, day, row, time: period.short, staff: plan.supervisions.getStaff(area, day, period.id)
+        })))).filter(({ staff }) => staff.isShort);
       }
     }
     /* ===== Ablegen einer Auswahl im Wochenplan: UV anlegen, ergänzen, ersetzen oder aufteilen ===== */
@@ -7310,9 +7557,11 @@
         this.weekLayout.hidden = !timetable;
         this.addCourseButton.disabled = !timetable;
         document.getElementById('open-locks').disabled = !timetable;
+        for (const tab of ['palette', 'conflicts', 'courses', 'plan']) document.getElementById(`toggle-${tab}`).disabled = !timetable;
         this.courseRows = [];
         if (!timetable) {
           for (const button of [this.mergeCoursesButton, this.undoButton, this.redoButton, this.removeLessonButton]) button.disabled = true;
+          this.renderConflicts();
           return;
         }
         this.weekPlan = new WeekPlan(timetable, this.store);
@@ -7504,12 +7753,16 @@
         const { factor } = Courses.RESOURCES[this.getCourseFilter()?.type] ?? {};
         document.getElementById('course-sum').textContent = this.countCourses(courses.length)
           + (factor ? `, ${Courses.sumHours(courses, factor, this.store.data.cycles)} Stunden (Dauer × Faktor)` : '');
-        const hasAlike = Courses.findAlike(courses).length > 0;
+        this.updateMergeButton();
+        this.renderWeek();
+        this.updatePickedCourse(false);
+      }
+
+      updateMergeButton() {
+        const hasAlike = Courses.findAlike(this.getFilteredCourses(this.getTimetable())).length > 0;
         this.mergeCoursesButton.disabled = !hasAlike;
         this.mergeCoursesButton.title = hasAlike ? 'Macht aus gleichen UVs eine einzige. Sind UVs markiert, gilt es nur für diese.'
           : 'Keine der angezeigten UVs unterscheidet sich nur in Dauer und Verteilung.';
-        this.renderWeek();
-        this.updatePickedCourse(false);
       }
 
       handleCourseKey(event) {
@@ -7538,7 +7791,13 @@
 
       restoreCourseFocus(id) {
         if (!this.isFocusLost()) return;
-        const button = id && this.courseContent.querySelector(`[data-edit="${CSS.escape(id)}"]`);
+        // Ohne sichtbare UV-Tabelle geht es an der Stunde im Plan weiter.
+        const { courseId, lessonId } = this.weekPick ?? {};
+        if (lessonId && !this.courseContent.offsetParent) {
+          this.focusLesson(courseId, lessonId);
+          if (!this.isFocusLost()) return;
+        }
+        const button = this.courseContent.offsetParent && id && this.courseContent.querySelector(`[data-edit="${CSS.escape(id)}"]`);
         (button || this.addCourseButton).focus();
       }
 
@@ -7599,7 +7858,7 @@
     UI.addPart({
       setup() {
         const byId = (id) => document.getElementById(id);
-        this.paletteBox = byId('palette');
+        this.paletteBox = byId('palette-box');
         this.paletteLists = byId('palette-lists');
         this.paletteSource = byId('palette-source');
         // isMulti: mehrere Werte möglich; hasPlan: Ein Doppelklick öffnet den Plan dazu.
@@ -7760,13 +8019,13 @@
       setup() {
         const byId = (id) => document.getElementById(id);
         this.dropDialog = byId('drop-dialog');
-        // Ziel der Rückfrage: { timetableId, courseId, lessonId, selection, view, day, periodId }.
+        // Ziel der Rückfrage: { timetableId, courseId, lessonId, selection, pane, view, day, periodId }.
         this.dropTarget = null;
         byId('drop-add').addEventListener('click', () => this.applyDrop(false));
         byId('drop-replace').addEventListener('click', () => this.applyDrop(true));
         byId('drop-beside').addEventListener('click', () => {
           const { timetableId, selection, view, day, periodId } = this.dropTarget;
-          this.dropDialog.close();
+          this.closeDrop();
           // Inzwischen kann ein anderer Tab den Plan, die Zeit oder die gezeigte Ressource gelöscht haben.
           const slot = this.weekPlan.slotIndexes.get(periodId);
           const isCurrent = this.getTimetable()?.id === timetableId && this.weekView?.type === view.type && this.weekView.id === view.id;
@@ -7798,7 +8057,7 @@
           this.createDroppedCourse(selection, day, slot);
           return;
         }
-        this.dropTarget = { timetableId: this.getTimetable().id, courseId, lessonId, selection, view: { ...this.weekView }, day, periodId: this.weekPlan.slots[slot].id };
+        this.dropTarget = { timetableId: this.getTimetable().id, courseId, lessonId, selection, pane: this.activePane, view: { ...this.weekView }, day, periodId: this.weekPlan.slots[slot].id };
         const lesson = this.weekPlan.findLesson(lessonId);
         document.getElementById('drop-text').textContent = `${WEEKDAYS[lesson.day - 1]}, ${this.weekPlan.describePeriods(lesson.periodIds)}: `
           + `${this.describeCourse(course)}. Abgelegt wird: ${this.describeSelection({ ...selection, area: [] })}.`;
@@ -7819,11 +8078,18 @@
         this.finishDrop(course.id, lesson.id);
       }
 
+      /** Der Browser gibt den Fokus beim Schließen womöglich in den anderen Plan zurück, aktiv bleibt der, auf dem abgelegt wurde. */
+      closeDrop() {
+        this.dropDialog.close();
+        const { pane } = this.dropTarget;
+        if (this.getShownPanes().includes(pane)) this.setPane(pane);
+      }
+
       applyDrop(isReplacing) {
         const { timetableId, courseId, lessonId, selection } = this.dropTarget;
         const scope = document.getElementById('drop-scope');
         const isSingle = !scope.hidden && scope.querySelector('[value="one"]').checked;
-        this.dropDialog.close();
+        this.closeDrop();
         // Inzwischen kann ein anderer Tab den Plan geändert haben.
         const done = this.getTimetable()?.id === timetableId && this.changeLessons((timetable) =>
           CourseDrop.apply(timetable, courseId, lessonId, selection, { isReplacing, isSingle }), true);
@@ -7850,26 +8116,269 @@
         this.focusLesson(courseId, lessonId);
       }
     });
-    /* ===== Stundenplan: Wochenplan je Klasse, Lehrkraft, Raum oder Aufsichtsbereich. Setzen und Ändern steht in week-edit.js. ===== */
+    /* ===== Stundenplan: zwei Pläne nebeneinander und die Boxen links und rechts. ===== */
     UI.addPart({
       setup() {
         const byId = (id) => document.getElementById(id);
         this.weekLayout = byId('week-layout');
-        this.weekScroll = byId('week-scroll');
-        this.weekGrid = byId('week-grid');
+        // Der zweite Plan steht in der rechten Box. Woche, Auswahl und Daten gelten für beide.
+        // view: angezeigter Plan als { type, id }, siehe WeekPlan.VIEWS; null, solange es keine Stammdaten gibt.
+        this.weekPanes = ['', '-2'].map((suffix) => ({
+          view: null, box: byId(`week-pane${suffix}`), scroll: byId(`week-scroll${suffix}`), grid: byId(`week-grid${suffix}`), syncedTop: null,
+          selects: Object.fromEntries(Object.keys(WeekPlan.VIEWS).map((type) => [type, byId(`week-view-${type}${suffix}`)]))
+        }));
+        // Zuletzt benutzter Plan. weekView, weekGrid und weekScroll gehören immer zu ihm.
+        this.activePane = 0;
+        // Plan, in dem die Auswahl getroffen wurde.
+        this.pickPane = 0;
+        for (const [index, { scroll, selects }] of this.weekPanes.entries()) {
+          // Wochenauswahl und Zeilenhöhe gelten für beide Pläne und machen keinen zum aktiven.
+          for (const area of [scroll, selects.class.parentElement]) {
+            // In der Einfangphase, damit alle weiteren Ereignisse schon den richtigen Plan vorfinden.
+            for (const name of ['pointerdown', 'click', 'focusin']) area.addEventListener(name, () => this.setPane(index), true);
+          }
+          scroll.addEventListener('scroll', () => this.syncScroll(index), { passive: true });
+          for (const [type, select] of Object.entries(selects)) {
+            select.addEventListener('change', () => {
+              this.setPane(index);
+              if (select.value) this.showWeekView(type, select.value);
+              else this.renderWeek();
+            });
+          }
+        }
+        const observer = new ResizeObserver(() => this.alignPanes());
+        for (const { box } of this.weekPanes) observer.observe(box.querySelector('.week-bar'));
+
+        // Der zweite Plan folgt der Auswahl im ersten. followKey merkt, wofür er zuletzt gewechselt hat.
+        this.followBox = byId('week-follow');
+        this.followKey = '';
+        this.followBox.checked = ViewSettings.getNumber('followsPick', { min: 0, max: 1, standard: 1 }) === 1;
+        this.followBox.addEventListener('change', () => {
+          ViewSettings.set('followsPick', this.followBox.checked ? 1 : 0);
+          this.followKey = '';
+        });
+
+        // Breite der Boxen neben dem Plan in Prozent, gilt nur für den Browser.
+        this.sideBoxes = {
+          paletteWidth: { name: 'palette', split: byId('palette-split'), property: '--palette-width', min: 10, max: 40, standard: 16 },
+          courseWidth: { name: 'courses', split: byId('week-split'), property: '--course-width', min: 20, max: 75, standard: 38 }
+        };
+        // Jede Box zeigt einen von zwei Inhalten.
+        this.sideTabs = { palette: 'palette', courses: ViewSettings.getNumber('secondPlan', { min: 0, max: 1, standard: 0 }) ? 'plan' : 'courses' };
+        this.sideContents = {
+          palette: { palette: byId('palette-box'), conflicts: byId('conflict-box') },
+          courses: { courses: byId('course-box'), plan: this.weekPanes[1].box }
+        };
+        for (const [box, contents] of Object.entries(this.sideContents)) {
+          for (const tab of Object.keys(contents)) {
+            byId(`tab-${tab}`).addEventListener('click', () => this.showSide(box, tab));
+            // Im Menüband blendet ein Klick auf den gezeigten Inhalt die Box aus.
+            byId(`toggle-${tab}`).addEventListener('click', () => this.showSide(box, this.isSideShown(box, tab) ? null : tab));
+          }
+        }
+        for (const [key, box] of Object.entries(this.sideBoxes)) this.setBoxWidth(key, ViewSettings.getNumber(key, box));
+      }
+    }, class {
+      /* ----- Aktiver Plan ----- */
+
+      get weekView() {
+        return this.weekPanes[this.activePane].view;
+      }
+
+      set weekView(view) {
+        this.weekPanes[this.activePane].view = view;
+      }
+
+      get weekGrid() {
+        return this.weekPanes[this.activePane].grid;
+      }
+
+      get weekScroll() {
+        return this.weekPanes[this.activePane].scroll;
+      }
+
+      hasTwoPlans() {
+        return this.isSideShown('courses', 'plan');
+      }
+
+      getShownPanes() {
+        return this.hasTwoPlans() ? [0, 1] : [0];
+      }
+
+      /** Ohne Neuzeichnen, damit ein begonnener Klick oder Zug sein Ziel behält. */
+      setPane(index) {
+        if (index === this.activePane) return;
+        this.activePane = index;
+        this.updatePanes();
+        this.updateMergeButton();
+        if (this.weekView && this.weekPlan?.slots.length) this.showWeekStatus();
+      }
+
+      /** Führt action so aus, als wäre dieser Plan der aktive. */
+      withPane(index, action) {
+        const before = this.activePane;
+        this.activePane = index;
+        try {
+          return action();
+        } finally {
+          this.activePane = before;
+        }
+      }
+
+      updatePanes() {
+        for (const [index, { box }] of this.weekPanes.entries()) box.classList.toggle('is-active', index === this.activePane);
+      }
+
+      /** Jeder Plan gehört zu einer Klasse, einer Lehrkraft, einem Raum oder einem Aufsichtsbereich. Ohne gültige Wahl zeigt der zweite möglichst eine andere Art. */
+      checkWeekView() {
+        const isValid = (view) => Boolean(view && this.store.find(WeekPlan.VIEWS[view.type].list, view.id));
+        const defaults = Object.entries(WeekPlan.VIEWS).flatMap(([type, { list }]) => this.store.sorted(list).slice(0, 1).map(({ id }) => ({ type, id })));
+        const [first, second] = this.weekPanes;
+        if (!isValid(first.view)) first.view = defaults[0] ?? null;
+        if (!isValid(second.view)) second.view = defaults.find(({ type }) => type !== first.view.type) ?? first.view;
+      }
+
+      /* ----- Gleiche Höhe ----- */
+
+      /** Welche Zeilen hoch sind: "lessons", im Plan eines Aufsichtsbereichs "breaks"; steht er neben einem anderen Plan, sind es beide. */
+      getRowMode() {
+        const areas = this.getShownPanes().map((index) => this.weekPanes[index].view?.type === 'area');
+        return areas.every(Boolean) ? 'breaks' : areas.some(Boolean) ? 'both' : 'lessons';
+      }
+
+      syncScroll(index) {
+        const pane = this.weekPanes[index];
+        // Diese Bewegung kam vom anderen Plan.
+        if (pane.syncedTop === pane.scroll.scrollTop) {
+          pane.syncedTop = null;
+          return;
+        }
+        pane.syncedTop = null;
+        const other = this.weekPanes[1 - index];
+        if (!this.hasTwoPlans() || other.scroll.scrollTop === pane.scroll.scrollTop) return;
+        other.scroll.scrollTop = pane.scroll.scrollTop;
+        other.syncedTop = other.scroll.scrollTop;
+      }
+
+      /** Beide Raster beginnen auf gleicher Höhe, auch wenn über einem mehr steht. */
+      alignPanes() {
+        const [first, second] = this.weekPanes.map(({ scroll }) => scroll);
+        first.style.marginTop = second.style.marginTop = '';
+        if (!this.hasTwoPlans()) return;
+        const [a, b] = [first, second].map((scroll) => scroll.getBoundingClientRect());
+        // In schmalen Fenstern stehen die Pläne untereinander.
+        if (!a.width || !b.width || b.left < a.right) return;
+        if (a.top < b.top) first.style.marginTop = `${b.top - a.top}px`;
+        else second.style.marginTop = `${a.top - b.top}px`;
+        second.scrollTop = first.scrollTop;
+      }
+
+      /* ----- Zweiter Plan folgt der Auswahl im ersten ----- */
+
+      /** Gewählte Stunde oder Aufsicht als { view-Art: Kennungen }, damit sich passende Pläne finden lassen. */
+      getEntryViews({ supervisionId, courseId } = {}) {
+        const supervision = this.weekPlan.supervisions.find(supervisionId);
+        if (supervision) return { area: [supervision.areaId], teacher: supervision.teacherIds };
+        const course = this.weekPlan.findCourse(courseId);
+        return course ? Object.fromEntries(Object.entries(Courses.RESOURCES).map(([type, { key }]) => [type, course[key]])) : {};
+      }
+
+      /** Konflikt der Auswahl und der andere beteiligte Eintrag: { clash, other } oder null. Der zuletzt in der Übersicht geöffnete geht vor. */
+      getPickClash() {
+        const pick = this.weekPick;
+        if (!pick?.lessonId && !pick?.supervisionId) return null;
+        // Eine Stunde gehört im Block zu mehreren UVs; der Konflikt betrifft sie als Ganzes.
+        const isPicked = (entry) => Boolean(entry) && (entry.supervisionId ? entry.supervisionId === pick.supervisionId : entry.lessonId === pick.lessonId);
+        const found = this.weekPlan.getClashes().filter(({ first, second }) => isPicked(first) || isPicked(second));
+        const clash = found.find(({ key }) => key === this.clashKey) ?? found.find(({ second }) => second) ?? found[0];
+        if (!clash) return null;
+        const { first, second } = clash;
+        // Innerhalb eines Blocks unterscheiden sich die Einträge nur durch die UV.
+        if (second && first.lessonId && first.lessonId === second.lessonId) {
+          return { clash, other: [first, second].some(({ courseId }) => courseId === pick.courseId) ? [first, second].find(({ courseId }) => courseId !== pick.courseId) : null };
+        }
+        return { clash, other: isPicked(first) ? second : first };
+      }
+
+      /** Öffnet zur Auswahl im ersten Plan den passenden zweiten. */
+      followWeekPick() {
+        const pick = this.weekPick;
+        if (!this.hasTwoPlans() || this.activePane || this.pickPane || !this.followBox.checked || !(pick?.lessonId || pick?.supervisionId)) return;
+        const [{ view }, second] = this.weekPanes;
+        const other = this.getPickClash()?.other;
+        const key = JSON.stringify([pick, view, other]);
+        const own = this.getEntryViews(pick);
+        if (key === this.followKey || !own[view.type]?.includes(view.id)) return;
+        this.followKey = key;
+        const show = (type, ids = []) => {
+          const known = ids.filter((id) => this.store.find(WeekPlan.VIEWS[type].list, id));
+          if (!known.length) return false;
+          // Ein schon gezeigter passender Plan bleibt stehen.
+          if (second.view?.type !== type || !known.includes(second.view.id)) second.view = { type, id: known[0] };
+          return true;
+        };
+        if (other) {
+          const views = Object.entries(this.getEntryViews(other));
+          if (views.some(([type, ids]) => show(type, ids.filter((id) => !own[type]?.includes(id))))) return;
+          if (views.some(([type, ids]) => show(type, ids.filter((id) => type !== view.type || id !== view.id)))) return;
+        }
+        const order = { class: ['teacher', 'room'], teacher: ['class', 'area', 'room'], room: ['class', 'teacher'], area: ['teacher'] }[view.type];
+        order.some((type) => show(type, own[type]));
+      }
+
+      /* ----- Boxen links und rechts ----- */
+
+      isSideShown(box, tab) {
+        return !this.weekLayout.classList.contains(`no-${box}`) && this.sideTabs[box] === tab;
+      }
+
+      /** tab null blendet die Box aus. */
+      showSide(box, tab) {
+        ViewSettings.set(`${box}Hidden`, tab ? 0 : 1);
+        if (tab) this.sideTabs[box] = tab;
+        if (tab && box === 'courses') ViewSettings.set('secondPlan', tab === 'plan' ? 1 : 0);
+        this.renderCourses();
+      }
+
+      /** In schmalen Fenstern stünde die Auswahl über dem Plan, dort ist sie zunächst ausgeblendet. */
+      applySideBoxes() {
+        const isNarrow = window.matchMedia('(max-width: 1000px)').matches;
+        for (const [box, contents] of Object.entries(this.sideContents)) {
+          const standard = box === 'palette' && isNarrow ? 1 : 0;
+          this.weekLayout.classList.toggle(`no-${box}`, ViewSettings.getNumber(`${box}Hidden`, { min: 0, max: 1, standard }) === 1);
+          for (const [tab, content] of Object.entries(contents)) {
+            content.hidden = this.sideTabs[box] !== tab;
+            document.getElementById(`tab-${tab}`).setAttribute('aria-pressed', String(!content.hidden));
+            document.getElementById(`toggle-${tab}`).setAttribute('aria-pressed', String(this.isSideShown(box, tab)));
+          }
+        }
+        if (!this.hasTwoPlans()) this.activePane = 0;
+        this.weekLayout.classList.toggle('has-two-plans', this.hasTwoPlans());
+        this.updatePanes();
+        // Zuerst gibt die rechte Box nach, damit die eingeblendeten Boxen den Plan nicht verdrängen.
+        for (const key of ['courseWidth', 'paletteWidth']) this.setBoxWidth(key, ViewSettings.getNumber(key, this.sideBoxes[key]));
+      }
+
+      /** Setzt die Breite einer Box neben dem Plan; für den Plan bleibt immer mindestens ein Viertel. */
+      setBoxWidth(key, value) {
+        const MIN_PLAN = 25;
+        const { split, property, min, max } = this.sideBoxes[key];
+        const others = Object.entries(this.sideBoxes).filter(([other, { name }]) => other !== key && !this.weekLayout.classList.contains(`no-${name}`))
+          .reduce((sum, [, box]) => sum + Number(box.split.getAttribute('aria-valuenow')), 0);
+        const width = Math.round(Math.max(min, Math.min(max, 100 - MIN_PLAN - others, value)) * 10) / 10;
+        this.weekLayout.style.setProperty(property, `${width}%`);
+        split.setAttribute('aria-valuenow', Math.round(width));
+        return width;
+      }
+    });
+    /* ===== Stundenplan: Wochenplan je Klasse, Lehrkraft, Raum oder Aufsichtsbereich. Setzen und Ändern steht in week-edit.js, der zweite Plan in week-panes.js. ===== */
+    UI.addPart({
+      setup() {
+        const byId = (id) => document.getElementById(id);
         this.weekSelect = byId('week-select');
-        // Angezeigter Plan als { type, id }, siehe WeekPlan.VIEWS; null, solange es keine Stammdaten gibt.
-        this.weekView = null;
         // Kennung der Kalenderwoche, null für alle Wochen.
         this.weekId = null;
         this.weekPlan = null;
-        this.viewSelects = Object.fromEntries(Object.keys(WeekPlan.VIEWS).map((type) => [type, byId(`week-view-${type}`)]));
-        for (const [type, select] of Object.entries(this.viewSelects)) {
-          select.addEventListener('change', () => {
-            if (select.value) this.showWeekView(type, select.value);
-            else this.renderWeek();
-          });
-        }
         this.weekSelect.addEventListener('change', () => this.showWeek(this.weekSelect.value || null));
         byId('week-prev').addEventListener('click', () => this.stepWeek(-1));
         byId('week-next').addEventListener('click', () => this.stepWeek(1));
@@ -7877,16 +8386,11 @@
 
         // Diese Werte gelten nur für den Browser.
         this.rowHeight = { min: 1.5, max: 12, standard: 4 };
-        // Breite der Boxen neben dem Plan in Prozent.
-        this.sideBoxes = {
-          paletteWidth: { name: 'palette', split: byId('palette-split'), property: '--palette-width', min: 10, max: 40, standard: 16 },
-          courseWidth: { name: 'courses', split: byId('week-split'), property: '--course-width', min: 20, max: 75, standard: 38 }
-        };
         const slider = byId('week-row-height');
         const applyHeight = (value) => {
           const height = Math.max(this.rowHeight.min, Math.min(this.rowHeight.max, value));
           slider.value = height;
-          this.weekGrid.style.setProperty('--row-height', `${height}rem`);
+          this.weekLayout.style.setProperty('--row-height', `${height}rem`);
           return height;
         };
         const setHeight = (value) => ViewSettings.set('rowHeight', applyHeight(value));
@@ -7894,29 +8398,8 @@
         slider.addEventListener('input', () => setHeight(Number(slider.value)));
         byId('week-fit').addEventListener('click', () => setHeight(this.getFittingHeight()));
         applyHeight(ViewSettings.getNumber('rowHeight', this.rowHeight));
-        for (const [key, box] of Object.entries(this.sideBoxes)) this.setBoxWidth(key, ViewSettings.getNumber(key, box));
-        for (const name of ['palette', 'courses']) {
-          byId(`toggle-${name}`).addEventListener('click', () => {
-            ViewSettings.set(`${name}Hidden`, this.weekLayout.classList.contains(`no-${name}`) ? 0 : 1);
-            this.applySideBoxes();
-          });
-        }
       }
     }, class {
-      /** Ein Plan gehört immer zu einer Klasse, einer Lehrkraft, einem Raum oder einem Aufsichtsbereich; ohne gültige Wahl zur ersten Klasse. */
-      checkWeekView() {
-        const { type, id } = this.weekView ?? {};
-        if (type && this.store.find(WeekPlan.VIEWS[type].list, id)) return;
-        this.weekView = null;
-        for (const [key, { list }] of Object.entries(WeekPlan.VIEWS)) {
-          const [first] = this.store.sorted(list);
-          if (first) {
-            this.weekView = { type: key, id: first.id };
-            return;
-          }
-        }
-      }
-
       showWeekView(type, id) {
         this.weekView = { type, id };
         this.renderCourses();
@@ -7950,14 +8433,16 @@
 
       renderWeekBar(weeks) {
         const week = weeks.find(({ id }) => id === this.weekId);
-        for (const [type, select] of Object.entries(this.viewSelects)) {
-          const { title, list } = WeekPlan.VIEWS[type];
-          const isShown = this.weekView?.type === type;
-          select.replaceChildren(el('option', { value: '' }, title),
-            ...this.store.sorted(list).map((item) => el('option', { value: item.id }, this.describeOption(list, item))));
-          select.value = isShown ? this.weekView.id : '';
-          select.disabled = select.options.length < 2;
-          select.classList.toggle('is-shown', isShown);
+        for (const { view, selects } of this.weekPanes) {
+          for (const [type, select] of Object.entries(selects)) {
+            const { title, list } = WeekPlan.VIEWS[type];
+            const isShown = view?.type === type;
+            select.replaceChildren(el('option', { value: '' }, title),
+              ...this.store.sorted(list).map((item) => el('option', { value: item.id }, this.describeOption(list, item))));
+            select.value = isShown ? view.id : '';
+            select.disabled = select.options.length < 2;
+            select.classList.toggle('is-shown', isShown);
+          }
         }
         const format = (date) => parseDate(date).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
         this.weekSelect.replaceChildren(el('option', { value: '' }, 'Alle Wochen'), ...weeks.map(({ id, number, from, to }) =>
@@ -7972,7 +8457,7 @@
 
       /* ----- Raster ----- */
 
-      /** Zeichnet das Raster neu. Fokus und Scrollstand bleiben erhalten. */
+      /** Zeichnet die gezeigten Pläne neu. Fokus und Scrollstand bleiben erhalten. */
       renderWeek() {
         this.cancelWeekDrag();
         const timetable = this.getTimetable();
@@ -7981,11 +8466,12 @@
         const week = weeks.find(({ id }) => id === this.weekId) ?? null;
         if (!week) this.weekId = null;
         this.checkWeekPick();
+        this.followWeekPick();
         this.renderWeekBar(weeks);
 
         const plan = this.weekPlan;
         const isReady = Boolean(this.weekView && plan.slots.length);
-        document.getElementById('week-body').hidden = !isReady;
+        for (const id of ['week-body', 'week-body-2']) document.getElementById(id).hidden = !isReady;
         document.getElementById('week-empty').replaceChildren(...(isReady ? [] : [this.createEmptyState('Der Wochenplan ist noch leer.',
           `Es fehlen in den Stammdaten noch ${plan.slots.length ? 'Klassen, Lehrkräfte, Räume oder Aufsichtsbereiche' : 'Unterrichtszeiten in der Stundentafel'}.`)]));
         const note = document.getElementById('week-note');
@@ -7995,17 +8481,28 @@
         this.updateWeekButtons();
         this.weekLayout.classList.toggle('is-placing', this.isPlacing());
         this.updatePalettePick();
+        this.renderConflicts();
         if (!isReady) return;
 
+        const mode = this.getRowMode();
+        this.weekLayout.classList.toggle('has-high-breaks', mode !== 'lessons');
+        this.weekLayout.classList.toggle('has-high-rows', mode === 'both');
+        const { activePane } = this;
+        for (const index of this.getShownPanes()) this.withPane(index, () => this.renderWeekGrid(week, mode === 'breaks', index === activePane));
+        this.alignPanes();
+        this.showWeekStatus();
+      }
+
+      /** Zeichnet den aktiven Plan, siehe withPane(). Die Buttons zum Wechseln stehen nur im zuletzt benutzten. */
+      renderWeekGrid(week, hasFlatLessons, hasJumps) {
+        const plan = this.weekPlan;
         const focusKey = this.weekGrid.contains(document.activeElement) ? document.activeElement.dataset.focus : null;
         const { scrollTop, scrollLeft } = this.weekScroll;
         const textScroll = new Map([...this.weekGrid.querySelectorAll('.week-card')]
           .map((card) => [card.dataset.focus, card.firstElementChild.scrollTop]));
         this.weekGrid.style.setProperty('--days', plan.days.length);
         // Im Plan eines Aufsichtsbereichs zählen die Pausen, dort sind sie hoch und die Stunden flach.
-        const isAreaPlan = this.weekView.type === 'area';
-        this.weekLayout.classList.toggle('is-area', isAreaPlan);
-        this.weekGrid.style.gridTemplateRows = `auto ${plan.rows.map(({ isBreak }) => `var(--${isBreak === isAreaPlan ? 'row' : 'break'}-height)`).join(' ')}`;
+        this.weekGrid.style.gridTemplateRows = `auto ${plan.rows.map(({ isBreak }) => `var(--${isBreak === hasFlatLessons ? 'row' : 'break'}-height)`).join(' ')}`;
         this.weekGrid.setAttribute('aria-label', `Wochenplan ${this.describeWeekView()}`);
         const cards = plan.getCards(this.weekView, week?.id);
         const supervisions = plan.supervisions.getCards(this.weekView, week?.id);
@@ -8013,11 +8510,10 @@
           ...plan.days.flatMap((day, index) => [
             ...this.createWeekCells(day, index), ...cards.filter((card) => card.day === day).map((card) => this.createWeekCard(card, index)),
             ...supervisions.filter((card) => card.day === day).map((card) => this.createSupervisionCard(card, index))
-          ]), ...this.createJumpBar(cards), ...this.createSupervisionJumpBar(supervisions));
+          ]), ...(hasJumps ? [...this.createJumpBar(cards), ...this.createSupervisionJumpBar(supervisions)] : []));
         Object.assign(this.weekScroll, { scrollTop, scrollLeft });
         for (const [key, top] of textScroll) if (top) this.findWeekFocus(key)?.firstElementChild?.scrollTo(0, top);
         if (focusKey) this.findWeekFocus(focusKey)?.focus({ preventScroll: true });
-        this.showWeekStatus();
       }
 
       findWeekFocus(key) {
@@ -8067,6 +8563,7 @@
       createWeekCard({ lesson, course, day, start, end, lane, lanes }, dayIndex) {
         const plan = this.weekPlan;
         const conflicts = plan.getLessonConflicts(lesson);
+        const isMate = this.isWeekMate({ lessonId: lesson.id, courseId: course.id });
         const subject = this.describeLinks('subjectId', [course.subjectId].filter(Boolean)) || 'Ohne Fach';
         const details = Object.entries(Courses.RESOURCES).filter(([type, { key }]) => type !== this.weekView.type || course[key].length > 1)
           .map(([, { key }]) => this.describeLinks(key, course[key])).filter(Boolean);
@@ -8076,9 +8573,9 @@
         const subjectIndex = this.store.sorted('subjects').findIndex(({ id }) => id === course.subjectId);
         const reason = conflicts.length ? `Konflikt: ${conflicts.join('; ')}` : '';
         return el('div', {
-          class: `week-card${isPicked ? ' is-picked' : ''}${reason ? ' has-conflict' : ''}`, role: 'button', tabindex: 0,
+          class: `week-card${isPicked ? ' is-picked' : ''}${isMate ? ' is-mate' : ''}${reason ? ' has-conflict' : ''}`, role: 'button', tabindex: 0,
           'aria-pressed': String(isPicked), 'data-lesson': lesson.id, 'data-course': course.id, 'data-focus': `card-${lesson.id}-${course.id}-${start}`,
-          'aria-label': [subject, ...details, cycle, block, WEEKDAYS[day - 1], plan.describePeriods(lesson.periodIds), reason].filter(Boolean).join(', '),
+          'aria-label': [subject, ...details, cycle, block, WEEKDAYS[day - 1], plan.describePeriods(lesson.periodIds), reason, isMate && 'stößt mit der Auswahl zusammen'].filter(Boolean).join(', '),
           title: [reason, block, 'Doppelklick: UV bearbeiten'].filter(Boolean).join('\n'),
           // Der goldene Winkel gibt benachbarten Fächern deutlich verschiedene Farbtöne.
           style: `--hue: ${Math.round((subjectIndex + 1) * 137.5) % 360}; grid-column: ${dayIndex + 2};`
@@ -8093,6 +8590,13 @@
       describeCycle(cycleId) {
         const cycle = this.store.find('cycles', cycleId);
         return cycle ? cycle.short || cycle.name : 'fehlende Periode';
+      }
+
+      /** Steht dieser Eintrag im Konflikt mit dem ausgewählten? */
+      isWeekMate({ lessonId, courseId, supervisionId }) {
+        const other = this.getPickClash()?.other;
+        return Boolean(other) && (supervisionId ? other.supervisionId === supervisionId
+          : other.lessonId === lessonId && (lessonId !== this.weekPick.lessonId || other.courseId === courseId));
       }
 
       /** Dezente Buttons an der gewählten Stunde: Wechsel zum Plan ihrer Klasse, Lehrkraft oder ihres Raums. */
@@ -8143,40 +8647,19 @@
       /** Zeilenhöhe in rem, bei der alle Zeiten ohne Scrollen zu sehen sind. */
       getFittingHeight() {
         const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-        const style = getComputedStyle(this.weekGrid);
+        const [{ grid, scroll }] = this.weekPanes;
+        const style = getComputedStyle(grid);
         const { rows } = this.weekPlan;
-        const high = rows.filter(({ isBreak }) => isBreak === (this.weekView.type === 'area')).length || 1;
+        const hasFlatLessons = this.getRowMode() === 'breaks';
+        const high = rows.filter(({ isBreak }) => isBreak === hasFlatLessons).length || 1;
         const flat = (rows.length - high) * parseFloat(style.getPropertyValue('--break-height'));
-        const head = this.weekGrid.firstElementChild.offsetHeight;
+        const head = grid.firstElementChild.offsetHeight;
         // Bis zum unteren Fensterrand, wenn die Seite ganz oben steht; darunter bleibt Platz für Status und Zeilenhöhe.
-        const top = this.weekScroll.getBoundingClientRect().top + window.scrollY;
-        const limit = Math.min(parseFloat(getComputedStyle(this.weekScroll).maxHeight), Math.max(18 * rem, window.innerHeight - top - 7 * rem));
-        const free = limit - head - 4;
+        const top = scroll.getBoundingClientRect().top + window.scrollY;
+        const limit = Math.min(parseFloat(getComputedStyle(scroll).maxHeight), Math.max(18 * rem, window.innerHeight - top - 7 * rem));
+        // Rahmen und untere Leiste zählen nicht zur Höhe der Zeilen.
+        const free = limit - head - (scroll.offsetHeight - scroll.clientHeight) - 2;
         return Math.floor((free / rem - flat) / high * 10) / 10;
-      }
-
-      /** Setzt die Breite einer Box neben dem Plan; für den Plan bleibt immer mindestens ein Viertel. */
-      setBoxWidth(key, value) {
-        const MIN_PLAN = 25;
-        const { split, property, min, max } = this.sideBoxes[key];
-        const others = Object.entries(this.sideBoxes).filter(([other, { name }]) => other !== key && !this.weekLayout.classList.contains(`no-${name}`))
-          .reduce((sum, [, box]) => sum + Number(box.split.getAttribute('aria-valuenow')), 0);
-        const width = Math.round(Math.max(min, Math.min(max, 100 - MIN_PLAN - others, value)) * 10) / 10;
-        this.weekLayout.style.setProperty(property, `${width}%`);
-        split.setAttribute('aria-valuenow', Math.round(width));
-        return width;
-      }
-
-      /** In schmalen Fenstern stünde die Auswahl über dem Plan, dort ist sie zunächst ausgeblendet. */
-      applySideBoxes() {
-        const isNarrow = window.matchMedia('(max-width: 1000px)').matches;
-        for (const [name, standard] of [['palette', isNarrow ? 1 : 0], ['courses', 0]]) {
-          const isHidden = ViewSettings.getNumber(`${name}Hidden`, { min: 0, max: 1, standard }) === 1;
-          this.weekLayout.classList.toggle(`no-${name}`, isHidden);
-          document.getElementById(`toggle-${name}`).setAttribute('aria-pressed', String(!isHidden));
-        }
-        // Zuerst gibt die UV-Box nach, damit die eingeblendeten Boxen den Plan nicht verdrängen.
-        for (const key of ['courseWidth', 'paletteWidth']) this.setBoxWidth(key, ViewSettings.getNumber(key, this.sideBoxes[key]));
       }
     });
     /* ===== Stundenplan: Stunden im Wochenplan auswählen, setzen, verschieben, verlängern und herausnehmen. ===== */
@@ -8192,8 +8675,10 @@
         this.undoButton.addEventListener('click', () => this.undoWeek(false));
         this.redoButton.addEventListener('click', () => this.undoWeek(true));
         this.removeLessonButton.addEventListener('click', () => this.removeLesson());
-        this.weekGrid.addEventListener('click', (event) => this.handleWeekClick(event));
-        this.weekGrid.addEventListener('keydown', (event) => this.handleWeekKey(event));
+        for (const { grid } of this.weekPanes) {
+          grid.addEventListener('click', (event) => this.handleWeekClick(event));
+          grid.addEventListener('keydown', (event) => this.handleWeekKey(event));
+        }
         // Der erste Klick eines Doppelklicks hat schon eine Stunde gesetzt.
         this.hasJustPlaced = false;
         document.addEventListener('keydown', (event) => {
@@ -8226,6 +8711,7 @@
       /** Die Boxen links zeigen danach die Angaben der UV. */
       pickLesson(courseId, lessonId) {
         this.weekPick = { courseId, lessonId };
+        this.pickPane = this.activePane;
         const { teacherIds, classIds, roomIds, subjectId } = this.weekPlan.findCourse(courseId) ?? {};
         this.fillPalette({ teacher: teacherIds, class: classIds, room: roomIds, subject: [subjectId] });
         this.updatePickedCourse(true);
@@ -8285,7 +8771,9 @@
         const { courseId, lessonId, supervisionId, isPalette } = this.weekPick ?? {};
         const plan = this.weekPlan;
         const course = plan.findCourse(courseId);
-        let text = this.weekView.type === 'area' ? this.describeAreaPlan() : 'Eine Stunde anklicken, um ihre UV zu sehen. Setzen: eine UV am Feld „Offen“ in den Plan ziehen oder dort anklicken und dann die Zeit wählen.';
+        let text = this.weekView.type === 'area' ? this.describeAreaPlan()
+          : this.isSideShown('courses', 'courses') ? 'Eine Stunde anklicken, um ihre UV zu sehen. Setzen: eine UV am Feld „Offen“ in den Plan ziehen oder dort anklicken und dann die Zeit wählen.'
+            : 'Eine Stunde anklicken, um sie zu verschieben, oder doppelklicken, um ihre UV zu bearbeiten. Offene UVs stehen rechts unter „UVs“.';
         const warnings = [];
         if (supervisionId) {
           const status = this.describeSupervisionStatus(plan.supervisions.find(supervisionId));
@@ -8606,14 +9094,15 @@
         const area = `Aufsicht ${this.describeArea(areaId)}`;
         const cycle = cycleId && this.describeCycle(cycleId);
         const isPicked = this.weekPick?.supervisionId === id;
+        const isMate = this.isWeekMate({ supervisionId: id });
         const reason = conflicts.length ? `Konflikt: ${conflicts.join('; ')}` : '';
         const { period } = plan.rows.find((row) => row.period.id === periodId);
         const areaItem = isAreaPlan && this.store.find('supervisionAreas', areaId);
         const isShort = areaItem && this.describeShortStaff(areaItem, day, periodId);
         return el('div', {
-          class: `week-card is-supervision${isShort ? ' is-short' : ''}${isPicked ? ' is-picked' : ''}${reason ? ' has-conflict' : ''}`, role: 'button', tabindex: 0,
+          class: `week-card is-supervision${isShort ? ' is-short' : ''}${isPicked ? ' is-picked' : ''}${isMate ? ' is-mate' : ''}${reason ? ' has-conflict' : ''}`, role: 'button', tabindex: 0,
           'aria-pressed': String(isPicked), 'data-supervision': id, 'data-focus': `supervision-${id}`,
-          'aria-label': [area, teachers, cycle, WEEKDAYS[day - 1], period.short, reason].filter(Boolean).join(', '),
+          'aria-label': [area, teachers, cycle, WEEKDAYS[day - 1], period.short, reason, isMate && 'stößt mit der Auswahl zusammen'].filter(Boolean).join(', '),
           title: [reason, `${area}: ${teachers}`, 'Doppelklick: Aufsicht bearbeiten'].filter(Boolean).join('\n'),
           style: `grid-column: ${dayIndex + 2}; grid-row: ${this.getGridRow(period)};`
             + ` width: calc(${100 / lanes}% - 2px); margin-left: calc(${100 * lane / lanes}% + 1px)`
@@ -8625,9 +9114,12 @@
 
       /** Hinweis im Feld einer Pause, wenn der gezeigte Bereich nicht ausreichend besetzt ist, sonst ''. */
       describeShortStaff(area, day, periodId) {
-        const { count, required, isShort, isVarying } = this.weekPlan.supervisions.getStaff(area, day, periodId, this.weekId);
-        if (!isShort) return '';
-        return `⚠ ${isVarying ? 'zeitweise ' : ''}${count ? `${count} von ${required} besetzt` : 'unbesetzt'}`;
+        const staff = this.weekPlan.supervisions.getStaff(area, day, periodId, this.weekId);
+        return staff.isShort ? `⚠ ${this.describeStaff(staff)}` : '';
+      }
+
+      describeStaff({ count, required, isVarying }) {
+        return `${isVarying ? 'zeitweise ' : ''}${count ? `${count} von ${required} besetzt` : 'unbesetzt'}`;
       }
 
       /** Text und Warnungen für die Statuszeile. */
@@ -8653,11 +9145,12 @@
         const count = this.weekPlan.timetable.supervisions.filter(({ areaId }) => areaId === area.id).length;
         const required = Supervisions.getRequired(area);
         return `${this.describeArea(area.id)}: ${count === 1 ? '1 Aufsicht' : `${count} Aufsichten`}, benötigt ${required === 1 ? 'wird 1 Lehrkraft' : `werden ${required} Lehrkräfte`}. `
-          + 'Einteilen: links Lehrkräfte auswählen und auf eine Pause ziehen.';
+          + 'Einteilen: links unter „Auswahl“ Lehrkräfte wählen und auf eine Pause ziehen.';
       }
 
       pickSupervision(id) {
         this.weekPick = { supervisionId: id };
+        this.pickPane = this.activePane;
         const { areaId, teacherIds } = this.weekPlan.supervisions.find(id);
         this.fillPalette({ area: [areaId], teacher: teacherIds });
         this.updatePickedCourse(false);
@@ -8809,6 +9302,103 @@
         this.focusSupervision(id);
       }
     });
+    /* ===== Stundenplan: Übersicht der Konflikte und der unbesetzten Aufsichten in der linken Box. ===== */
+    UI.addPart({
+      setup() {
+        this.clashList = document.getElementById('clash-list');
+        this.gapList = document.getElementById('gap-list');
+        // Zuletzt in der Übersicht geöffneter Konflikt und geöffnete Pause.
+        this.clashKey = '';
+        this.gapKey = '';
+        this.clashList.addEventListener('click', ({ target }) => {
+          const key = target.closest('button')?.dataset.key;
+          const clash = key && this.weekPlan.getClashes().find((item) => item.key === key);
+          if (clash) this.openClash(clash);
+        });
+        this.gapList.addEventListener('click', ({ target }) => {
+          const key = target.closest('button')?.dataset.key;
+          const gap = key && Conflicts.listGaps(this.weekPlan).find((item) => item.key === key);
+          if (gap) this.openGap(gap);
+        });
+      }
+    }, class {
+      /** Die Zahl im Menüband zählt nur Konflikte, keine unbesetzten Aufsichten. */
+      renderConflicts() {
+        const clashes = this.getTimetable() ? this.weekPlan.getClashes() : [];
+        const label = clashes.length ? `Konflikte (${clashes.length})` : 'Konflikte';
+        for (const id of ['toggle-conflicts', 'tab-conflicts']) {
+          const button = document.getElementById(id);
+          button.querySelector('span').textContent = label;
+          button.classList.toggle('has-conflicts', clashes.length > 0);
+        }
+        if (!this.getTimetable() || !this.isSideShown('palette', 'conflicts')) return;
+        document.getElementById('clash-hint').textContent = clashes.length ? 'Anklicken zeigt die Stelle im Plan und markiert die Einträge.' : 'Dieser Plan hat keine Konflikte.';
+        this.fillOverview(this.clashList, clashes, this.getPickClash()?.clash.key);
+        const gaps = Conflicts.listGaps(this.weekPlan).map((gap) => ({ ...gap, text: this.describeArea(gap.area.id), detail: this.describeStaff(gap.staff) }));
+        document.getElementById('gap-title').textContent = gaps.length ? `Unbesetzte Aufsichten (${gaps.length})` : 'Unbesetzte Aufsichten';
+        document.getElementById('gap-hint').textContent = gaps.length ? 'Anklicken zeigt die Pause im Plan des Aufsichtsbereichs.'
+          : this.store.data.supervisionAreas.length ? 'Alle eingetragenen und benötigten Aufsichten sind besetzt.' : 'In den Stammdaten stehen noch keine Aufsichtsbereiche.';
+        // Markiert nur, solange der erste Plan diesen Bereich zeigt.
+        const [{ view }] = this.weekPanes;
+        const isShown = !this.weekPick && gaps.some(({ key, area }) => key === this.gapKey && view.type === 'area' && view.id === area.id);
+        this.fillOverview(this.gapList, gaps, isShown ? this.gapKey : '');
+      }
+
+      /** items: [{ key, day, time, text, detail }] in der Reihenfolge der Anzeige, je Tag eine Überschrift. */
+      fillOverview(box, items, currentKey) {
+        const signature = JSON.stringify(items.map(({ key, day, time, text, detail }) => [key, day, time, text, detail]));
+        // Nur bei neuem Inhalt ersetzen, sonst gehen Fokus und Scrollstand verloren.
+        if (box.dataset.signature !== signature) {
+          box.dataset.signature = signature;
+          const focusKey = box.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+          box.replaceChildren(...[...Map.groupBy(items, ({ day }) => day)].flatMap(([day, group]) => [
+            el('h4', {}, WEEKDAYS[day - 1]),
+            el('ul', {}, ...group.map(({ key, time, text, detail }) => el('li', {}, el('button', { type: 'button', 'data-key': key },
+              el('span', { class: 'overview-time' }, `${time.includes('/') ? 'Pause' : 'Std.'} ${time}`), ' ', el('strong', {}, text), ' ', el('span', { class: 'overview-detail' }, detail)))))
+          ]));
+          if (focusKey) ([...box.querySelectorAll('button')].find(({ dataset }) => dataset.key === focusKey) ?? box.querySelector('button'))?.focus({ preventScroll: true });
+        }
+        for (const button of box.querySelectorAll('button')) {
+          if (button.dataset.key === currentKey) button.setAttribute('aria-current', 'true');
+          else button.removeAttribute('aria-current');
+        }
+      }
+
+      /** Zeigt den Konflikt im ersten Plan; stoßen zwei Einträge zusammen, zeigt der zweite Plan den anderen. Der Fokus bleibt in der Liste. */
+      openClash(clash) {
+        const { first, second, view } = clash;
+        const plan = this.weekPlan;
+        const isInWeek = ({ supervisionId, courseId }) => plan.isInWeek(plan.supervisions.find(supervisionId) ?? plan.findCourse(courseId), this.weekId);
+        if (this.weekId && ![first, second].filter(Boolean).every(isInWeek)) this.weekId = null;
+        this.clashKey = clash.key;
+        this.setPane(0);
+        this.weekView = { ...view };
+        this.followKey = '';
+        this.weekPick = { ...first };
+        this.pickPane = 0;
+        if (second && this.followBox.checked) this.showSide('courses', 'plan');
+        else this.renderCourses();
+        if (first.supervisionId) this.pickSupervision(first.supervisionId);
+        else this.pickLesson(first.courseId, first.lessonId);
+        // Auch seitlich; zuletzt der erste Plan, damit er in schmalen Fenstern zu sehen ist.
+        if (this.hasTwoPlans()) this.weekPanes[1].grid.querySelector('.is-mate')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        this.weekGrid.querySelector('.week-card.is-picked')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+
+      /** Springt zur Pause im Plan des Aufsichtsbereichs. */
+      openGap({ key, area, day, row, time }) {
+        const { id: periodId } = this.weekPlan.rows[row].period;
+        if (this.weekId && !this.weekPlan.supervisions.getStaff(area, day, periodId, this.weekId).isShort) this.weekId = null;
+        this.gapKey = key;
+        this.setPane(0);
+        this.weekPick = null;
+        this.showWeekView('area', area.id);
+        const cell = this.findWeekFocus(`cell-${day}-${row}`);
+        cell?.focus({ preventScroll: true });
+        cell?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        document.getElementById('week-status').textContent = `${this.describeArea(area.id)}, ${WEEKDAYS[day - 1]} ${time}: links unter „Auswahl“ Lehrkräfte wählen und auf diese Pause setzen.`;
+      }
+    });
     /* ===== Stundenplan: Ziehen mit Maus, Stift oder Finger im Wochenplan und aus der UV-Tabelle. ===== */
     UI.addPart({
       setup() {
@@ -8817,7 +9407,7 @@
         this.weekGhost = el('div', { class: 'week-ghost', hidden: true, 'aria-hidden': 'true' });
         this.weekDrop = el('div', { class: 'week-drop', 'aria-hidden': 'true' });
         document.body.append(this.weekGhost);
-        this.weekGrid.addEventListener('pointerdown', (event) => this.startWeekDrag(event));
+        for (const { grid } of this.weekPanes) grid.addEventListener('pointerdown', (event) => this.startWeekDrag(event));
         this.courseContent.addEventListener('pointerdown', (event) => this.startWeekDrag(event));
         this.paletteSource.addEventListener('pointerdown', (event) => this.startWeekDrag(event));
         for (const [key, { split }] of Object.entries(this.sideBoxes)) {
@@ -8826,7 +9416,7 @@
             const step = { ArrowLeft: -2, ArrowRight: 2 }[event.key];
             if (!step) return;
             event.preventDefault();
-            // Die UV-Box liegt rechts, sie wird nach links breiter.
+            // Die rechte Box wird nach links breiter.
             const width = Number(split.getAttribute('aria-valuenow')) + (key === 'courseWidth' ? -step : step);
             ViewSettings.set(key, this.setBoxWidth(key, width));
           });
@@ -8841,7 +9431,7 @@
     }, class {
       startWeekDrag({ target, button, pointerType, pointerId, clientX, clientY }) {
         if (button || this.weekDrag) return;
-        const base = { pointerId, x: clientX, y: clientY, isActive: false };
+        const base = { pointerId, pane: this.activePane, x: clientX, y: clientY, isActive: false };
         const card = target.closest('.week-card');
         const handle = target.closest('[data-place]');
         const [boxKey] = Object.entries(this.sideBoxes).find(([, { split }]) => split === target) ?? [];
@@ -8893,9 +9483,9 @@
 
       /** Ermittelt, wohin das Loslassen führt, zeigt es im Raster und liefert den Text am Mauszeiger. */
       updateDropTarget(drag, x, y) {
-        const plan = this.weekPlan;
         const isSupervision = drag.kind === 'supervision';
-        const isOut = (drag.kind === 'move' || isSupervision) && Boolean(document.elementFromPoint(x, y)?.closest('#course-area'));
+        // Steht rechts der zweite Plan, nimmt Ziehen nichts heraus.
+        const isOut = !this.hasTwoPlans() && (drag.kind === 'move' || isSupervision) && Boolean(document.elementFromPoint(x, y)?.closest('#course-area'));
         this.courseArea.classList.toggle('is-drop', isOut);
         const cell = this.findWeekCell(x, y);
         drag.isOut = isOut;
@@ -8904,7 +9494,16 @@
           this.weekDrop.remove();
           return isOut ? (isSupervision ? 'Aufsicht löschen' : 'Aus dem Plan nehmen') : drag.kind === 'size' ? '' : 'In den Plan ziehen';
         }
-        if (isSupervision || drag.kind === 'palette') return this.updatePaletteTarget(drag, cell);
+        // Die Länge ändert sich in dem Plan, in dem das Ziehen begonnen hat.
+        const pane = drag.kind === 'size' ? drag.pane : cell.pane;
+        const text = this.withPane(pane, () => (isSupervision || drag.kind === 'palette' ? this.updatePaletteTarget(drag, cell) : this.updateLessonTarget(drag, cell)));
+        if (drag.to) drag.to.pane = pane;
+        return text;
+      }
+
+      /** Ziel einer Stunde oder einer UV aus der Tabelle. */
+      updateLessonTarget(drag, cell) {
+        const plan = this.weekPlan;
         if (this.weekView.type === 'area') {
           this.weekDrop.remove();
           return 'Hier nur Aufsichten';
@@ -8958,27 +9557,30 @@
       }
 
       /**
-       * Feld unter dem Zeiger, auch unter einer Karte: { day, row, slot, isBreak, card }.
+       * Feld unter dem Zeiger, auch unter einer Karte: { pane, day, row, slot, isBreak, card }.
        * slot ist auf einer Pause die Stunde danach, card die Unterrichtsstunde an dieser Stelle.
        */
       findWeekCell(x, y) {
         const nodes = document.elementsFromPoint(x, y);
-        const cell = nodes.find((node) => node.matches('#week-grid .week-cell'));
+        const cell = nodes.find((node) => node.matches('.week-grid .week-cell'));
         // Die feststehenden Köpfe verdecken Felder, die darunter durchscrollen.
         if (!cell || nodes.some((node) => node.matches('.week-head, .week-time'))) return null;
         const { rows, slotIndexes, slots } = this.weekPlan;
         const row = Number(cell.dataset.row);
         const next = rows.slice(row).find(({ isBreak }) => !isBreak);
         const card = nodes.find((node) => node.matches('.week-card[data-lesson]'));
-        return { day: Number(cell.dataset.day), row, isBreak: rows[row].isBreak, card: card && { ...card.dataset }, slot: next ? slotIndexes.get(next.period.id) : slots.length - 1 };
+        const pane = this.weekPanes.findIndex(({ grid }) => grid.contains(cell));
+        return { pane, day: Number(cell.dataset.day), row, isBreak: rows[row].isBreak, card: card && { ...card.dataset }, slot: next ? slotIndexes.get(next.period.id) : slots.length - 1 };
       }
 
       scrollWhileDragging(x, y) {
-        const area = this.weekScroll.getBoundingClientRect();
-        if (x < area.left || x > area.right || y < area.top || y > area.bottom) return;
-        const head = this.weekGrid.firstElementChild.offsetHeight;
-        if (y > area.bottom - 24) this.weekScroll.scrollTop += 10;
-        else if (y < area.top + head + 24) this.weekScroll.scrollTop -= 10;
+        for (const index of this.getShownPanes()) {
+          const { scroll, grid } = this.weekPanes[index];
+          const area = scroll.getBoundingClientRect();
+          if (x < area.left || x > area.right || y < area.top || y > area.bottom) continue;
+          if (y > area.bottom - 24) scroll.scrollTop += 10;
+          else if (y < area.top + grid.firstElementChild.offsetHeight + 24) scroll.scrollTop -= 10;
+        }
       }
 
       showGhost(x, y, text) {
@@ -8993,7 +9595,9 @@
         if (!drag || pointerId !== drag.pointerId) return;
         this.cancelWeekDrag();
         if (!drag.isActive) return;
-        const { kind, courseId, lessonId, to } = drag;
+        const { kind, courseId, lessonId, supervisionId, to } = drag;
+        // Beim Verschieben ändert sich nur die Zeit. Gehört der Eintrag nicht zum Plan unter dem Zeiger, bleibt der bisherige aktiv.
+        if (to && (!(lessonId || supervisionId) || this.getEntryViews({ courseId, supervisionId })[this.weekPanes[to.pane].view.type]?.includes(this.weekPanes[to.pane].view.id))) this.setPane(to.pane);
         if (kind === 'split') ViewSettings.set(drag.boxKey, drag.width);
         else if (kind === 'supervision') {
           if (drag.isOut) this.deleteSupervision(drag.supervisionId);

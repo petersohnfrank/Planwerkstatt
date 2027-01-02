@@ -2,7 +2,7 @@
 UI.addPart({
   setup() {
     const byId = (id) => document.getElementById(id);
-    this.paletteBox = byId('palette');
+    this.paletteBox = byId('palette-box');
     this.paletteLists = byId('palette-lists');
     this.paletteSource = byId('palette-source');
     // isMulti: mehrere Werte möglich; hasPlan: Ein Doppelklick öffnet den Plan dazu.

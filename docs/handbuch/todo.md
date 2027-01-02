@@ -14,6 +14,8 @@ Erledigte Punkte werden hier und an der markierten Stelle entfernt.
 
 ## Fehlende Bilder
 
+- [ ] [Konflikte und unbesetzte Aufsichten prüfen](aufgaben/konflikte-pruefen.md): Linke Box mit einigen Konflikten und unbesetzten Aufsichten, daneben zwei Pläne mit markierten Einträgen
+- [ ] [Unterricht in den Wochenplan setzen](aufgaben/wochenplan-bearbeiten.md): Erster Plan einer Lehrkraft und zweiter Plan einer Klasse nebeneinander, Haken „Folgt der Auswahl im ersten Plan“ sichtbar
 - [ ] [Aufsichten planen](aufgaben/aufsichten-planen.md): Plan eines Aufsichtsbereichs mit eingetragenen und unbesetzten Aufsichten, links die Auswahl
 - [ ] [Aufsichten planen](aufgaben/aufsichten-planen.md): Formular „Aufsicht bearbeiten“ mit Beispieldaten
 - [ ] [Unterricht in den Wochenplan setzen](aufgaben/wochenplan-bearbeiten.md): Auswahl mit Fach, Klasse und Lehrkraft beim Ziehen in den Plan

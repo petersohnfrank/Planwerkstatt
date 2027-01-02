@@ -4,12 +4,28 @@
     <div id="timetable-state"></div>
   </div>
   <div class="week-layout" id="week-layout">
-    <div class="palette" id="palette" role="region" aria-label="Auswahl">
+    <div class="palette" id="palette" role="region" aria-label="Auswahl und Konflikte">
+      <div class="side-tabs" role="group" aria-label="Inhalt der linken Box">
+        <button class="btn" type="button" id="tab-palette">Auswahl</button>
+        <button class="btn" type="button" id="tab-conflicts"><span>Konflikte</span></button>
+      </div>
+      <div id="palette-box">
       <button class="palette-source" type="button" id="palette-source"></button>
       <p class="hint">Klick wählt einen Wert, Strg + Klick weitere, Umschalt + Klick alle dazwischen; bei Fächern und Aufsichtsbereichen nur einen. Doppelklick zeigt den Plan. <button class="link-button" type="button" id="palette-clear">Auswahl leeren</button></p>
       <div id="palette-lists"></div>
+      </div>
+      <div id="conflict-box" hidden>
+        <h3>Konflikte</h3>
+        <p class="hint" id="clash-hint"></p>
+        <div class="overview" id="clash-list"></div>
+        <details open>
+          <summary id="gap-title">Unbesetzte Aufsichten</summary>
+          <p class="hint" id="gap-hint"></p>
+          <div class="overview" id="gap-list"></div>
+        </details>
+      </div>
     </div>
-    <div class="week-split" id="palette-split" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite der Auswahl" aria-controls="palette" aria-valuemin="10" aria-valuemax="40"></div>
+    <div class="week-split" id="palette-split" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite der linken Box" aria-controls="palette" aria-valuemin="10" aria-valuemax="40"></div>
     <div class="week-pane" id="week-pane">
       <div class="week-bar">
         <div role="group" aria-label="Plan anzeigen für">
@@ -38,14 +54,34 @@
         </div>
       </div>
     </div>
-    <div class="week-split" id="week-split" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite der UV-Tabelle" aria-controls="course-area" aria-valuemin="20" aria-valuemax="75"></div>
-    <div class="table-area" id="course-area">
+    <div class="week-split" id="week-split" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite der rechten Box" aria-controls="course-area" aria-valuemin="20" aria-valuemax="75"></div>
+    <div id="course-area">
+      <div class="side-tabs" role="group" aria-label="Inhalt der rechten Box">
+        <button class="btn" type="button" id="tab-courses">UVs</button>
+        <button class="btn" type="button" id="tab-plan">2. Plan</button>
+      </div>
+      <div class="table-area" id="course-box">
       <div class="course-toolbar">
         <label for="course-filter">UVs</label><select id="course-filter"></select>
         <label class="check-label"><input type="checkbox" id="course-open">nur offene</label>
         <span class="hint" id="course-sum" role="status"></span>
       </div>
       <div id="course-content"></div>
+      </div>
+      <div class="week-pane" id="week-pane-2" role="region" aria-label="Zweiter Plan" hidden>
+        <div class="week-bar">
+          <div role="group" aria-label="Zweiten Plan anzeigen für">
+            <select id="week-view-class-2" aria-label="Zweiter Plan: Klasse"></select>
+            <select id="week-view-teacher-2" aria-label="Zweiter Plan: Lehrkraft"></select>
+            <select id="week-view-room-2" aria-label="Zweiter Plan: Raum"></select>
+            <select id="week-view-area-2" aria-label="Zweiter Plan: Aufsichtsbereich"></select>
+          </div>
+        </div>
+        <div id="week-body-2">
+          <div class="week-scroll" id="week-scroll-2"><div class="week-grid" id="week-grid-2" role="group"></div></div>
+          <label class="check-label" title="Zeigt zur gewählten Stunde des ersten Plans den passenden zweiten"><input type="checkbox" id="week-follow">Folgt der Auswahl im ersten Plan</label>
+        </div>
+      </div>
     </div>
   </div>
   <datalist id="course-blocks"></datalist>

@@ -17,7 +17,7 @@ Für einzelne Tage, zum Beispiel eine Fortbildung, nehmen Sie die [Ausnahmen](au
 1. Öffnen Sie den Reiter „Stundenplan“.
 2. Wählen Sie bei Bedarf in der Liste „Plan auswählen“ den Plan.
 3. Klicken Sie im Menüband auf „Sperrzeiten“.
-4. Prüfen Sie bei „Nicht verfügbar ist“ die Lehrkraft, die Klasse oder den Raum. Vorausgewählt ist, wessen Wochenplan Sie gerade ansehen.
+4. Prüfen Sie bei „Nicht verfügbar ist“ die Lehrkraft, die Klasse oder den Raum. Vorausgewählt ist, wessen Wochenplan Sie gerade ansehen. Bei [zwei Plänen](wochenplan-bearbeiten.md) zählt der zuletzt benutzte.
 5. Klicken Sie im Raster auf die Zeiten, die gesperrt sein sollen. Dort steht dann „gesperrt“.
 6. Klicken Sie auf „Speichern“.
 
