@@ -5,6 +5,8 @@ UI.addPart({
     this.paletteBox = byId('palette-box');
     this.paletteLists = byId('palette-lists');
     this.paletteSource = byId('palette-source');
+    this.paletteHint = byId('palette-hint');
+    this.paletteHintText = this.paletteHint.textContent;
     // isMulti: mehrere Werte möglich; hasPlan: Ein Doppelklick öffnet den Plan dazu.
     this.paletteKinds = {
       teacher: { title: 'Lehrkräfte', list: 'teachers', isMulti: true, hasPlan: true },
@@ -26,7 +28,7 @@ UI.addPart({
       if (!option) return;
       // Ein Finger hat keine Strg-Taste, deshalb schaltet Antippen um.
       this.choosePalette(option, { isToggle: event.ctrlKey || event.metaKey || event.pointerType === 'touch', isRange: event.shiftKey });
-      if (event.detail === 2 && !event.ctrlKey && !event.metaKey && !event.shiftKey) this.openPalettePlan(option);
+      if (event.detail === 2 && !event.ctrlKey && !event.metaKey && !event.shiftKey) this.usePaletteOption(option);
     });
     this.paletteLists.addEventListener('mousedown', (event) => { if (event.shiftKey) event.preventDefault(); });
     this.paletteLists.addEventListener('keydown', (event) => this.handlePaletteKey(event));
@@ -51,8 +53,8 @@ UI.addPart({
     if (signature !== this.paletteSignature) {
       this.paletteSignature = signature;
       this.paletteLists.replaceChildren(...lists.map(([kind, { title, list, isMulti }, items]) => el('section', {},
-        el('h3', {}, title, el('span', { 'data-summary': kind })),
-        items.length ? el('div', { role: 'listbox', 'data-kind': kind, 'aria-label': title, 'aria-multiselectable': isMulti ? 'true' : null },
+        el('h3', {}, title, el('span', { 'data-summary': kind, id: `palette-summary-${kind}` })),
+        items.length ? el('div', { role: 'listbox', 'data-kind': kind, 'aria-label': title, 'aria-describedby': `palette-summary-${kind}`, 'aria-multiselectable': isMulti ? 'true' : null },
           ...items.map((item) => el('div', {
             role: 'option', 'data-id': item.id, title: this.describeOption(list, item), 'aria-label': this.describeOption(list, item), tabindex: -1
           }, item[LISTS[list].key]))) : el('p', { class: 'hint' }, 'noch keine in den Stammdaten'))));
@@ -70,12 +72,6 @@ UI.addPart({
       const current = [...box.children].find((option) => option === document.activeElement) ?? box.querySelector('[aria-selected="true"]') ?? box.firstElementChild;
       for (const option of box.children) option.tabIndex = option === current ? 0 : -1;
     }
-    for (const node of this.paletteLists.querySelectorAll('[data-summary]')) {
-      const { list } = this.paletteKinds[node.dataset.summary];
-      const items = this.palette[node.dataset.summary].map((id) => this.store.find(list, id));
-      // Bei einem einzelnen Wert steht hier der volle Name, das Kürzel ist schon in der Liste hervorgehoben.
-      node.textContent = items.length === 1 ? this.describeOption(list, items[0]).split(' – ').slice(-1)[0] : items.map((item) => item[LISTS[list].key]).join(', ');
-    }
     const isEmpty = !this.describeSelection(this.palette);
     const getText = (kinds) => this.describeSelection(Object.fromEntries(Object.entries(this.palette).map(([kind, ids]) => [kind, kinds.includes(kind) ? ids : []])), kinds);
     this.paletteSource.disabled = isEmpty;
@@ -87,6 +83,46 @@ UI.addPart({
 
   updatePalettePick() {
     this.paletteSource.setAttribute('aria-pressed', String(Boolean(this.weekPick?.isPalette)));
+    this.markFreeOptions();
+  }
+
+  /** Ist im Plan eine Stunde gewählt, zeigen die Listen, wer und was zu ihrer Zeit frei ist und welche Angabe ihr fehlt. */
+  markFreeOptions() {
+    const picked = this.getPickedLesson();
+    for (const box of this.paletteLists.querySelectorAll('[role="listbox"]')) {
+      const { kind } = box.dataset;
+      const { list } = this.paletteKinds[kind];
+      const hasState = Boolean(picked && Courses.RESOURCES[kind]);
+      for (const option of box.children) {
+        const reasons = hasState ? this.weekPlan.getObstacles(picked.lesson, picked.course, kind, option.dataset.id) : [];
+        const name = this.describeOption(list, this.store.find(list, option.dataset.id));
+        const text = [name, hasState && (reasons.length ? `nicht frei: ${reasons.join('; ')}` : 'frei')].filter(Boolean).join(', ');
+        option.classList.toggle('is-free', hasState && !reasons.length);
+        option.classList.toggle('is-busy', reasons.length > 0);
+        option.title = text;
+        option.setAttribute('aria-label', text);
+      }
+      const summary = box.parentElement.querySelector('[data-summary]');
+      const isMissing = Boolean(picked) && this.isMissingIn(picked.course, kind);
+      summary.classList.toggle('is-missing', isMissing);
+      summary.title = isMissing ? 'Der gewählten Stunde fehlt diese Angabe. Doppelklick oder Eingabe auf einen Wert trägt ihn ein.' : '';
+      summary.textContent = isMissing ? 'fehlt: Doppelklick' : this.summarizeChosen(kind);
+    }
+    if (Boolean(picked) === Boolean(this.paletteHint.firstElementChild)) return;
+    this.paletteHint.replaceChildren(...(picked ? [el('span', { class: 'free-sample' }), 'zu dieser Zeit frei'] : [this.paletteHintText]));
+  }
+
+  /** Bei einem einzelnen Wert der volle Name, das Kürzel ist schon in der Liste hervorgehoben. */
+  summarizeChosen(kind) {
+    const { list } = this.paletteKinds[kind];
+    const items = this.palette[kind].map((id) => this.store.find(list, id)).filter(Boolean);
+    return items.length === 1 ? this.describeOption(list, items[0]).split(' – ').slice(-1)[0] : items.map((item) => item[LISTS[list].key]).join(', ');
+  }
+
+  /** Fehlt der UV diese Angabe? Gelöschte Stammdaten zählen nicht als Angabe, Aufsichtsbereiche gehören nicht zu einer UV. */
+  isMissingIn(course, kind) {
+    const ids = kind === 'subject' ? [course.subjectId] : course[Courses.RESOURCES[kind]?.key];
+    return Boolean(ids) && !ids.some((id) => this.store.find(this.paletteKinds[kind].list, id));
   }
 
   /** Zum Beispiel "Deu · 1a · MUS · R1". */
@@ -128,6 +164,17 @@ UI.addPart({
     else this.clearWeekPick();
   }
 
+  /** Doppelklick: Fehlt der gewählten Stunde diese Angabe, wird sie eingetragen, sonst öffnet sich der Plan dazu. */
+  usePaletteOption(option) {
+    const { kind } = option.parentElement.dataset;
+    const picked = this.getPickedLesson();
+    if (picked && this.isMissingIn(picked.course, kind)) {
+      this.assignToLesson(picked, kind, option);
+    } else {
+      this.openPalettePlan(option);
+    }
+  }
+
   openPalettePlan(option) {
     const { kind } = option.parentElement.dataset;
     if (!this.paletteKinds[kind].hasPlan) return;
@@ -135,7 +182,7 @@ UI.addPart({
     this.showWeekView(kind, id);
   }
 
-  /** Pfeiltasten wählen wie ein Klick, mit Strg wandert nur der Fokus. Leertaste schaltet um, Eingabe öffnet den Plan. */
+  /** Pfeiltasten wählen wie ein Klick, mit Strg wandert nur der Fokus. Leertaste schaltet um, Eingabe wirkt wie ein Doppelklick. */
   handlePaletteKey(event) {
     const { target, key } = event;
     if (!target.matches('[role="option"]')) return;
@@ -156,7 +203,7 @@ UI.addPart({
       this.choosePalette(target, { isToggle: true });
     } else if (key === 'Enter') {
       event.preventDefault();
-      this.openPalettePlan(target);
+      if (!event.repeat) this.usePaletteOption(target);
     }
   }
 });

@@ -33,6 +33,11 @@
 #palette-lists .hint { padding: var(--space-1) var(--space-2); }
 #palette [role="listbox"] { display: flex; flex-wrap: wrap; gap: 2px; max-height: 9rem; padding: 0.2rem; overflow-y: auto; }
 #palette [role="option"] { min-height: 1.75rem; padding: 0.1rem 0.5rem; border-radius: 4px; cursor: default; user-select: none; }
+/* Zur Zeit der gewählten Stunde frei oder belegt; der Grund steht im Tooltip. */
+#palette [role="option"].is-free { background: var(--free-color); }
+#palette [role="option"].is-busy { color: var(--muted-color); }
+.free-sample { display: inline-block; width: 1em; height: 1em; margin-right: 0.3em; vertical-align: -0.12em; background: var(--free-color); border: 1px solid var(--control-border-color); border-radius: 3px; }
+#palette-lists h3 .is-missing { color: var(--warning-color); font-weight: 600; }
 #palette [role="option"]:hover { background: var(--hover-color); }
 #palette [role="option"][aria-selected="true"] { color: var(--surface-color); background: var(--accent-color); }
 #palette [role="option"]:focus-visible { outline-color: var(--text-color); outline-offset: -2px; }
@@ -72,6 +77,7 @@
 .drop-choices { display: grid; gap: 0.4rem; }
 .drop-choices + .drop-choices { margin-top: 0.4rem; }
 .drop-choices .btn { display: grid; justify-items: start; align-content: center; padding: 0.35rem 0.65rem; text-align: left; white-space: normal; }
+.drop-choices span:empty { display: none; }
 .drop-choices span { color: var(--muted-color); font-size: 0.95em; }
 #supervision-dialog { width: min(44rem, calc(100vw - 2rem)); }
 #supervision-delete { margin-right: auto; }

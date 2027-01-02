@@ -43,7 +43,7 @@ Strg+Z und Strg+Y wirken nicht in Textfeldern, bei offenen Dialogen und offenen 
 | Umschalt + Pfeil | Bereich wählen |
 | Strg + Pfeil | Zum nächsten Wert gehen, ohne zu wählen |
 | Leertaste | Wert dazunehmen oder wegnehmen |
-| Enter | Plan dazu zeigen (nicht bei Fächern) |
+| Enter | Wie ein Doppelklick: Plan dazu zeigen (nicht bei Fächern). Fehlt der gewählten Stunde diese Angabe, [den Wert eintragen](aufgaben/wochenplan-bearbeiten.md). |
 
 Wie Sie eine UV mit der Tastatur setzen, steht unter [Unterricht in den Wochenplan setzen](aufgaben/wochenplan-bearbeiten.md).
 
@@ -77,6 +77,7 @@ Für die Textfelder wie „Dauer“ oder „Bemerkung“ im Reiter [Stundenplan]
 | Doppelklick auf eine Stunde im Wochenplan | Formular der UV öffnen |
 | Doppelklick auf eine Aufsicht | Formular der Aufsicht öffnen |
 | Klick, Strg + Klick, Umschalt + Klick in der Auswahl | [Werte wählen](aufgaben/wochenplan-bearbeiten.md) |
+| Doppelklick auf einen Wert in der Auswahl | Plan dazu zeigen oder [fehlende Angabe der gewählten Stunde eintragen](aufgaben/wochenplan-bearbeiten.md) |
 | Umschalt + Klick bei den Sperrzeiten | [Bereich sperren oder freigeben](aufgaben/sperrzeiten-eintragen.md) |
 | Strg + Klick bei den Sperrzeiten | Einzelnes weiteres Feld umschalten |
 

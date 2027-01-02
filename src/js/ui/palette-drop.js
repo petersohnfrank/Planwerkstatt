@@ -3,7 +3,8 @@ UI.addPart({
   setup() {
     const byId = (id) => document.getElementById(id);
     this.dropDialog = byId('drop-dialog');
-    // Ziel der Rückfrage: { timetableId, courseId, lessonId, selection, pane, view, day, row, periodId, isReplacing }.
+    // Ziel der Rückfrage: { timetableId, courseId, lessonId, selection, pane, view, day, row, periodId, isReplacing, option }.
+    // option: Eintrag der Listen links, der per Doppelklick eingetragen wird; er behält den Fokus.
     this.dropTarget = null;
     byId('drop-add').addEventListener('click', () => this.chooseDropScope(false));
     byId('drop-replace').addEventListener('click', () => this.chooseDropScope(true));
@@ -68,10 +69,42 @@ UI.addPart({
       this.applyDrop(false);
       return;
     }
-    this.showDropStep('Wofür gilt die Änderung?', true);
+    const { selection, option } = this.dropTarget;
+    const name = option && this.describeSelection(selection);
+    this.showDropStep(name ? `${name} eintragen: Wofür gilt das?` : 'Wofür gilt die Änderung?', true);
+    document.getElementById('drop-all-hint').textContent = name ? `${name} kommt zur ganzen UV hinzu` : '';
     document.getElementById('drop-one-hint').textContent = course.blockId ? 'Teilt alle UVs des Blocks auf' : 'Teilt die UV auf';
+    if (!this.dropDialog.open) this.dropDialog.showModal();
     this.placeDropDialog();
     document.getElementById('drop-all').focus();
+  }
+
+  /** Gewählte Stunde samt UV und dem Plan, in dem sie zu sehen ist: { lesson, course, pane } oder null. */
+  getPickedLesson() {
+    const { lessonId, courseId } = this.weekPick ?? {};
+    const lesson = lessonId && this.weekPlan?.findLesson(lessonId);
+    const course = lesson && this.weekPlan.findCourse(courseId);
+    // Nach Änderungen an Unterrichtstagen oder Stundentafel kann die Stunde außerhalb des Rasters liegen.
+    if (!course || !this.weekPlan.days.includes(lesson.day) || !this.weekPlan.getSegments(lesson).length || (this.weekId && !this.weekPlan.isInWeek(course, this.weekId))) return null;
+    const views = this.getEntryViews({ courseId });
+    const panes = this.getShownPanes().filter((index) => {
+      const { view } = this.weekPanes[index];
+      return view && views[view.type]?.includes(view.id);
+    });
+    return panes.length ? { lesson, course, pane: panes.includes(this.pickPane) ? this.pickPane : panes[0] } : null;
+  }
+
+  /** Trägt eine fehlende Angabe ein. Hat die UV weitere Stunden, fragt die App wie beim Ablegen, ob sie aufgeteilt wird. */
+  assignToLesson({ lesson, course, pane }, kind, option) {
+    const plan = this.weekPlan;
+    const period = plan.slots[plan.getSegments(lesson)[0].start];
+    this.dropTarget = {
+      timetableId: this.getTimetable().id, courseId: course.id, lessonId: lesson.id, selection: this.createSelectionOf({ [kind]: [option.dataset.id] }),
+      pane, view: { ...this.weekPanes[pane].view }, day: lesson.day, row: plan.rows.findIndex((row) => row.period === period), periodId: period.id, option
+    };
+    this.setPane(pane);
+    // Ersetzt werden höchstens Verweise auf gelöschte Stammdaten, siehe isMissingIn().
+    this.chooseDropScope(true);
   }
 
   /** Neben der Zeit, auf der abgelegt wurde, damit der Blick dort bleiben kann. */
@@ -103,16 +136,26 @@ UI.addPart({
   }
 
   applyDrop(isSingle) {
-    const { timetableId, courseId, lessonId, selection, isReplacing } = this.dropTarget;
+    const { timetableId, courseId, lessonId, selection, isReplacing, option } = this.dropTarget;
     this.closeDrop();
     // Inzwischen kann ein anderer Tab den Plan geändert haben.
-    const done = this.getTimetable()?.id === timetableId && this.changeLessons((timetable) =>
+    const isCurrent = this.getTimetable()?.id === timetableId;
+    const course = isCurrent && this.weekPlan.findCourse(courseId);
+    if (option && course && !this.isMissingIn(course, option.parentElement.dataset.kind)) {
+      this.notify('Die Angabe wurde inzwischen ergänzt. Es wurde nichts geändert.', 'warning');
+      return;
+    }
+    const done = isCurrent && this.changeLessons((timetable) =>
       CourseDrop.apply(timetable, courseId, lessonId, selection, { isReplacing, isSingle }), true);
     if (!done?.result) {
       this.notify('Die Stunde ist nicht mehr vorhanden. Es wurde nichts geändert.', 'warning');
       return;
     }
     this.finishDrop(done.result.id, lessonId);
+    if (!option) return;
+    option.focus({ preventScroll: true });
+    document.getElementById('week-status').append(el('span', {}, ` ${this.describeSelection(selection)} ist eingetragen.`));
+    this.alignPanes();
   }
 
   /** Wählt die Stunde aus. Gehört sie nicht zum gezeigten Plan, wechselt er zu einem, in dem sie steht. */

@@ -114,7 +114,7 @@ Technische Vorgaben:
 - **Gemeinsames Arbeiten vorbereiten** (Ordner oder Server, Umsetzung später): Jeder Datensatz hat von Anfang an eine dauerhaft eindeutige `id`. Jede Änderung läuft als abgeschlossene Aktion über eine einzige Stelle im Code, auch wenn sie mehrere Datensätze betrifft.
 - Der Zeitpunkt wird je Block nur einmal gespeichert, damit die Stunden nicht auseinanderlaufen.
 - Eine Unterrichtsstunde nennt jede belegte Zeit einzeln (`periodIds`), nicht Beginn und Länge. Sonst würde sich der Unterricht verschieben, wenn eine Zeit gelöscht oder eingefügt wird.
-- Stunden über eine Pause hinweg (z. B. 1–4) belegen die Pause nicht, damit Aufsichten dort möglich bleiben.
+- Stunden über eine Pause hinweg (z. B. 1–4) belegen die Pause nicht, damit Aufsichten dort möglich bleiben. Im Wochenplan liegt die Pause deshalb sichtbar über der Stunde und lässt sich wie jede andere bedienen.
 
 **Vorschlag für die Umsetzung** (vom User angenommen, nach jedem Schritt Bestätigung durch den User)
 
@@ -148,6 +148,7 @@ Vom User festgelegt:
 - **Änderungen in einer einzelnen Woche:** gelten immer für alle Wochen der UV, mit Hinweis. Abweichungen für eine Woche gehören in die Vertretungen.
 - **Kopfzeile des Wochenplans:** links die Auswahl von Lehrkraft, Klasse, Raum und Aufsichtsbereich, rechts die Wochenauswahl, zusammen in einer Zeile, damit der Plan mehr Höhe hat. In schmalen Boxen bricht sie um.
 - **Ansicht wählen:** vier Auswahlen über dem Plan für Lehrkräfte, Klassen, Räume und Aufsichtsbereiche. Die zuletzt benutzte bestimmt den Plan. Ein Klick in den Auswahlboxen links füllt nur den Ziehbereich, ein Doppelklick (oder Eingabe) auf eine Lehrkraft, eine Klasse, einen Raum oder einen Aufsichtsbereich öffnet deren Plan.
+- **Freie Lehrkräfte, Klassen und Räume** (Wunsch des Users): Ist im Plan eine Stunde gewählt, sind links alle hervorgehoben, die zu ihrer Zeit frei sind; der Tooltip nennt den Grund, wenn nicht. Fehlt der Stunde Lehrkraft, Klasse, Raum oder Fach, steht das in der Überschrift, und ein Doppelklick (oder Eingabe) trägt den Wert ein, auch einen belegten. Hat die UV weitere Stunden, fragt die App, ob der Wert für alle gilt oder die UV aufgeteilt wird. Ist die Angabe schon vorhanden oder die Stunde nicht im gezeigten Plan, öffnet der Doppelklick wie sonst den Plan.
 - **Auswahlboxen links:** ohne Kästchen, wie eine Mehrfachauswahl in Formularen: Klick wählt einen Wert, Strg + Klick schaltet um, Umschalt + Klick wählt einen Bereich. Möglichst kompakt, damit alle Auswahlboxen ohne Scrollen erreichbar sind: Kürzel nebeneinander, der volle Name steht im Tooltip und bei einer einzelnen Auswahl in der Überschrift.
 - **UV-Tabelle bearbeiten:** Felder mit Stammdaten (Fach, Klassen, Lehrkräfte, Räume, Periode, Lerngruppe) werden ausgewählt statt eingetippt.
 - **UV hinzufügen:** öffnet ein Formular als Dialog wie bei den Vertretungen, mit „Speichern und offen lassen“ und „Speichern und schließen“.

@@ -16,6 +16,7 @@
   --warning-soft-color: #fff1cf;
   --error-color: #a62019;
   --error-soft-color: #fde8e6;
+  --free-color: #c5ebd0;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -43,4 +44,5 @@
   --warning-soft-color: #3d3011;
   --error-color: #ff9d94;
   --error-soft-color: #47201d;
+  --free-color: #1f5537;
 }

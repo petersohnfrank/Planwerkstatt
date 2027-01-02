@@ -83,6 +83,8 @@ Die Warnungen zu Konflikten und Sperrzeiten stehen unter [Unterricht in den Woch
 | Die Stunde ist gesetzt. Im Plan … erscheint sie nicht, weil die UV dort nicht dazugehört. | Den Plan der passenden Klasse, Lehrkraft oder des Raums wählen. |
 | Die Stunde ist gesetzt. In dieser Woche erscheint sie nicht, weil die UV nach ihrer Periode nicht stattfindet. | Über dem Plan auf „Alle“ klicken. |
 | Der Plan weicht von Dauer oder Verteilung der UV ab. | Stunde verlängern, kürzen oder entfernen, oder „Dauer“ und „Verteilung“ der UV ändern. |
+| Die Angabe wurde inzwischen ergänzt. Es wurde nichts geändert. | Die UV hat die Angabe schon, zum Beispiel durch eine Änderung in einem anderen Tab. Stunde prüfen. |
+| Ein Doppelklick in der Auswahl öffnet den Plan, statt den Wert einzutragen. | Die Stunde hat die Angabe schon oder ist in keinem angezeigten Plan zu sehen. Zum Hinzufügen [die Auswahl auf die Stunde ziehen](aufgaben/wochenplan-bearbeiten.md) und „Ergänzen“ wählen. |
 | Bitte links zuerst etwas auswählen. | In der Auswahl mindestens einen Wert wählen. |
 | Im Plan eines Aufsichtsbereichs lassen sich nur Aufsichten auf Pausen ablegen. / … lässt sich kein Unterricht setzen. | Den Plan einer Klasse, Lehrkraft oder eines Raums wählen. |
 | Aufsichten lassen sich nur auf Pausen ablegen. | Auf eine Pause ziehen. |

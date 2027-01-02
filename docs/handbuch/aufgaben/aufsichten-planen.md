@@ -31,6 +31,8 @@ Sie können auch im Plan einer Klasse, Lehrkraft oder eines Raums beginnen. Wäh
 
 Aufsichten erscheinen nur im Plan eines Aufsichtsbereichs und im Plan einer Lehrkraft. Tragen Sie eine im Plan einer Klasse oder eines Raums ein, wechselt die App zum Plan des Bereichs.
 
+Geht eine Stunde über eine Pause hinweg, zum Beispiel eine Doppelstunde, bleibt die Pause samt Aufsicht sichtbar. Sie können dort wie gewohnt Aufsichten eintragen und ändern.
+
 Im Plan eines Aufsichtsbereichs sind die Pausen hoch und die Stunden flach. Unterricht lässt sich dort nicht eintragen.
 
 ### Unbesetzt oder nicht ausreichend besetzt

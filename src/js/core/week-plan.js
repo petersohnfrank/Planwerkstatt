@@ -87,6 +87,12 @@ class WeekPlan {
     return segments;
   }
 
+  /** Zeilen der Pausen, über die ein Abschnitt hinweggeht. Die Pausen gehören nicht zur Stunde, dort sind Aufsichten möglich. */
+  getSpannedBreaks({ start, end }) {
+    const [first, last] = [start, end].map((slot) => this.rows.findIndex(({ period }) => period === this.slots[slot]));
+    return this.rows.flatMap(({ isBreak }, row) => (isBreak && row > first && row < last ? [row] : []));
+  }
+
   /** Stunden, die in keinem Plan zu sehen sind, weil Unterrichtstag, Zeit, UV oder alle Klassen, Lehrkräfte und Räume fehlen. */
   getHiddenLessons() {
     const resources = Object.values(Courses.RESOURCES);
@@ -203,6 +209,17 @@ class WeekPlan {
 
   getLessonConflicts(lesson) {
     return this.getConflicts(this.getCoursesOf(lesson), lesson.day, lesson.periodIds, lesson.id);
+  }
+
+  /** Gründe, warum eine Klasse, eine Lehrkraft oder ein Raum zur Zeit dieser Stunde nicht frei ist; leer heißt frei. */
+  getObstacles(lesson, course, type, id) {
+    const { key } = Courses.RESOURCES[type];
+    const probe = { id: '', cycleId: course.cycleId, classIds: [], teacherIds: [], roomIds: [], [key]: [id] };
+    const reasons = this.getConflicts([probe], lesson.day, lesson.periodIds, lesson.id);
+    // Dieselbe Klasse in mehreren UVs eines Blocks ist gewollt.
+    const isInBlock = type !== 'class' && this.getCoursesOf(lesson).some((other) =>
+      other.id !== course.id && other[key].includes(id) && Courses.meet(course, other, this.cycles));
+    return isInBlock ? [...reasons, `${this.getName(key, id)} ist im Block schon eingeteilt`] : reasons;
   }
 
   /** Alle Konflikte des Plans, siehe Conflicts. */
