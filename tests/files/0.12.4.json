@@ -1,0 +1,179 @@
+{
+  "app": "vertretungsplan",
+  "version": 1,
+  "appVersion": "0.12.4",
+  "school": {
+    "name": "Beispielschule",
+    "number": "0000",
+    "apiKey": "BEISPIEL-KEY",
+    "mailUrl": "https://mail.example.org/owa/",
+    "state": ""
+  },
+  "teachers": [
+    {
+      "id": "beispiel-1",
+      "short": "Mü",
+      "lastName": "Müller",
+      "firstName": "Änne",
+      "email": "mue@example.org"
+    }
+  ],
+  "subjects": [
+    {
+      "id": "beispiel-2",
+      "short": "Deu",
+      "name": "Deutsch"
+    }
+  ],
+  "periods": [
+    {
+      "id": "beispiel-3",
+      "short": "2/3",
+      "name": "2/3 Pause",
+      "start": "09:10",
+      "end": "09:30"
+    }
+  ],
+  "cycles": [
+    {
+      "id": "beispiel-4",
+      "short": "UW",
+      "name": "Ungerade Wochen",
+      "weeks": [
+        "2099-W03",
+        "2099-W05"
+      ],
+      "factor": "0.500"
+    }
+  ],
+  "classes": [
+    {
+      "id": "beispiel-5",
+      "name": "5a"
+    }
+  ],
+  "groups": [
+    {
+      "id": "beispiel-6",
+      "name": "01DEU12-ÜG",
+      "title": "Deutsch",
+      "subject": "Deu",
+      "teachers": "Mü",
+      "classIds": [
+        "beispiel-5"
+      ]
+    }
+  ],
+  "rooms": [
+    {
+      "id": "beispiel-7",
+      "name": "Nr. 28 (Bauteil C)"
+    }
+  ],
+  "noteTemplates": [
+    {
+      "id": "beispiel-8",
+      "text": "Aufgaben im Schulportal"
+    }
+  ],
+  "kindTemplates": [
+    {
+      "id": "beispiel-9",
+      "text": "Projekttag"
+    }
+  ],
+  "absenceNotes": [
+    {
+      "id": "beispiel-10",
+      "text": "Fortbildung",
+      "types": [
+        "teacher"
+      ]
+    }
+  ],
+  "entries": [
+    {
+      "id": "beispiel-11",
+      "date": "2099-01-12",
+      "teacher": "Mü",
+      "period": "1-2",
+      "class": "5a",
+      "kind": "Vertretung",
+      "substitute": "Li",
+      "subject": "Deu",
+      "room": "Nr. 28 (Bauteil C)",
+      "note": "Stunde; \"vorgezogen\"",
+      "roomOld": "",
+      "subjectOld": "",
+      "classOld": "",
+      "note2": "",
+      "group": "01DEU12-ÜG"
+    }
+  ],
+  "absences": [
+    {
+      "id": "beispiel-12",
+      "type": "teacher",
+      "name": "Mü",
+      "from": "2099-01-12",
+      "to": "2099-01-13",
+      "periodFrom": "2",
+      "periodTo": "",
+      "note": "Fortbildung"
+    }
+  ],
+  "events": [
+    {
+      "id": "beispiel-13",
+      "title": "Beispielferien",
+      "kind": "Ferien",
+      "from": "2099-04-06",
+      "to": "2099-04-17",
+      "timeFrom": "",
+      "timeTo": "",
+      "periodFrom": "",
+      "periodTo": "",
+      "place": "",
+      "description": "",
+      "audience": "alle",
+      "responsible": "",
+      "isFree": true
+    }
+  ],
+  "notifications": [
+    {
+      "teacher": "Li",
+      "timestamp": "2099-01-01T08:00:00.000Z",
+      "entries": [
+        {
+          "id": "beispiel-10",
+          "date": "2099-01-12",
+          "text": "Stunde 1 - 2"
+        }
+      ]
+    }
+  ],
+  "exportLog": [
+    {
+      "timestamp": "2099-01-01T08:00:00.000Z",
+      "action": "Test",
+      "target": "Beispiel",
+      "status": "Erfolgreich"
+    }
+  ],
+  "settings": {
+    "zoom": 125,
+    "emailNotifications": false,
+    "schoolYearFrom": "2098-08-01",
+    "schoolYearTo": "2099-07-31",
+    "secondHalfFrom": "2099-02-01",
+    "schoolDays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  }
+}

@@ -6,7 +6,7 @@ Die App ist eine einzelne Datei, die Sie in Ihrem Browser öffnen. Sie müssen n
 
 Die Planwerkstatt ist ein unabhängiges Projekt. Sie ist kein Angebot des Schulportals Hessen oder des Landes Hessen.
 
-Dieses Handbuch beschreibt auch Neuerungen, die noch nicht veröffentlicht sind. Welche das sind, steht unter [Änderungen](aenderungen.md).
+Das Handbuch kann auch Neuerungen beschreiben, die noch nicht veröffentlicht sind. Ob es welche gibt, steht unter [Änderungen](aenderungen.md).
 
 <!-- SCREENSHOT: Reiter „Vertretungen“ mit Menüband und einem Beispielplan -->
 

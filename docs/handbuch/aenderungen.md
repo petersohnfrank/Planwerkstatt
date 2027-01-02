@@ -2,9 +2,7 @@
 
 Hier stehen die sichtbaren Änderungen, die neuesten zuerst.
 
-## Noch nicht veröffentlicht
-
-Diese Neuerungen sind in der heruntergeladenen Version 0.12.1 noch nicht enthalten.
+## 0.12.4
 
 - Kürzel und Bezeichnungen in Stammdaten und Vorlagen gelten auch dann als doppelt, wenn sie sich nur in Groß- und Kleinschreibung unterscheiden. Der CSV-Import legt solche Einträge nicht doppelt an und nennt die zusammengeführten. Siehe [Stammdaten importieren](aufgaben/stammdaten-importieren.md).
 - Die Monatsansicht des Kalenders hebt die Tage ohne Unterricht nach den eingestellten Unterrichtstagen hervor. Siehe [Termine führen](aufgaben/kalender-fuehren.md).

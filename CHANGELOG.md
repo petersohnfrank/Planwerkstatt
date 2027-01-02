@@ -5,7 +5,7 @@ Die Nummern folgen dem Muster `Haupt.Neben.Fehler`:
 - **Neben:** neue Funktionen
 - **Fehler:** nur Korrekturen
 
-## Unveröffentlicht
+## 0.12.4
 
 - Neuer Bereich „Planung“ in den Einstellungen: Dort lassen sich Beginn und Ende des Schuljahres, der Beginn des 2. Halbjahres und die Unterrichtstage festlegen. Wer samstags unterrichtet, wählt den Samstag dazu. Danach richten sich auch der Abgleich der Ausnahmen, der voreingestellte Zeitraum der Vertretungen und das Kopieren auf den nächsten Schultag.
 - Neue Liste „Perioden“ in den Stammdaten für Unterricht, der nicht jede Woche stattfindet, zum Beispiel vierzehntägig, ein Halbjahr oder Blockunterricht. Sie enthält die Kalenderwochen, mit Schnellauswahl, und einen Faktor im Verhältnis zum wöchentlichen Unterricht. Ferienwochen aus dem Kalender sind nicht wählbar. Das ist der erste Schritt zum geplanten Stundenplan.
