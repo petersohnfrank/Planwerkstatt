@@ -1,0 +1,111 @@
+# Meldungen und Probleme
+
+## Warnungen im Vertretungsplan
+
+Warnungen verhindern das Speichern nie. Prüfen Sie sie trotzdem.
+
+| Meldung | Lösung |
+|---|---|
+| Das Datum fehlt. Ohne Datum scheitert der SPH-Upload. | Datum eintragen. |
+| „…“ ist kein gültiges Datum. | Datum neu wählen. |
+| Das Datum liegt in der Vergangenheit. Das SPH ignoriert den Eintrag. | Datum prüfen. Bei alten Einträgen ist nichts zu tun. |
+| Die Stunde fehlt. Ohne Stunde scheitert der SPH-Upload. | Stunde eintragen. |
+| Die Stunde „bis“ liegt vor der Stunde „von“ (…). Doppelbuchungen werden dafür nicht geprüft. | „Stunde von“ und „Stunde bis“ prüfen. |
+| Die Stunde „…“ hat kein SPH-Format wie „1“, „1-4“ oder „2/3“. Doppelbuchungen werden dafür nicht geprüft. | Stunde in diesem Format eintragen. |
+| Das SPH übernimmt nur eine Lerngruppe je Eintrag. Bitte für jede Lerngruppe einen eigenen Eintrag anlegen. | Eintrag [kopieren](aufgaben/vertretungen-bearbeiten.md) und je eine Lerngruppe eintragen. |
+| Vertreter … ist gleichzeitig eingeplant (…). | Anderen Vertreter wählen. |
+| Vertreter … ist gleichzeitig selbst als Lehrer eingetragen (…). | Der Vertreter fehlt selbst. Anderen wählen. |
+| Lehrer … ist gleichzeitig noch einmal eingetragen (…). | Auf doppelte Einträge prüfen. |
+| Lehrer … ist gleichzeitig als Vertreter eingeplant (…). | Die abwesende Lehrkraft vertritt gleichzeitig. Einträge prüfen. |
+| Raum … ist gleichzeitig belegt (…). | Anderen Raum wählen. |
+| Vertreter … ist laut Ausnahmen abwesend (…). | Anderen Vertreter wählen. |
+| Klasse … ist laut Ausnahmen abwesend (…). | Eintrag prüfen. |
+| Raum … ist laut Ausnahmen gesperrt (…). | Anderen Raum wählen. |
+| Der Tag ist laut Kalender unterrichtsfrei (…). | Datum oder [Kalender](aufgaben/kalender-fuehren.md) prüfen. |
+| Laut Kalender unterrichtsfrei: … | Stunde oder Kalender prüfen. |
+
+Nicht gewarnt wird bei gewollten Überschneidungen: bei der Art „Mitbetreuung“ und wenn dieselbe Lerngruppe für verschiedene Klassen eingetragen ist. Bei „Tausch“ und „Lehrertausch“ darf dieselbe Person als Lehrer und Vertreter vorkommen. Räume werden bei Pausen, „Entfall“ und „Freisetzung“ nicht auf Doppelbelegung geprüft.
+
+## Beim Eintragen
+
+| Meldung | Lösung |
+|---|---|
+| Dieser Eintrag ist schon gespeichert. Für einen weiteren bitte zuerst etwas ändern. | Etwas ändern oder das Formular schließen. |
+| Der Eintrag ist gespeichert, liegt aber außerhalb des gewählten Zeitraums oder der Filter. | Zeitraum ändern oder „Filter zurücksetzen“. |
+| Das Enddatum liegt vor dem Anfangsdatum. | „Von“ und „bis“ prüfen. |
+| Das Ende liegt vor dem Beginn. / Die Stunde liegt vor dem Beginn. / Die Uhrzeit liegt vor dem Beginn. | Angaben der Ausnahme oder des Termins prüfen. |
+| „…“ ist bereits vorhanden. | Ein anderes Kürzel oder eine andere Bezeichnung wählen. |
+| Bitte einen Faktor von 0,001 bis 1,000 angeben. | Faktor der Periode ändern. |
+
+## Speichern und Öffnen
+
+| Meldung | Ursache | Lösung |
+|---|---|---|
+| Der Browser kann den Stand nicht zwischenspeichern. Bitte über „Speichern“ sichern. | Speicher voll oder gesperrt | Sofort „Speichern“. Browsereinstellungen prüfen. |
+| Der zwischengespeicherte Stand ist nicht lesbar. Bitte die letzte gespeicherte Datei öffnen. | Zwischenstand beschädigt | „Datei öffnen“. |
+| … Der API-Key ist nicht enthalten, weil kein Passwort eingerichtet ist. | Schutz der Zugangsdaten | [Passwort einrichten](aufgaben/daten-verschluesseln.md) oder den Key getrennt notieren. |
+| „…“ wurde nicht übernommen. Die Datei enthält kein gültiges JSON. | Falsche oder beschädigte Datei | Eine mit „Speichern“ erzeugte Datei wählen. |
+| Die Datei ist keine vollständige Datei dieser App. | Fremde oder unvollständige Datei | Andere Datei wählen. |
+| Die Daten stammen aus einer neueren Version dieser App. Bitte die App aktualisieren. | Ihre App ist älter | [App aktualisieren](aufgaben/app-aktualisieren.md). |
+| Die verschlüsselten Daten sind beschädigt. | Datei verändert oder unvollständig | Ältere Sicherung öffnen. |
+
+## Passwort
+
+| Meldung | Lösung |
+|---|---|
+| Das Passwort oder der Code ist falsch. | Erneut eingeben, mit „Eingabe anzeigen“ prüfen. Notfalls den [Wiederherstellungscode](aufgaben/daten-verschluesseln.md) verwenden. |
+| Dieser Browser unterstützt die Verschlüsselung nicht. Bitte einen aktuellen Browser verwenden. | Browser aktualisieren. |
+| Die Verschlüsselung ließ sich nicht einschalten, weil der Browser nicht speichern konnte. | Browserspeicher prüfen und erneut versuchen. |
+| In diesem Browser liegt zusätzlich ein unverschlüsselter Stand … | Wird er nicht gebraucht, „Unverschlüsselten Stand löschen“ wählen. |
+| Der letzte Stand ist noch nicht gespeichert. Bitte zuerst auf „Speichern“ klicken. | Speichern, dann erneut sperren. |
+
+## Upload ins Schulportal
+
+| Meldung | Lösung |
+|---|---|
+| Für den Upload fehlen Schulnummer oder SPH-API-Key. | Unter „Stammdaten“, Bereich „Schule“ eintragen. |
+| Es gibt keine Einträge ab heute. Der Plan im Schulportal bleibt unverändert. | Daten der Einträge prüfen. |
+| Das Schulportal ist nicht erreichbar. | Internetverbindung prüfen und später erneut versuchen. |
+| Das Schulportal lehnt Schulnummer oder API-Key ab. | Beide Angaben prüfen. |
+| Antwort des Schulportals: „…“. | Upload wiederholen. |
+| Der Plan im Schulportal kann jetzt leer oder unvollständig sein. Bitte den Upload wiederholen. | Upload wiederholen und im Portal prüfen. |
+| Der Browser darf die Antwort des Schulportals nicht lesen. | Im Portal prüfen, ob der Plan angekommen ist. |
+| Die Ansicht konnte nicht freigegeben werden. | Unter „Export & Log“ auf „Ansicht freigeben“ klicken. |
+| Der letzte Upload wurde nicht sauber beendet. Die Ansicht im Schulportal kann noch gesperrt sein. | Ebenso „Ansicht freigeben“. |
+
+## E-Mail
+
+| Meldung oder Problem | Lösung |
+|---|---|
+| Der Button „Benachrichtigen“ fehlt. | „E-Mail-Benachrichtigung“ unter „Einstellungen“, Bereich „Funktionen“ einschalten. |
+| Für „Mail öffnen“ bitte zuerst die Webmail-Adresse … eintragen. | Adresse unter „Stammdaten“, Bereich „Schule“ eintragen. |
+| Die Webmail-Adresse … ist ungültig. Sie muss mit https:// beginnen. | Adresse korrigieren. |
+| Der Text ist zu lang für den Link und liegt in der Zwischenablage. | In die geöffnete Mail einfügen. |
+| Der Browser erlaubt das Kopieren nicht. | Text von Hand übertragen. |
+| Keine Vertretungen in diesem Zeitraum. | Zeitraum über der Tabelle ändern. Nur Einträge ab heute mit „Vertreter“ zählen. |
+
+## Importe
+
+| Meldung | Lösung |
+|---|---|
+| In der Datei fehlen diese Spalten: … | Die richtige Datei wählen oder Spaltennamen prüfen. |
+| Ein Anführungszeichen in der CSV-Datei wird nicht geschlossen. | Datei korrigieren oder neu exportieren. |
+| Das alte Excel-Format .xls und Dateien mit Kennwort lassen sich nicht lesen. | In Excel als `.xlsx` ohne Kennwort speichern. |
+| Die Datei ist keine Excel-Datei. / Die Excel-Datei ist beschädigt. / Die Excel-Datei ist zu groß. | Datei neu erzeugen. |
+| Die Excel-Datei ist beschädigt oder der Browser ist zu alt, um sie zu lesen. | Browser aktualisieren oder Datei neu speichern. |
+| Die Datei enthält keine Lerngruppe mit … | Richtige Datei wählen. |
+| Die Datei enthält keinen lesbaren Termin. | Kalenderdatei und Datumsangaben prüfen. |
+| Nicht lesbare Zeilen (Titel, Datum oder Uhrzeit fehlt oder ist ungültig): … | Fehlende Termine von Hand eintragen. |
+| Ferien und Feiertage lassen sich gerade nicht abrufen. | Internetverbindung prüfen oder später erneut versuchen. |
+| Für dieses Schuljahr sind noch keine Daten vorhanden. | Später erneut abrufen. |
+| … lässt sich nicht mehr rückgängig machen. | Die Daten wurden inzwischen geändert. Eine Sicherung mit „Datei öffnen“ laden. |
+
+## Drucken und Updates
+
+| Meldung | Lösung |
+|---|---|
+| Für diese Auswahl gibt es keine Einträge zum Drucken. | Zeitraum oder Filter ändern. |
+| Für diese Auswahl gibt es keine Termine zum Drucken. | Zeitraum oder Suche ändern. |
+| GitHub ist nicht erreichbar. Bitte die Internetverbindung prüfen. | Internet prüfen. |
+| GitHub nimmt von diesem Anschluss gerade keine weiteren Abfragen an. | In einer Stunde erneut versuchen. |
+| GitHub hat keine lesbare Versionsangabe geliefert. | Später erneut versuchen. |

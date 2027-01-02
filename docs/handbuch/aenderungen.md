@@ -1,0 +1,55 @@
+# Änderungen
+
+Hier stehen die sichtbaren Änderungen, die neuesten zuerst.
+
+## Noch nicht veröffentlicht
+
+Diese Neuerungen sind in der heruntergeladenen Version 0.12.1 noch nicht enthalten.
+
+- Neuer Bereich „Planung“ in den Einstellungen mit Schuljahr, Beginn des 2. Halbjahres und Unterrichtstagen. Siehe [Einstellungen](einstellungen.md).
+- Neue Liste „Perioden“ in den Stammdaten für Unterricht, der nicht jede Woche stattfindet. Siehe [Perioden anlegen](aufgaben/perioden-anlegen.md).
+- Der Reiter „Fehlzeiten“ heißt jetzt „Ausnahmen“. Vorhandene Einträge, Dateien und Lesezeichen bleiben nutzbar.
+
+## 0.12.1
+
+- Tabellen sind kompakter.
+- In Stammdaten und Ausnahmen (damals „Fehlzeiten“) lassen sich mehrere Einträge gemeinsam löschen.
+- Strg + Klick und Umschalt + Klick markieren Zeilen.
+- Neuer Reiter „Vorlagen“.
+- Einstellungen in Bereiche aufgeteilt.
+- Neue Einstellung „Jede zweite Tabellenzeile einfärben“.
+
+## 0.12.0
+
+- Neues Menüband unter den Reitern.
+- „Plan“ heißt „Vertretungen“, „Als Datei speichern“ heißt „Speichern“.
+- Neuer Reiter „Kalender“ mit Liste, Monat, Import aus dem Schulportal, Ferienabruf und unterrichtsfreien Zeiten.
+- Import der Lerngruppen aus Excel-Dateien.
+- Ausdruck nach Tagen, Lehrkräften, Klassen oder Räumen.
+- Suche und Seiten in allen Listen der Stammdaten.
+- Kalender und Listen lassen sich einzeln leeren.
+- Wahl zwischen heller und dunkler Darstellung und Lage der Reiter.
+
+## 0.11.2
+
+- Die App-Datei heißt jetzt `planwerkstatt.html`. Beim Wechsel von `index.html` vorher die Daten speichern.
+- Mehrere Lehrkräfte, Klassen und Räume je Eintrag.
+- „Speichern und offen lassen“, Kopieren und gemeinsames Löschen von Einträgen.
+
+## 0.11.1
+
+- Der Plan wird bei vielen Einträgen schneller angezeigt.
+
+## 0.11.0
+
+- Suche nach Updates in der App.
+- Ältere Dateien werden beim Laden auf das aktuelle Format umgestellt.
+
+## 0.10.0
+
+- Verschlüsselung mit Passwort und Wiederherstellungscode.
+- Ohne Passwort enthalten gespeicherte Dateien den API-Key nicht mehr.
+
+## 0.9.0
+
+- Erste Version mit Vertretungsplan, Druck, CSV-Export, Upload ins Schulportal, Stammdaten, Ausnahmen und Mailentwürfen.
