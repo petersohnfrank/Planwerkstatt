@@ -187,6 +187,8 @@ Die Warnungen zu Konflikten und Sperrzeiten stehen unter [Unterricht in den Woch
 
 | Meldung | Lösung |
 |---|---|
+| Zum Drucken fehlen noch Klassen, Lehrkräfte, Räume oder Aufsichtsbereiche in den Stammdaten. | Unter [„Stammdaten“](aufgaben/stammdaten-pflegen.md) mindestens einen passenden Eintrag anlegen. |
+| Kein Unterricht im Plan. / Keine Aufsichten im Plan. | Bei „Eine Seite je“ etwas anderes wählen, eine andere Woche wählen oder zuerst Unterricht und Aufsichten in den Plan setzen. |
 | Für diese Auswahl gibt es keine Einträge zum Drucken. | Zeitraum oder Filter ändern. |
 | Für diese Auswahl gibt es keine Termine zum Drucken. | Zeitraum oder Suche ändern. |
 | GitHub ist nicht erreichbar. Bitte die Internetverbindung prüfen. | Internet prüfen. |

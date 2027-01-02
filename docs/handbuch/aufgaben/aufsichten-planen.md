@@ -2,7 +2,7 @@
 
 Im Reiter „Stundenplan“ teilen Sie Lehrkräfte für Aufsichten in den Pausen ein, zum Beispiel für den Schulhof. Sie sehen auch, wo ein Bereich noch nicht ausreichend besetzt ist.
 
-Alle unbesetzten Aufsichten und alle Konflikte finden Sie in der [Übersicht](konflikte-pruefen.md). Aufsichten werden nicht in den Vertretungsplan übernommen, und den Stundenplan können Sie nicht ausdrucken.
+Alle unbesetzten Aufsichten und alle Konflikte finden Sie in der [Übersicht](konflikte-pruefen.md). Aufsichten werden nicht in den Vertretungsplan übernommen. Beim [Ausdruck des Stundenplans](drucken.md#stundenplan-drucken) stehen sie auf den Seiten der Lehrkräfte und Aufsichtsbereiche.
 
 ## Voraussetzungen
 

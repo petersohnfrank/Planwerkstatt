@@ -24,7 +24,8 @@ Erledigte Punkte werden hier und an der markierten Stelle entfernt.
 - [ ] [App aktualisieren](aufgaben/app-aktualisieren.md): Dialog „Version … ist verfügbar“
 - [ ] [Ausnahmen erfassen](aufgaben/ausnahmen-erfassen.md): Reiter „Ausnahmen“ mit Abgleich und offenen Tagen
 - [ ] [Daten mit einem Passwort schützen](aufgaben/daten-verschluesseln.md): Schritt mit dem Wiederherstellungscode (mit erfundenem Code)
-- [ ] [Plan und Kalender drucken](aufgaben/drucken.md): Dialog „Drucken“
+- [ ] [Pläne und Kalender drucken](aufgaben/drucken.md): Dialog „Drucken“
+- [ ] [Pläne und Kalender drucken](aufgaben/drucken.md): Dialog „Stundenplan drucken“ mit Vorschau eines Beispielplans
 - [ ] [Plan ins Schulportal übertragen](aufgaben/ins-schulportal-uebertragen.md): Reiter „Export & Log“ mit Upload-Bereich und Protokoll
 - [ ] [Termine führen](aufgaben/kalender-fuehren.md): Monatsansicht mit einigen Beispielterminen
 - [ ] [Lehrkräfte per E-Mail benachrichtigen](aufgaben/lehrkraefte-benachrichtigen.md): Dialog „Lehrkräfte benachrichtigen“ mit erfundenen Lehrkräften

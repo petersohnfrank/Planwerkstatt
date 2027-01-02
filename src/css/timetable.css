@@ -112,6 +112,19 @@ select.cell-input { width: 9.5rem; background: var(--surface-color); }
 .choice-option:hover { background: var(--hover-color); }
 .choice-option[aria-pressed="true"] { font-weight: 600; background: var(--accent-soft-color); }
 
+/* Ausdruck: Seiten der Vorschau sehen immer aus wie Papier. */
+#timetable-print-dialog { width: min(52rem, calc(100vw - 2rem)); }
+.print-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-3); margin-bottom: var(--space-2); }
+.print-preview { display: grid; gap: 0.8rem; max-height: 46vh; margin-top: var(--space-2); padding: 0.8rem; overflow-y: auto; background: var(--group-color); border-radius: var(--radius); }
+.print-preview .timetable-page { margin: 0; padding: 1.1rem; color: #111111; background: #ffffff; color-scheme: light; }
+.print-preview h3 { margin: 0 0 0.15rem; font-size: 1.25rem; }
+.print-preview .timetable-page p { margin: 0 0 0.6rem; color: #444444; }
+.timetable-page table { width: 100%; min-width: 0; table-layout: fixed; border-collapse: collapse; }
+.print-preview tbody tr :is(th, td), .print-preview thead th { padding: 0.25rem 0.35rem; color: #111111; font-size: 1rem; text-align: left; vertical-align: top; white-space: normal; overflow-wrap: anywhere; background: #ffffff; border: 1px solid #999999; }
+.print-preview tr th:is(th) { background: #eeeeee; }
+.timetable-page th:first-child { width: 3.5rem; }
+.print-gap { font-style: italic; }
+
 /* Sperrzeiten */
 #lock-dialog { width: min(52rem, calc(100vw - 2rem)); }
 #lock-form { display: grid; gap: var(--space-2); margin-top: var(--space-3); }

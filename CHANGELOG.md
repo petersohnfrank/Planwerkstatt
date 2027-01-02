@@ -14,6 +14,7 @@ Die Nummern folgen dem Muster `Haupt.Neben.Fehler`:
 - Aufsichten im Stundenplan: Lehrkräfte und Aufsichtsbereich auf eine Pause ziehen. Der Plan eines Aufsichtsbereichs zeigt, wo er unbesetzt oder nicht ausreichend besetzt ist, auch bei Aufsichten in geraden und ungeraden Wochen.
 - Übersicht aller Konflikte im Stundenplan, auch bei Aufsichten und Sperrzeiten. Die Zahl steht im Menüband, ein Klick zeigt die beteiligten Einträge im Plan. Darunter stehen die unbesetzten Aufsichten.
 - Zweiter Plan neben dem ersten: Beide scrollen gemeinsam und lassen sich gleich bedienen, auch Ziehen von einem in den anderen. Auf Wunsch folgt er der Auswahl im ersten, zum Beispiel von der Lehrkraft zur Klasse.
+- Stundenplan drucken: eine Seite je Klasse, Lehrkraft, Raum oder Aufsichtsbereich, für alle Wochen oder die angezeigte, mit Vorschau. Auf Wunsch nur der angezeigte Plan. Aufsichten stehen in den Plänen der Lehrkräfte und Aufsichtsbereiche.
 - Ausnahmen ab der 1. Stunde erfassen auch die Aufsicht davor, zum Beispiel „0/1“. Unterrichtsfreie Randstunden erfassen auch die Aufsicht davor oder danach.
 - „Rückgängig“ und „Wiederholen“ für alle Änderungen am Inhalt eines Stundenplans, auch mit Strg+Z und Strg+Y.
 - Sperrzeiten im Stundenplan: wann eine Lehrkraft, eine Klasse oder ein Raum nicht verfügbar ist. Auswählen lassen sich einzelne Zeiten, ganze Tage und Stunden und mit Umschalt + Klick ganze Bereiche.

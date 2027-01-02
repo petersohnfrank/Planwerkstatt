@@ -51,7 +51,7 @@ Unter den Reitern liegt das Menüband. Es zeigt je Reiter nur die Buttons, die d
 ### Plan weitergeben
 
 - [Plan ins Schulportal übertragen](aufgaben/ins-schulportal-uebertragen.md)
-- [Plan und Kalender drucken](aufgaben/drucken.md)
+- [Pläne und Kalender drucken](aufgaben/drucken.md)
 - [Lehrkräfte per E-Mail benachrichtigen](aufgaben/lehrkraefte-benachrichtigen.md)
 
 ### Kalender

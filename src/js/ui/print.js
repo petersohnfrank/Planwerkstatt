@@ -78,6 +78,10 @@ UI.addPart({
       this.prepareCalendarPrint();
       return;
     }
+    if (!this.store.isLocked && this.isViewActive('stundenplan')) {
+      document.body.classList.toggle('print-plan', this.prepareTimetablePrint());
+      return;
+    }
     const job = this.getPrintJob();
     document.body.classList.toggle('print-plan', Boolean(job));
     if (!job) return;

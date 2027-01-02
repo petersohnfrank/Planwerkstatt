@@ -1,0 +1,16 @@
+<dialog id="timetable-print-dialog" aria-labelledby="timetable-print-title">
+  <h2 id="timetable-print-title">Stundenplan drucken</h2>
+  <form id="timetable-print-form" method="dialog">
+    <div class="print-choices">
+      <div class="field"><label for="timetable-print-kind">Eine Seite je</label><select id="timetable-print-kind" name="kind"></select></div>
+      <div class="field"><label for="timetable-print-scope">Umfang</label>
+        <select id="timetable-print-scope" name="scope"><option value="all">Alle</option><option value="one">Nur den angezeigten Plan</option></select></div>
+    </div>
+    <p class="hint" id="timetable-print-hint" role="status"></p>
+    <div class="print-preview" id="timetable-print-preview" role="region" aria-label="Vorschau" tabindex="0"></div>
+    <div class="actions">
+      <button class="btn" type="button" id="timetable-print-cancel">Abbrechen</button>
+      <button class="btn btn-primary" type="submit" id="timetable-print-submit">Drucken</button>
+    </div>
+  </form>
+</dialog>

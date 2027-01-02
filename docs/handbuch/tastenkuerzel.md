@@ -8,7 +8,7 @@
 | Alt+N oder Strg+N | Neu anlegen: in „Stundenplan“ eine UV (ohne Plan: den ersten Plan), in „Ausnahmen“ eine Ausnahme, in „Kalender“ einen Termin, sonst eine Vertretung. |
 | Strg+Z | Im Reiter „Stundenplan“: letzte Änderung am Plan rückgängig machen |
 | Strg+Y oder Strg+Umschalt+Z | Im Reiter „Stundenplan“: wiederholen |
-| Strg+P | Drucken: Vertretungsplan, Zeitraum aus „Export & Log“ oder Kalender, je nach Reiter. |
+| Strg+P | Drucken: Vertretungsplan, Zeitraum aus „Export & Log“, Kalender oder den angezeigten [Stundenplan](aufgaben/drucken.md#stundenplan-drucken) (bei zwei Plänen den zuletzt benutzten), je nach Reiter. |
 | Esc | Formular oder Auswahlliste schließen. Bei geänderten Eingaben fragt die App „Eingaben verwerfen?“. |
 | Tab | Zum nächsten Feld |
 | Enter | Formular absenden |

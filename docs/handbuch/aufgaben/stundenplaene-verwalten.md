@@ -2,7 +2,7 @@
 
 Im Reiter „Stundenplan“ legen Sie Stundenpläne an, kopieren, benennen und löschen sie.
 
-Ein Plan hat einen Namen, ein Datum und die Angabe, ob er ein Entwurf ist. Er enthält Ihre [Unterrichtsveranstaltungen (UV)](unterricht-planen.md), [Aufsichten](aufsichten-planen.md) und [Sperrzeiten](sperrzeiten-eintragen.md). Die UVs setzen Sie [in den Wochenplan](wochenplan-bearbeiten.md). Den Stundenplan können Sie nicht ausdrucken. Auf die Vertretungen wirkt sich der Plan nicht aus.
+Ein Plan hat einen Namen, ein Datum und die Angabe, ob er ein Entwurf ist. Er enthält Ihre [Unterrichtsveranstaltungen (UV)](unterricht-planen.md), [Aufsichten](aufsichten-planen.md) und [Sperrzeiten](sperrzeiten-eintragen.md). Die UVs setzen Sie [in den Wochenplan](wochenplan-bearbeiten.md). Sie können den Stundenplan [ausdrucken](drucken.md#stundenplan-drucken). Auf die Vertretungen wirkt sich der Plan nicht aus.
 
 Den Plan wählen Sie im Menüband in der Gruppe „Plan“. Die Liste „Plan auswählen“ zeigt zu jedem Plan das Datum, zum Beispiel „Stundenplan (ab 10.08.2026)“. Bei einem Entwurf steht zusätzlich „Entwurf“. Halten Sie den Mauszeiger auf die Liste, sehen Sie den Status des gewählten Plans.
 

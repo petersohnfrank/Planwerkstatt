@@ -965,6 +965,19 @@
     .choice-option:hover { background: var(--hover-color); }
     .choice-option[aria-pressed="true"] { font-weight: 600; background: var(--accent-soft-color); }
 
+    /* Ausdruck: Seiten der Vorschau sehen immer aus wie Papier. */
+    #timetable-print-dialog { width: min(52rem, calc(100vw - 2rem)); }
+    .print-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-3); margin-bottom: var(--space-2); }
+    .print-preview { display: grid; gap: 0.8rem; max-height: 46vh; margin-top: var(--space-2); padding: 0.8rem; overflow-y: auto; background: var(--group-color); border-radius: var(--radius); }
+    .print-preview .timetable-page { margin: 0; padding: 1.1rem; color: #111111; background: #ffffff; color-scheme: light; }
+    .print-preview h3 { margin: 0 0 0.15rem; font-size: 1.25rem; }
+    .print-preview .timetable-page p { margin: 0 0 0.6rem; color: #444444; }
+    .timetable-page table { width: 100%; min-width: 0; table-layout: fixed; border-collapse: collapse; }
+    .print-preview tbody tr :is(th, td), .print-preview thead th { padding: 0.25rem 0.35rem; color: #111111; font-size: 1rem; text-align: left; vertical-align: top; white-space: normal; overflow-wrap: anywhere; background: #ffffff; border: 1px solid #999999; }
+    .print-preview tr th:is(th) { background: #eeeeee; }
+    .timetable-page th:first-child { width: 3.5rem; }
+    .print-gap { font-style: italic; }
+
     /* Sperrzeiten */
     #lock-dialog { width: min(52rem, calc(100vw - 2rem)); }
     #lock-form { display: grid; gap: var(--space-2); margin-top: var(--space-3); }
@@ -1420,6 +1433,10 @@
       #print-area th { color: var(--text-color); }
       #print-area thead { display: table-header-group; }
       #print-area tr { break-inside: avoid; }
+      #print-area .timetable-page tbody tr { height: 12mm; }
+      #print-area .timetable-page tbody tr.is-break { height: 6mm; }
+      #print-area .timetable-page th:first-child { width: 14mm; }
+      #print-area .timetable-page p { margin-bottom: 2mm; }
       #print-area .secondary { font-size: 9pt; }
       #print-area .month-table { min-width: 0; }
       #print-area .month-table th:first-child { width: 10mm; padding-inline: 0; }
@@ -1581,6 +1598,7 @@
         <div>
           <button class="btn" type="button" id="open-notify" data-views="plan" title="Lehrkräfte per E-Mail benachrichtigen"><svg aria-hidden="true"><use href="#icon-mail"></use></svg>Benachrichtigen</button>
           <button class="btn" type="button" id="print-plan" data-views="plan export" title="Drucken oder als PDF speichern"><svg aria-hidden="true"><use href="#icon-print"></use></svg>Drucken</button>
+          <button class="btn" type="button" id="print-timetable" data-views="stundenplan" title="Stundenplan drucken oder als PDF speichern"><svg aria-hidden="true"><use href="#icon-print"></use></svg>Drucken</button>
           <button class="btn" type="button" id="print-calendar" data-views="kalender" title="Angezeigte Termine drucken oder als PDF speichern"><svg aria-hidden="true"><use href="#icon-print"></use></svg>Drucken</button>
           <button class="btn" type="button" id="export-csv" data-views="plan export" title="CSV-Datei für das Schulportal"><svg aria-hidden="true"><use href="#icon-csv"></use></svg>CSV exportieren</button>
         </div>
@@ -2138,6 +2156,22 @@
       <div class="actions">
         <button class="btn" type="button" id="print-cancel">Abbrechen</button>
         <button class="btn btn-primary" type="submit">Drucken</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="timetable-print-dialog" aria-labelledby="timetable-print-title">
+    <h2 id="timetable-print-title">Stundenplan drucken</h2>
+    <form id="timetable-print-form" method="dialog">
+      <div class="print-choices">
+        <div class="field"><label for="timetable-print-kind">Eine Seite je</label><select id="timetable-print-kind" name="kind"></select></div>
+        <div class="field"><label for="timetable-print-scope">Umfang</label>
+          <select id="timetable-print-scope" name="scope"><option value="all">Alle</option><option value="one">Nur den angezeigten Plan</option></select></div>
+      </div>
+      <p class="hint" id="timetable-print-hint" role="status"></p>
+      <div class="print-preview" id="timetable-print-preview" role="region" aria-label="Vorschau" tabindex="0"></div>
+      <div class="actions">
+        <button class="btn" type="button" id="timetable-print-cancel">Abbrechen</button>
+        <button class="btn btn-primary" type="submit" id="timetable-print-submit">Drucken</button>
       </div>
     </form>
   </dialog>
@@ -3331,6 +3365,42 @@
           days.get(title).entries.push(entry);
         }
         return [...days.values()];
+      }
+    }
+    /* ===== Ausdruck des Stundenplans: Seiten je Klasse, Lehrkraft, Raum oder Aufsichtsbereich ===== */
+    class TimetablePrint {
+      static KINDS = { class: 'Klasse', teacher: 'Lehrkraft', room: 'Raum', area: 'Aufsichtsbereich' };
+
+      /** Alle Seiten einer Art. Ohne Unterricht und Aufsichten entsteht keine Seite. */
+      static listPages(plan, type, weekId = null) {
+        return plan.store.sorted(WeekPlan.VIEWS[type].list)
+          .map(({ id }) => TimetablePrint.createPage(plan, { type, id }, weekId)).filter(({ isEmpty }) => !isEmpty);
+      }
+
+      /**
+       * Inhalt einer Seite: { view, isEmpty, rows: [{ period, isBreak, days: [{ day, courses, supervisions }] }] }.
+       * Aufsichten stehen nur in den Plänen der Lehrkräfte und Aufsichtsbereiche, Pausen nur, wenn es dort etwas zu zeigen gibt.
+       */
+      static createPage(plan, view, weekId = null) {
+        const cards = plan.getCards(view, weekId);
+        const supervisions = plan.supervisions.getCards(view, weekId);
+        const isArea = view.type === 'area';
+        // Zu diesen Zeiten muss der Bereich besetzt sein, auch wenn noch niemand eingeteilt ist.
+        const needed = (isArea && plan.store.find('supervisionAreas', view.id)?.periodIds) || [];
+        // Auch eine Zeit, die nach einer Änderung der Stundentafel keine Pause mehr ist, kann noch Aufsichten haben.
+        const rows = plan.rows.filter(({ period, isBreak }) => (!isBreak && !isArea)
+          || needed.includes(period.id) || supervisions.some(({ periodId }) => periodId === period.id))
+          .map(({ period, isBreak }) => {
+            const slot = plan.slotIndexes.get(period.id);
+            return {
+              period, isBreak, days: plan.days.map((day) => ({
+                day,
+                courses: isBreak ? [] : cards.filter((card) => card.day === day && card.start <= slot && card.end >= slot).map(({ course }) => course),
+                supervisions: supervisions.filter((card) => card.day === day && card.periodId === period.id).map(({ supervision }) => supervision)
+              }))
+            };
+          });
+        return { view, rows, isEmpty: !cards.length && !supervisions.length };
       }
     }
 
@@ -7693,7 +7763,7 @@
         this.weekLayout.hidden = !timetable;
         this.addCourseButton.disabled = !timetable;
         document.getElementById('open-locks').disabled = !timetable;
-        for (const id of ['open-conflicts', 'toggle-left', 'toggle-right', 'toggle-plan']) document.getElementById(id).disabled = !timetable;
+        for (const id of ['open-conflicts', 'print-timetable', 'toggle-left', 'toggle-right', 'toggle-plan']) document.getElementById(id).disabled = !timetable;
         this.courseRows = [];
         if (!timetable) {
           for (const button of [this.mergeCoursesButton, this.duplicateButton, this.undoButton, this.redoButton, this.removeLessonButton]) button.disabled = true;
@@ -13236,6 +13306,10 @@
           this.prepareCalendarPrint();
           return;
         }
+        if (!this.store.isLocked && this.isViewActive('stundenplan')) {
+          document.body.classList.toggle('print-plan', this.prepareTimetablePrint());
+          return;
+        }
         const job = this.getPrintJob();
         document.body.classList.toggle('print-plan', Boolean(job));
         if (!job) return;
@@ -13293,6 +13367,132 @@
           el('thead', {}, el('tr', {}, ...columns.map(([text, width]) =>
             el('th', { scope: 'col', style: `width:${width}%` }, text)))),
           el('tbody', {}, ...rows));
+      }
+    });
+    /* ===== Stundenplan drucken: Dialog mit Vorschau. Vorschau und Ausdruck zeigen dieselben Seiten. ===== */
+    UI.addPart({
+      setup() {
+        const byId = (id) => document.getElementById(id);
+        this.timetablePrintDialog = byId('timetable-print-dialog');
+        this.timetablePrintForm = byId('timetable-print-form');
+        // Wahl aus dem Dialog, bis der Druck beendet ist. Ohne Dialog, also bei Strg+P, gilt der angezeigte Plan.
+        this.timetablePrintChoice = null;
+        byId('timetable-print-kind').append(...Object.entries(TimetablePrint.KINDS).map(([value, title]) => el('option', { value }, title)));
+        byId('print-timetable').addEventListener('click', () => this.openTimetablePrint());
+        byId('timetable-print-cancel').addEventListener('click', () => this.timetablePrintDialog.close());
+        this.timetablePrintForm.addEventListener('change', () => this.updateTimetablePrint());
+        this.timetablePrintForm.addEventListener('submit', (event) => {
+          event.preventDefault();
+          this.timetablePrintChoice = this.readTimetablePrint();
+          this.timetablePrintDialog.close();
+          window.print();
+        });
+        this.timetablePrintDialog.addEventListener('close', () => byId('timetable-print-preview').replaceChildren());
+        window.addEventListener('afterprint', () => { this.timetablePrintChoice = null; });
+      }
+    }, class {
+      openTimetablePrint() {
+        if (!this.getTimetable() || !this.weekView) {
+          this.notify('Zum Drucken fehlen noch Klassen, Lehrkräfte, Räume oder Aufsichtsbereiche in den Stammdaten.', 'warning');
+          return;
+        }
+        const { kind, scope } = this.timetablePrintForm.elements;
+        kind.value = this.weekView.type;
+        scope.value = 'all';
+        this.updateTimetablePrint();
+        this.timetablePrintDialog.showModal();
+        kind.focus();
+      }
+
+      readTimetablePrint() {
+        const { kind, scope } = this.timetablePrintForm.elements;
+        return { type: kind.value, isSingle: scope.value === 'one' };
+      }
+
+      updateTimetablePrint() {
+        const { kind, scope } = this.timetablePrintForm.elements;
+        kind.disabled = scope.value === 'one';
+        if (kind.disabled) kind.value = this.weekView.type;
+        const pages = this.getTimetablePages(this.readTimetablePrint());
+        const week = this.getPrintWeek();
+        const content = { teacher: 'Unterricht und Aufsichten', area: 'Aufsichten' }[kind.value] ?? 'Unterricht';
+        document.getElementById('timetable-print-hint').textContent = `${pages.length === 1 ? '1 Seite' : `${pages.length} Seiten`}, `
+          + `${week ? `nur KW ${week.number}` : 'alle Wochen'}, wie im Wochenplan gewählt.${kind.disabled ? '' : ` Ohne ${content} entsteht keine Seite.`}`;
+        document.getElementById('timetable-print-submit').disabled = !pages.length;
+        const preview = document.getElementById('timetable-print-preview');
+        preview.replaceChildren(...(pages.length ? pages.map((page) => this.createTimetablePage(page, 'h3'))
+          : [el('p', { class: 'timetable-page' }, kind.value === 'area' ? 'Keine Aufsichten im Plan.' : 'Kein Unterricht im Plan.')]));
+        preview.scrollTop = 0;
+      }
+
+      getPrintWeek() {
+        return this.getTeachingWeeks().find(({ id }) => id === this.weekId) ?? null;
+      }
+
+      /** isSingle: nur der angezeigte Plan, auch wenn er leer ist. */
+      getTimetablePages({ type, isSingle }) {
+        return isSingle ? [TimetablePrint.createPage(this.weekPlan, this.weekView, this.weekId)]
+          : TimetablePrint.listPages(this.weekPlan, type, this.weekId);
+      }
+
+      /** Zum Beispiel "Klasse 1a" oder "Lehrkraft Muster, Anna (MUS)". */
+      describePrintView({ type, id }) {
+        const { list } = WeekPlan.VIEWS[type];
+        const item = this.store.find(list, id);
+        const short = item[LISTS[list].key];
+        const name = this.describeOption(list, item).slice(short.length + 3);
+        return `${TimetablePrint.KINDS[type]} ${name ? `${name} (${short})` : short}`;
+      }
+
+      createTimetablePage({ view, rows }, heading) {
+        const title = this.describePrintView(view);
+        const { name, validFrom, isDraft } = this.getTimetable();
+        const format = (date) => parseDate(date).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        const week = this.getPrintWeek();
+        const details = [name, isDraft && 'Entwurf', validFrom && `gültig ab ${format(validFrom)}`, week && `KW ${week.number} (${format(week.from)}–${format(week.to)})`];
+        const info = [this.store.data.school.name, details.filter(Boolean).join(', '), `Stand: ${format(toIsoDate(new Date()))}`];
+        return el('section', { class: 'print-page timetable-page' }, el(heading, {}, title), el('p', {}, info.filter(Boolean).join(' · ')),
+          el('table', { 'aria-label': title },
+            el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Std.'), ...this.weekPlan.days.map((day) => el('th', { scope: 'col' }, WEEKDAYS[day - 1])))),
+            el('tbody', {}, ...rows.map(({ period, isBreak, days }) => el('tr', { class: isBreak ? 'is-break' : null }, el('th', { scope: 'row' }, period.short),
+              ...days.map((cell) => el('td', {}, ...this.createPrintCell(view, period, cell))))))));
+      }
+
+      /** Unterricht und Aufsichten eines Felds, je Eintrag eine Zeile. Wofür die Seite gilt, steht wie im Wochenplan nur dabei, wenn weitere beteiligt sind. */
+      createPrintCell(view, period, { day, courses, supervisions }) {
+        const getCycle = ({ cycleId }) => (cycleId && !this.weekId ? ` (${this.describePrintCycle(cycleId)})` : '');
+        const area = view.type === 'area' && this.store.find('supervisionAreas', view.id);
+        const staff = area && this.weekPlan.supervisions.getStaff(area, day, period.id, this.weekId);
+        return [
+          ...courses.map((course) => {
+            const details = Object.entries(Courses.RESOURCES).filter(([type, { key }]) => type !== view.type || course[key].length > 1)
+              .map(([, { key }]) => this.describeLinks(key, course[key]));
+            return el('div', {}, el('strong', {}, this.describeLinks('subjectId', [course.subjectId].filter(Boolean)) || 'Ohne Fach'),
+              ` ${details.filter(Boolean).join(' · ')}${getCycle(course)}`);
+          }),
+          ...supervisions.map((item) => el('div', {}, (area ? this.describeLinks('teacherIds', item.teacherIds) || 'ohne Lehrkraft'
+            : `Aufsicht ${this.describeArea(item.areaId)}${item.teacherIds.length > 1 ? ` ${this.describeLinks('teacherIds', item.teacherIds)}` : ''}`) + getCycle(item))),
+          ...(staff?.isShort ? [el('div', { class: 'print-gap' }, this.describeStaff(staff))] : [])
+        ];
+      }
+
+      describePrintCycle(cycleId) {
+        return this.store.find('cycles', cycleId)?.name || this.describeCycle(cycleId);
+      }
+
+      /** Baut den Ausdruck auf. Rückgabe: false, wenn es keinen Stundenplan gibt. */
+      prepareTimetablePrint() {
+        if (!this.getTimetable() || !this.weekView || !this.weekPlan) return false;
+        const choice = this.timetablePrintChoice ?? (this.timetablePrintDialog.open ? this.readTimetablePrint() : { type: this.weekView.type, isSingle: true });
+        const pages = this.getTimetablePages(choice);
+        const week = this.getPrintWeek();
+        const subject = choice.isSingle ? this.describePrintView(this.weekView) : WeekPlan.VIEWS[choice.type].title;
+        // Der Seitentitel wird zum vorgeschlagenen Namen der PDF-Datei.
+        document.title = ['Stundenplan', subject, week && `KW ${week.number}`].filter(Boolean).join(' ');
+        this.printArea.replaceChildren(...pages.map((page) => this.createTimetablePage(page, 'h1')));
+        this.store.addLog('Druck / PDF', `Stundenplan „${this.getTimetable().name}“, ${subject}, ${week ? `KW ${week.number}` : 'alle Wochen'}, Seiten: ${pages.length}`, 'Druckdialog geöffnet');
+        this.renderLog();
+        return true;
       }
     });
 

@@ -6,6 +6,7 @@ Hier stehen die sichtbaren Änderungen, die neuesten zuerst.
 
 Diese Neuerungen sind in Version 0.12.4 noch nicht enthalten.
 
+- Stundenplan drucken oder als PDF speichern: eine Seite je Klasse, Lehrkraft, Raum oder Aufsichtsbereich, mit Vorschau, auf Wunsch nur der angezeigte Plan. Strg+P druckt den angezeigten Plan. Siehe [Pläne und Kalender drucken](aufgaben/drucken.md#stundenplan-drucken).
 - Ist im Wochenplan eine Stunde oder Aufsicht ausgewählt, ordnet ein Doppelklick in der Auswahl ihr den Wert zu, zusätzlich oder als Ersatz. Nur ohne Auswahl wechselt der Doppelklick die Ansicht. Siehe [Unterricht in den Wochenplan setzen](aufgaben/wochenplan-bearbeiten.md).
 - Ist im Wochenplan eine Stunde gewählt, sind in der Auswahl alle zu dieser Zeit freien Lehrkräfte, Klassen und Räume grün hinterlegt.
 - UVs lassen sich im Menüband mit „Duplizieren“ kopieren. Siehe [Unterricht planen](aufgaben/unterricht-planen.md).

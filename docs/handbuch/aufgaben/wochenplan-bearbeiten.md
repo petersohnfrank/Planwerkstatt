@@ -6,7 +6,7 @@ Im Menüband finden Sie die Aktionen in den Gruppen „Plan“, „Unterricht“
 
 Eine gesetzte Zeit heißt hier „Stunde“. Eine Doppelstunde ist eine Stunde im Plan, die zwei Zeiten belegt.
 
-Der Wochenplan wirkt sich nicht auf die Vertretungen aus. Für die Pausen siehe [Aufsichten planen](aufsichten-planen.md). Den Stundenplan können Sie nicht ausdrucken.
+Der Wochenplan wirkt sich nicht auf die Vertretungen aus. Für die Pausen siehe [Aufsichten planen](aufsichten-planen.md). Zum Ausdruck siehe [Stundenplan drucken](drucken.md#stundenplan-drucken).
 
 <!-- SCREENSHOT: Wochenplan einer Beispielklasse mit einigen gesetzten Stunden, links die Auswahl, rechts die UV-Tabelle mit der Spalte „Offen“ -->
 

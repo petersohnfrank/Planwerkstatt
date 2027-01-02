@@ -119,11 +119,11 @@ Technische Vorgaben:
 **Vorschlag für die Umsetzung** (vom User angenommen, nach jedem Schritt Bestätigung durch den User)
 
 1. **Grundlage (umgesetzt: `js/core/timetables.js`, `js/ui/timetable.js`):** Aufsichtsbereiche in den Stammdaten, Datenmodell der Pläne, Reiter „Stundenplan“ mit Plänen verwalten, abschaltbar in den Einstellungen.
-2. **UVs (umgesetzt: `js/core/courses.js`, `js/core/locks.js`, `js/ui/courses.js`, `js/ui/course-form.js`, `js/ui/locks.js`):** Tabelle, Formular, Zusammenfassen und Sperrzeiten.
+2. **UVs (umgesetzt: `js/core/courses.js`, `js/core/locks.js`, `js/ui/courses.js`, `js/ui/course-actions.js`, `js/ui/course-form.js`, `js/ui/locks.js`):** Tabelle, Formular, Zusammenfassen und Sperrzeiten.
 3. **Wochenplan (umgesetzt: `js/core/week-plan.js`, `js/ui/week.js`, `js/ui/week-edit.js`, `js/ui/week-drag.js`):** Dazu die Spalte „Offen“, „nur offene“ und „Rückgängig/Wiederholen“ im Menüband. Ansichten, Wochenauswahl, Setzen, Verschieben und Verlängern per Maus und Tastatur, Blöcke, Warnungen.
 4. **Ziehbereich und Aufsichten (umgesetzt: `js/core/supervisions.js`, `js/core/course-drop.js`, `js/ui/palette.js`, `js/ui/palette-drop.js`, `js/ui/assign.js`, `js/ui/supervisions.js`):** Auswahlboxen links, Ablegen mit Rückfrage, Aufsichten, Plan je Aufsichtsbereich.
 5. **Übersicht (umgesetzt: `js/core/conflicts.js`, `js/ui/conflicts.js`, `js/ui/week-panes.js`):** Konflikte, unbesetzte Aufsichten, zweiter Plan.
-6. **Ausdruck.**
+6. **Ausdruck (umgesetzt: `js/core/timetable-print.js`, `js/ui/timetable-print.js`):** Dialog mit Vorschau, eine Seite je Klasse, Lehrkraft, Raum oder Aufsichtsbereich.
 
 Die Schritte 1 und 2 entsprechen Stufe 2, die Schritte 3 bis 6 Stufe 3.
 
@@ -173,7 +173,7 @@ Vom User festgelegt:
 - **Zweiter Plan folgt der Auswahl im ersten** (abschaltbar): Eine gewählte Stunde im Plan einer Lehrkraft öffnet rechts den Plan der Klasse und umgekehrt, im Plan eines Raums den der Klasse. Bei mehreren Werten gilt der erste, ein bereits gezeigter passender bleibt stehen. Aufsichten wechseln ebenso zwischen Lehrkraft und Aufsichtsbereich. Hat die gewählte Stunde einen Konflikt, zeigt der zweite Plan den der anderen beteiligten Stunde und markiert sie. Ein Klick in der Übersicht der Konflikte öffnet dafür beide Pläne. Eine Auswahl im zweiten Plan verändert den ersten nicht.
 - **Lange Einträge:** Passt der Text nicht in den Eintrag, lässt er sich darin scrollen.
 - **Zeilenhöhe:** unter dem Wochenplan einstellbar, „Einpassen“ zeigt den ganzen Tag ohne Scrollen. Gilt nur für den Browser.
-- **Ausdruck:** eine Seite je Klasse, Lehrkraft oder Raum, wahlweise nur der angezeigte Plan, für die angezeigte Woche oder alle Wochen. Aufsichten stehen im Plan der Lehrkraft und im eigenen Ausdruck je Aufsichtsbereich, nicht in den Plänen der Klassen und Räume.
+- **Ausdruck:** eine Seite je Klasse, Lehrkraft oder Raum, wahlweise nur der angezeigte Plan, für die angezeigte Woche oder alle Wochen. Aufsichten stehen im Plan der Lehrkraft und im eigenen Ausdruck je Aufsichtsbereich, nicht in den Plänen der Klassen und Räume. Strg+P druckt den angezeigten Plan. Pausen erscheinen nur, wenn eine Aufsicht darin liegt, beim Aufsichtsbereich auch zu allen Zeiten, die besetzt sein müssen.
 
 Alles muss auch ohne Ziehen per Tastatur gehen (siehe Stufe 3).
 

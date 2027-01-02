@@ -63,7 +63,7 @@ UI.addPart({
     this.weekLayout.hidden = !timetable;
     this.addCourseButton.disabled = !timetable;
     document.getElementById('open-locks').disabled = !timetable;
-    for (const id of ['open-conflicts', 'toggle-left', 'toggle-right', 'toggle-plan']) document.getElementById(id).disabled = !timetable;
+    for (const id of ['open-conflicts', 'print-timetable', 'toggle-left', 'toggle-right', 'toggle-plan']) document.getElementById(id).disabled = !timetable;
     this.courseRows = [];
     if (!timetable) {
       for (const button of [this.mergeCoursesButton, this.duplicateButton, this.undoButton, this.redoButton, this.removeLessonButton]) button.disabled = true;
