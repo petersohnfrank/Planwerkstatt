@@ -793,7 +793,7 @@
       border-left: 1px solid var(--border-color);
     }
     .month-table tbody tr:last-child th { border-bottom: 0; }
-    .month-table .weekend { background: var(--bg-color); }
+    .month-table .no-school { background: var(--bg-color); }
     .month-table .free-day { background: var(--accent-soft-color); }
     .month-table .other-month > * { opacity: 0.6; }
     .day-head { display: flex; align-items: center; justify-content: space-between; min-height: 1.75rem; }
@@ -939,7 +939,7 @@
       #print-area .month-table { min-width: 0; }
       #print-area .month-table th:first-child { width: 10mm; padding-inline: 0; }
       #print-area .month-table td { height: 23mm; padding: 1mm; }
-      #print-area .month-table .weekend { background: none; }
+      #print-area .month-table .no-school { background: none; }
       /* Browser drucken Hintergründe meist nicht mit, deshalb steht „frei“ auch im Text. */
       #print-area .month-table .free-day { background: #eeeeee; }
       #print-area .day-head { min-height: 0; }
@@ -1107,7 +1107,7 @@
           </fieldset>
           <div class="actions">
             <label class="check"><input type="checkbox" name="issues">Nur mit Warnungen</label>
-            <button class="btn" type="button" id="reset-filters" title="Zeitraum heute bis Freitag, alle Filter aus">Filter zurücksetzen</button>
+            <button class="btn" type="button" id="reset-filters" title="Zeitraum heute bis zum letzten Unterrichtstag der Woche, alle Filter aus">Filter zurücksetzen</button>
           </div>
         </form>
         <div id="plan-content"></div>
@@ -1261,7 +1261,7 @@
           <fieldset class="checks" aria-labelledby="school-days-title" aria-describedby="school-days-hint">
             <div class="check-list" id="school-days"></div>
           </fieldset>
-          <p class="hint" id="school-days-hint">Gilt für die Kalenderwochen, den Abgleich der Ausnahmen, den voreingestellten Zeitraum der Vertretungen und das Kopieren auf den nächsten Schultag. Mindestens ein Tag bleibt ausgewählt. Wird mit „Speichern“ in die Datei übernommen und beim Öffnen daraus geladen.</p>
+          <p class="hint" id="school-days-hint">Gilt für die Kalenderwochen, den Abgleich der Ausnahmen, den voreingestellten Zeitraum der Vertretungen, das Kopieren auf den nächsten Schultag und die Monatsansicht des Kalenders. Mindestens ein Tag bleibt ausgewählt. Wird mit „Speichern“ in die Datei übernommen und beim Öffnen daraus geladen.</p>
         </div>
       </div>
       <div class="view" data-settings="funktionen">
@@ -4123,9 +4123,10 @@
         return this.data[name].find((item) => item.id === id);
       }
 
+      /** Groß- und Kleinschreibung zählt nicht, wie überall beim Vergleich von Kürzeln und Namen. */
       isKeyTaken(name, value, ownId) {
         const { key } = LISTS[name];
-        return this.data[name].some((item) => item[key] === value && item.id !== ownId);
+        return this.data[name].some((item) => item[key].toLowerCase() === value.toLowerCase() && item.id !== ownId);
       }
 
       updateSetting(key, value) {
@@ -4183,8 +4184,12 @@
           }
         }
         this.persist();
+        // Ältere Daten können „Mus“ und „MUS“ enthalten; was schon vorher da war, steht nicht im Weg.
+        const before = new Set(this.data[name].map((item) => item.id));
         return () => {
-          const free = removed.filter(({ id, key }) => !this.isKeyTaken(name, key, id));
+          const added = new Set(this.data[name].filter((item) => !before.has(item.id))
+            .map((item) => item[LISTS[name].key].toLowerCase()));
+          const free = removed.filter(({ key }) => !added.has(key.toLowerCase()));
           // Rückwärts wiederherstellen, damit jede gemerkte Stelle stimmt.
           for (const { restore } of [...free].reverse()) restore();
           for (const { id, groups } of free) {
@@ -4275,7 +4280,8 @@
       }
 
       findTeacher(short) {
-        return this.data.teachers.find((item) => item.short.toLowerCase() === short.toLowerCase());
+        return this.data.teachers.find((item) => item.short === short)
+          ?? this.data.teachers.find((item) => item.short.toLowerCase() === short.toLowerCase());
       }
 
       /** Merkt sich den Inhalt der letzten Mail, um spätere Änderungen zu erkennen. */
@@ -4352,9 +4358,12 @@
         const rows = CSV_Parser.parseColumns(text, list.csv.delimiter, list.csv.columns,
           list.csv.optionalColumns);
         const timeKeys = list.fields.filter((field) => field.type === 'time').map((field) => field.key);
-        const byKey = new Map(this.data[name].map((item) => [item[list.key], item]));
+        // Gleiche Schreibweise geht vor, sonst zählt Groß- und Kleinschreibung nicht.
+        const find = (value) => this.data[name].find((item) => item[list.key] === value)
+          ?? this.data[name].find((item) => item[list.key].toLowerCase() === value.toLowerCase());
         const added = new Set();
         const updated = new Set();
+        const respelled = new Set();
         let skipped = 0;
         let badTimes = 0;
 
@@ -4365,20 +4374,21 @@
             if (row[key] && !time) badTimes++;
             row[key] = time;
           }
-          const existing = byKey.get(row[list.key]);
+          const existing = find(row[list.key]);
           if (existing) {
+            const [before, after] = [existing[list.key], row[list.key]];
+            if (before !== after) respelled.add(`${before} → ${after}`);
             // Leere Felder der CSV-Datei überschreiben keine vorhandenen Angaben.
             for (const [key, value] of Object.entries(row)) if (value) existing[key] = value;
             if (!added.has(existing)) updated.add(existing);
           } else {
             const item = { id: createId(), ...row };
             this.data[name].push(item);
-            byKey.set(item[list.key], item);
             added.add(item);
           }
         }
         this.persist();
-        return { added: added.size, updated: updated.size, skipped, badTimes };
+        return { added: added.size, updated: updated.size, skipped, badTimes, respelled: [...respelled] };
       }
 
       /** Unverschlüsselte Dateien enthalten keinen API-Key; für dieselbe Schule bleibt der vorhandene. */
@@ -6589,12 +6599,13 @@
       createMonthTable(events, isInteractive) {
         const today = toIsoDate(new Date());
         const freeTimes = this.store.getFreeTimes();
+        const { schoolDays } = this.store.data.settings;
         const createDay = ({ date, isInMonth, events: dayEvents }) => {
           const day = parseDate(date);
           const label = day.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
           const isToday = isInteractive && date === today;
           const className = [!isInMonth && 'other-month', freeTimes.getDay(date)?.isAllDay && 'free-day',
-            isToday && 'is-today', day.getDay() % 6 === 0 && 'weekend'].filter(Boolean).join(' ');
+            isToday && 'is-today', !isSchoolDay(day, schoolDays) && 'no-school'].filter(Boolean).join(' ');
           const number = el('time', { datetime: date, 'aria-label': `${isToday ? 'Heute, ' : ''}${label}` }, String(day.getDate()));
           const head = el('div', { class: 'day-head' }, number);
           if (isInteractive) {
@@ -7051,7 +7062,8 @@
         const keyLabel = list.fields.find((field) => field.key === list.key).label;
         let problem = '';
         if (!values[list.key]) problem = `Bitte ${keyLabel} angeben.`;
-        else if (this.store.isKeyTaken(name, values[list.key], id)) {
+        // Ein unveränderter Schlüssel darf bleiben, auch wenn ältere Daten ihn doppelt enthalten.
+        else if (values[list.key] !== this.store.find(name, id)?.[list.key] && this.store.isKeyTaken(name, values[list.key], id)) {
           problem = `„${values[list.key]}“ ist bereits vorhanden.`;
         }
         keyInput.setCustomValidity(problem);
@@ -7139,9 +7151,12 @@
         const parts = [`${result.added} neu`, `${result.updated} abgeglichen`];
         if (result.skipped) parts.push(`übersprungene Zeilen ohne Kürzel: ${result.skipped}`);
         if (result.badTimes) parts.push(`nicht übernommene ungültige Uhrzeiten: ${result.badTimes}`);
+        if (result.respelled.length) {
+          parts.push(`nur in Groß- und Kleinschreibung verschieden und deshalb zusammengeführt, bitte prüfen: ${result.respelled.join(', ')}`);
+        }
         const isEmpty = !result.added && !result.updated;
         this.notify(`${LISTS[name].title} aus „${file.name}“: ${parts.join(', ')}.`,
-          isEmpty || result.skipped || result.badTimes ? 'warning' : 'info');
+          isEmpty || result.skipped || result.badTimes || result.respelled.length ? 'warning' : 'info');
       }
     });
 
@@ -7567,15 +7582,19 @@
       renderNotify() {
         const today = toIsoDate(new Date());
         const [from, to] = [this.planFrom.value > today ? this.planFrom.value : today, this.planTo.value];
+        const isPast = Boolean(to && to < today);
+        const range = isPast ? 'Der Zeitraum liegt in der Vergangenheit.'
+          : to && to < from ? 'Der Zeitraum ist ungültig, das Enddatum liegt vor dem Anfangsdatum.' : `Zeitraum: ${this.describeRange(from, to)}.`;
         document.getElementById('notify-range').textContent =
-          `Zeitraum: ${this.describeRange(from, to)}. Er richtet sich nach der Auswahl über der Tabelle, Spaltenfilter zählen nicht.`;
+          `${range} Er richtet sich nach der Auswahl über der Tabelle, Spaltenfilter zählen nicht.`;
         this.notifyStatus.textContent = '';
 
         const people = Mailer.collect(this.store.sortedEntries(), this.store.data.notifications,
           (date) => date >= from && (!to || date <= to));
         if (!people.length) {
           this.notifyContent.replaceChildren(
-            this.createEmptyState('Keine Vertretungen in diesem Zeitraum.', 'Der Zeitraum lässt sich über der Tabelle ändern.'));
+            this.createEmptyState('Keine Vertretungen in diesem Zeitraum.',
+              `${isPast ? 'Benachrichtigt wird nur über Vertretungen ab heute. ' : ''}Der Zeitraum lässt sich über der Tabelle ändern.`));
           return;
         }
         const baseUrl = Mailer.getBaseUrl(this.store.data.school.mailUrl);

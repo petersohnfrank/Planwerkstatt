@@ -20,6 +20,12 @@ Die Datei `tableExport.csv` ist eine CSV-Datei mit Komma und den Spalten `Stunde
 
 Beim Import von Lehrkräften und Stundentafel werden Einträge mit gleichem Kürzel aktualisiert und neue ergänzt. Gelöscht wird nichts. Leere Felder der Datei überschreiben nichts. Dieser Import lässt sich nicht mit „Rückgängig“ zurücknehmen.
 
+Groß- und Kleinschreibung zählt beim Vergleich nicht. Steht in der App „Mus“ und in der Datei „MUS“, entsteht kein zweiter Eintrag. Der vorhandene Eintrag wird aktualisiert und erhält die Schreibweise der Datei. Die Meldung nennt solche Fälle:
+
+„… nur in Groß- und Kleinschreibung verschieden und deshalb zusammengeführt, bitte prüfen: Mus → MUS“
+
+Prüfen Sie diese Einträge. Gibt es bereits beide Schreibweisen, aktualisiert die App den Eintrag mit genau der Schreibweise aus der Datei.
+
 ## Lerngruppen aus Excel oder CSV
 
 Möglich sind `.xlsx` und CSV (Komma, Semikolon oder Tabulator). Das alte Format `.xls` und Dateien mit Kennwort gehen nicht. Die App erkennt zwei Aufbauten an der Kopfzeile:

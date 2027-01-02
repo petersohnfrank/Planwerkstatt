@@ -13,6 +13,19 @@ await ev("(()=>{const a=app.store.saveItem('classes',{name:'5a'}),b=app.store.sa
 await go('stammdaten/klassen');const cid=await ev("app.store.data.classes[0].id"),G=()=>ev('app.store.data.groups[0].classIds.length');
 await click(`#master-content [data-delete="${cid}"]`);await click('#confirm-ok');eq('Klasse weg',[await ev('app.store.data.classes.length'),await G()],[1,1]);await undo();eq('Klasse samt Zuordnung zurueck',[await ev('app.store.data.classes.map(c=>c.name)'),await G()],[['5a','5b'],2]);
 await click(`#master-content [data-delete="${cid}"]`);await click('#confirm-ok');await ev("app.store.saveItem('classes',{name:'5a'});1");await undo();eq('kein Doppel',await ev("app.store.data.classes.filter(c=>c.name==='5a').length"),1);has('erklaert',await notice(),'neu angelegt');
+// Groß- und Kleinschreibung: kein neues Doppel, ältere Paare bleiben bearbeitbar und wiederherstellbar
+const shorts=()=>ev("app.store.data.teachers.map(t=>t.short+t.lastName)"),save=()=>ev("app.submitEdit(false)"),inp=(k,v)=>ev(`document.getElementById('edit-${k}').value='${v}'`);
+await ev("app.store.saveItem('teachers',{short:'Mus',lastName:'A',firstName:'',email:''});1");await go('stammdaten/lehrkraefte');
+await click('#add-item');await inp('short','MUS');await save();eq('MUS neben Mus abgelehnt',[await ev("document.getElementById('edit-short').validationMessage"),await shorts()],['„MUS“ ist bereits vorhanden.',['MusA']]);await ev('app.editDialog.close()');
+eq('CSV gleicht ab',await ev("(()=>{const r=app.store.importCsv('teachers','Lehrer_Kuerzel;Nachname;Vorname\\nMUS;B;\\nneu;C;\\nNEU;D;');return[r.added,r.updated,r.respelled]})()"),[1,1,['Mus → MUS','neu → NEU']]);eq('CSV ohne Doppel',await shorts(),['MUSB','NEUD']);
+const twin=await ev("(()=>{const t=app.store.saveItem('teachers',{short:'Mus',lastName:'A',firstName:'',email:''});app.render();return t.id})()");
+await ev(`app.openEdit('teachers','${twin}')`);await inp('lastName','Z');await save();eq('älteres Paar bearbeitbar',[await ev('app.editDialog.open'),await shorts()],[false,['MUSB','NEUD','MusZ']]);
+eq('CSV trifft gleiche Schreibweise',await ev("(app.store.importCsv('teachers','Lehrer_Kuerzel;Nachname;Vorname\\nMus;Y;'),app.store.data.teachers.map(t=>t.short+t.lastName))"),['MUSB','NEUD','MusY']);
+eq('älteres Paar wiederherstellbar',await ev(`(()=>{const u=app.store.deleteItem('teachers','${twin}');return[app.store.data.teachers.length,u(),app.store.data.teachers.length]})()`),[2,true,3]);
+eq('gleiche Schreibweise geht vor',await ev("['Mus','MUS','mus'].map(x=>app.store.findTeacher(x).short)"),['Mus','MUS','MUS']);
+eq('Zwilling umbenannt, trotzdem wiederherstellbar',await ev(`(()=>{const m=app.store.data.teachers.find(t=>t.short==='MUS'),u=app.store.deleteItem('teachers','${twin}');m.short='mus';const r=u();m.short='MUS';return[r,app.store.data.teachers.length]})()`),[true,3]);
+await file('#import-csv','l.csv','Lehrer_Kuerzel;Nachname;Vorname\nneU;F;\n');has('Import nennt Zusammenführung',await notice(),'NEU → neU');await ev("app.store.data.teachers.find(t=>t.short==='neU').short='NEU'");
+eq('neu vergeben, andere Schreibweise',await ev("(()=>{const t=app.store.data.teachers.find(t=>t.short==='NEU'),u=app.store.deleteItem('teachers',t.id);app.store.saveItem('teachers',{short:'neu',lastName:'E',firstName:'',email:''});return[u(),app.store.data.teachers.filter(t=>t.short.toLowerCase()==='neu').length]})()"),[false,1]);
 // Esc
 await go('plan');await click('#add-entry');await esc();eq('unveraendert: Esc schliesst',await open(),[false,false,false]);
 await click('#add-entry');await ev("document.getElementById('entry-class').focus()");await type('7c');await esc();eq('geaendert: Rueckfrage',await open(),[true,false,true]);await shot('esc');

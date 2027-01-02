@@ -245,7 +245,8 @@ UI.addPart({
     const keyLabel = list.fields.find((field) => field.key === list.key).label;
     let problem = '';
     if (!values[list.key]) problem = `Bitte ${keyLabel} angeben.`;
-    else if (this.store.isKeyTaken(name, values[list.key], id)) {
+    // Ein unveränderter Schlüssel darf bleiben, auch wenn ältere Daten ihn doppelt enthalten.
+    else if (values[list.key] !== this.store.find(name, id)?.[list.key] && this.store.isKeyTaken(name, values[list.key], id)) {
       problem = `„${values[list.key]}“ ist bereits vorhanden.`;
     }
     keyInput.setCustomValidity(problem);
@@ -333,9 +334,12 @@ UI.addPart({
     const parts = [`${result.added} neu`, `${result.updated} abgeglichen`];
     if (result.skipped) parts.push(`übersprungene Zeilen ohne Kürzel: ${result.skipped}`);
     if (result.badTimes) parts.push(`nicht übernommene ungültige Uhrzeiten: ${result.badTimes}`);
+    if (result.respelled.length) {
+      parts.push(`nur in Groß- und Kleinschreibung verschieden und deshalb zusammengeführt, bitte prüfen: ${result.respelled.join(', ')}`);
+    }
     const isEmpty = !result.added && !result.updated;
     this.notify(`${LISTS[name].title} aus „${file.name}“: ${parts.join(', ')}.`,
-      isEmpty || result.skipped || result.badTimes ? 'warning' : 'info');
+      isEmpty || result.skipped || result.badTimes || result.respelled.length ? 'warning' : 'info');
   }
 });
 

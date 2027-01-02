@@ -6,6 +6,10 @@ Hier stehen die sichtbaren Änderungen, die neuesten zuerst.
 
 Diese Neuerungen sind in der heruntergeladenen Version 0.12.1 noch nicht enthalten.
 
+- Kürzel und Bezeichnungen in Stammdaten und Vorlagen gelten auch dann als doppelt, wenn sie sich nur in Groß- und Kleinschreibung unterscheiden. Der CSV-Import legt solche Einträge nicht doppelt an und nennt die zusammengeführten. Siehe [Stammdaten importieren](aufgaben/stammdaten-importieren.md).
+- Die Monatsansicht des Kalenders hebt die Tage ohne Unterricht nach den eingestellten Unterrichtstagen hervor. Siehe [Termine führen](aufgaben/kalender-fuehren.md).
+- „Benachrichtigen“ meldet, wenn der Zeitraum in der Vergangenheit liegt oder das Enddatum vor dem Anfangsdatum. Siehe [Lehrkräfte benachrichtigen](aufgaben/lehrkraefte-benachrichtigen.md).
+- Der Hinweis bei „Filter zurücksetzen“ nennt den letzten Unterrichtstag der Woche statt immer den Freitag.
 - Neuer Bereich „Planung“ in den Einstellungen mit Schuljahr, Beginn des 2. Halbjahres und Unterrichtstagen. Siehe [Einstellungen](einstellungen.md).
 - Neue Liste „Perioden“ in den Stammdaten für Unterricht, der nicht jede Woche stattfindet. Siehe [Perioden anlegen](aufgaben/perioden-anlegen.md).
 - Der Reiter „Fehlzeiten“ heißt jetzt „Ausnahmen“. Vorhandene Einträge, Dateien und Lesezeichen bleiben nutzbar.

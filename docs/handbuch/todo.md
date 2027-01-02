@@ -1,0 +1,31 @@
+# TODO: Fehlende Angaben
+
+Erledigte Punkte werden hier und an der markierten Stelle entfernt.
+
+## Fehlende Angaben
+
+- [ ] [Erste Schritte](erste-schritte.md): Welche weiteren Browser (z. B. Firefox, Safari) sind für die ganze App freigegeben?
+- [ ] [Erste Schritte](erste-schritte.md): Wo erhält die Schule den API-Key im Schulportal?
+- [ ] [Lehrkräfte per E-Mail benachrichtigen](aufgaben/lehrkraefte-benachrichtigen.md): Welche Webmail-Programme unterstützen diese Links? Beispiel für Anwender ergänzen.
+- [ ] [Stammdaten importieren](aufgaben/stammdaten-importieren.md): Wo wird diese Datei im Schulportal erzeugt?
+- [ ] [Stammdaten importieren](aufgaben/stammdaten-importieren.md): Aus welchem Programm stammt tableExport.csv?
+- [ ] [Stammdaten importieren](aufgaben/stammdaten-importieren.md): Aus welchen Programmen stammen die beiden Dateiarten?
+- [ ] [Termine importieren und Ferien abrufen](aufgaben/termine-uebernehmen.md): Über welchen Menüpunkt im Schulportal wird die CSV-Datei erzeugt (Tooladmin)?
+
+## Fehlende Bilder
+
+- [ ] [Planwerkstatt: Benutzerhandbuch](index.md): Reiter „Vertretungen“ mit Menüband und einem Beispielplan
+- [ ] [Erste Schritte](erste-schritte.md): Leere App nach dem ersten Öffnen, mit der Frage nach der wöchentlichen Update-Suche
+- [ ] [App aktualisieren](aufgaben/app-aktualisieren.md): Dialog „Version … ist verfügbar“
+- [ ] [Ausnahmen erfassen](aufgaben/ausnahmen-erfassen.md): Reiter „Ausnahmen“ mit Abgleich und offenen Tagen
+- [ ] [Daten mit einem Passwort schützen](aufgaben/daten-verschluesseln.md): Schritt mit dem Wiederherstellungscode (mit erfundenem Code)
+- [ ] [Plan und Kalender drucken](aufgaben/drucken.md): Dialog „Drucken“
+- [ ] [Plan ins Schulportal übertragen](aufgaben/ins-schulportal-uebertragen.md): Reiter „Export & Log“ mit Upload-Bereich und Protokoll
+- [ ] [Termine führen](aufgaben/kalender-fuehren.md): Monatsansicht mit einigen Beispielterminen
+- [ ] [Lehrkräfte per E-Mail benachrichtigen](aufgaben/lehrkraefte-benachrichtigen.md): Dialog „Lehrkräfte benachrichtigen“ mit erfundenen Lehrkräften
+- [ ] [Perioden anlegen](aufgaben/perioden-anlegen.md): Formular einer Periode mit Wochenauswahl
+- [ ] [Stammdaten importieren](aufgaben/stammdaten-importieren.md): Dialog „Lerngruppen importieren“ mit Vorschau
+- [ ] [Stammdaten pflegen](aufgaben/stammdaten-pflegen.md): Liste „Lehrkräfte“ mit Suche und Seitenleiste
+- [ ] [Termine importieren und Ferien abrufen](aufgaben/termine-uebernehmen.md): Dialog „Termine übernehmen“
+- [ ] [Vertretung eintragen](aufgaben/vertretung-eintragen.md): Formular „Vertretung hinzufügen“ mit Beispieldaten
+- [ ] [Vertretungen finden, ändern und löschen](aufgaben/vertretungen-bearbeiten.md): Plan mit zwei Tagen, Spaltenfiltern und einem Eintrag mit Warnsymbol

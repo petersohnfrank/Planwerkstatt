@@ -34,7 +34,7 @@ Nicht gewarnt wird bei gewollten Überschneidungen: bei der Art „Mitbetreuung�
 | Der Eintrag ist gespeichert, liegt aber außerhalb des gewählten Zeitraums oder der Filter. | Zeitraum ändern oder „Filter zurücksetzen“. |
 | Das Enddatum liegt vor dem Anfangsdatum. | „Von“ und „bis“ prüfen. |
 | Das Ende liegt vor dem Beginn. / Die Stunde liegt vor dem Beginn. / Die Uhrzeit liegt vor dem Beginn. | Angaben der Ausnahme oder des Termins prüfen. |
-| „…“ ist bereits vorhanden. | Ein anderes Kürzel oder eine andere Bezeichnung wählen. |
+| „…“ ist bereits vorhanden. | Ein anderes Kürzel oder eine andere Bezeichnung wählen. Groß- und Kleinschreibung zählt nicht: „Mus“ und „MUS“ gelten als gleich. |
 | Bitte einen Faktor von 0,001 bis 1,000 angeben. | Faktor der Periode ändern. |
 
 ## Speichern und Öffnen
@@ -83,11 +83,14 @@ Nicht gewarnt wird bei gewollten Überschneidungen: bei der Art „Mitbetreuung�
 | Der Text ist zu lang für den Link und liegt in der Zwischenablage. | In die geöffnete Mail einfügen. |
 | Der Browser erlaubt das Kopieren nicht. | Text von Hand übertragen. |
 | Keine Vertretungen in diesem Zeitraum. | Zeitraum über der Tabelle ändern. Nur Einträge ab heute mit „Vertreter“ zählen. |
+| Der Zeitraum liegt in der Vergangenheit. | Das „bis“-Datum über der Tabelle auf heute oder später setzen. |
+| Der Zeitraum ist ungültig, das Enddatum liegt vor dem Anfangsdatum. | „Von“ und „bis“ über der Tabelle prüfen. |
 
 ## Importe
 
 | Meldung | Lösung |
 |---|---|
+| … nur in Groß- und Kleinschreibung verschieden und deshalb zusammengeführt, bitte prüfen: … | Beim CSV-Import wurden vorhandene Einträge aktualisiert und haben jetzt die Schreibweise der Datei. Die genannten Einträge [prüfen](aufgaben/stammdaten-importieren.md). |
 | In der Datei fehlen diese Spalten: … | Die richtige Datei wählen oder Spaltennamen prüfen. |
 | Ein Anführungszeichen in der CSV-Datei wird nicht geschlossen. | Datei korrigieren oder neu exportieren. |
 | Das alte Excel-Format .xls und Dateien mit Kennwort lassen sich nicht lesen. | In Excel als `.xlsx` ohne Kennwort speichern. |

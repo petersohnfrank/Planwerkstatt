@@ -144,9 +144,10 @@ class Store {
     return this.data[name].find((item) => item.id === id);
   }
 
+  /** Groß- und Kleinschreibung zählt nicht, wie überall beim Vergleich von Kürzeln und Namen. */
   isKeyTaken(name, value, ownId) {
     const { key } = LISTS[name];
-    return this.data[name].some((item) => item[key] === value && item.id !== ownId);
+    return this.data[name].some((item) => item[key].toLowerCase() === value.toLowerCase() && item.id !== ownId);
   }
 
   updateSetting(key, value) {
@@ -204,8 +205,12 @@ class Store {
       }
     }
     this.persist();
+    // Ältere Daten können „Mus“ und „MUS“ enthalten; was schon vorher da war, steht nicht im Weg.
+    const before = new Set(this.data[name].map((item) => item.id));
     return () => {
-      const free = removed.filter(({ id, key }) => !this.isKeyTaken(name, key, id));
+      const added = new Set(this.data[name].filter((item) => !before.has(item.id))
+        .map((item) => item[LISTS[name].key].toLowerCase()));
+      const free = removed.filter(({ key }) => !added.has(key.toLowerCase()));
       // Rückwärts wiederherstellen, damit jede gemerkte Stelle stimmt.
       for (const { restore } of [...free].reverse()) restore();
       for (const { id, groups } of free) {
@@ -296,7 +301,8 @@ class Store {
   }
 
   findTeacher(short) {
-    return this.data.teachers.find((item) => item.short.toLowerCase() === short.toLowerCase());
+    return this.data.teachers.find((item) => item.short === short)
+      ?? this.data.teachers.find((item) => item.short.toLowerCase() === short.toLowerCase());
   }
 
   /** Merkt sich den Inhalt der letzten Mail, um spätere Änderungen zu erkennen. */
@@ -373,9 +379,12 @@ class Store {
     const rows = CSV_Parser.parseColumns(text, list.csv.delimiter, list.csv.columns,
       list.csv.optionalColumns);
     const timeKeys = list.fields.filter((field) => field.type === 'time').map((field) => field.key);
-    const byKey = new Map(this.data[name].map((item) => [item[list.key], item]));
+    // Gleiche Schreibweise geht vor, sonst zählt Groß- und Kleinschreibung nicht.
+    const find = (value) => this.data[name].find((item) => item[list.key] === value)
+      ?? this.data[name].find((item) => item[list.key].toLowerCase() === value.toLowerCase());
     const added = new Set();
     const updated = new Set();
+    const respelled = new Set();
     let skipped = 0;
     let badTimes = 0;
 
@@ -386,20 +395,21 @@ class Store {
         if (row[key] && !time) badTimes++;
         row[key] = time;
       }
-      const existing = byKey.get(row[list.key]);
+      const existing = find(row[list.key]);
       if (existing) {
+        const [before, after] = [existing[list.key], row[list.key]];
+        if (before !== after) respelled.add(`${before} → ${after}`);
         // Leere Felder der CSV-Datei überschreiben keine vorhandenen Angaben.
         for (const [key, value] of Object.entries(row)) if (value) existing[key] = value;
         if (!added.has(existing)) updated.add(existing);
       } else {
         const item = { id: createId(), ...row };
         this.data[name].push(item);
-        byKey.set(item[list.key], item);
         added.add(item);
       }
     }
     this.persist();
-    return { added: added.size, updated: updated.size, skipped, badTimes };
+    return { added: added.size, updated: updated.size, skipped, badTimes, respelled: [...respelled] };
   }
 
   /** Unverschlüsselte Dateien enthalten keinen API-Key; für dieselbe Schule bleibt der vorhandene. */

@@ -37,6 +37,7 @@ In der Liste:
 
 Im Monat:
 
+- Tage ohne Unterricht sind farblich abgesetzt. Welche das sind, richtet sich nach den [Unterrichtstagen](../einstellungen.md). Im Ausdruck entfällt diese Färbung.
 - Blättern Sie mit „‹“ und „›“. „Heute“ führt zum aktuellen Monat.
 - „+“ an einem Tag legt dort einen Termin an.
 - Ein Klick auf einen Termin öffnet ihn.

@@ -46,7 +46,7 @@
   border-left: 1px solid var(--border-color);
 }
 .month-table tbody tr:last-child th { border-bottom: 0; }
-.month-table .weekend { background: var(--bg-color); }
+.month-table .no-school { background: var(--bg-color); }
 .month-table .free-day { background: var(--accent-soft-color); }
 .month-table .other-month > * { opacity: 0.6; }
 .day-head { display: flex; align-items: center; justify-content: space-between; min-height: 1.75rem; }

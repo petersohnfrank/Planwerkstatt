@@ -24,7 +24,14 @@ Fehlt der Button „Benachrichtigen“, schalten Sie unter [Einstellungen](../ei
 
 <!-- SCREENSHOT: Dialog „Lehrkräfte benachrichtigen“ mit erfundenen Lehrkräften -->
 
-Berücksichtigt werden Einträge ab heute bis zum „bis“-Datum über der Tabelle. Spaltenfilter zählen nicht.
+Berücksichtigt werden Einträge bis zum „bis“-Datum über der Tabelle, und zwar ab heute oder ab einem späteren „Von“-Datum. Spaltenfilter zählen nicht.
+
+Passt der Zeitraum nicht, steht das oben im Dialog:
+
+- „Der Zeitraum liegt in der Vergangenheit.“ Das „bis“-Datum liegt vor heute. Benachrichtigt wird nur über Vertretungen ab heute.
+- „Der Zeitraum ist ungültig, das Enddatum liegt vor dem Anfangsdatum.“ Das „bis“-Datum liegt vor dem „Von“-Datum.
+
+Ändern Sie in beiden Fällen den Zeitraum über der Tabelle.
 
 Fehlt eine E-Mail-Adresse, tragen Sie sie direkt in der Liste ein und klicken Sie auf „Übernehmen“.
 

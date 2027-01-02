@@ -25,6 +25,7 @@ Stammdaten liefern die Vorschläge beim Eintragen. Sie finden sie im Reiter „S
 
 Hinweise:
 
+- Jedes Kürzel und jede Bezeichnung in der Spalte „Pflicht“ darf je Liste nur einmal vorkommen. Groß- und Kleinschreibung zählt dabei nicht: „Mus“ und „MUS“ gelten als gleich, und die App meldet „„MUS“ ist bereits vorhanden.“ Ältere doppelte Einträge bleiben erhalten. Sie können sie weiter bearbeiten, solange Sie das Kürzel oder die Bezeichnung nicht ändern.
 - Verwenden Sie in Namen kein Komma. Im Plan trennt das Komma mehrere Werte.
 - Bei klassenübergreifenden Kursen tragen Sie als Bezeichnung der Lerngruppe die LUSD-Bezeichnung samt Zweig ein, zum Beispiel `01DEU12-ÜG`.
 - Mehrere Lehrkräfte einer Lerngruppe trennen Sie durch Komma, zum Beispiel `MUS, BEI`.

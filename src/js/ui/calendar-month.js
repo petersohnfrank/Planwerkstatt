@@ -48,12 +48,13 @@ UI.addPart({
   createMonthTable(events, isInteractive) {
     const today = toIsoDate(new Date());
     const freeTimes = this.store.getFreeTimes();
+    const { schoolDays } = this.store.data.settings;
     const createDay = ({ date, isInMonth, events: dayEvents }) => {
       const day = parseDate(date);
       const label = day.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
       const isToday = isInteractive && date === today;
       const className = [!isInMonth && 'other-month', freeTimes.getDay(date)?.isAllDay && 'free-day',
-        isToday && 'is-today', day.getDay() % 6 === 0 && 'weekend'].filter(Boolean).join(' ');
+        isToday && 'is-today', !isSchoolDay(day, schoolDays) && 'no-school'].filter(Boolean).join(' ');
       const number = el('time', { datetime: date, 'aria-label': `${isToday ? 'Heute, ' : ''}${label}` }, String(day.getDate()));
       const head = el('div', { class: 'day-head' }, number);
       if (isInteractive) {

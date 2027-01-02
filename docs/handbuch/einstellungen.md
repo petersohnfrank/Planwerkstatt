@@ -26,7 +26,7 @@ Der Zoom und die Zeilenfärbung verändern den Ausdruck nicht.
 
 Das Schuljahr ist die Grundlage für die Kalenderwochen der [Perioden](aufgaben/perioden-anlegen.md). Unter den Feldern steht, welche Wochen sich daraus ergeben. Es darf höchstens etwa 13 Monate dauern.
 
-Die Unterrichtstage gelten für die Kalenderwochen, den Abgleich der Ausnahmen, den voreingestellten Zeitraum der Vertretungen und das Kopieren auf den nächsten Schultag. Mindestens ein Tag bleibt ausgewählt.
+Die Unterrichtstage gelten für die Kalenderwochen, den Abgleich der Ausnahmen, den voreingestellten Zeitraum der Vertretungen, das Kopieren auf den nächsten Schultag und die Monatsansicht des Kalenders. Dort sind Tage ohne Unterricht farblich abgesetzt. Mindestens ein Tag bleibt ausgewählt.
 
 ## Funktionen
 

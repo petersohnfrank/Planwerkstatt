@@ -18,6 +18,8 @@ Eingebaute Arten: Vertretung, verlegt (von), Tausch, Betreuung, Sondereinsatz, F
 4. Wählen Sie bei Bemerkungsvorlagen unter „Gilt für (ohne Auswahl für alle)“ „Lehrkraft“, „Klasse“ oder „Raum“.
 5. Klicken Sie auf „Speichern“.
 
+Jeder Text darf je Bereich nur einmal vorkommen. Groß- und Kleinschreibung zählt dabei nicht.
+
 Ändern, Löschen, Suchen und Markieren funktionieren wie bei den [Stammdaten](stammdaten-pflegen.md).
 
 Hinterlegen Sie keine Krankheitsangaben.

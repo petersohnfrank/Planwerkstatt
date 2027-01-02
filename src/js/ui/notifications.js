@@ -18,15 +18,19 @@ UI.addPart({
   renderNotify() {
     const today = toIsoDate(new Date());
     const [from, to] = [this.planFrom.value > today ? this.planFrom.value : today, this.planTo.value];
+    const isPast = Boolean(to && to < today);
+    const range = isPast ? 'Der Zeitraum liegt in der Vergangenheit.'
+      : to && to < from ? 'Der Zeitraum ist ungültig, das Enddatum liegt vor dem Anfangsdatum.' : `Zeitraum: ${this.describeRange(from, to)}.`;
     document.getElementById('notify-range').textContent =
-      `Zeitraum: ${this.describeRange(from, to)}. Er richtet sich nach der Auswahl über der Tabelle, Spaltenfilter zählen nicht.`;
+      `${range} Er richtet sich nach der Auswahl über der Tabelle, Spaltenfilter zählen nicht.`;
     this.notifyStatus.textContent = '';
 
     const people = Mailer.collect(this.store.sortedEntries(), this.store.data.notifications,
       (date) => date >= from && (!to || date <= to));
     if (!people.length) {
       this.notifyContent.replaceChildren(
-        this.createEmptyState('Keine Vertretungen in diesem Zeitraum.', 'Der Zeitraum lässt sich über der Tabelle ändern.'));
+        this.createEmptyState('Keine Vertretungen in diesem Zeitraum.',
+          `${isPast ? 'Benachrichtigt wird nur über Vertretungen ab heute. ' : ''}Der Zeitraum lässt sich über der Tabelle ändern.`));
       return;
     }
     const baseUrl = Mailer.getBaseUrl(this.store.data.school.mailUrl);
