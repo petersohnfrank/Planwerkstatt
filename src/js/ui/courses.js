@@ -5,7 +5,6 @@ UI.addPart({
     this.courseArea = byId('course-area');
     this.courseContent = byId('course-content');
     this.addCourseButton = byId('add-course');
-    this.mergeCoursesButton = byId('merge-courses');
     this.openCoursesBox = byId('course-open');
     // Zeigt alle UVs statt nur die des angezeigten Wochenplans.
     this.showsAllCourses = false;
@@ -15,6 +14,7 @@ UI.addPart({
       content: this.courseContent,
       countLabel: (count) => this.countCourses(count),
       onClear: () => this.restoreCourseFocus(),
+      onUpdate: () => this.updateDuplicateButton(),
       onDelete: () => this.deleteCourses(this.courseSelection.getItems().map(({ id }) => id))
     });
     this.courseContent.after(this.courseSelection.bar);
@@ -26,7 +26,6 @@ UI.addPart({
     }
     this.openCoursesBox.addEventListener('change', () => this.renderCourses());
     this.addCourseButton.addEventListener('click', () => this.openCourse());
-    this.mergeCoursesButton.addEventListener('click', () => this.mergeCourses());
     this.courseContent.addEventListener('keydown', (event) => this.handleCourseKey(event));
     // Für eine wiederhergestellte Eingabe meldet der Browser selbst keine Änderung, siehe keepCourseCell().
     this.courseContent.addEventListener('focusout', ({ target }) => {
@@ -67,7 +66,7 @@ UI.addPart({
     for (const id of ['open-conflicts', 'toggle-left', 'toggle-right', 'toggle-plan']) document.getElementById(id).disabled = !timetable;
     this.courseRows = [];
     if (!timetable) {
-      for (const button of [this.mergeCoursesButton, this.undoButton, this.redoButton, this.removeLessonButton]) button.disabled = true;
+      for (const button of [this.mergeCoursesButton, this.duplicateButton, this.undoButton, this.redoButton, this.removeLessonButton]) button.disabled = true;
       this.renderConflicts();
       return;
     }
@@ -281,15 +280,6 @@ UI.addPart({
       + `${factor ? `${Courses.sumHours(shown, factor, this.store.data.cycles)} Stunden (Dauer × Faktor)` : this.countCourses(shown.length)}, davon offen: ${factor ? open : `${open} Std.`}`;
   }
 
-  updateMergeButton() {
-    const count = Courses.findAlike(this.getFilteredCourses(this.getTimetable())).flat().length;
-    const hasAlike = count > 0;
-    this.mergeCoursesButton.querySelector('span').textContent = hasAlike ? `Zusammenfassen (${count})` : 'Zusammenfassen';
-    this.mergeCoursesButton.disabled = !hasAlike;
-    this.mergeCoursesButton.title = hasAlike ? 'Macht aus gleichen UVs eine einzige. Sind UVs markiert, gilt es nur für diese.'
-      : 'Keine der angezeigten UVs unterscheidet sich nur in Dauer und Verteilung.';
-  }
-
   handleCourseKey(event) {
     const { target, key } = event;
     if (!target.matches('input.cell-input')) return;
@@ -358,26 +348,5 @@ UI.addPart({
     });
     // „Rückgängig“ bleibt danach im Menüband.
     this.hideNoticeLater(box);
-  }
-
-  async mergeCourses() {
-    const timetable = this.getTimetable();
-    const marked = this.courseSelection.getItems();
-    const groups = Courses.findAlike(marked.length ? marked : this.getFilteredCourses(timetable));
-    if (!groups.length) {
-      this.notify('Unter den markierten UVs unterscheiden sich keine nur in Dauer und Verteilung.', 'warning');
-      return;
-    }
-    const names = groups.map((group) => {
-      const combined = Courses.combine(group);
-      return `„${this.describeCourse(group[0])}“: ${this.countCourses(group.length)} werden eine mit Dauer ${combined.duration}`
-        + (combined.distribution.length ? ` und Verteilung ${combined.distribution.join('-')}` : '');
-    });
-    if (!await this.confirm('UVs zusammenfassen?', `${this.summarize(names)}.`, 'Zusammenfassen')) return;
-    const ids = groups.map((group) => group.map(({ id }) => id));
-    const done = this.store.changeTimetable(timetable.id, (current) => Courses.merge(current, ids));
-    this.render();
-    this.restoreCourseFocus(ids[0][0]);
-    if (done) this.notifyCourseUndo(`${this.countCourses(ids.flat().length)} zusammengefasst.`, 'Die UVs sind wieder getrennt.', done.undo, ids[0][0]);
   }
 });

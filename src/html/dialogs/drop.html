@@ -1,13 +1,13 @@
-<!-- Kleines Menü an der Stelle, auf der abgelegt wurde; der zweite Teil folgt nur, wenn die UV weitere Stunden hat. -->
+<!-- Kleines Menü an der Stelle im Plan, beim Ablegen und beim Zuordnen per Doppelklick; der zweite Teil folgt nur, wenn die UV weitere Stunden hat. -->
 <dialog id="drop-dialog" aria-labelledby="drop-title">
   <h2 id="drop-title"></h2>
   <div class="drop-choices" id="drop-how">
-    <button class="btn" type="button" id="drop-add">Ergänzen<span>Auswahl kommt zur UV hinzu, das Fach wird ersetzt</span></button>
-    <button class="btn" type="button" id="drop-replace">Ersetzen<span>Nur die ausgewählten Arten werden ersetzt</span></button>
-    <button class="btn" type="button" id="drop-beside">Daneben eintragen<span>Neue UV zur selben Zeit</span></button>
+    <button class="btn" type="button" id="drop-add"></button>
+    <button class="btn" type="button" id="drop-replace"></button>
+    <button class="btn" type="button" id="drop-beside"></button>
   </div>
   <div class="drop-choices" id="drop-scope" role="group" aria-labelledby="drop-title" hidden>
-    <button class="btn" type="button" id="drop-all">Für alle Stunden der UV<span id="drop-all-hint"></span></button>
+    <button class="btn" type="button" id="drop-all">Für alle Stunden der UV</button>
     <button class="btn" type="button" id="drop-one">Nur für diese Stunde<span id="drop-one-hint"></span></button>
   </div>
   <div class="drop-choices"><button class="btn" type="button" id="drop-cancel">Abbrechen</button></div>

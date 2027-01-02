@@ -17,9 +17,15 @@ Der Wochenplan wirkt sich nicht auf die Vertretungen aus. Für die Pausen siehe 
 
 Pausen erkennt die App an einem Schrägstrich im Kürzel der Stundentafel, zum Beispiel „2/3“. In eine Pause lässt sich kein Unterricht setzen, nur eine [Aufsicht](aufsichten-planen.md).
 
-Eine Stunde kann über eine Pause hinweggehen, zum Beispiel eine Doppelstunde. Die Pause bleibt dann quer über der Stunde sichtbar und lässt sich wie jede andere Pause bedienen. An den Seiten ist die Stunde weiter zu sehen. Ihr Text steht oberhalb der ersten Pause.
+Eine Stunde kann über eine Pause hinweggehen, zum Beispiel eine Doppelstunde. Dann steht vor und nach der Pause je eine Karte mit allen Angaben. Die Pause dazwischen lässt sich wie jede andere Pause bedienen.
 
-<!-- SCREENSHOT: Doppelstunde über eine Pause hinweg im Plan einer Lehrkraft, in der Pause eine Aufsicht -->
+Es bleibt trotzdem eine Stunde:
+
+- Ein Klick auf eine der Karten wählt alle Teile aus.
+- Ziehen Sie an einer Karte, verschieben sich alle Teile gemeinsam.
+- Zum Verlängern oder Kürzen fassen Sie die letzte Karte am unteren Rand an.
+
+<!-- SCREENSHOT: Doppelstunde über eine Pause hinweg im Plan einer Lehrkraft, zwei Karten, in der Pause dazwischen eine Aufsicht -->
 
 ## Plan einer Klasse, Lehrkraft, eines Raums oder Aufsichtsbereichs zeigen
 
@@ -138,11 +144,13 @@ Die App legt eine neue UV mit einer Stunde an. Haben Sie bei der Art des gezeigt
 | Strg + Klick | Nimmt einen Wert dazu oder wieder weg. |
 | Umschalt + Klick | Wählt alle Werte ab dem zuletzt angeklickten. |
 | Antippen mit dem Finger | Nimmt einen Wert dazu oder wieder weg. |
-| Doppelklick | Zeigt den Plan der Lehrkraft, der Klasse, des Raums oder Aufsichtsbereichs. Fehlt der gewählten Stunde diese Angabe, wird der Wert stattdessen [eingetragen](#fehlende-angabe-einer-stunde-eintragen). |
+| Doppelklick | Ist im Plan eine Stunde oder Aufsicht ausgewählt, wird ihr der Wert [zugeordnet](#angaben-per-doppelklick-zuordnen). Nur ohne Auswahl zeigt der Doppelklick den Plan der Lehrkraft, der Klasse, des Raums oder Aufsichtsbereichs. |
 
 Bei „Fächer“ und „Aufsichtsbereiche“ lässt sich immer nur ein Wert wählen. „Leeren“ unter dem obersten Feld hebt alles auf.
 
 Klicken Sie eine Stunde oder Aufsicht im Plan an, zeigt die Auswahl deren Angaben. Prüfen Sie deshalb vor dem nächsten Ziehen das oberste Feld.
+
+Ein einfacher Klick in den Listen ändert an der ausgewählten Stunde nichts.
 
 ### Dauer mitwachsen lassen
 
@@ -163,7 +171,7 @@ Mit „Abbrechen“ oder Esc schließen Sie das Menü, ohne etwas zu ändern.
 | Ersetzen | Nur die Arten, die Sie ausgewählt haben, werden ersetzt. Alles andere bleibt. |
 | Daneben eintragen | Eine neue UV mit einer Stunde entsteht auf der Zeit, auf der Sie die Auswahl abgelegt haben, zum Beispiel für einen Wechsel alle zwei Wochen. |
 
-Die zweite Frage erscheint nur nach „Ergänzen“ oder „Ersetzen“, wenn die UV weitere gesetzte oder offene Stunden hat. Mit „Nur für diese Stunde“ wird die UV geteilt: Die Stunde wird eine eigene UV, und die Dauer der bisherigen UV sinkt entsprechend. Gehört die UV zu einem Block, werden alle UVs des Blocks gleich aufgeteilt.
+Die zweite Frage erscheint nur nach „Ergänzen“ oder „Ersetzen“, wenn die UV weitere gesetzte oder offene Stunden hat. Mit „Nur für diese Stunde“ wird die Stunde aus der UV herausgelöst und eine eigene UV. Die Dauer der bisherigen UV sinkt entsprechend. Gehört die UV zu einem Block, werden alle UVs des Blocks gleich aufgeteilt.
 
 ### Auswahl anpassen
 
@@ -186,7 +194,7 @@ Ein Doppelklick auf eine Stunde öffnet das Formular der UV.
 
 1. Klicken Sie auf die Stunde im Plan.
 
-In der Auswahl links sind alle Lehrkräfte, Klassen und Räume grün hinterlegt, die zur Zeit dieser Stunde frei sind. Wer nicht frei ist, steht in grauer Schrift. Über den Listen steht dann „zu dieser Zeit frei“ neben einem grünen Feld.
+In der Auswahl links sind alle Lehrkräfte, Klassen und Räume grün hinterlegt, die zur Zeit dieser Stunde frei sind. Wer nicht frei ist, steht in grauer Schrift. Über den Listen steht dann „frei, Doppelklick: zuordnen“ neben einem grünen Feld. Bei einer ausgewählten [Aufsicht](aufsichten-planen.md) werden nur die Lehrkräfte so gekennzeichnet.
 
 Halten Sie den Mauszeiger auf einen Wert, um „frei“ oder „nicht frei: …“ mit dem Grund zu lesen. Ein Grund ist zum Beispiel anderer Unterricht, eine Sperrzeit oder „… ist im Block schon eingeteilt“.
 
@@ -194,21 +202,39 @@ Fächer und Aufsichtsbereiche werden nicht hervorgehoben.
 
 <!-- SCREENSHOT: Gewählte Stunde ohne Lehrkraft, links grün hinterlegte freie Lehrkräfte und die Überschrift „fehlt: Doppelklick“ -->
 
-## Fehlende Angabe einer Stunde eintragen
+## Angaben per Doppelklick zuordnen
 
-So ergänzen Sie Lehrkraft, Klasse, Raum oder Fach, wenn die UV der Stunde diese Angabe noch nicht hat. In der Überschrift der betreffenden Liste steht dann „fehlt: Doppelklick“.
+So tragen Sie bei einer Stunde Lehrkraft, Klasse, Raum oder Fach ein oder tauschen sie aus. Fehlt der Stunde eine dieser Angaben, steht in der Überschrift der betreffenden Liste „fehlt: Doppelklick“.
 
 1. Klicken Sie auf die Stunde im Plan.
 2. Klicken Sie links doppelt auf den gewünschten Wert. Mit der Tastatur wählen Sie den Wert und drücken Enter.
-3. Fragt die App „… eintragen: Wofür gilt das?“, klicken Sie auf „Für alle Stunden der UV“ oder „Nur für diese Stunde“.
+3. Ist schon ein anderer Wert eingetragen, klicken Sie auf „Zusätzlich eintragen“ oder „Ersetzen“.
+4. Fragt die App „… eintragen: Wofür gilt das?“, klicken Sie auf „Für alle Stunden der UV“ oder „Nur für diese Stunde“.
 
-Eingetragen wird nur der doppelt angeklickte Wert. Unter dem Plan steht danach zum Beispiel „MUS ist eingetragen.“.
+Unter dem Plan steht danach zum Beispiel „MUS ist eingetragen.“. Zugeordnet wird nur der doppelt angeklickte Wert.
 
-Die Frage erscheint nur, wenn die UV weitere gesetzte oder offene Stunden hat. „Nur für diese Stunde“ [teilt die UV auf](#auf-eine-belegte-zeit-ziehen). Mit „Abbrechen“ oder Esc ändern Sie nichts.
+Die Rückfrage in Schritt 3 nennt in der Überschrift den bisherigen Wert, zum Beispiel „MUS eintragen: Bisher BEI“:
+
+| Button | Wirkung |
+|---|---|
+| Zusätzlich eintragen | Der Wert kommt zu den bisherigen hinzu. |
+| Ersetzen | Danach ist nur noch dieser Wert eingetragen. Das gilt nur für diese Art, zum Beispiel nur für die Lehrkräfte. |
+
+Ein Fach lässt sich nur ersetzen. Hat die Stunde mehrere Werte und Sie klicken doppelt auf einen davon, steht ebenfalls nur „Ersetzen“ zur Wahl. Ist der Wert schon der einzige, meldet die App „… ist schon eingetragen.“.
+
+Die Frage in Schritt 4 erscheint nur, wenn die UV weitere gesetzte oder offene Stunden hat. Mit „Nur für diese Stunde“ wird die Stunde herausgelöst und eine [eigene UV](#auf-eine-belegte-zeit-ziehen). Mit „Abbrechen“ oder Esc ändern Sie nichts. Eine Zuordnung nehmen Sie mit „Rückgängig“ im Menüband zurück.
+
+Ersetzen Sie den Wert, dessen Plan Sie gerade sehen, wechselt die App zum Plan des neuen Werts.
 
 Sie können auch einen Wert eintragen, der nicht frei ist. Die Stunde erhält dann eine [Warnung](#konflikte-und-sperrzeiten).
 
-Hat die Stunde die Angabe schon, zeigt der Doppelklick wie gewohnt den Plan. Das gilt auch, wenn die gewählte Stunde in keinem angezeigten Plan zu sehen ist. Eine zweite Lehrkraft, Klasse oder einen zweiten Raum fügen Sie hinzu, indem Sie [die Auswahl auf die Stunde ziehen](#auf-eine-belegte-zeit-ziehen) und „Ergänzen“ wählen.
+Aufsichtsbereiche lassen sich keiner Unterrichtsstunde zuordnen. Bei Aufsichten siehe [Aufsichten planen](aufsichten-planen.md).
+
+### Doppelklick für den Plan
+
+Nur wenn im Plan keine Stunde und keine Aufsicht ausgewählt ist, wechselt der Doppelklick die Ansicht. Die Auswahl heben Sie mit einem Klick auf ein freies Feld im Plan auf. Als nicht ausgewählt gilt auch ein Eintrag, der in keinem angezeigten Plan zu sehen ist.
+
+<!-- SCREENSHOT: Rückfrage „Zusätzlich eintragen“ oder „Ersetzen“ nach dem Doppelklick auf eine Lehrkraft -->
 
 ## Eine Stunde verschieben
 

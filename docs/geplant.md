@@ -114,14 +114,14 @@ Technische Vorgaben:
 - **Gemeinsames Arbeiten vorbereiten** (Ordner oder Server, Umsetzung später): Jeder Datensatz hat von Anfang an eine dauerhaft eindeutige `id`. Jede Änderung läuft als abgeschlossene Aktion über eine einzige Stelle im Code, auch wenn sie mehrere Datensätze betrifft.
 - Der Zeitpunkt wird je Block nur einmal gespeichert, damit die Stunden nicht auseinanderlaufen.
 - Eine Unterrichtsstunde nennt jede belegte Zeit einzeln (`periodIds`), nicht Beginn und Länge. Sonst würde sich der Unterricht verschieben, wenn eine Zeit gelöscht oder eingefügt wird.
-- Stunden über eine Pause hinweg (z. B. 1–4) belegen die Pause nicht, damit Aufsichten dort möglich bleiben. Im Wochenplan liegt die Pause deshalb sichtbar über der Stunde und lässt sich wie jede andere bedienen.
+- Stunden über eine Pause hinweg (z. B. 1–4) belegen die Pause nicht, damit Aufsichten dort möglich bleiben. Im Wochenplan steht vor und nach der Pause je eine Karte mit allen Angaben, wie zwei Einträge (vom User so gewünscht); es bleibt eine Stunde, die sich als Ganzes auswählen und verschieben lässt.
 
 **Vorschlag für die Umsetzung** (vom User angenommen, nach jedem Schritt Bestätigung durch den User)
 
 1. **Grundlage (umgesetzt: `js/core/timetables.js`, `js/ui/timetable.js`):** Aufsichtsbereiche in den Stammdaten, Datenmodell der Pläne, Reiter „Stundenplan“ mit Plänen verwalten, abschaltbar in den Einstellungen.
 2. **UVs (umgesetzt: `js/core/courses.js`, `js/core/locks.js`, `js/ui/courses.js`, `js/ui/course-form.js`, `js/ui/locks.js`):** Tabelle, Formular, Zusammenfassen und Sperrzeiten.
 3. **Wochenplan (umgesetzt: `js/core/week-plan.js`, `js/ui/week.js`, `js/ui/week-edit.js`, `js/ui/week-drag.js`):** Dazu die Spalte „Offen“, „nur offene“ und „Rückgängig/Wiederholen“ im Menüband. Ansichten, Wochenauswahl, Setzen, Verschieben und Verlängern per Maus und Tastatur, Blöcke, Warnungen.
-4. **Ziehbereich und Aufsichten (umgesetzt: `js/core/supervisions.js`, `js/core/course-drop.js`, `js/ui/palette.js`, `js/ui/palette-drop.js`, `js/ui/supervisions.js`):** Auswahlboxen links, Ablegen mit Rückfrage, Aufsichten, Plan je Aufsichtsbereich.
+4. **Ziehbereich und Aufsichten (umgesetzt: `js/core/supervisions.js`, `js/core/course-drop.js`, `js/ui/palette.js`, `js/ui/palette-drop.js`, `js/ui/assign.js`, `js/ui/supervisions.js`):** Auswahlboxen links, Ablegen mit Rückfrage, Aufsichten, Plan je Aufsichtsbereich.
 5. **Übersicht (umgesetzt: `js/core/conflicts.js`, `js/ui/conflicts.js`, `js/ui/week-panes.js`):** Konflikte, unbesetzte Aufsichten, zweiter Plan.
 6. **Ausdruck.**
 
@@ -147,8 +147,10 @@ Vom User festgelegt:
 - **Breite der Boxen:** lässt sich durch Ziehen der Trennlinien ändern.
 - **Änderungen in einer einzelnen Woche:** gelten immer für alle Wochen der UV, mit Hinweis. Abweichungen für eine Woche gehören in die Vertretungen.
 - **Kopfzeile des Wochenplans:** links die Auswahl von Lehrkraft, Klasse, Raum und Aufsichtsbereich, rechts die Wochenauswahl, zusammen in einer Zeile, damit der Plan mehr Höhe hat. In schmalen Boxen bricht sie um.
-- **Ansicht wählen:** vier Auswahlen über dem Plan für Lehrkräfte, Klassen, Räume und Aufsichtsbereiche. Die zuletzt benutzte bestimmt den Plan. Ein Klick in den Auswahlboxen links füllt nur den Ziehbereich, ein Doppelklick (oder Eingabe) auf eine Lehrkraft, eine Klasse, einen Raum oder einen Aufsichtsbereich öffnet deren Plan.
-- **Freie Lehrkräfte, Klassen und Räume** (Wunsch des Users): Ist im Plan eine Stunde gewählt, sind links alle hervorgehoben, die zu ihrer Zeit frei sind; der Tooltip nennt den Grund, wenn nicht. Fehlt der Stunde Lehrkraft, Klasse, Raum oder Fach, steht das in der Überschrift, und ein Doppelklick (oder Eingabe) trägt den Wert ein, auch einen belegten. Hat die UV weitere Stunden, fragt die App, ob der Wert für alle gilt oder die UV aufgeteilt wird. Ist die Angabe schon vorhanden oder die Stunde nicht im gezeigten Plan, öffnet der Doppelklick wie sonst den Plan.
+- **Ansicht wählen:** vier Auswahlen über dem Plan für Lehrkräfte, Klassen, Räume und Aufsichtsbereiche. Die zuletzt benutzte bestimmt den Plan. Ein Klick in den Auswahlboxen links füllt nur den Ziehbereich, ein Doppelklick (oder Eingabe) auf eine Lehrkraft, eine Klasse, einen Raum oder einen Aufsichtsbereich öffnet deren Plan, wenn im Wochenplan nichts ausgewählt ist.
+- **Freie Lehrkräfte, Klassen und Räume** (Wunsch des Users): Ist im Plan ein Eintrag gewählt, sind links alle hervorgehoben, die zu seiner Zeit frei sind; der Tooltip nennt den Grund, wenn nicht. Was dem Eintrag fehlt, steht in der Überschrift.
+- **Zuordnen per Doppelklick** (so vom User festgelegt): Ist im Wochenplan ein Eintrag ausgewählt, ordnet ein Doppelklick (oder Eingabe) links ihm Lehrkraft, Klasse, Raum oder Fach zu, auch einen belegten Wert. Nur ohne ausgewählten Eintrag wechselt er die Ansicht. Ist schon ein Wert eingetragen, fragt die App, ob der neue zusätzlich eingetragen wird oder ersetzt (beim Fach nur ersetzen). Hat die UV weitere Stunden, fragt sie danach, ob das für alle gilt oder die Stunde als eigene UV herausgelöst wird. Bei Aufsichten ebenso mit Lehrkräften und Aufsichtsbereich.
+- **UV duplizieren:** im Menüband, für markierte UVs oder die der gewählten Stunde. Die Kopie hat dieselben Angaben, ihre Stunden sind offen, und sie gehört zu keinem Block.
 - **Auswahlboxen links:** ohne Kästchen, wie eine Mehrfachauswahl in Formularen: Klick wählt einen Wert, Strg + Klick schaltet um, Umschalt + Klick wählt einen Bereich. Möglichst kompakt, damit alle Auswahlboxen ohne Scrollen erreichbar sind: Kürzel nebeneinander, der volle Name steht im Tooltip und bei einer einzelnen Auswahl in der Überschrift.
 - **UV-Tabelle bearbeiten:** Felder mit Stammdaten (Fach, Klassen, Lehrkräfte, Räume, Periode, Lerngruppe) werden ausgewählt statt eingetippt.
 - **UV hinzufügen:** öffnet ein Formular als Dialog wie bei den Vertretungen, mit „Speichern und offen lassen“ und „Speichern und schließen“.

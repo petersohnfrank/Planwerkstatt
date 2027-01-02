@@ -77,7 +77,6 @@
 .drop-choices { display: grid; gap: 0.4rem; }
 .drop-choices + .drop-choices { margin-top: 0.4rem; }
 .drop-choices .btn { display: grid; justify-items: start; align-content: center; padding: 0.35rem 0.65rem; text-align: left; white-space: normal; }
-.drop-choices span:empty { display: none; }
 .drop-choices span { color: var(--muted-color); font-size: 0.95em; }
 #supervision-dialog { width: min(44rem, calc(100vw - 2rem)); }
 #supervision-delete { margin-right: auto; }

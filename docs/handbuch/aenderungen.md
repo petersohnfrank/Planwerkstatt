@@ -6,8 +6,10 @@ Hier stehen die sichtbaren Änderungen, die neuesten zuerst.
 
 Diese Neuerungen sind in Version 0.12.4 noch nicht enthalten.
 
-- Ist im Wochenplan eine Stunde gewählt, sind in der Auswahl alle zu dieser Zeit freien Lehrkräfte, Klassen und Räume grün hinterlegt. Fehlt der Stunde Lehrkraft, Klasse, Raum oder Fach, trägt ein Doppelklick den Wert ein. Siehe [Unterricht in den Wochenplan setzen](aufgaben/wochenplan-bearbeiten.md).
-- Geht eine Stunde im Wochenplan über eine Pause hinweg, bleibt die Pause samt Aufsicht sichtbar und bedienbar.
+- Ist im Wochenplan eine Stunde oder Aufsicht ausgewählt, ordnet ein Doppelklick in der Auswahl ihr den Wert zu, zusätzlich oder als Ersatz. Nur ohne Auswahl wechselt der Doppelklick die Ansicht. Siehe [Unterricht in den Wochenplan setzen](aufgaben/wochenplan-bearbeiten.md).
+- Ist im Wochenplan eine Stunde gewählt, sind in der Auswahl alle zu dieser Zeit freien Lehrkräfte, Klassen und Räume grün hinterlegt.
+- UVs lassen sich im Menüband mit „Duplizieren“ kopieren. Siehe [Unterricht planen](aufgaben/unterricht-planen.md).
+- Geht eine Stunde im Wochenplan über eine Pause hinweg, steht vor und nach der Pause je eine Karte mit allen Angaben. Die Pause samt Aufsicht bleibt sichtbar und bedienbar.
 - Übersicht aller Konflikte im Stundenplan, mit Anzahl im Menüband. Darunter stehen die unbesetzten Aufsichten. Siehe [Konflikte prüfen](aufgaben/konflikte-pruefen.md).
 - Zweiter Plan neben dem ersten: gemeinsame Woche, gemeinsames Scrollen, Ziehen von einem in den anderen. Auf Wunsch folgt er der Auswahl im ersten. Siehe [Unterricht in den Wochenplan setzen](aufgaben/wochenplan-bearbeiten.md).
 - Der Reiter „Stundenplan“ hat im Menüband die Gruppen „Plan“, „Unterricht“, „Bearbeiten“, „Prüfen“ und „Boxen“. „Links“, „Rechts“ und „Zwei Pläne“ steuern die Boxen, „Alle Pläne“ öffnet die Liste aller Pläne.

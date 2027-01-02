@@ -78,8 +78,15 @@ UI.addPart({
       return;
     }
     this.scrollWhileDragging(x, y);
-    drag.card?.classList.toggle('is-moving', drag.kind !== 'size');
+    this.markMoving(drag, drag.kind !== 'size');
     this.showGhost(x, y, this.updateDropTarget(drag, x, y));
+  }
+
+  /** Eine Stunde über eine Pause hinweg besteht aus mehreren Karten, sie bewegen sich gemeinsam. */
+  markMoving({ card, lessonId }, isMoving) {
+    if (!card) return;
+    const cards = lessonId ? this.weekLayout.querySelectorAll(`.week-card[data-lesson="${CSS.escape(lessonId)}"]`) : [card];
+    for (const item of cards) item.classList.toggle('is-moving', isMoving);
   }
 
   /** Ermittelt, wohin das Loslassen führt, zeigt es im Raster und liefert den Text am Mauszeiger. */
@@ -214,9 +221,8 @@ UI.addPart({
   /** Beendet das Ziehen, ohne etwas zu ändern. */
   cancelWeekDrag() {
     if (!this.weekDrag) return;
-    const { card } = this.weekDrag;
+    this.markMoving(this.weekDrag, false);
     this.weekDrag = null;
-    card?.classList.remove('is-moving');
     document.body.classList.remove('is-dragging');
     this.courseArea.classList.remove('is-drop');
     this.weekGhost.hidden = true;

@@ -37,6 +37,9 @@ Erledigte Punkte werden hier und an der markierten Stelle entfernt.
 - [ ] [Unterricht planen](aufgaben/unterricht-planen.md): Reiter „Stundenplan“ mit einigen Beispiel-UVs in der Tabelle
 - [ ] [Unterricht in den Wochenplan setzen](aufgaben/wochenplan-bearbeiten.md): Wochenplan einer Beispielklasse mit einigen gesetzten Stunden, links die Auswahl, rechts die UV-Tabelle mit der Spalte „Offen“
 - [ ] [Unterricht planen](aufgaben/unterricht-planen.md): Formular „Unterrichtsveranstaltung hinzufügen“ mit Beispieldaten
+- [ ] [Unterricht in den Wochenplan setzen](aufgaben/wochenplan-bearbeiten.md): Doppelstunde über eine Pause hinweg im Plan einer Lehrkraft, zwei Karten, in der Pause dazwischen eine Aufsicht
+- [ ] [Unterricht in den Wochenplan setzen](aufgaben/wochenplan-bearbeiten.md): Gewählte Stunde ohne Lehrkraft, links grün hinterlegte freie Lehrkräfte und die Überschrift „fehlt: Doppelklick“
+- [ ] [Unterricht in den Wochenplan setzen](aufgaben/wochenplan-bearbeiten.md): Rückfrage „Zusätzlich eintragen“ oder „Ersetzen“ nach dem Doppelklick auf eine Lehrkraft
 - [ ] [Termine importieren und Ferien abrufen](aufgaben/termine-uebernehmen.md): Dialog „Termine übernehmen“
 - [ ] [Vertretung eintragen](aufgaben/vertretung-eintragen.md): Formular „Vertretung hinzufügen“ mit Beispieldaten
 - [ ] [Vertretungen finden, ändern und löschen](aufgaben/vertretungen-bearbeiten.md): Plan mit zwei Tagen, Spaltenfiltern und einem Eintrag mit Warnsymbol

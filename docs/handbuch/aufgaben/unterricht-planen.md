@@ -156,6 +156,19 @@ Die Tabelle ist nach Klassen, dann Fach, dann Lehrkräften sortiert.
 
 Solange Stunden offen sind, können Sie die UV über dieses Feld oder den Griff (⠿) am Anfang der Zeile [in den Plan setzen](wochenplan-bearbeiten.md).
 
+## UVs duplizieren
+
+So legen Sie eine Kopie mit denselben Angaben an, zum Beispiel als Vorlage für eine Parallelklasse.
+
+1. Markieren Sie in der Tabelle eine oder mehrere UVs. Für eine einzelne UV können Sie stattdessen eine ihrer Stunden [im Wochenplan](wochenplan-bearbeiten.md) anklicken.
+2. Klicken Sie im Menüband in der Gruppe „Unterricht“ auf „Duplizieren“. Bei mehreren UVs steht deren Anzahl am Button, zum Beispiel „Duplizieren (2)“.
+
+Sind UVs markiert, gilt „Duplizieren“ für diese, sonst für die UV der ausgewählten Stunde.
+
+Die Kopie hat dieselben Angaben. Alle ihre Stunden sind offen, im Wochenplan steht also noch nichts von ihr. Sie gehört zu keinem Block, auch wenn das Original in einem ist.
+
+Die Kopien sind danach in der Tabelle markiert. Wählen Sie eine Stunde im Plan aus, endet diese Markierung. Die Meldung bietet „Rückgängig“ an.
+
 ## UVs löschen
 
 Eine einzelne UV:

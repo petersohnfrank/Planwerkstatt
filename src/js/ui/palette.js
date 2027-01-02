@@ -86,30 +86,29 @@ UI.addPart({
     this.markFreeOptions();
   }
 
-  /** Ist im Plan eine Stunde gewählt, zeigen die Listen, wer und was zu ihrer Zeit frei ist und welche Angabe ihr fehlt. */
+  /** Ist im Plan ein Eintrag gewählt, zeigen die Listen, wer und was zu ihrer Zeit frei ist und welche Angabe ihr fehlt. */
   markFreeOptions() {
-    const picked = this.getPickedLesson();
+    const picked = this.getPickedEntry();
     for (const box of this.paletteLists.querySelectorAll('[role="listbox"]')) {
       const { kind } = box.dataset;
       const { list } = this.paletteKinds[kind];
-      const hasState = Boolean(picked && Courses.RESOURCES[kind]);
       for (const option of box.children) {
-        const reasons = hasState ? this.weekPlan.getObstacles(picked.lesson, picked.course, kind, option.dataset.id) : [];
+        const reasons = picked && this.getBusyReasons(picked, kind, option.dataset.id);
         const name = this.describeOption(list, this.store.find(list, option.dataset.id));
-        const text = [name, hasState && (reasons.length ? `nicht frei: ${reasons.join('; ')}` : 'frei')].filter(Boolean).join(', ');
-        option.classList.toggle('is-free', hasState && !reasons.length);
-        option.classList.toggle('is-busy', reasons.length > 0);
+        const text = [name, reasons && (reasons.length ? `nicht frei: ${reasons.join('; ')}` : 'frei')].filter(Boolean).join(', ');
+        option.classList.toggle('is-free', reasons?.length === 0);
+        option.classList.toggle('is-busy', reasons?.length > 0);
         option.title = text;
         option.setAttribute('aria-label', text);
       }
       const summary = box.parentElement.querySelector('[data-summary]');
-      const isMissing = Boolean(picked) && this.isMissingIn(picked.course, kind);
+      const isMissing = Boolean(picked) && this.getKnownAssigned(picked, kind)?.length === 0;
       summary.classList.toggle('is-missing', isMissing);
-      summary.title = isMissing ? 'Der gewählten Stunde fehlt diese Angabe. Doppelklick oder Eingabe auf einen Wert trägt ihn ein.' : '';
+      summary.title = isMissing ? 'Dem ausgewählten Eintrag fehlt diese Angabe. Doppelklick oder Eingabe auf einen Wert trägt ihn ein.' : '';
       summary.textContent = isMissing ? 'fehlt: Doppelklick' : this.summarizeChosen(kind);
     }
     if (Boolean(picked) === Boolean(this.paletteHint.firstElementChild)) return;
-    this.paletteHint.replaceChildren(...(picked ? [el('span', { class: 'free-sample' }), 'zu dieser Zeit frei'] : [this.paletteHintText]));
+    this.paletteHint.replaceChildren(...(picked ? [el('span', { class: 'free-sample' }), 'frei, Doppelklick: zuordnen'] : [this.paletteHintText]));
   }
 
   /** Bei einem einzelnen Wert der volle Name, das Kürzel ist schon in der Liste hervorgehoben. */
@@ -117,12 +116,6 @@ UI.addPart({
     const { list } = this.paletteKinds[kind];
     const items = this.palette[kind].map((id) => this.store.find(list, id)).filter(Boolean);
     return items.length === 1 ? this.describeOption(list, items[0]).split(' – ').slice(-1)[0] : items.map((item) => item[LISTS[list].key]).join(', ');
-  }
-
-  /** Fehlt der UV diese Angabe? Gelöschte Stammdaten zählen nicht als Angabe, Aufsichtsbereiche gehören nicht zu einer UV. */
-  isMissingIn(course, kind) {
-    const ids = kind === 'subject' ? [course.subjectId] : course[Courses.RESOURCES[kind]?.key];
-    return Boolean(ids) && !ids.some((id) => this.store.find(this.paletteKinds[kind].list, id));
   }
 
   /** Zum Beispiel "Deu · 1a · MUS · R1". */
@@ -164,12 +157,12 @@ UI.addPart({
     else this.clearWeekPick();
   }
 
-  /** Doppelklick: Fehlt der gewählten Stunde diese Angabe, wird sie eingetragen, sonst öffnet sich der Plan dazu. */
+  /** Doppelklick: Ist im Plan ein Eintrag ausgewählt, wird ihm der Wert zugeordnet. Nur ohne Auswahl öffnet sich der Plan dazu. */
   usePaletteOption(option) {
     const { kind } = option.parentElement.dataset;
-    const picked = this.getPickedLesson();
-    if (picked && this.isMissingIn(picked.course, kind)) {
-      this.assignToLesson(picked, kind, option);
+    const picked = this.getPickedEntry();
+    if (picked) {
+      this.assignToPick(picked, kind, option);
     } else {
       this.openPalettePlan(option);
     }

@@ -46,12 +46,21 @@ UI.addPart({
 
   /** Die Boxen links zeigen danach die Angaben der UV. */
   pickLesson(courseId, lessonId) {
+    this.unmarkCopies();
     this.weekPick = { courseId, lessonId };
     this.pickPane = this.activePane;
-    const { teacherIds, classIds, roomIds, subjectId } = this.weekPlan.findCourse(courseId) ?? {};
-    this.fillPalette({ teacher: teacherIds, class: classIds, room: roomIds, subject: [subjectId] });
+    this.fillFromPick();
     this.updatePickedCourse(true);
     this.renderWeek();
+  }
+
+  /** Füllt die Boxen links mit den Angaben des ausgewählten Eintrags. */
+  fillFromPick() {
+    const { courseId, lessonId, supervisionId } = this.weekPick ?? {};
+    const supervision = this.weekPlan.supervisions.find(supervisionId);
+    const course = lessonId && this.weekPlan.findCourse(courseId);
+    if (supervision) this.fillPalette({ area: [supervision.areaId], teacher: supervision.teacherIds });
+    else if (course) this.fillPalette({ teacher: course.teacherIds, class: course.classIds, room: course.roomIds, subject: [course.subjectId] });
   }
 
   /** Wählt eine UV zum Setzen; ein zweiter Klick beendet das Setzen. */
@@ -99,6 +108,7 @@ UI.addPart({
     const { lessonId, supervisionId } = this.weekPick ?? {};
     this.removeLessonButton.disabled = !lessonId && !supervisionId;
     this.removeLessonButton.querySelector('span').textContent = supervisionId ? 'Aufsicht löschen' : 'Aus Plan nehmen';
+    this.updateDuplicateButton();
   }
 
   /** Aus "3" wird "3. Stunde", aus "1 bis 2" "1. bis 2. Stunde"; andere Namen bleiben, wie sie sind. */
@@ -296,10 +306,9 @@ UI.addPart({
         this.placeOnBreakOrPalette(card, cell);
         return;
       }
-      // Auf einer Karte zählt deren erste Zeit.
-      const [segment] = card ? this.weekPlan.getSegments(this.weekPlan.findLesson(card.dataset.lesson)) : [];
+      // Auf einer Karte zählt deren erste Zeit, nach einer Pause also nicht der Beginn der Stunde.
       const day = card ? this.weekPlan.findLesson(card.dataset.lesson).day : Number(cell.dataset.day);
-      this.placeCourse(this.weekPick.courseId, day, segment?.start ?? Number(cell.dataset.slot));
+      this.placeCourse(this.weekPick.courseId, day, Number((card ?? cell).dataset[card ? 'start' : 'slot']));
     } else if (card?.dataset.supervision) {
       this.pickSupervision(card.dataset.supervision);
       if (detail === 2) this.openSupervision(card.dataset.supervision);
@@ -321,7 +330,7 @@ UI.addPart({
     const { lesson: lessonId, course: courseId, supervision: supervisionId } = card?.dataset ?? {};
     const lesson = this.weekPlan.findLesson(lessonId);
     const supervision = supervisions.find(supervisionId);
-    const periodId = lesson ? slots[this.weekPlan.getSegments(lesson)[0].start].id : supervision?.periodId;
+    const periodId = lesson ? slots[Number(card.dataset.start)].id : supervision?.periodId;
     const row = cell ? Number(cell.dataset.row) : rows.findIndex(({ period }) => period.id === periodId);
     const day = cell ? Number(cell.dataset.day) : (lesson ?? supervision).day;
     const slot = slotIndexes.get(rows[row].period.id);

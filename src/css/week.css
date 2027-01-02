@@ -140,8 +140,6 @@ button.week-cell { display: flex; align-items: flex-start; }
 .week-cell.is-short { color: var(--error-color); }
 button.week-cell.is-short { align-items: flex-end; justify-content: center; }
 .week-cell.is-locked { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--group-color) 6px 10px); }
-/* Geht eine Stunde über eine Pause hinweg, liegt die Pause darüber. An den Seiten bleibt die Karte sichtbar, damit sie als eine Stunde zu erkennen ist. */
-.week-cell.is-break.is-spanned { z-index: 4; margin-inline: 0.35rem; background-color: var(--stripe-color); border-top: 1px solid var(--border-color); border-right: 1px solid var(--border-color); }
 /* Der Rahmen liegt über einer Karte, ihre Klicks gehen trotzdem an die Karte. */
 .week-cell:focus-visible { outline: none; }
 .week-cell:focus-visible::after { content: ""; position: absolute; z-index: 3; inset: 0; border: 3px solid var(--accent-color); pointer-events: none; }
@@ -171,7 +169,6 @@ button.week-cell.is-short { align-items: flex-end; justify-content: center; }
 .week-card:focus-visible { z-index: 3; outline: 3px solid var(--text-color); outline-offset: -1px; }
 .week-card.is-moving { opacity: 0.4; }
 .week-card-text { position: absolute; inset: 0 0 0.6rem; padding: 0.125rem var(--space-1); overflow: hidden auto; line-height: 1.25; overflow-wrap: anywhere; scrollbar-color: var(--card-border-color) transparent; scrollbar-width: thin; }
-.week-card.has-breaks .week-card-text { bottom: auto; height: calc(var(--text-rows) * var(--row-height) - 0.25rem); }
 .week-card-text strong { font-size: 1.07em; }
 .week-warning { color: var(--error-color); font-weight: 700; }
 .week-cycle { padding: 0 var(--space-1); font-size: 0.9rem; background: var(--surface-color); border-radius: 3px; }

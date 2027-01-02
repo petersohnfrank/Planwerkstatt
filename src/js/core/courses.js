@@ -224,6 +224,17 @@ class Courses {
     };
   }
 
+  /** Kopiert UVs ohne ihre Stunden, jede Kopie steht hinter ihrem Original. In einem Block lägen beide zur selben Zeit, deshalb gehören Kopien zu keinem. */
+  static duplicate(timetable, ids) {
+    const copies = [];
+    timetable.courses = timetable.courses.flatMap((course) => {
+      if (!ids.includes(course.id)) return [course];
+      copies.push({ ...structuredClone(course), id: createId(), blockId: '', isAuto: false });
+      return [course, copies.at(-1)];
+    });
+    return copies;
+  }
+
   /** Vereint jede Gruppe in ihrer ersten UV, soweit die UVs noch gleich sind. Die Stunden bleiben im Plan stehen. */
   static merge(timetable, groups) {
     for (const courses of groups.flatMap((ids) => Courses.findAlike(timetable.courses.filter(({ id }) => ids.includes(id))))) {

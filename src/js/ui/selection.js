@@ -115,7 +115,7 @@ UI.addPart({}, class {
   }
 
   /** Markierung mit eigener Leiste zum Aufheben und Löschen. Die Leiste steht danach in selection.bar. */
-  createSelection({ content, countLabel, onClear, onDelete }) {
+  createSelection({ content, countLabel, onClear, onDelete, onUpdate = () => {} }) {
     const status = el('p', { role: 'status' });
     const all = el('button', {
       class: 'btn', type: 'button', 'data-selection': 'all',
@@ -146,6 +146,7 @@ UI.addPart({}, class {
         all.textContent = `Alle ${total} markieren`;
         // Nur nötig, wenn nicht alle Zeilen auf der angezeigten Seite stehen.
         all.hidden = count === total || content.querySelectorAll('.select-cell').length >= total;
+        onUpdate();
       }
     });
     return selection;

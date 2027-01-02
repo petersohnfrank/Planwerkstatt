@@ -102,8 +102,7 @@ UI.addPart({
   pickSupervision(id) {
     this.weekPick = { supervisionId: id };
     this.pickPane = this.activePane;
-    const { areaId, teacherIds } = this.weekPlan.supervisions.find(id);
-    this.fillPalette({ area: [areaId], teacher: teacherIds });
+    this.fillFromPick();
     this.updatePickedCourse(false);
     this.renderWeek();
   }

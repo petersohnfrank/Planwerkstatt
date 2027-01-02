@@ -87,10 +87,15 @@ class WeekPlan {
     return segments;
   }
 
-  /** Zeilen der Pausen, über die ein Abschnitt hinweggeht. Die Pausen gehören nicht zur Stunde, dort sind Aufsichten möglich. */
-  getSpannedBreaks({ start, end }) {
-    const [first, last] = [start, end].map((slot) => this.rows.findIndex(({ period }) => period === this.slots[slot]));
-    return this.rows.flatMap(({ isBreak }, row) => (isBreak && row > first && row < last ? [row] : []));
+  /** Teilt einen Abschnitt an den Pausen: [{ start, end }]. Die Pausen gehören nicht zur Stunde, dort sind Aufsichten möglich. */
+  splitAtBreaks({ start, end }) {
+    const rows = this.slots.map((slot) => this.rows.findIndex(({ period }) => period === slot));
+    const parts = [{ start, end: start }];
+    for (let slot = start + 1; slot <= end; slot++) {
+      if (rows[slot] === rows[slot - 1] + 1) parts.at(-1).end = slot;
+      else parts.push({ start: slot, end: slot });
+    }
+    return parts;
   }
 
   /** Stunden, die in keinem Plan zu sehen sind, weil Unterrichtstag, Zeit, UV oder alle Klassen, Lehrkräfte und Räume fehlen. */

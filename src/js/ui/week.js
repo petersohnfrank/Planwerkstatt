@@ -134,10 +134,9 @@ UI.addPart({
     this.weekGrid.setAttribute('aria-label', `Wochenplan ${this.describeWeekView()}`);
     const cards = plan.getCards(this.weekView, week?.id);
     const supervisions = plan.supervisions.getCards(this.weekView, week?.id);
-    const spanned = new Set(cards.flatMap((card) => plan.getSpannedBreaks(card).map((row) => `${card.day}-${row}`)));
     this.weekGrid.replaceChildren(...this.createWeekFrame(week),
       ...plan.days.flatMap((day, index) => [
-        ...this.createWeekCells(day, index, spanned), ...cards.filter((card) => card.day === day).map((card) => this.createWeekCard(card, index)),
+        ...this.createWeekCells(day, index), ...cards.filter((card) => card.day === day).flatMap((card) => this.createWeekCards(card, index)),
         ...supervisions.filter((card) => card.day === day).map((card) => this.createSupervisionCard(card, index))
       ]), ...(hasJumps ? [...this.createJumpBar(cards), ...this.createSupervisionJumpBar(supervisions)] : []));
     Object.assign(this.weekScroll, { scrollTop, scrollLeft });
@@ -169,8 +168,7 @@ UI.addPart({
       }, !isBreak && /^\d+$/.test(period.short) ? `${period.short}.` : period.short, ...(period.start && !isBreak ? [el('small', {}, period.start.replace(/^0/, ''))] : [])))];
   }
 
-  /** spanned: Pausen mitten in einer Stunde als "Tag-Zeile"; sie liegen über der Karte. */
-  createWeekCells(day, dayIndex, spanned) {
+  createWeekCells(day, dayIndex) {
     const plan = this.weekPlan;
     const { type, id } = this.weekView;
     const area = type === 'area' && this.store.find('supervisionAreas', id);
@@ -181,7 +179,7 @@ UI.addPart({
       const short = area ? this.describeShortStaff(area, day, period.id) : '';
       const text = isLocked ? 'gesperrt' : short;
       return el('button', {
-        class: `week-cell${isBreak ? ' is-break' : ''}${isLocked ? ' is-locked' : ''}${short ? ' is-short' : ''}${spanned.has(`${day}-${index}`) ? ' is-spanned' : ''}`, 'data-day': day, 'data-row': index,
+        class: `week-cell${isBreak ? ' is-break' : ''}${isLocked ? ' is-locked' : ''}${short ? ' is-short' : ''}`, 'data-day': day, 'data-row': index,
         style: `grid-column: ${dayIndex + 2}; grid-row: ${index + 2}`,
         type: 'button', 'data-slot': slot, 'data-focus': `cell-${day}-${index}`, tabindex: isFirst ? 0 : -1,
         'aria-label': [WEEKDAYS[day - 1], isBreak ? `Pause ${period.short}` : period.short, text.replace('⚠ ', '')].filter(Boolean).join(', ')
@@ -189,8 +187,17 @@ UI.addPart({
     });
   }
 
-  /** Eine Stunde im Plan. Stunden zur selben Zeit stehen nebeneinander. */
-  createWeekCard({ lesson, course, day, start, end, lane, lanes }, dayIndex) {
+  /**
+   * Karten einer Stunde. Geht sie über Pausen hinweg, steht vor und nach jeder Pause eine eigene mit allen Angaben;
+   * es bleibt eine Stunde, die sich als Ganzes auswählen und verschieben lässt.
+   */
+  createWeekCards(card, dayIndex) {
+    const parts = this.weekPlan.splitAtBreaks(card);
+    return parts.map((part, index) => this.createWeekCard({ ...card, ...part, isFirst: !index, isLast: index === parts.length - 1 }, dayIndex));
+  }
+
+  /** Stunden zur selben Zeit stehen nebeneinander. */
+  createWeekCard({ lesson, course, day, start, end, lane, lanes, isFirst, isLast }, dayIndex) {
     const plan = this.weekPlan;
     const conflicts = plan.getLessonConflicts(lesson);
     const isMate = this.isWeekMate({ lessonId: lesson.id, courseId: course.id });
@@ -201,21 +208,18 @@ UI.addPart({
     const block = course.blockId && `Block ${this.getBlockName(plan.timetable.id, course)}`;
     const isPicked = this.weekPick?.lessonId === lesson.id && this.weekPick.courseId === course.id;
     const reason = conflicts.length ? `Konflikt: ${conflicts.join('; ')}` : '';
-    // Der Text steht vor der ersten Pause, sonst läge ein Teil darunter.
-    const [firstBreak] = plan.getSpannedBreaks({ start, end });
-    const textRows = firstBreak && firstBreak - plan.rows.findIndex(({ period }) => period === plan.slots[start]);
     return el('div', {
-      class: `week-card${textRows ? ' has-breaks' : ''}${isPicked ? ' is-picked' : ''}${isMate ? ' is-mate' : ''}${reason ? ' has-conflict' : ''}`, role: 'button', tabindex: 0,
-      'aria-pressed': String(isPicked), 'data-lesson': lesson.id, 'data-course': course.id, 'data-focus': `card-${lesson.id}-${course.id}-${start}`,
+      class: `week-card${isPicked ? ' is-picked' : ''}${isMate ? ' is-mate' : ''}${reason ? ' has-conflict' : ''}`, role: 'button', tabindex: isFirst ? 0 : -1,
+      'aria-pressed': String(isPicked), 'data-lesson': lesson.id, 'data-course': course.id, 'data-start': start, 'data-focus': `card-${lesson.id}-${course.id}-${start}`,
       'aria-label': [subject, ...details, cycle, block, WEEKDAYS[day - 1], plan.describePeriods(lesson.periodIds), reason, isMate && 'stößt mit der Auswahl zusammen'].filter(Boolean).join(', '),
       title: [reason, block, 'Doppelklick: UV bearbeiten'].filter(Boolean).join('\n'),
-      style: `--hue: ${SubjectColors.getHue(this.store.sorted('subjects'), course.subjectId)};${textRows ? ` --text-rows: ${textRows};` : ''} grid-column: ${dayIndex + 2};`
+      style: `--hue: ${SubjectColors.getHue(this.store.sorted('subjects'), course.subjectId)}; grid-column: ${dayIndex + 2};`
         + ` grid-row: ${this.getGridRow(plan.slots[start])} / ${this.getGridRow(plan.slots[end]) + 1};`
         + ` width: calc(${100 / lanes}% - 2px); margin-left: calc(${100 * lane / lanes}% + 1px)`
     }, el('div', { class: 'week-card-text' },
       ...(reason ? [el('span', { class: 'week-warning' }, '⚠ ')] : []), el('strong', {}, subject),
       ...(cycle ? [' ', el('span', { class: 'week-cycle' }, cycle)] : []), el('div', {}, details.join(' · '))),
-    el('div', { class: 'week-grip', 'data-grip': true }));
+    ...(isLast ? [el('div', { class: 'week-grip', 'data-grip': true })] : []));
   }
 
   describeCycle(cycleId) {

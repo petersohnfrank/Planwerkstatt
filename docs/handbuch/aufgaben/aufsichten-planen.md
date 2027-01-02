@@ -31,7 +31,7 @@ Sie können auch im Plan einer Klasse, Lehrkraft oder eines Raums beginnen. Wäh
 
 Aufsichten erscheinen nur im Plan eines Aufsichtsbereichs und im Plan einer Lehrkraft. Tragen Sie eine im Plan einer Klasse oder eines Raums ein, wechselt die App zum Plan des Bereichs.
 
-Geht eine Stunde über eine Pause hinweg, zum Beispiel eine Doppelstunde, bleibt die Pause samt Aufsicht sichtbar. Sie können dort wie gewohnt Aufsichten eintragen und ändern.
+Geht eine Stunde über eine Pause hinweg, zum Beispiel eine Doppelstunde, steht vor und nach der Pause je eine Karte. Die Pause dazwischen bleibt frei. Sie können dort wie gewohnt Aufsichten eintragen und ändern.
 
 Im Plan eines Aufsichtsbereichs sind die Pausen hoch und die Stunden flach. Unterricht lässt sich dort nicht eintragen.
 
@@ -56,6 +56,16 @@ Bei „Alle Wochen“ zählt die am schwächsten besetzte Woche. Zwei Aufsichten
 Soll eine Aufsicht nur in bestimmten Wochen stattfinden, wählen Sie bei „Periode“ eine [Periode](perioden-anlegen.md).
 
 <!-- SCREENSHOT: Formular „Aufsicht bearbeiten“ mit Beispieldaten -->
+
+## Lehrkraft oder Bereich per Doppelklick zuordnen
+
+1. Klicken Sie auf die Aufsicht im Plan.
+2. Klicken Sie links doppelt auf eine Lehrkraft oder einen Aufsichtsbereich. Mit der Tastatur wählen Sie den Wert und drücken Enter.
+3. Ist schon ein anderer Wert eingetragen, klicken Sie auf „Zusätzlich eintragen“ oder „Ersetzen“.
+
+Ein Aufsichtsbereich lässt sich nur ersetzen. Klassen, Räume und Fächer lassen sich einer Aufsicht nicht zuordnen.
+
+Solange eine Aufsicht ausgewählt ist, wechselt der Doppelklick nicht die Ansicht. Näheres steht unter [Angaben per Doppelklick zuordnen](wochenplan-bearbeiten.md#angaben-per-doppelklick-zuordnen).
 
 ## Aufsicht verschieben
 

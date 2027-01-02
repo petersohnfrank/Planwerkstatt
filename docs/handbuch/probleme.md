@@ -83,8 +83,14 @@ Die Warnungen zu Konflikten und Sperrzeiten stehen unter [Unterricht in den Woch
 | Die Stunde ist gesetzt. Im Plan … erscheint sie nicht, weil die UV dort nicht dazugehört. | Den Plan der passenden Klasse, Lehrkraft oder des Raums wählen. |
 | Die Stunde ist gesetzt. In dieser Woche erscheint sie nicht, weil die UV nach ihrer Periode nicht stattfindet. | Über dem Plan auf „Alle“ klicken. |
 | Der Plan weicht von Dauer oder Verteilung der UV ab. | Stunde verlängern, kürzen oder entfernen, oder „Dauer“ und „Verteilung“ der UV ändern. |
-| Die Angabe wurde inzwischen ergänzt. Es wurde nichts geändert. | Die UV hat die Angabe schon, zum Beispiel durch eine Änderung in einem anderen Tab. Stunde prüfen. |
-| Ein Doppelklick in der Auswahl öffnet den Plan, statt den Wert einzutragen. | Die Stunde hat die Angabe schon oder ist in keinem angezeigten Plan zu sehen. Zum Hinzufügen [die Auswahl auf die Stunde ziehen](aufgaben/wochenplan-bearbeiten.md) und „Ergänzen“ wählen. |
+| Die Angabe wurde inzwischen geändert. Es wurde nichts eingetragen. | Während der Rückfrage wurde die Angabe geändert, zum Beispiel in einem anderen Tab. Eintrag prüfen und bei Bedarf erneut doppelt klicken. |
+| Ein Doppelklick in der Auswahl öffnet den Plan, statt den Wert zuzuordnen. | Es ist kein Eintrag ausgewählt, oder er ist in keinem angezeigten Plan zu sehen. Zuerst die Stunde oder Aufsicht anklicken. |
+| Ein Doppelklick in der Auswahl wechselt nicht die Ansicht. | Im Plan ist eine Stunde oder Aufsicht ausgewählt. Auf ein freies Feld im Plan klicken, dann erneut doppelt klicken. |
+| … ist schon eingetragen. | Nichts zu tun. |
+| Einer Aufsicht lassen sich nur Lehrkräfte und ein Aufsichtsbereich zuordnen. | Für Klasse, Raum oder Fach eine Unterrichtsstunde auswählen. |
+| Aufsichtsbereiche lassen sich keinem Unterricht zuordnen, nur einer Aufsicht in einer Pause. | Zuerst eine Aufsicht auswählen. |
+| Die Aufsicht ist nicht mehr vorhanden. Es wurde nichts geändert. | Die Aufsicht wurde inzwischen gelöscht. Bei Bedarf neu eintragen. |
+| Der Button „Duplizieren“ ist nicht anklickbar. | Eine UV in der Tabelle markieren oder eine Stunde im Plan auswählen. |
 | Bitte links zuerst etwas auswählen. | In der Auswahl mindestens einen Wert wählen. |
 | Im Plan eines Aufsichtsbereichs lassen sich nur Aufsichten auf Pausen ablegen. / … lässt sich kein Unterricht setzen. | Den Plan einer Klasse, Lehrkraft oder eines Raums wählen. |
 | Aufsichten lassen sich nur auf Pausen ablegen. | Auf eine Pause ziehen. |

@@ -3,8 +3,8 @@ UI.addPart({
   setup() {
     const byId = (id) => document.getElementById(id);
     this.dropDialog = byId('drop-dialog');
-    // Ziel der Rückfrage: { timetableId, courseId, lessonId, selection, pane, view, day, row, periodId, isReplacing, option }.
-    // option: Eintrag der Listen links, der per Doppelklick eingetragen wird; er behält den Fokus.
+    // Ziel der Rückfrage: { timetableId, courseId, lessonId, selection, pane, view, day, row, periodId, isReplacing, assigning }.
+    // assigning: nur beim Zuordnen per Doppelklick, siehe assign.js.
     this.dropTarget = null;
     byId('drop-add').addEventListener('click', () => this.chooseDropScope(false));
     byId('drop-replace').addEventListener('click', () => this.chooseDropScope(true));
@@ -12,7 +12,7 @@ UI.addPart({
     for (const [id, isSingle] of [['drop-all', false], ['drop-one', true]]) {
       byId(id).addEventListener('click', ({ detail }) => { if (detail < 2) this.applyDrop(isSingle); });
     }
-    byId('drop-scope').addEventListener('keydown', (event) => { if (event.repeat) event.preventDefault(); });
+    this.dropDialog.addEventListener('keydown', (event) => { if (event.repeat) event.preventDefault(); });
     byId('drop-beside').addEventListener('click', () => {
       const { timetableId, selection, view, day, periodId } = this.dropTarget;
       this.closeDrop();
@@ -48,10 +48,25 @@ UI.addPart({
       return;
     }
     this.dropTarget = { timetableId: this.getTimetable().id, courseId, lessonId, selection, pane: this.activePane, view: { ...this.weekView }, day, row, periodId: this.weekPlan.slots[slot].id };
-    this.showDropStep(`${this.describeCourse(course)}: Hier liegt schon Unterricht`, false);
+    this.askDropHow(`${this.describeCourse(course)}: Hier liegt schon Unterricht`, {
+      add: ['Ergänzen', 'Auswahl kommt zur UV hinzu, das Fach wird ersetzt'],
+      replace: ['Ersetzen', 'Nur die ausgewählten Arten werden ersetzt'],
+      beside: ['Daneben eintragen', 'Neue UV zur selben Zeit']
+    });
+  }
+
+  /** Erster Schritt der Rückfrage. choices: { add, replace, beside } mit [Name, Erklärung]; was fehlt, steht nicht zur Wahl. */
+  askDropHow(title, choices) {
+    const buttons = ['add', 'replace', 'beside'].map((key) => {
+      const button = document.getElementById(`drop-${key}`);
+      button.hidden = !choices[key];
+      if (choices[key]) button.replaceChildren(choices[key][0], el('span', {}, choices[key][1]));
+      return button;
+    });
+    this.showDropStep(title, false);
     this.dropDialog.showModal();
     this.placeDropDialog();
-    document.getElementById('drop-add').focus();
+    buttons.find((button) => !button.hidden).focus();
   }
 
   showDropStep(title, isScope) {
@@ -62,49 +77,22 @@ UI.addPart({
 
   /** Hat die UV weitere Stunden, ist zu klären, ob die Änderung auch für sie gilt. */
   chooseDropScope(isReplacing) {
-    const { courseId } = this.dropTarget;
+    const { courseId, assigning } = this.dropTarget;
     this.dropTarget.isReplacing = isReplacing;
+    if (assigning?.supervisionId) {
+      this.assignToSupervision();
+      return;
+    }
     const course = this.weekPlan.findCourse(courseId);
     if (!course || !CourseDrop.canSplit(this.weekPlan, course)) {
       this.applyDrop(false);
       return;
     }
-    const { selection, option } = this.dropTarget;
-    const name = option && this.describeSelection(selection);
-    this.showDropStep(name ? `${name} eintragen: Wofür gilt das?` : 'Wofür gilt die Änderung?', true);
-    document.getElementById('drop-all-hint').textContent = name ? `${name} kommt zur ganzen UV hinzu` : '';
-    document.getElementById('drop-one-hint').textContent = course.blockId ? 'Teilt alle UVs des Blocks auf' : 'Teilt die UV auf';
+    this.showDropStep(assigning ? `${assigning.name} eintragen: Wofür gilt das?` : 'Wofür gilt die Änderung?', true);
+    document.getElementById('drop-one-hint').textContent = course.blockId ? 'Sie wird herausgelöst, alle UVs des Blocks werden geteilt' : 'Sie wird aus der UV herausgelöst und eine eigene UV';
     if (!this.dropDialog.open) this.dropDialog.showModal();
     this.placeDropDialog();
     document.getElementById('drop-all').focus();
-  }
-
-  /** Gewählte Stunde samt UV und dem Plan, in dem sie zu sehen ist: { lesson, course, pane } oder null. */
-  getPickedLesson() {
-    const { lessonId, courseId } = this.weekPick ?? {};
-    const lesson = lessonId && this.weekPlan?.findLesson(lessonId);
-    const course = lesson && this.weekPlan.findCourse(courseId);
-    // Nach Änderungen an Unterrichtstagen oder Stundentafel kann die Stunde außerhalb des Rasters liegen.
-    if (!course || !this.weekPlan.days.includes(lesson.day) || !this.weekPlan.getSegments(lesson).length || (this.weekId && !this.weekPlan.isInWeek(course, this.weekId))) return null;
-    const views = this.getEntryViews({ courseId });
-    const panes = this.getShownPanes().filter((index) => {
-      const { view } = this.weekPanes[index];
-      return view && views[view.type]?.includes(view.id);
-    });
-    return panes.length ? { lesson, course, pane: panes.includes(this.pickPane) ? this.pickPane : panes[0] } : null;
-  }
-
-  /** Trägt eine fehlende Angabe ein. Hat die UV weitere Stunden, fragt die App wie beim Ablegen, ob sie aufgeteilt wird. */
-  assignToLesson({ lesson, course, pane }, kind, option) {
-    const plan = this.weekPlan;
-    const period = plan.slots[plan.getSegments(lesson)[0].start];
-    this.dropTarget = {
-      timetableId: this.getTimetable().id, courseId: course.id, lessonId: lesson.id, selection: this.createSelectionOf({ [kind]: [option.dataset.id] }),
-      pane, view: { ...this.weekPanes[pane].view }, day: lesson.day, row: plan.rows.findIndex((row) => row.period === period), periodId: period.id, option
-    };
-    this.setPane(pane);
-    // Ersetzt werden höchstens Verweise auf gelöschte Stammdaten, siehe isMissingIn().
-    this.chooseDropScope(true);
   }
 
   /** Neben der Zeit, auf der abgelegt wurde, damit der Blick dort bleiben kann. */
@@ -136,15 +124,11 @@ UI.addPart({
   }
 
   applyDrop(isSingle) {
-    const { timetableId, courseId, lessonId, selection, isReplacing, option } = this.dropTarget;
+    const { timetableId, courseId, lessonId, selection, isReplacing, assigning } = this.dropTarget;
     this.closeDrop();
     // Inzwischen kann ein anderer Tab den Plan geändert haben.
     const isCurrent = this.getTimetable()?.id === timetableId;
-    const course = isCurrent && this.weekPlan.findCourse(courseId);
-    if (option && course && !this.isMissingIn(course, option.parentElement.dataset.kind)) {
-      this.notify('Die Angabe wurde inzwischen ergänzt. Es wurde nichts geändert.', 'warning');
-      return;
-    }
+    if (isCurrent && assigning && !this.isStillAssignable()) return;
     const done = isCurrent && this.changeLessons((timetable) =>
       CourseDrop.apply(timetable, courseId, lessonId, selection, { isReplacing, isSingle }), true);
     if (!done?.result) {
@@ -152,19 +136,17 @@ UI.addPart({
       return;
     }
     this.finishDrop(done.result.id, lessonId);
-    if (!option) return;
-    option.focus({ preventScroll: true });
-    document.getElementById('week-status').append(el('span', {}, ` ${this.describeSelection(selection)} ist eingetragen.`));
-    this.alignPanes();
+    if (assigning) this.confirmAssigned();
   }
 
   /** Wählt die Stunde aus. Gehört sie nicht zum gezeigten Plan, wechselt er zu einem, in dem sie steht. */
   finishDrop(courseId, lessonId) {
     const course = this.weekPlan.findCourse(courseId);
     if (!course[Courses.RESOURCES[this.weekView.type].key].includes(this.weekView.id)) {
-      // Gelöschte Stammdaten haben keinen Plan.
-      const [view] = Object.entries(Courses.RESOURCES).flatMap(([type, { key, list }]) =>
+      // Gelöschte Stammdaten haben keinen Plan. Wurde die gezeigte Lehrkraft ersetzt, geht es im Plan der neuen weiter.
+      const views = Object.entries(Courses.RESOURCES).flatMap(([type, { key, list }]) =>
         course[key].filter((id) => this.store.find(list, id)).map((id) => ({ type, id })));
+      const view = views.find(({ type }) => type === this.weekView.type) ?? views[0];
       if (view) this.weekView = view;
     }
     this.weekPick = { courseId, lessonId };
