@@ -24,7 +24,7 @@ Groß- und Kleinschreibung zählt beim Vergleich nicht. Steht in der App „Mus�
 
 „… nur in Groß- und Kleinschreibung verschieden und deshalb zusammengeführt, bitte prüfen: Mus → MUS“
 
-Prüfen Sie diese Einträge. Gibt es bereits beide Schreibweisen, aktualisiert die App den Eintrag mit genau der Schreibweise aus der Datei.
+Prüfen Sie diese Einträge.
 
 ## Lerngruppen aus Excel oder CSV
 
