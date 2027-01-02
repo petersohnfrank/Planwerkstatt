@@ -14,6 +14,15 @@ UI.addPart({
     // Ein offenes Formular verdeckt die Seite, dann erscheint die Meldung darin.
     const dialog = this.forms.find((form) => form.dialog.open)?.dialog;
     (dialog?.querySelector('[data-notices]') ?? this.notices).replaceChildren(box);
+    return box;
+  }
+
+  /** Solange der Mauszeiger oder der Fokus auf der Meldung liegt, bleibt sie stehen. */
+  hideNoticeLater(box) {
+    setTimeout(() => {
+      if (box.matches(':hover, :focus-within')) this.hideNoticeLater(box);
+      else box.remove();
+    }, 10000);
   }
 
   confirm(title, text, okLabel, cancelLabel = 'Abbrechen') {

@@ -8,38 +8,44 @@
     <span class="ribbon-label" id="ribbon-file">Datei</span>
   </div>
   <div class="ribbon-group" role="group" aria-labelledby="ribbon-timetable">
-    <div>
+    <div class="ribbon-rows ribbon-plan">
       <select class="timetable-select" id="timetable-select" data-views="stundenplan" aria-label="Plan auswählen"></select>
+      <button class="btn" type="button" id="list-timetables" data-views="stundenplan" title="Alle Pläne mit „gültig ab“ und Status"><svg aria-hidden="true"><use href="#icon-list"></use></svg>Alle Pläne</button>
       <button class="btn" type="button" id="copy-timetable" data-views="stundenplan"><svg aria-hidden="true"><use href="#icon-copy"></use></svg><span></span></button>
       <button class="btn" type="button" id="rename-timetable" data-views="stundenplan" title="Name, Datum und Entwurf ändern"><svg aria-hidden="true"><use href="#icon-edit"></use></svg>Umbenennen</button>
-      <button class="btn btn-danger" type="button" id="delete-timetable" data-views="stundenplan"><svg aria-hidden="true"><use href="#icon-delete"></use></svg>Löschen</button>
+      <button class="btn" type="button" id="delete-timetable" data-views="stundenplan"><svg aria-hidden="true"><use href="#icon-delete"></use></svg>Löschen</button>
     </div>
     <span class="ribbon-label" id="ribbon-timetable">Plan</span>
   </div>
   <div class="ribbon-group" role="group" aria-labelledby="ribbon-courses">
     <div>
       <button class="btn" type="button" id="add-course" data-views="stundenplan" data-primary="stundenplan" title="Unterrichtsveranstaltung hinzufügen (Alt+N oder Strg+N)"><svg aria-hidden="true"><use href="#icon-add"></use></svg>UV hinzufügen</button>
-      <button class="btn" type="button" id="merge-courses" data-views="stundenplan"><svg aria-hidden="true"><use href="#icon-merge"></use></svg>Zusammenfassen</button>
-      <button class="btn" type="button" id="open-locks" data-views="stundenplan" title="Wann eine Lehrkraft, eine Klasse oder ein Raum nicht verfügbar ist"><svg aria-hidden="true"><use href="#icon-lock"></use></svg>Sperrzeiten</button>
+      <button class="btn" type="button" id="remove-lesson" data-views="stundenplan" title="Nimmt die ausgewählte Stunde aus dem Plan oder löscht die ausgewählte Aufsicht (Entf)"><svg aria-hidden="true"><use href="#icon-remove"></use></svg><span>Aus Plan nehmen</span></button>
+      <button class="btn" type="button" id="merge-courses" data-views="stundenplan"><svg aria-hidden="true"><use href="#icon-merge"></use></svg><span>Zusammenfassen</span></button>
     </div>
     <span class="ribbon-label" id="ribbon-courses">Unterricht</span>
   </div>
   <div class="ribbon-group" role="group" aria-labelledby="ribbon-week">
-    <div>
+    <div class="ribbon-rows">
       <button class="btn" type="button" id="undo-timetable" data-views="stundenplan" title="Letzte Änderung am Plan zurücknehmen (Strg+Z)"><svg aria-hidden="true"><use href="#icon-undo"></use></svg>Rückgängig</button>
       <button class="btn" type="button" id="redo-timetable" data-views="stundenplan" title="Zurückgenommene Änderung wiederholen (Strg+Y)"><svg aria-hidden="true"><use href="#icon-redo"></use></svg>Wiederholen</button>
-      <button class="btn" type="button" id="remove-lesson" data-views="stundenplan" title="Nimmt die ausgewählte Stunde aus dem Plan oder löscht die ausgewählte Aufsicht (Entf)"><svg aria-hidden="true"><use href="#icon-remove"></use></svg><span>Aus dem Plan</span></button>
     </div>
-    <span class="ribbon-label" id="ribbon-week">Wochenplan</span>
+    <span class="ribbon-label" id="ribbon-week">Bearbeiten</span>
+  </div>
+  <div class="ribbon-group" role="group" aria-labelledby="ribbon-check">
+    <div>
+      <button class="btn" type="button" id="open-conflicts" data-views="stundenplan" title="Alle Konflikte des Plans und unbesetzte Aufsichten links zeigen"><svg aria-hidden="true"><use href="#icon-warning"></use></svg><span>Konflikte</span></button>
+      <button class="btn" type="button" id="open-locks" data-views="stundenplan" title="Wann eine Lehrkraft, eine Klasse oder ein Raum nicht verfügbar ist"><svg aria-hidden="true"><use href="#icon-lock"></use></svg>Sperrzeiten</button>
+    </div>
+    <span class="ribbon-label" id="ribbon-check">Prüfen</span>
   </div>
   <div class="ribbon-group" role="group" aria-labelledby="ribbon-boxes">
-    <div>
-      <button class="btn" type="button" id="toggle-palette" data-views="stundenplan" title="Auswahl von Lehrkräften, Klassen, Räumen, Fächern und Aufsichtsbereichen links ein- oder ausblenden"><svg aria-hidden="true"><use href="#icon-select"></use></svg>Auswahl</button>
-      <button class="btn" type="button" id="toggle-conflicts" data-views="stundenplan" title="Alle Konflikte des Plans und unbesetzte Aufsichten links ein- oder ausblenden"><svg aria-hidden="true"><use href="#icon-warning"></use></svg><span>Konflikte</span></button>
-      <button class="btn" type="button" id="toggle-courses" data-views="stundenplan" title="UV-Tabelle rechts ein- oder ausblenden"><svg aria-hidden="true"><use href="#icon-list"></use></svg>UVs</button>
-      <button class="btn" type="button" id="toggle-plan" data-views="stundenplan" title="Zweiten Plan rechts neben dem ersten ein- oder ausblenden"><svg aria-hidden="true"><use href="#icon-two"></use></svg>2. Plan</button>
+    <div class="ribbon-rows ribbon-boxes">
+      <button class="btn" type="button" id="toggle-left" data-views="stundenplan" title="Linke Box mit Auswahl und Konflikten ein- oder ausblenden"><svg aria-hidden="true"><use href="#icon-left"></use></svg>Links</button>
+      <button class="btn" type="button" id="toggle-right" data-views="stundenplan" title="Rechte Box mit UVs oder zweitem Plan ein- oder ausblenden"><svg aria-hidden="true"><use href="#icon-right"></use></svg>Rechts</button>
+      <button class="btn" type="button" id="toggle-plan" data-views="stundenplan" title="Zwei Pläne nebeneinander zeigen"><svg aria-hidden="true"><use href="#icon-two"></use></svg>Zwei Pläne</button>
     </div>
-    <span class="ribbon-label" id="ribbon-boxes">Anzeige</span>
+    <span class="ribbon-label" id="ribbon-boxes">Boxen</span>
   </div>
   <div class="ribbon-group" role="group" aria-labelledby="ribbon-add">
     <div>

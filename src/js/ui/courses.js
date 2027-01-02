@@ -4,7 +4,6 @@ UI.addPart({
     const byId = (id) => document.getElementById(id);
     this.courseArea = byId('course-area');
     this.courseContent = byId('course-content');
-    this.courseFilterSelect = byId('course-filter');
     this.addCourseButton = byId('add-course');
     this.mergeCoursesButton = byId('merge-courses');
     this.openCoursesBox = byId('course-open');
@@ -19,10 +18,12 @@ UI.addPart({
       onDelete: () => this.deleteCourses(this.courseSelection.getItems().map(({ id }) => id))
     });
     this.courseContent.after(this.courseSelection.bar);
-    this.courseFilterSelect.addEventListener('change', () => {
-      this.showsAllCourses = this.courseFilterSelect.value === 'all';
-      this.renderCourses();
-    });
+    for (const [id, showsAll] of [['course-filter-view', false], ['course-filter-all', true]]) {
+      byId(id).addEventListener('click', () => {
+        this.showsAllCourses = showsAll;
+        this.renderCourses();
+      });
+    }
     this.openCoursesBox.addEventListener('change', () => this.renderCourses());
     this.addCourseButton.addEventListener('click', () => this.openCourse());
     this.mergeCoursesButton.addEventListener('click', () => this.mergeCourses());
@@ -63,7 +64,7 @@ UI.addPart({
     this.weekLayout.hidden = !timetable;
     this.addCourseButton.disabled = !timetable;
     document.getElementById('open-locks').disabled = !timetable;
-    for (const tab of ['palette', 'conflicts', 'courses', 'plan']) document.getElementById(`toggle-${tab}`).disabled = !timetable;
+    for (const id of ['open-conflicts', 'toggle-left', 'toggle-right', 'toggle-plan']) document.getElementById(id).disabled = !timetable;
     this.courseRows = [];
     if (!timetable) {
       for (const button of [this.mergeCoursesButton, this.undoButton, this.redoButton, this.removeLessonButton]) button.disabled = true;
@@ -74,9 +75,12 @@ UI.addPart({
     this.checkWeekView();
     this.applySideBoxes();
     this.renderPalette();
-    this.courseFilterSelect.replaceChildren(el('option', { value: 'all' }, 'Alle'),
-      ...(this.weekView && this.weekView.type !== 'area' ? [el('option', { value: 'view' }, `Nur ${this.describeWeekView()}`)] : []));
-    this.courseFilterSelect.value = this.getCourseFilter() ? 'view' : 'all';
+    const isFiltered = Boolean(this.getCourseFilter());
+    const viewButton = document.getElementById('course-filter-view');
+    viewButton.hidden = !this.weekView || this.weekView.type === 'area';
+    viewButton.textContent = viewButton.hidden ? '' : `Nur ${this.describeWeekView()}`;
+    viewButton.setAttribute('aria-pressed', String(isFiltered));
+    document.getElementById('course-filter-all').setAttribute('aria-pressed', String(!isFiltered));
 
     // Der Vergleich nutzt angezeigte Texte, die je UV nur einmal ermittelt werden.
     const getText = (key, course) => this.describeLinks(key, [course[key]].flat().filter(Boolean)) || '\uffff';
@@ -124,8 +128,8 @@ UI.addPart({
     const rows = this.shownCourses.map((course) => this.createCourseRow(course, timetable.id));
     return this.createTable('Unterrichtsveranstaltungen', [
       this.createSelectBox(this.shownCourses.map(({ id }) => id), 'Alle angezeigten UVs markieren'),
-      'Offen', 'Fach', 'Klassen', 'Lehrkräfte', 'Räume', 'Dauer', 'Verteilung', 'Periode', 'Block', 'Faktor Lehrkraft', 'Faktor Klasse',
-      'Lerngruppe', 'Bemerkung', 'Hinweise', 'Aktionen'], rows);
+      el('span', { class: 'visually-hidden' }, 'Ziehen und Bearbeiten'), 'Offen', 'Fach', 'Klassen', 'Lehrkräfte', 'Räume', 'Dauer', 'Verteilung', 'Periode', 'Block', 'Faktor Lehrkraft', 'Faktor Klasse',
+      'Lerngruppe', 'Bemerkung', 'Hinweise', el('span', { class: 'visually-hidden' }, 'Löschen')], rows);
   }
 
   createCourseRow(shown, timetableId) {
@@ -162,11 +166,17 @@ UI.addPart({
       return el('td', {}, input);
     };
     const place = el('button', { type: 'button', class: 'place-button', 'data-place': id, 'data-title': 'Offene Stunden', onclick: () => this.pickCourse(id) });
+    const hint = 'In den Plan ziehen, oder anklicken und dann im Plan die Zeit wählen';
+    // Der Griff ist nur für die Maus; mit der Tastatur führt „Offen“ zum Ziel.
+    const handle = el('span', { class: 'course-handle', 'data-handle': id, 'aria-hidden': 'true', onclick: () => { if (!place.disabled) this.pickCourse(id); } }, '⠿');
     updates.push(() => {
       const { open, next } = this.weekPlan.getState(find());
+      row.classList.toggle('is-open', open > 0);
+      handle.classList.toggle('is-off', !next);
+      handle.title = next ? hint : 'Alle Stunden stehen schon im Plan';
       place.disabled = !next;
-      place.textContent = open < 0 ? `${-open} zu viel` : open ? `${open} von ${find().duration}` : 'keine';
-      place.title = next ? 'In den Plan ziehen, oder anklicken und dann im Plan die Zeit wählen' : '';
+      place.textContent = open < 0 ? `${-open} zu viel` : open ? `${open} Std.` : '–';
+      place.title = next ? hint : '';
     });
     const cycle = el('select', {
       class: 'cell-input', 'data-key': 'cycleId', 'data-title': 'Periode', onchange: () => this.changeCourseCycle(timetableId, find(), cycle.value)
@@ -179,12 +189,12 @@ UI.addPart({
       if (issues.textContent !== text) issues.replaceChildren(...(text ? [el('span', { class: 'warning-text' }, text)] : []));
     });
     this.courseRows.push(() => updates.forEach((update) => update()));
-    const row = el('tr', {}, this.createSelectCell(id, label), el('td', {}, place),
+    const actions = this.createRowActions(id, label, () => this.openCourse(id), () => this.deleteCourses([id]));
+    const row = el('tr', {}, this.createSelectCell(id, label), el('td', { class: 'row-actions' }, handle, actions.querySelector('[data-edit]')), el('td', {}, place),
       ...['subjectId', 'classIds', 'teacherIds', 'roomIds'].map(createLink),
       createInput('duration', 'Dauer'), createInput('distribution', 'Verteilung'), el('td', {}, cycle), createInput('block', 'Block'),
       createInput('teacherFactor', 'Faktor Lehrkraft'), createInput('classFactor', 'Faktor Klasse'),
-      createLink('groupId'), createInput('note', 'Bemerkung'), issues,
-      this.createRowActions(id, label, () => this.openCourse(id), () => this.deleteCourses([id])));
+      createLink('groupId'), createInput('note', 'Bemerkung'), issues, actions);
     // Die Beschriftungen für Screenreader nennen die UV und folgen ihren Änderungen.
     updates.push(() => {
       const text = getLabel();
@@ -255,17 +265,26 @@ UI.addPart({
     for (const update of this.courseRows) update();
     document.getElementById('course-blocks').replaceChildren(...timetable.blocks.map(({ name }) => name).sort(compareText)
       .map((name) => el('option', { value: name })));
-    const courses = this.getFilteredCourses(timetable);
-    const { factor } = Courses.RESOURCES[this.getCourseFilter()?.type] ?? {};
-    document.getElementById('course-sum').textContent = this.countCourses(courses.length)
-      + (factor ? `, ${Courses.sumHours(courses, factor, this.store.data.cycles)} Stunden (Dauer × Faktor)` : '');
+    document.getElementById('course-sum').textContent = this.describeCourseSum(timetable);
     this.updateMergeButton();
     this.renderWeek();
     this.updatePickedCourse(false);
   }
 
+  /** Summe unter der Tabelle; „nur offene“ ändert sie nicht. */
+  describeCourseSum({ courses }) {
+    const filter = this.getCourseFilter();
+    const shown = courses.filter((course) => this.isInCourseFilter(course));
+    const { factor } = Courses.RESOURCES[filter?.type] ?? {};
+    const open = shown.reduce((sum, course) => sum + Math.max(0, this.weekPlan.getState(course).open), 0);
+    return `${filter ? this.describeWeekView() : 'Alle'}: `
+      + `${factor ? `${Courses.sumHours(shown, factor, this.store.data.cycles)} Stunden (Dauer × Faktor)` : this.countCourses(shown.length)}, davon offen: ${factor ? open : `${open} Std.`}`;
+  }
+
   updateMergeButton() {
-    const hasAlike = Courses.findAlike(this.getFilteredCourses(this.getTimetable())).length > 0;
+    const count = Courses.findAlike(this.getFilteredCourses(this.getTimetable())).flat().length;
+    const hasAlike = count > 0;
+    this.mergeCoursesButton.querySelector('span').textContent = hasAlike ? `Zusammenfassen (${count})` : 'Zusammenfassen';
     this.mergeCoursesButton.disabled = !hasAlike;
     this.mergeCoursesButton.title = hasAlike ? 'Macht aus gleichen UVs eine einzige. Sind UVs markiert, gilt es nur für diese.'
       : 'Keine der angezeigten UVs unterscheidet sich nur in Dauer und Verteilung.';
@@ -327,7 +346,7 @@ UI.addPart({
 
   /** Meldung mit „Rückgängig“ für Löschen und Zusammenfassen. */
   notifyCourseUndo(text, undoneText, undo, id) {
-    this.notify(text, 'info', {
+    const box = this.notify(text, 'info', {
       label: 'Rückgängig',
       run: () => {
         const isUndone = undo();
@@ -337,6 +356,8 @@ UI.addPart({
         this.restoreCourseFocus(id);
       }
     });
+    // „Rückgängig“ bleibt danach im Menüband.
+    this.hideNoticeLater(box);
   }
 
   async mergeCourses() {

@@ -8,7 +8,8 @@ Diese Neuerungen sind in Version 0.12.4 noch nicht enthalten.
 
 - Übersicht aller Konflikte im Stundenplan, mit Anzahl im Menüband. Darunter stehen die unbesetzten Aufsichten. Siehe [Konflikte prüfen](aufgaben/konflikte-pruefen.md).
 - Zweiter Plan neben dem ersten: gemeinsame Woche, gemeinsames Scrollen, Ziehen von einem in den anderen. Auf Wunsch folgt er der Auswahl im ersten. Siehe [Unterricht in den Wochenplan setzen](aufgaben/wochenplan-bearbeiten.md).
-- Neue Gruppe „Anzeige“ im Menüband mit „Auswahl“, „Konflikte“, „UVs“ und „2. Plan“.
+- Der Reiter „Stundenplan“ hat im Menüband die Gruppen „Plan“, „Unterricht“, „Bearbeiten“, „Prüfen“ und „Boxen“. „Links“, „Rechts“ und „Zwei Pläne“ steuern die Boxen, „Alle Pläne“ öffnet die Liste aller Pläne.
+- Auf breiten Fenstern füllt der Stundenplan das Fenster, gescrollt wird in den Boxen. Meldungen stehen dort unten. Häufige Fächer haben feste Farben.
 - Aufsichten im Stundenplan: Lehrkräfte auf Pausen einteilen. Der Plan eines Aufsichtsbereichs zeigt, wo er unbesetzt oder nicht ausreichend besetzt ist. Siehe [Aufsichten planen](aufgaben/aufsichten-planen.md).
 - Auswahl links neben dem Wochenplan: Lehrkräfte, Klassen, Räume und Fächer als neue UV in den Plan ziehen, vorhandenen Unterricht ergänzen oder ersetzen. Siehe [Unterricht in den Wochenplan setzen](aufgaben/wochenplan-bearbeiten.md).
 - Ausnahmen ab der 1. Stunde gelten auch für die Aufsicht davor. Unterrichtsfreie erste und letzte Stunden erfassen auch die Aufsicht davor oder danach.

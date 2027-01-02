@@ -1,10 +1,10 @@
 /* ===== Stundenplan ===== */
-/* Die Planauswahl steht im Menüband neben den Buttons. */
+/* Die Planauswahl steht im Menüband über den Buttons. */
 .ribbon .timetable-select {
-  align-self: center;
-  max-width: 16rem;
-  min-height: 2rem;
-  margin-inline: var(--space-1);
+  grid-column: 1 / 3;
+  width: 100%;
+  min-width: 0;
+  min-height: 1.85rem;
   padding: 0 var(--space-2);
   color: var(--text-color);
   font: inherit;
@@ -15,20 +15,8 @@
 .ribbon .timetable-select.other-view { display: none; }
 
 /* Unterrichtsveranstaltungen: Die Felder der Tabelle zeigen ihren Rahmen erst bei Bedienung. */
-.course-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.course-toolbar label { font-weight: 600; }
-.course-toolbar select {
-  min-width: 0;
-  max-width: 100%;
-  min-height: 2.25rem;
-  padding: 0 var(--space-2);
-  color: var(--text-color);
-  font: inherit;
-  background: var(--surface-color);
-  border: 1px solid var(--control-border-color);
-  border-radius: var(--radius);
-}
 .choice-button {
+  position: relative;
   display: block;
   width: 100%;
   min-height: 2rem;
@@ -46,12 +34,31 @@
 }
 .field .choice-button { min-height: 2.75rem; }
 .choice-button:hover, .choice-button[aria-expanded="true"] { background: var(--accent-soft-color); }
-#course-form .input-warning { border: 2px solid var(--warning-color); }
+#course-form .input-warning { background: var(--warning-soft-color); border: 1px solid var(--warning-color); }
+:is(#course-issues, #supervision-issues, #timetable-issues):not(:empty) { margin: 0; padding: var(--space-2) var(--space-3); background: var(--warning-soft-color); border-radius: var(--radius); }
 #course-dialog { width: min(52rem, calc(100vw - 2rem)); }
 
 #course-content td { padding-inline: 0.125rem; }
 #course-content th { padding-inline: 0.5rem; white-space: nowrap; }
-#course-content .choice-button { min-width: 4rem; max-width: 12rem; }
+#course-content .choice-button { min-width: 4.5rem; max-width: 12rem; }
+.choice-button { padding-right: 1.5rem; }
+/* Der Pfeil zeigt, dass es hier etwas auszuwählen gibt. */
+.choice-button::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 0.35rem);
+  right: 0.6rem;
+  width: 0.45rem;
+  height: 0.45rem;
+  border: solid var(--muted-color);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.course-handle { display: inline-block; padding: 0.25rem 0.35rem; cursor: grab; touch-action: none; user-select: none; vertical-align: middle; }
+.course-handle.is-off { opacity: 0.35; cursor: default; }
+#course-content .row-actions:not(:last-child) .btn { width: 1.75rem; color: var(--accent-color); }
+#course-content tr.is-open:not(.selected, :hover) { --row-color: var(--warning-soft-color); }
+#course-content tr.is-picked { --row-color: var(--accent-soft-color); box-shadow: inset 3px 0 var(--accent-color); }
 .cell-input {
   width: 5rem;
   min-height: 2rem;
@@ -70,7 +77,8 @@ select.cell-input { width: 9.5rem; background: var(--surface-color); }
 #course-content tr:hover :is(.choice-button, .cell-input), .cell-input:focus { border-color: var(--control-border-color); }
 .course-issues { min-width: 4rem; }
 @media (pointer: coarse) {
-  .course-toolbar select, .cell-input, .choice-button { min-height: 2.75rem; }
+  .cell-input, .choice-button { min-height: 2.75rem; }
+  #course-content .row-actions:not(:last-child) .btn { width: 2.75rem; }
   #course-content :is(.choice-button, .cell-input) { border-color: var(--border-color); }
 }
 
@@ -105,7 +113,7 @@ select.cell-input { width: 9.5rem; background: var(--surface-color); }
 .choice-option[aria-pressed="true"] { font-weight: 600; background: var(--accent-soft-color); }
 
 /* Sperrzeiten */
-#lock-dialog { width: min(44rem, calc(100vw - 2rem)); }
+#lock-dialog { width: min(52rem, calc(100vw - 2rem)); }
 #lock-form { display: grid; gap: var(--space-2); margin-top: var(--space-3); }
 #lock-clear { margin-right: auto; }
 #lock-grid { max-height: 55vh; overflow: auto; }
@@ -123,10 +131,11 @@ select.cell-input { width: 9.5rem; background: var(--surface-color); }
   border-radius: var(--radius);
   cursor: pointer;
 }
+.lock-table .is-break button { min-height: 1.6rem; }
 .lock-head { font-weight: 600; color: var(--accent-color); background: var(--accent-soft-color); border-color: var(--control-border-color); }
 .lock-cell:hover { background: var(--hover-color); }
 .lock-head:hover { border-color: var(--accent-color); }
 .lock-cell[aria-pressed="true"] { color: var(--warning-color); font-size: 0.85rem; background: var(--warning-soft-color); border-color: currentColor; }
 @media (pointer: coarse) {
-  .lock-head, .lock-cell { min-height: 2.75rem; }
+  .lock-head, .lock-cell, .lock-table .is-break button { min-height: 2.75rem; }
 }

@@ -77,9 +77,10 @@ Diese Werte wählen Sie direkt in der jeweiligen Ansicht. Sie gelten nur für de
 | Gruppierung beim Drucken | Tagen |
 | Jede Gruppe auf eine neue Seite | aus |
 | Zeilenhöhe im Wochenplan | mittlere Höhe, einstellbar mit dem Regler |
-| Breite der rechten Box (UV-Tabelle oder 2. Plan) | 38 % |
+| Breite der rechten Box mit UV-Tabelle | 32 % |
+| Breite der rechten Box mit zweitem Plan | 42 % |
 | Breite der linken Box (Auswahl oder Konflikte) | 16 % |
-| Linke Box anzeigen („Auswahl“, „Konflikte“) | ein, in schmalen Fenstern aus |
-| Rechte Box anzeigen („UVs“, „2. Plan“) | ein |
-| Zweiter Plan statt UV-Tabelle („2. Plan“) | aus |
+| Linke Box anzeigen („Links“) | ein, in schmalen Fenstern aus |
+| Rechte Box anzeigen („Rechts“) | ein |
+| Zweiter Plan statt UV-Tabelle („Zwei Pläne“) | aus |
 | Folgt der Auswahl im ersten Plan | ein |

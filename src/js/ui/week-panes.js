@@ -29,7 +29,7 @@ UI.addPart({
       }
     }
     const observer = new ResizeObserver(() => this.alignPanes());
-    for (const { box } of this.weekPanes) observer.observe(box.querySelector('.week-bar'));
+    for (const area of [byId('week-pane'), byId('course-area'), ...document.querySelectorAll('#week-layout :is(.box-head, .box-foot)')]) observer.observe(area);
 
     // Der zweite Plan folgt der Auswahl im ersten. followKey merkt, wofür er zuletzt gewechselt hat.
     this.followBox = byId('week-follow');
@@ -40,10 +40,10 @@ UI.addPart({
       this.followKey = '';
     });
 
-    // Breite der Boxen neben dem Plan in Prozent, gilt nur für den Browser.
+    // Breite der Boxen neben dem Plan in Prozent, gilt nur für den Browser. Für den zweiten Plan ist sie eigens gespeichert.
     this.sideBoxes = {
       paletteWidth: { name: 'palette', split: byId('palette-split'), property: '--palette-width', min: 10, max: 40, standard: 16 },
-      courseWidth: { name: 'courses', split: byId('week-split'), property: '--course-width', min: 20, max: 75, standard: 38 }
+      courseWidth: { name: 'courses', split: byId('week-split'), property: '--course-width', min: 20, max: 75, standard: 32 }
     };
     // Jede Box zeigt einen von zwei Inhalten.
     this.sideTabs = { palette: 'palette', courses: ViewSettings.getNumber('secondPlan', { min: 0, max: 1, standard: 0 }) ? 'plan' : 'courses' };
@@ -54,11 +54,14 @@ UI.addPart({
     for (const [box, contents] of Object.entries(this.sideContents)) {
       for (const tab of Object.keys(contents)) {
         byId(`tab-${tab}`).addEventListener('click', () => this.showSide(box, tab));
-        // Im Menüband blendet ein Klick auf den gezeigten Inhalt die Box aus.
-        byId(`toggle-${tab}`).addEventListener('click', () => this.showSide(box, this.isSideShown(box, tab) ? null : tab));
       }
     }
-    for (const [key, box] of Object.entries(this.sideBoxes)) this.setBoxWidth(key, ViewSettings.getNumber(key, box));
+    for (const [id, box] of [['toggle-left', 'palette'], ['toggle-right', 'courses']]) {
+      byId(id).addEventListener('click', () => this.showSide(box, this.isBoxShown(box) ? null : this.sideTabs[box]));
+    }
+    byId('open-conflicts').addEventListener('click', () => this.showSide('palette', 'conflicts'));
+    byId('toggle-plan').addEventListener('click', () => this.showSide('courses', this.hasTwoPlans() ? 'courses' : 'plan'));
+    for (const key of Object.keys(this.sideBoxes)) this.setBoxWidth(key, this.getBoxWidth(key));
   }
 }, class {
   /* ----- Aktiver Plan ----- */
@@ -142,16 +145,17 @@ UI.addPart({
     other.syncedTop = other.scroll.scrollTop;
   }
 
-  /** Beide Raster beginnen auf gleicher Höhe, auch wenn über einem mehr steht. */
+  /** Beide Raster beginnen auf gleicher Höhe und sind gleich hoch, auch wenn über oder unter einem mehr steht. */
   alignPanes() {
     const [first, second] = this.weekPanes.map(({ scroll }) => scroll);
-    first.style.marginTop = second.style.marginTop = '';
+    first.style.marginTop = second.style.marginTop = second.style.flex = '';
     if (!this.hasTwoPlans()) return;
     const [a, b] = [first, second].map((scroll) => scroll.getBoundingClientRect());
     // In schmalen Fenstern stehen die Pläne untereinander.
     if (!a.width || !b.width || b.left < a.right) return;
     if (a.top < b.top) first.style.marginTop = `${b.top - a.top}px`;
     else second.style.marginTop = `${a.top - b.top}px`;
+    second.style.flex = `0 0 ${first.offsetHeight}px`;
     second.scrollTop = first.scrollTop;
   }
 
@@ -210,8 +214,12 @@ UI.addPart({
 
   /* ----- Boxen links und rechts ----- */
 
+  isBoxShown(box) {
+    return !this.weekLayout.classList.contains(`no-${box}`);
+  }
+
   isSideShown(box, tab) {
-    return !this.weekLayout.classList.contains(`no-${box}`) && this.sideTabs[box] === tab;
+    return this.isBoxShown(box) && this.sideTabs[box] === tab;
   }
 
   /** tab null blendet die Box aus. */
@@ -231,14 +239,32 @@ UI.addPart({
       for (const [tab, content] of Object.entries(contents)) {
         content.hidden = this.sideTabs[box] !== tab;
         document.getElementById(`tab-${tab}`).setAttribute('aria-pressed', String(!content.hidden));
-        document.getElementById(`toggle-${tab}`).setAttribute('aria-pressed', String(this.isSideShown(box, tab)));
       }
     }
+    document.getElementById('toggle-left').setAttribute('aria-pressed', String(this.isBoxShown('palette')));
+    document.getElementById('toggle-right').setAttribute('aria-pressed', String(this.isBoxShown('courses')));
+    document.getElementById('toggle-plan').setAttribute('aria-pressed', String(this.hasTwoPlans()));
+    document.getElementById('course-filter').hidden = this.sideTabs.courses !== 'courses';
+    document.getElementById('week-views-2').hidden = this.sideTabs.courses !== 'plan';
     if (!this.hasTwoPlans()) this.activePane = 0;
     this.weekLayout.classList.toggle('has-two-plans', this.hasTwoPlans());
     this.updatePanes();
     // Zuerst gibt die rechte Box nach, damit die eingeblendeten Boxen den Plan nicht verdrängen.
-    for (const key of ['courseWidth', 'paletteWidth']) this.setBoxWidth(key, ViewSettings.getNumber(key, this.sideBoxes[key]));
+    for (const key of ['courseWidth', 'paletteWidth']) this.setBoxWidth(key, this.getBoxWidth(key));
+  }
+
+  /** Name und Standard der gespeicherten Breite; beide Pläne sind zunächst gleich breit. */
+  getWidthSetting(key) {
+    return key === 'courseWidth' && this.hasTwoPlans() ? { name: 'planWidth', standard: 42 } : { name: key, standard: this.sideBoxes[key].standard };
+  }
+
+  getBoxWidth(key) {
+    const { name, standard } = this.getWidthSetting(key);
+    return ViewSettings.getNumber(name, { ...this.sideBoxes[key], standard });
+  }
+
+  saveBoxWidth(key, width) {
+    ViewSettings.set(this.getWidthSetting(key).name, width);
   }
 
   /** Setzt die Breite einer Box neben dem Plan; für den Plan bleibt immer mindestens ein Viertel. */

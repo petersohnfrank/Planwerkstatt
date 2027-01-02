@@ -3,10 +3,15 @@ UI.addPart({
   setup() {
     const byId = (id) => document.getElementById(id);
     this.dropDialog = byId('drop-dialog');
-    // Ziel der Rückfrage: { timetableId, courseId, lessonId, selection, pane, view, day, periodId }.
+    // Ziel der Rückfrage: { timetableId, courseId, lessonId, selection, pane, view, day, row, periodId, isReplacing }.
     this.dropTarget = null;
-    byId('drop-add').addEventListener('click', () => this.applyDrop(false));
-    byId('drop-replace').addEventListener('click', () => this.applyDrop(true));
+    byId('drop-add').addEventListener('click', () => this.chooseDropScope(false));
+    byId('drop-replace').addEventListener('click', () => this.chooseDropScope(true));
+    // Der zweite Schritt erscheint an derselben Stelle. Ein Doppelklick oder eine gehaltene Taste soll ihn nicht gleich beantworten.
+    for (const [id, isSingle] of [['drop-all', false], ['drop-one', true]]) {
+      byId(id).addEventListener('click', ({ detail }) => { if (detail < 2) this.applyDrop(isSingle); });
+    }
+    byId('drop-scope').addEventListener('keydown', (event) => { if (event.repeat) event.preventDefault(); });
     byId('drop-beside').addEventListener('click', () => {
       const { timetableId, selection, view, day, periodId } = this.dropTarget;
       this.closeDrop();
@@ -41,16 +46,44 @@ UI.addPart({
       this.createDroppedCourse(selection, day, slot);
       return;
     }
-    this.dropTarget = { timetableId: this.getTimetable().id, courseId, lessonId, selection, pane: this.activePane, view: { ...this.weekView }, day, periodId: this.weekPlan.slots[slot].id };
-    const lesson = this.weekPlan.findLesson(lessonId);
-    document.getElementById('drop-text').textContent = `${WEEKDAYS[lesson.day - 1]}, ${this.weekPlan.describePeriods(lesson.periodIds)}: `
-      + `${this.describeCourse(course)}. Abgelegt wird: ${this.describeSelection({ ...selection, area: [] })}.`;
-    const scope = document.getElementById('drop-scope');
-    scope.hidden = !CourseDrop.canSplit(this.weekPlan, course);
-    scope.querySelector('[value="all"]').checked = true;
-    document.getElementById('drop-block-hint').hidden = !course.blockId;
+    this.dropTarget = { timetableId: this.getTimetable().id, courseId, lessonId, selection, pane: this.activePane, view: { ...this.weekView }, day, row, periodId: this.weekPlan.slots[slot].id };
+    this.showDropStep(`${this.describeCourse(course)}: Hier liegt schon Unterricht`, false);
     this.dropDialog.showModal();
+    this.placeDropDialog();
     document.getElementById('drop-add').focus();
+  }
+
+  showDropStep(title, isScope) {
+    document.getElementById('drop-title').textContent = title;
+    document.getElementById('drop-how').hidden = isScope;
+    document.getElementById('drop-scope').hidden = !isScope;
+  }
+
+  /** Hat die UV weitere Stunden, ist zu klären, ob die Änderung auch für sie gilt. */
+  chooseDropScope(isReplacing) {
+    const { courseId } = this.dropTarget;
+    this.dropTarget.isReplacing = isReplacing;
+    const course = this.weekPlan.findCourse(courseId);
+    if (!course || !CourseDrop.canSplit(this.weekPlan, course)) {
+      this.applyDrop(false);
+      return;
+    }
+    this.showDropStep('Wofür gilt die Änderung?', true);
+    document.getElementById('drop-one-hint').textContent = course.blockId ? 'Teilt alle UVs des Blocks auf' : 'Teilt die UV auf';
+    this.placeDropDialog();
+    document.getElementById('drop-all').focus();
+  }
+
+  /** Neben der Zeit, auf der abgelegt wurde, damit der Blick dort bleiben kann. */
+  placeDropDialog() {
+    const { day, row } = this.dropTarget;
+    const { style, offsetWidth, offsetHeight } = this.dropDialog;
+    const cell = this.findWeekFocus(`cell-${day}-${row}`)?.getBoundingClientRect();
+    const isNarrow = window.matchMedia('(max-width: 1000px)').matches;
+    const clamp = (value, size, limit) => `${Math.max(8, Math.min(value, limit - size - 8))}px`;
+    style.margin = cell && !isNarrow ? '0' : '';
+    style.left = cell && !isNarrow ? clamp(cell.left + cell.width / 2, offsetWidth, innerWidth) : '';
+    style.top = cell && !isNarrow ? clamp(cell.top + cell.height / 2, offsetHeight, innerHeight) : '';
   }
 
   createDroppedCourse(selection, day, slot) {
@@ -69,10 +102,8 @@ UI.addPart({
     if (this.getShownPanes().includes(pane)) this.setPane(pane);
   }
 
-  applyDrop(isReplacing) {
-    const { timetableId, courseId, lessonId, selection } = this.dropTarget;
-    const scope = document.getElementById('drop-scope');
-    const isSingle = !scope.hidden && scope.querySelector('[value="one"]').checked;
+  applyDrop(isSingle) {
+    const { timetableId, courseId, lessonId, selection, isReplacing } = this.dropTarget;
     this.closeDrop();
     // Inzwischen kann ein anderer Tab den Plan geändert haben.
     const done = this.getTimetable()?.id === timetableId && this.changeLessons((timetable) =>

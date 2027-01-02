@@ -59,7 +59,7 @@ UI.addPart({
         + ` width: calc(${100 / lanes}% - 2px); margin-left: calc(${100 * lane / lanes}% + 1px)`
     }, el('div', { class: 'week-card-text' }, ...(reason ? [el('span', { class: 'week-warning' }, '⚠ ')] : []),
       // In der flachen Zeile einer Pause ist nur Platz für das Kürzel.
-      el('strong', {}, isAreaPlan ? teachers : `Aufsicht ${this.store.find('supervisionAreas', areaId)?.short ?? this.describeArea(areaId)}`), ...(cycle ? [' ', el('span', { class: 'week-cycle' }, cycle)] : []),
+      isAreaPlan ? el('strong', {}, teachers) : area, ...(cycle ? [' ', el('span', { class: 'week-cycle' }, cycle)] : []),
       ...(!isAreaPlan && teacherIds.length > 1 ? [` ${teachers}`] : [])));
   }
 
@@ -80,7 +80,8 @@ UI.addPart({
     const area = this.store.find('supervisionAreas', areaId);
     const short = area && this.describeShortStaff(area, day, periodId).replace('⚠ ', '');
     return {
-      text: `Aufsicht ${this.describeArea(areaId)}: ${WEEKDAYS[day - 1]}, ${this.describePeriod(periodId)}, `
+      name: `Aufsicht ${this.describeArea(areaId)}`,
+      text: `, ${WEEKDAYS[day - 1]}, Pause ${this.describePeriod(periodId)}, `
         + `${this.describeLinks('teacherIds', teacherIds) || 'ohne Lehrkraft'}, ${cycleId ? this.describeCycle(cycleId) : 'wöchentlich'}.`,
       warnings: [...plan.supervisions.getConflicts(supervision), ...(short ? [`Der Bereich ist ${short.replace(/(\d+ von \d+) besetzt/, 'nur mit $1 Lehrkräften besetzt')}`] : [])]
     };
@@ -95,8 +96,7 @@ UI.addPart({
     const area = this.store.find('supervisionAreas', this.weekView.id);
     const count = this.weekPlan.timetable.supervisions.filter(({ areaId }) => areaId === area.id).length;
     const required = Supervisions.getRequired(area);
-    return `${this.describeArea(area.id)}: ${count === 1 ? '1 Aufsicht' : `${count} Aufsichten`}, benötigt ${required === 1 ? 'wird 1 Lehrkraft' : `werden ${required} Lehrkräfte`}. `
-      + 'Einteilen: links unter „Auswahl“ Lehrkräfte wählen und auf eine Pause ziehen.';
+    return `${this.describeArea(area.id)}: ${count === 1 ? '1 Aufsicht' : `${count} Aufsichten`}, benötigt ${required === 1 ? 'wird 1 Lehrkraft' : `werden ${required} Lehrkräfte`}.`;
   }
 
   pickSupervision(id) {

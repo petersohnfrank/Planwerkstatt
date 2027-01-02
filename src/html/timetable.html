@@ -1,92 +1,88 @@
-<section class="view" data-view="stundenplan" aria-labelledby="timetable-title" hidden>
-  <div class="timetable-title">
-    <h2 id="timetable-title">Stundenplan</h2>
-    <div id="timetable-state"></div>
-  </div>
+<!-- Auf breiten Fenstern füllen die drei Boxen den Platz unter dem Menüband, siehe week.css. -->
+<section class="view timetable-view" data-view="stundenplan" aria-labelledby="timetable-title" hidden>
+  <h2 class="visually-hidden" id="timetable-title">Stundenplan</h2>
+  <div id="timetable-state"></div>
   <div class="week-layout" id="week-layout">
-    <div class="palette" id="palette" role="region" aria-label="Auswahl und Konflikte">
-      <div class="side-tabs" role="group" aria-label="Inhalt der linken Box">
+    <div class="week-box" id="palette" role="region" aria-label="Auswahl und Konflikte">
+      <div class="box-head" role="group" aria-label="Inhalt der linken Box">
         <button class="btn" type="button" id="tab-palette">Auswahl</button>
         <button class="btn" type="button" id="tab-conflicts"><span>Konflikte</span></button>
       </div>
-      <div id="palette-box">
-      <button class="palette-source" type="button" id="palette-source"></button>
-      <p class="hint">Klick wählt einen Wert, Strg + Klick weitere, Umschalt + Klick alle dazwischen; bei Fächern und Aufsichtsbereichen nur einen. Doppelklick zeigt den Plan. <button class="link-button" type="button" id="palette-clear">Auswahl leeren</button></p>
-      <div id="palette-lists"></div>
+      <div class="box-body" id="palette-box">
+        <button class="palette-source" type="button" id="palette-source"></button>
+        <p class="palette-hint"><span title="Klick wählt einen Wert, Strg + Klick weitere, Umschalt + Klick alle dazwischen; bei Fächern und Aufsichtsbereichen nur einen. Ein Doppelklick zeigt den Plan.">Strg: mehrere, Doppelklick: Plan</span> <button class="link-button" type="button" id="palette-clear" aria-label="Auswahl leeren">Leeren</button></p>
+        <div id="palette-lists"></div>
       </div>
-      <div id="conflict-box" hidden>
+      <div class="box-body" id="conflict-box" hidden>
         <h3>Konflikte</h3>
-        <p class="hint" id="clash-hint"></p>
+        <p id="clash-hint">Dieser Plan hat keine Konflikte.</p>
         <div class="overview" id="clash-list"></div>
         <details open>
           <summary id="gap-title">Unbesetzte Aufsichten</summary>
-          <p class="hint" id="gap-hint"></p>
-          <div class="overview" id="gap-list"></div>
+          <p id="gap-hint"></p>
+          <div class="overview is-gaps" id="gap-list"></div>
         </details>
       </div>
     </div>
     <div class="week-split" id="palette-split" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite der linken Box" aria-controls="palette" aria-valuemin="10" aria-valuemax="40"></div>
-    <div class="week-pane" id="week-pane">
-      <div class="week-bar">
-        <div role="group" aria-label="Plan anzeigen für">
-          <select id="week-view-class" aria-label="Plan einer Klasse"></select>
-          <select id="week-view-teacher" aria-label="Plan einer Lehrkraft"></select>
-          <select id="week-view-room" aria-label="Plan eines Raums"></select>
-          <select id="week-view-area" aria-label="Plan eines Aufsichtsbereichs"></select>
+    <div class="week-box week-pane" id="week-pane">
+      <div class="box-head">
+        <div class="week-views" role="group" aria-label="Plan anzeigen für">
+          <select id="week-view-teacher" aria-label="Plan: Lehrkraft"></select>
+          <select id="week-view-class" aria-label="Plan: Klasse"></select>
+          <select id="week-view-room" aria-label="Plan: Raum"></select>
+          <select id="week-view-area" aria-label="Plan: Aufsichtsbereich"></select>
         </div>
-        <div role="group" aria-label="Woche">
+        <div class="week-weeks" role="group" aria-label="Woche">
           <button class="btn" type="button" id="week-prev" aria-label="Vorherige Woche" title="Vorherige Woche">‹</button>
           <select id="week-select" aria-label="Kalenderwoche"></select>
           <button class="btn" type="button" id="week-next" aria-label="Nächste Woche" title="Nächste Woche">›</button>
-          <button class="btn" type="button" id="week-all" aria-pressed="true">Alle Wochen</button>
+          <button class="btn" type="button" id="week-all" aria-label="Alle Wochen" title="Alle Wochen anzeigen">Alle</button>
         </div>
       </div>
+      <p class="visually-hidden" id="week-keys">Pfeiltasten verschieben, mit Umschalt ändern sie die Länge, Entf nimmt heraus, Eingabe öffnet das Formular.</p>
       <p class="week-note" id="week-note" hidden></p>
       <div class="week-note" id="week-hidden" hidden></div>
       <div id="week-empty"></div>
-      <div id="week-body">
-        <div class="week-scroll" id="week-scroll"><div class="week-grid" id="week-grid" role="group"></div></div>
-        <p class="week-status" id="week-status" role="status"></p>
-        <div class="week-foot">
+      <div class="week-body" id="week-body">
+        <div class="week-scroll" id="week-scroll"><div class="week-grid" id="week-grid" role="group" aria-describedby="week-keys"></div></div>
+        <div class="box-foot">
+          <p class="week-status" id="week-status" role="status" title="Tastatur: Pfeiltasten verschieben, mit Umschalt ändern sie die Länge, Entf nimmt heraus."></p>
           <label for="week-row-height">Zeilenhöhe</label><input type="range" id="week-row-height">
           <button class="btn" type="button" id="week-fit" title="Zeigt den ganzen Tag ohne Scrollen">Einpassen</button>
-          <span class="hint">Tastatur: Pfeiltasten verschieben, mit Umschalt ändern sie die Länge, Entf nimmt heraus.</span>
         </div>
       </div>
     </div>
     <div class="week-split" id="week-split" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Breite der rechten Box" aria-controls="course-area" aria-valuemin="20" aria-valuemax="75"></div>
-    <div id="course-area">
-      <div class="side-tabs" role="group" aria-label="Inhalt der rechten Box">
-        <button class="btn" type="button" id="tab-courses">UVs</button>
-        <button class="btn" type="button" id="tab-plan">2. Plan</button>
-      </div>
-      <div class="table-area" id="course-box">
-      <div class="course-toolbar">
-        <label for="course-filter">UVs</label><select id="course-filter"></select>
-        <label class="check-label"><input type="checkbox" id="course-open">nur offene</label>
-        <span class="hint" id="course-sum" role="status"></span>
-      </div>
-      <div id="course-content"></div>
-      </div>
-      <div class="week-pane" id="week-pane-2" role="region" aria-label="Zweiter Plan" hidden>
-        <div class="week-bar">
-          <div role="group" aria-label="Zweiten Plan anzeigen für">
-            <select id="week-view-class-2" aria-label="Zweiter Plan: Klasse"></select>
-            <select id="week-view-teacher-2" aria-label="Zweiter Plan: Lehrkraft"></select>
-            <select id="week-view-room-2" aria-label="Zweiter Plan: Raum"></select>
-            <select id="week-view-area-2" aria-label="Zweiter Plan: Aufsichtsbereich"></select>
-          </div>
+    <div class="week-box" id="course-area">
+      <div class="box-head">
+        <div role="group" aria-label="Inhalt der rechten Box">
+          <button class="btn" type="button" id="tab-courses">UVs</button>
+          <button class="btn" type="button" id="tab-plan" title="Zweiten Plan neben dem ersten zeigen">2. Plan</button>
         </div>
-        <div id="week-body-2">
-          <div class="week-scroll" id="week-scroll-2"><div class="week-grid" id="week-grid-2" role="group"></div></div>
-          <label class="check-label" title="Zeigt zur gewählten Stunde des ersten Plans den passenden zweiten"><input type="checkbox" id="week-follow">Folgt der Auswahl im ersten Plan</label>
+        <div class="course-filter" id="course-filter" role="group" aria-label="Umfang der UV-Tabelle">
+          <button class="btn" type="button" id="course-filter-view"></button>
+          <button class="btn" type="button" id="course-filter-all" title="UVs aller Klassen, Lehrkräfte und Räume">Alle</button>
+          <label class="check-label"><input type="checkbox" id="course-open">nur offene</label>
+        </div>
+        <div class="week-views" id="week-views-2" role="group" aria-label="Zweiten Plan anzeigen für" hidden>
+          <select id="week-view-teacher-2" aria-label="Zweiter Plan: Lehrkraft"></select>
+          <select id="week-view-class-2" aria-label="Zweiter Plan: Klasse"></select>
+          <select id="week-view-room-2" aria-label="Zweiter Plan: Raum"></select>
+          <select id="week-view-area-2" aria-label="Zweiter Plan: Aufsichtsbereich"></select>
+        </div>
+      </div>
+      <div class="week-body" id="course-box">
+        <div id="course-content"></div>
+        <p class="box-foot" id="course-sum" role="status"></p>
+      </div>
+      <div class="week-body" id="week-pane-2" role="region" aria-label="Zweiter Plan" hidden>
+        <div class="week-body" id="week-body-2">
+          <div class="week-scroll" id="week-scroll-2"><div class="week-grid" id="week-grid-2" role="group" aria-describedby="week-keys"></div></div>
+          <div class="box-foot"><label class="check-label" title="Zeigt zur gewählten Stunde des ersten Plans den passenden zweiten"><input type="checkbox" id="week-follow">Folgt der Auswahl im ersten Plan</label></div>
         </div>
       </div>
     </div>
   </div>
   <datalist id="course-blocks"></datalist>
-  <details id="timetable-plans">
-    <summary>Alle Pläne</summary>
-    <div id="timetable-content"></div>
-  </details>
 </section>

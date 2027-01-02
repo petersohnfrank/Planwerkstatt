@@ -73,13 +73,15 @@ UI.addPart({
     for (const node of this.paletteLists.querySelectorAll('[data-summary]')) {
       const { list } = this.paletteKinds[node.dataset.summary];
       const items = this.palette[node.dataset.summary].map((id) => this.store.find(list, id));
-      node.textContent = items.length === 1 ? this.describeOption(list, items[0]) : items.map((item) => item[LISTS[list].key]).join(', ');
+      // Bei einem einzelnen Wert steht hier der volle Name, das Kürzel ist schon in der Liste hervorgehoben.
+      node.textContent = items.length === 1 ? this.describeOption(list, items[0]).split(' – ').slice(-1)[0] : items.map((item) => item[LISTS[list].key]).join(', ');
     }
-    const text = this.describeSelection(this.palette);
-    this.paletteSource.disabled = !text;
-    this.paletteSource.replaceChildren(...(text
-      ? [el('strong', {}, text), el('span', {}, 'Ziehen oder anklicken')]
-      : [el('span', {}, 'Unten auswählen, dann von hier in den Plan ziehen')]));
+    const isEmpty = !this.describeSelection(this.palette);
+    const getText = (kinds) => this.describeSelection(Object.fromEntries(Object.entries(this.palette).map(([kind, ids]) => [kind, kinds.includes(kind) ? ids : []])), kinds);
+    this.paletteSource.disabled = isEmpty;
+    this.paletteSource.title = isEmpty ? '' : 'In den Plan ziehen, oder anklicken und dann im Plan die Zeit wählen';
+    this.paletteSource.replaceChildren(...(isEmpty ? [el('span', {}, 'Unten auswählen, dann von hier in den Plan ziehen.')]
+      : [el('strong', {}, getText(['subject', 'area']) || 'Ohne Fach'), el('div', {}, getText(['teacher', 'class', 'room']) || 'noch keine Lehrkraft'), el('span', {}, 'In den Plan ziehen')]));
     this.updatePalettePick();
   }
 
@@ -88,8 +90,8 @@ UI.addPart({
   }
 
   /** Zum Beispiel "Deu · 1a · MUS · R1". */
-  describeSelection(selection) {
-    return ['subject', 'area', 'class', 'teacher', 'room'].flatMap((kind) => {
+  describeSelection(selection, kinds = ['subject', 'area', 'class', 'teacher', 'room']) {
+    return kinds.flatMap((kind) => {
       const { list } = this.paletteKinds[kind];
       return selection[kind].map((id) => this.store.find(list, id)?.[LISTS[list].key]).filter(Boolean);
     }).join(' · ');

@@ -120,7 +120,7 @@ Die Änderung ist sofort übernommen. Mit Esc verwerfen Sie eine Eingabe, die Si
 
 Passt eine Eingabe nicht, meldet die App das und behält den alten Wert.
 
-Wollen Sie alle Felder auf einmal sehen, klicken Sie am Ende der Zeile auf „Bearbeiten“.
+Wollen Sie alle Felder auf einmal sehen, klicken Sie am Anfang der Zeile auf den Stift („Bearbeiten“).
 
 ## Welche UVs die Tabelle zeigt
 
@@ -129,16 +129,18 @@ Die Tabelle steht rechts neben dem Wochenplan. Sehen Sie dort den [zweiten Plan]
 Die Tabelle folgt dem Wochenplan. Zeigt er zum Beispiel die Klasse 3a, sehen Sie nur deren UVs.
 
 1. Wählen Sie über dem Wochenplan eine Klasse, eine Lehrkraft oder einen Raum.
-2. Wählen Sie über der Tabelle bei „UVs“ den Eintrag „Nur …“ oder „Alle“.
+2. Klicken Sie über der Tabelle auf „Nur …“ oder „Alle“.
 3. Setzen Sie bei Bedarf den Haken bei „nur offene“. Dann sehen Sie nur UVs, von denen noch Stunden im Plan fehlen.
 
 Zeigt der Wochenplan einen Aufsichtsbereich, sehen Sie alle UVs.
 
-Neben der Liste steht die Anzahl der UVs. Bei „Nur …“ für eine Klasse oder Lehrkraft steht dort auch die Summe der Stunden, zum Beispiel:
+Unter der Tabelle steht eine Summe. Bei „Nur …“ für eine Klasse oder Lehrkraft sind das die Stunden, zum Beispiel:
 
-„3 UVs, 12,000 Stunden (Dauer × Faktor)“
+„3a: 12,000 Stunden (Dauer × Faktor), davon offen: 4“
 
-Bei einer Klasse zählt der „Faktor Klasse“, bei einer Lehrkraft der „Faktor Lehrkraft“. Mit dem Haken bei „nur offene“ zählen nur die angezeigten UVs.
+Bei „Alle“ und bei einem Raum ist es die Anzahl der UVs, zum Beispiel „Alle: 5 UVs, davon offen: 7 Std.“.
+
+Bei einer Klasse zählt der „Faktor Klasse“, bei einer Lehrkraft der „Faktor Lehrkraft“. „davon offen“ zählt die noch nicht gesetzten Stunden ohne Faktor. Der Haken bei „nur offene“ ändert die Summe nicht.
 
 Legen Sie bei „Nur …“ eine neue UV an, ist die Klasse, die Lehrkraft oder der Raum schon eingetragen.
 
@@ -148,11 +150,11 @@ Die Tabelle ist nach Klassen, dann Fach, dann Lehrkräften sortiert.
 
 | Anzeige | Bedeutung |
 |---|---|
-| 3 von 5 | 3 der 5 Stunden stehen noch nicht im Plan. |
-| keine | Alle Stunden stehen im Plan. |
+| 2 Std. | 2 Stunden stehen noch nicht im Plan. Die Zeile ist farbig hinterlegt. |
+| – | Alle Stunden stehen im Plan. |
 | 1 zu viel | Im Plan steht eine Stunde mehr, als die „Dauer“ angibt. |
 
-Solange Stunden offen sind, können Sie die UV über dieses Feld [in den Plan setzen](wochenplan-bearbeiten.md).
+Solange Stunden offen sind, können Sie die UV über dieses Feld oder den Griff (⠿) am Anfang der Zeile [in den Plan setzen](wochenplan-bearbeiten.md).
 
 ## UVs löschen
 
@@ -176,7 +178,7 @@ Die Meldung danach bietet „Rückgängig“ an. Haben Sie die UVs oder ihre Bl�
 Unterscheiden sich UVs nur in Dauer und Verteilung, können Sie daraus eine machen. Beispiel: Zwei UVs „Deutsch, 3a, MUS“ mit je 2 Stunden werden eine mit 4 Stunden.
 
 1. Markieren Sie bei Bedarf die UVs. Ohne Markierung gilt es für alle angezeigten.
-2. Klicken Sie im Menüband auf „Zusammenfassen“.
+2. Klicken Sie im Menüband auf „Zusammenfassen“. Gibt es passende UVs, steht deren Anzahl am Button, zum Beispiel „Zusammenfassen (2)“.
 3. Prüfen Sie die Rückfrage.
 4. Klicken Sie auf „Zusammenfassen“.
 

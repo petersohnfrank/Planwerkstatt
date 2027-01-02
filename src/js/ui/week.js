@@ -12,7 +12,7 @@ UI.addPart({
     byId('week-all').addEventListener('click', () => this.showWeek(null));
 
     // Diese Werte gelten nur für den Browser.
-    this.rowHeight = { min: 1.5, max: 12, standard: 4 };
+    this.rowHeight = { min: 1.5, max: 14, standard: 5.3 };
     const slider = byId('week-row-height');
     const applyHeight = (value) => {
       const height = Math.max(this.rowHeight.min, Math.min(this.rowHeight.max, value));
@@ -62,7 +62,8 @@ UI.addPart({
     const week = weeks.find(({ id }) => id === this.weekId);
     for (const { view, selects } of this.weekPanes) {
       for (const [type, select] of Object.entries(selects)) {
-        const { title, list } = WeekPlan.VIEWS[type];
+        const { list } = WeekPlan.VIEWS[type];
+        const title = { teacher: 'Lehrkraft', class: 'Klasse', room: 'Raum', area: 'Aufsicht' }[type];
         const isShown = view?.type === type;
         select.replaceChildren(el('option', { value: '' }, title),
           ...this.store.sorted(list).map((item) => el('option', { value: item.id }, this.describeOption(list, item))));
@@ -116,7 +117,6 @@ UI.addPart({
     this.weekLayout.classList.toggle('has-high-rows', mode === 'both');
     const { activePane } = this;
     for (const index of this.getShownPanes()) this.withPane(index, () => this.renderWeekGrid(week, mode === 'breaks', index === activePane));
-    this.alignPanes();
     this.showWeekStatus();
   }
 
@@ -127,6 +127,7 @@ UI.addPart({
     const { scrollTop, scrollLeft } = this.weekScroll;
     const textScroll = new Map([...this.weekGrid.querySelectorAll('.week-card')]
       .map((card) => [card.dataset.focus, card.firstElementChild.scrollTop]));
+    this.weekGrid.classList.toggle('has-flat-lessons', hasFlatLessons);
     this.weekGrid.style.setProperty('--days', plan.days.length);
     // Im Plan eines Aufsichtsbereichs zählen die Pausen, dort sind sie hoch und die Stunden flach.
     this.weekGrid.style.gridTemplateRows = `auto ${plan.rows.map(({ isBreak }) => `var(--${isBreak === hasFlatLessons ? 'row' : 'break'}-height)`).join(' ')}`;
@@ -164,7 +165,7 @@ UI.addPart({
         ...(week ? [el('small', {}, getDate(day).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }))] : []))),
       ...rows.map(({ period, isBreak }, index) => el('div', {
         class: `week-time${isBreak ? ' is-break' : ''}`, style: `grid-row: ${index + 2}`, title: [period.name, period.start && `${period.start}–${period.end}`].filter(Boolean).join(', ')
-      }, period.short, ...(period.start && !isBreak ? [el('small', {}, period.start)] : [])))];
+      }, !isBreak && /^\d+$/.test(period.short) ? `${period.short}.` : period.short, ...(period.start && !isBreak ? [el('small', {}, period.start.replace(/^0/, ''))] : [])))];
   }
 
   createWeekCells(day, dayIndex) {
@@ -197,15 +198,13 @@ UI.addPart({
     const cycle = course.cycleId && this.describeCycle(course.cycleId);
     const block = course.blockId && `Block ${this.getBlockName(plan.timetable.id, course)}`;
     const isPicked = this.weekPick?.lessonId === lesson.id && this.weekPick.courseId === course.id;
-    const subjectIndex = this.store.sorted('subjects').findIndex(({ id }) => id === course.subjectId);
     const reason = conflicts.length ? `Konflikt: ${conflicts.join('; ')}` : '';
     return el('div', {
       class: `week-card${isPicked ? ' is-picked' : ''}${isMate ? ' is-mate' : ''}${reason ? ' has-conflict' : ''}`, role: 'button', tabindex: 0,
       'aria-pressed': String(isPicked), 'data-lesson': lesson.id, 'data-course': course.id, 'data-focus': `card-${lesson.id}-${course.id}-${start}`,
       'aria-label': [subject, ...details, cycle, block, WEEKDAYS[day - 1], plan.describePeriods(lesson.periodIds), reason, isMate && 'stößt mit der Auswahl zusammen'].filter(Boolean).join(', '),
       title: [reason, block, 'Doppelklick: UV bearbeiten'].filter(Boolean).join('\n'),
-      // Der goldene Winkel gibt benachbarten Fächern deutlich verschiedene Farbtöne.
-      style: `--hue: ${Math.round((subjectIndex + 1) * 137.5) % 360}; grid-column: ${dayIndex + 2};`
+      style: `--hue: ${SubjectColors.getHue(this.store.sorted('subjects'), course.subjectId)}; grid-column: ${dayIndex + 2};`
         + ` grid-row: ${this.getGridRow(plan.slots[start])} / ${this.getGridRow(plan.slots[end]) + 1};`
         + ` width: calc(${100 / lanes}% - 2px); margin-left: calc(${100 * lane / lanes}% + 1px)`
     }, el('div', { class: 'week-card-text' },
@@ -231,7 +230,8 @@ UI.addPart({
     const { courseId, lessonId } = this.weekPick ?? {};
     const card = cards.find(({ lesson, course }) => lesson.id === lessonId && course.id === courseId);
     if (!card) return [];
-    return this.createJumpGroup(card.day, this.weekPlan.slots[card.start], Object.entries(Courses.RESOURCES).map(([type, { key, title, list }]) => {
+    return this.createJumpGroup(card.day, this.weekPlan.slots[card.start], ['teacher', 'class', 'room'].map((type) => {
+      const { key, title, list } = Courses.RESOURCES[type];
       const ids = card.course[key].filter((id) => this.store.find(list, id));
       return { type, title, ids, describe: (id) => this.describeLinks(key, [id]) };
     }));
@@ -281,9 +281,10 @@ UI.addPart({
     const high = rows.filter(({ isBreak }) => isBreak === hasFlatLessons).length || 1;
     const flat = (rows.length - high) * parseFloat(style.getPropertyValue('--break-height'));
     const head = grid.firstElementChild.offsetHeight;
-    // Bis zum unteren Fensterrand, wenn die Seite ganz oben steht; darunter bleibt Platz für Status und Zeilenhöhe.
+    // Auf breiten Fenstern füllt der Plan die Box. Auf schmalen gilt eine größte Höhe und der untere Fensterrand, wenn die Seite ganz oben steht.
     const top = scroll.getBoundingClientRect().top + window.scrollY;
-    const limit = Math.min(parseFloat(getComputedStyle(scroll).maxHeight), Math.max(18 * rem, window.innerHeight - top - 7 * rem));
+    const maxHeight = parseFloat(getComputedStyle(scroll).maxHeight);
+    const limit = Number.isNaN(maxHeight) ? scroll.offsetHeight : Math.min(maxHeight, Math.max(18 * rem, window.innerHeight - top - 7 * rem));
     // Rahmen und untere Leiste zählen nicht zur Höhe der Zeilen.
     const free = limit - head - (scroll.offsetHeight - scroll.clientHeight) - 2;
     return Math.floor((free / rem - flat) / high * 10) / 10;

@@ -98,7 +98,12 @@ UI.addPart({
     this.redoButton.disabled = !this.store.canRedo(id);
     const { lessonId, supervisionId } = this.weekPick ?? {};
     this.removeLessonButton.disabled = !lessonId && !supervisionId;
-    this.removeLessonButton.querySelector('span').textContent = supervisionId ? 'Aufsicht löschen' : 'Aus dem Plan';
+    this.removeLessonButton.querySelector('span').textContent = supervisionId ? 'Aufsicht löschen' : 'Aus Plan nehmen';
+  }
+
+  /** Aus "3" wird "3. Stunde", aus "1 bis 2" "1. bis 2. Stunde"; andere Namen bleiben, wie sie sind. */
+  describeHours(text, unit = 'Stunde') {
+    return /^\d+( bis \d+)?$/.test(text) ? `${text.replace(/(\d)(?= bis |$)/g, '$1.')} ${unit}` : text;
   }
 
   /** Beschreibt die Auswahl samt Warnungen mit Begründung. */
@@ -108,12 +113,12 @@ UI.addPart({
     const plan = this.weekPlan;
     const course = plan.findCourse(courseId);
     let text = this.weekView.type === 'area' ? this.describeAreaPlan()
-      : this.isSideShown('courses', 'courses') ? 'Eine Stunde anklicken, um ihre UV zu sehen. Setzen: eine UV am Feld „Offen“ in den Plan ziehen oder dort anklicken und dann die Zeit wählen.'
-        : 'Eine Stunde anklicken, um sie zu verschieben, oder doppelklicken, um ihre UV zu bearbeiten. Offene UVs stehen rechts unter „UVs“.';
+      : 'Stunde anklicken, um ihre UV und ihre Auswahl zu sehen.';
+    let name = '';
     const warnings = [];
     if (supervisionId) {
       const status = this.describeSupervisionStatus(plan.supervisions.find(supervisionId));
-      ({ text } = status);
+      ({ name, text } = status);
       warnings.push(...status.warnings);
     } else if (isPalette) {
       text = `${this.describeSelection(this.palette)}: Zeit im Plan anklicken. Auf einer Stunde entsteht eine UV, auf einer Pause eine Aufsicht. Esc beendet das Setzen.`;
@@ -123,17 +128,20 @@ UI.addPart({
       const block = others ? ` Im Block mit ${others === 1 ? '1 weiteren UV' : `${others} weiteren UVs`}.` : '';
       if (lessonId) {
         const lesson = plan.findLesson(lessonId);
-        text = `${this.describeCourse(course)}: ${WEEKDAYS[lesson.day - 1]}, ${plan.describePeriods(lesson.periodIds)}, `
-          + `${course.cycleId ? this.describeCycle(course.cycleId) : 'wöchentlich'}.${block}`;
+        name = this.describeLinks('subjectId', [course.subjectId].filter(Boolean)) || 'Ohne Fach';
+        text = `, ${WEEKDAYS[lesson.day - 1]}, ${this.describeHours(plan.describePeriods(lesson.periodIds))}, `
+          + `${course.cycleId ? this.describeCycle(course.cycleId) : 'wöchentlich'}${course.blockId ? `, Block ${this.getBlockName(plan.timetable.id, course)}` : ''}.`;
         warnings.push(...plan.getLessonConflicts(lesson));
       } else {
         text = `${this.describeCourse(course)}: Zeit im Plan anklicken, gesetzt ${next === 1 ? 'wird 1 Stunde' : `werden ${next} Stunden`}. Esc beendet das Setzen.${block}`;
       }
       if (isOdd) warnings.push('Der Plan weicht von Dauer oder Verteilung der UV ab');
     }
-    const content = [el('span', {}, text), ...(warnings.length ? [el('span', { class: 'warning-text' }, `⚠ ${warnings.join('; ')}.`)] : [])];
+    const content = [el('span', {}, ...(name ? [el('strong', {}, name)] : []), text), ...(warnings.length ? [el('span', { class: 'warning-text' }, `⚠ ${warnings.join('; ')}.`)] : [])];
     // Nur bei neuem Inhalt ersetzen, sonst liest ein Screenreader ihn erneut vor.
     if (status.textContent !== content.map((node) => node.textContent).join('')) status.replaceChildren(...content);
+    // Ein längerer Text macht die untere Leiste höher und den Plan darüber niedriger.
+    this.alignPanes();
   }
 
   /* ----- Ändern ----- */

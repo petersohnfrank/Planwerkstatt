@@ -8,11 +8,11 @@ Konflikte sind Warnungen. Sie verhindern nichts.
 
 1. Öffnen Sie den Reiter „Stundenplan“.
 2. Wählen Sie bei Bedarf in der Liste „Plan auswählen“ den Plan.
-3. Klicken Sie im Menüband auf „Konflikte“.
+3. Klicken Sie im Menüband in der Gruppe „Prüfen“ auf „Konflikte“.
 
-Die Übersicht steht in der linken Box an der Stelle der Auswahl. Oben in der Box wechseln Sie mit „Auswahl“ und „Konflikte“ zwischen beiden. Ein zweiter Klick auf „Konflikte“ im Menüband blendet die Box aus.
+Die Übersicht steht in der linken Box an der Stelle der Auswahl. Oben in der Box wechseln Sie mit „Auswahl“ und „Konflikte“ zwischen beiden. Zum Ausblenden der Box klicken Sie im Menüband auf „Links“.
 
-Gibt es Konflikte, steht die Anzahl am Button, zum Beispiel „Konflikte (3)“. Unbesetzte Aufsichten zählen dabei nicht mit.
+Am Button steht immer die Anzahl der Konflikte, zum Beispiel „Konflikte (3)“ oder „Konflikte (0)“. Unbesetzte Aufsichten zählen dabei nicht mit.
 
 <!-- SCREENSHOT: Linke Box mit einigen Konflikten und unbesetzten Aufsichten, daneben zwei Pläne mit markierten Einträgen -->
 
@@ -20,7 +20,7 @@ Gibt es Konflikte, steht die Anzahl am Button, zum Beispiel „Konflikte (3)“.
 
 Die Konflikte sind nach Wochentag und Zeit sortiert. Jeder steht nur einmal da. Die Übersicht gilt für alle Wochen, auch wenn Sie im Wochenplan nur eine Woche ansehen.
 
-Ein Eintrag nennt die Zeit (zum Beispiel „Std. 2“ oder „Pause 2/3“), den Konflikt und die betroffenen Fächer, Klassen oder Aufsichten.
+Ein Eintrag nennt die Zeit (zum Beispiel „2. Std.“ oder „Pause 2/3“), den Konflikt und die betroffenen Fächer, Klassen oder Aufsichten.
 
 | Konflikt | Bedeutung |
 |---|---|
@@ -45,7 +45,7 @@ Sind zwei Einträge beteiligt, öffnet sich rechts der [zweite Plan](wochenplan-
 
 Bei einer Sperrzeit ist nur ein Eintrag beteiligt.
 
-Sehen Sie gerade eine einzelne Woche, in der ein beteiligter Eintrag nicht stattfindet, wechselt die App zu „Alle Wochen“.
+Sehen Sie gerade eine einzelne Woche, in der ein beteiligter Eintrag nicht stattfindet, wechselt die App zu allen Wochen.
 
 Um den Konflikt zu beheben, verschieben Sie zum Beispiel [die Stunde](wochenplan-bearbeiten.md) oder [die Aufsicht](aufsichten-planen.md). Er verschwindet dann aus der Übersicht.
 
@@ -62,7 +62,7 @@ So besetzen Sie eine Pause:
 3. Klicken Sie bei „Lehrkräfte“ auf die Lehrkraft.
 4. Ziehen Sie das oberste Feld der Auswahl auf die Pause.
 
-Ist alles besetzt, steht dort „Alle eingetragenen und benötigten Aufsichten sind besetzt.“ Ohne Aufsichtsbereiche steht dort „In den Stammdaten stehen noch keine Aufsichtsbereiche.“
+Ist alles besetzt, steht dort „Alle Aufsichten sind besetzt.“ Ohne Aufsichtsbereiche steht dort „In den Stammdaten stehen noch keine Aufsichtsbereiche.“
 
 ## In schmalen Fenstern
 

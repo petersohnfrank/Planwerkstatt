@@ -81,7 +81,7 @@ Die Warnungen zu Konflikten und Sperrzeiten stehen unter [Unterricht in den Woch
 | Die Wochenliste ist nicht anklickbar. | Unter „Einstellungen“, Bereich „Planung“ das Schuljahr festlegen. |
 | Alle Stunden dieser UV stehen schon im Plan. | Nichts zu tun. Für mehr Stunden die „Dauer“ der UV erhöhen. |
 | Die Stunde ist gesetzt. Im Plan … erscheint sie nicht, weil die UV dort nicht dazugehört. | Den Plan der passenden Klasse, Lehrkraft oder des Raums wählen. |
-| Die Stunde ist gesetzt. In dieser Woche erscheint sie nicht, weil die UV nach ihrer Periode nicht stattfindet. | Auf „Alle Wochen“ klicken. |
+| Die Stunde ist gesetzt. In dieser Woche erscheint sie nicht, weil die UV nach ihrer Periode nicht stattfindet. | Über dem Plan auf „Alle“ klicken. |
 | Der Plan weicht von Dauer oder Verteilung der UV ab. | Stunde verlängern, kürzen oder entfernen, oder „Dauer“ und „Verteilung“ der UV ändern. |
 | Bitte links zuerst etwas auswählen. | In der Auswahl mindestens einen Wert wählen. |
 | Im Plan eines Aufsichtsbereichs lassen sich nur Aufsichten auf Pausen ablegen. / … lässt sich kein Unterricht setzen. | Den Plan einer Klasse, Lehrkraft oder eines Raums wählen. |
@@ -91,14 +91,15 @@ Die Warnungen zu Konflikten und Sperrzeiten stehen unter [Unterricht in den Woch
 | Eine UV lässt sich nur auf Unterrichtszeiten setzen, nicht auf Pausen. | Eine Unterrichtsstunde anklicken. |
 | Der Plan wurde inzwischen geändert. Es wurde nichts eingetragen. / Die Stunde ist nicht mehr vorhanden. Es wurde nichts geändert. | Der Plan wurde inzwischen geändert, zum Beispiel in einem anderen Tab. Erneut versuchen. |
 | Die Aufsicht ist nicht mehr vorhanden. Es wurde nichts gespeichert. | Die Aufsicht wurde inzwischen gelöscht. Bei Bedarf neu eintragen. |
-| Die Auswahl links fehlt. | Im Menüband auf „Auswahl“ klicken. |
-| Ziehen nach rechts nimmt die Stunde nicht aus dem Plan. | Rechts steht der zweite Plan. „Aus dem Plan“ klicken oder Entf drücken. |
+| Die Auswahl links fehlt. | Im Menüband auf „Links“ klicken. Zeigt die Box die Konflikte, oben auf „Auswahl“ klicken. |
+| Ziehen nach rechts nimmt die Stunde nicht aus dem Plan. | Rechts steht der zweite Plan. „Aus Plan nehmen“ klicken oder Entf drücken. |
+| Die Meldung mit „Rückgängig“ ist verschwunden. | Im Menüband auf „Rückgängig“ klicken oder Strg+Z drücken. |
 | Der zweite Plan wechselt von selbst. | Unter ihm den Haken „Folgt der Auswahl im ersten Plan“ entfernen. |
 | … in keinem Wochenplan. | Fehlende Angabe ergänzen oder [„Aus dem Plan nehmen“](aufgaben/wochenplan-bearbeiten.md). |
 | Der Plan wurde inzwischen anders geändert. Dieser Schritt lässt sich nicht mehr ausführen. | Die gewünschte Änderung von Hand vornehmen. |
 | Im Block gelten dessen Zeiten. Aus dem Plan entfallen: … | Sind die Zeiten falsch, in der Meldung „Rückgängig“ wählen. |
 | Eine Stunde lässt sich mit dem Finger nicht ziehen. | Die Stunde zuerst antippen. |
-| Die UV-Tabelle fehlt. | Im Menüband auf „UVs“ klicken. |
+| Die UV-Tabelle fehlt. | Ist rechts keine Box, im Menüband auf „Rechts“ klicken. Steht dort der zweite Plan, oben in der Box auf „UVs“ klicken. |
 
 ## Stammdaten und Unterrichtstage
 

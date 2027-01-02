@@ -15,7 +15,7 @@ Bei jedem Aufsichtsbereich legen Sie dort fest, wie viele Lehrkräfte er benöti
 ## Aufsicht eintragen
 
 1. Öffnen Sie den Reiter „Stundenplan“.
-2. Wählen Sie über dem Wochenplan in der Liste „Aufsichten“ einen Bereich.
+2. Wählen Sie über dem Wochenplan in der Liste „Aufsicht“ einen Bereich.
 3. Klicken Sie links in der [Auswahl](wochenplan-bearbeiten.md) bei „Lehrkräfte“ auf die Lehrkraft. Weitere wählen Sie mit Strg + Klick.
 4. Ziehen Sie das oberste Feld der Auswahl auf eine Pause.
 

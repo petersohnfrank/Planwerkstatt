@@ -70,9 +70,9 @@ UI.addPart({
       el('button', { type: 'button', class: 'lock-head', title: label, 'aria-label': label, ...data }, text));
     this.lockGrid.replaceChildren(el('table', { class: 'lock-table', 'aria-label': 'Nicht verfügbare Zeiten' },
       el('thead', {}, el('tr', {}, el('td', {}), ...days.map((day) =>
-        createHead({ 'data-day': day }, WEEKDAYS[day - 1].slice(0, 2), `${WEEKDAYS[day - 1]} ganz umschalten`)))),
-      el('tbody', {}, ...periods.map(({ id, short, name, start, end }) => el('tr', {},
-        createHead({ 'data-period': id }, short, `${short} an allen Tagen umschalten`),
+        createHead({ 'data-day': day }, WEEKDAYS[day - 1], `${WEEKDAYS[day - 1]} ganz umschalten`)))),
+      el('tbody', {}, ...periods.map(({ id, short, name, start, end }) => el('tr', { class: WeekPlan.isBreak({ short }) ? 'is-break' : null },
+        createHead({ 'data-period': id }, /^\d+$/.test(short) ? `${short}.` : short, `${short} an allen Tagen umschalten`),
         ...days.map((day) => el('td', {}, el('button', {
           type: 'button', class: 'lock-cell', 'data-day': day, 'data-period': id,
           title: [name, start && `${start}–${end}`].filter(Boolean).join(', '),
@@ -143,7 +143,7 @@ UI.addPart({
     this.lockDialog.close();
     this.render();
     if (!timetable) this.notify('Der Plan ist nicht mehr vorhanden. Es wurde nichts gespeichert.', 'warning');
-    else if (isChanged) this.notify('Die Sperrzeiten sind gespeichert.');
+    else if (isChanged) this.hideNoticeLater(this.notify('Die Sperrzeiten sind gespeichert.'));
     document.getElementById('open-locks').focus();
   }
 });

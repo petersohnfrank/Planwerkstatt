@@ -4,7 +4,12 @@ Im Reiter „Stundenplan“ legen Sie Stundenpläne an, kopieren, benennen und l
 
 Ein Plan hat einen Namen, ein Datum und die Angabe, ob er ein Entwurf ist. Er enthält Ihre [Unterrichtsveranstaltungen (UV)](unterricht-planen.md), [Aufsichten](aufsichten-planen.md) und [Sperrzeiten](sperrzeiten-eintragen.md). Die UVs setzen Sie [in den Wochenplan](wochenplan-bearbeiten.md). Den Stundenplan können Sie nicht ausdrucken. Auf die Vertretungen wirkt sich der Plan nicht aus.
 
-Oben im Reiter steht der gewählte Plan mit Datum und Status, zum Beispiel „Stundenplan, gültig ab …: Gilt jetzt“. Darunter folgen der Wochenplan und daneben die UV-Tabelle. Alle Pläne sehen Sie, wenn Sie ganz unten auf „Alle Pläne“ klicken.
+Den Plan wählen Sie im Menüband in der Gruppe „Plan“. Die Liste „Plan auswählen“ zeigt zu jedem Plan das Datum, zum Beispiel „Stundenplan (ab 10.08.2026)“. Bei einem Entwurf steht zusätzlich „Entwurf“. Halten Sie den Mauszeiger auf die Liste, sehen Sie den Status des gewählten Plans.
+
+Alle Pläne mit Datum und Status sehen Sie so:
+
+1. Klicken Sie im Menüband auf „Alle Pläne“.
+2. Klicken Sie danach auf „Schließen“.
 
 Wenn Sie keinen Stundenplan brauchen, blenden Sie den Reiter unter [Einstellungen](../einstellungen.md), Bereich „Funktionen“ aus.
 
@@ -24,7 +29,7 @@ Wenn Sie keinen Stundenplan brauchen, blenden Sie den Reiter unter [Einstellunge
 So bereiten Sie zum Beispiel einen Wechsel im Schuljahr vor.
 
 1. Wählen Sie im Menüband in der Liste „Plan auswählen“ den Plan, den Sie kopieren möchten.
-2. Klicken Sie auf „Neuer Plan als Kopie“.
+2. Klicken Sie auf „Neu als Kopie“.
 3. Ändern Sie bei Bedarf den „Name“. Vorgeschlagen ist der bisherige Name mit dem Zusatz „(Kopie)“.
 4. Wählen Sie bei „Gültig ab“ das Datum. Vorgeschlagen ist das Datum des kopierten Plans.
 5. Lassen Sie den Haken bei „Entwurf“, solange der Plan noch nicht gelten soll.
@@ -53,7 +58,7 @@ Mit dem Plan wird sein gesamter Inhalt gelöscht, auch UVs, gesetzte Stunden, Au
 
 Es gilt der Plan mit dem jüngsten Datum bei „Gültig ab“, das heute oder früher liegt. Ein Entwurf gilt nie, auch wenn sein Datum erreicht ist. Haben zwei Pläne dasselbe Datum, gilt der zuletzt angelegte.
 
-Die Tabelle unter „Alle Pläne“ zeigt zu jedem Plan den „Status“:
+Das Fenster „Alle Pläne“ zeigt zu jedem Plan den „Status“:
 
 | Status | Bedeutung |
 |---|---|

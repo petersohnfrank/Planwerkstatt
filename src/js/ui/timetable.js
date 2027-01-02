@@ -20,6 +20,8 @@ UI.addPart({
     byId('copy-timetable').addEventListener('click', () => this.openTimetableForm(true));
     byId('rename-timetable').addEventListener('click', () => this.openTimetableForm(false));
     byId('delete-timetable').addEventListener('click', () => this.deleteTimetable());
+    byId('list-timetables').addEventListener('click', () => byId('timetables-dialog').showModal());
+    byId('timetables-close').addEventListener('click', () => byId('timetables-dialog').close());
     byId('timetable-cancel').addEventListener('click', () => this.timetableDialog.close());
     this.registerForm(this.timetableDialog, this.timetableForm, () => this.submitTimetable());
     this.timetableForm.addEventListener('input', () => this.showTimetableIssues());
@@ -55,16 +57,16 @@ UI.addPart({
     const all = this.store.data.timetables;
     const timetables = [...all].sort(Timetables.compare);
     const selected = this.getTimetable();
-    this.timetableSelect.replaceChildren(...timetables.map(({ id, name }) => el('option', { value: id }, name)));
+    this.timetableSelect.replaceChildren(...timetables.map((timetable) => el('option', { value: timetable.id }, this.describeTimetable(timetable))));
     this.timetableSelect.value = selected?.id ?? '';
     this.timetableSelect.hidden = !selected;
-    document.querySelector('#copy-timetable span').textContent = selected ? 'Neuer Plan als Kopie' : 'Ersten Plan anlegen';
-    document.getElementById('rename-timetable').disabled = !selected;
+    document.querySelector('#copy-timetable span').textContent = selected ? 'Neu als Kopie' : 'Ersten Plan anlegen';
+    document.getElementById('copy-timetable').title = selected ? 'Neuer Plan als Kopie des angezeigten' : '';
+    for (const id of ['rename-timetable', 'list-timetables']) document.getElementById(id).disabled = !selected;
     const deleteButton = document.getElementById('delete-timetable');
     deleteButton.disabled = timetables.length < 2;
     deleteButton.title = timetables.length === 1 ? 'Der letzte Plan lässt sich nicht löschen.' : 'Löscht den gewählten Plan';
 
-    document.getElementById('timetable-plans').hidden = !selected;
     this.renderCourses();
     const state = document.getElementById('timetable-state');
     if (!selected) {
@@ -74,8 +76,8 @@ UI.addPart({
     }
     const today = toIsoDate(new Date());
     const sameStart = Timetables.findSameStart(selected, all);
-    state.replaceChildren(el('strong', {}, selected.name), `, gültig ab ${this.formatDate(selected.validFrom)}: ${Timetables.describeStatus(selected, all, today)}`,
-      ...(sameStart.length ? [el('span', { class: 'warning-text' }, this.describeSameStart(sameStart))] : []));
+    this.timetableSelect.title = `${selected.name}: ${Timetables.describeStatus(selected, all, today)}`;
+    state.replaceChildren(...(sameStart.length ? [el('p', { class: 'week-note' }, this.describeSameStart(sameStart))] : []));
     this.timetableContent.replaceChildren(this.createTable('Stundenpläne', ['Plan', 'Gültig ab', 'Status'],
       timetables.map((timetable) => {
         const status = el('td', {}, Timetables.describeStatus(timetable, all, today));
@@ -85,6 +87,13 @@ UI.addPart({
         if (timetable === selected) name.append(el('span', { class: 'secondary' }, 'ausgewählt'));
         return el('tr', {}, name, el('td', {}, this.formatDate(timetable.validFrom)), status);
       })));
+  }
+
+  /** Zum Beispiel "Plan 2026/27 (ab 10.08.2026)". */
+  describeTimetable({ name, validFrom, isDraft }) {
+    const from = parseDate(validFrom)?.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const details = [isDraft && 'Entwurf', from && `ab ${from}`].filter(Boolean).join(', ');
+    return details ? `${name} (${details})` : name;
   }
 
   describeSameStart(timetables) {

@@ -86,6 +86,6 @@ Die App lässt sich auch auf einem Tablet bedienen. Bei Bedienung mit dem Finger
 
 ## Rückfragen und Rückgängig
 
-Vor dem Löschen fragt die App nach. Danach bietet die Meldung „Rückgängig“ an, solange sie angezeigt wird.
+Vor dem Löschen fragt die App nach. Danach bietet die Meldung „Rückgängig“ an, solange sie angezeigt wird. Im Reiter „Stundenplan“ verschwinden Meldungen mit „Rückgängig“ zu Änderungen am Plan nach [10 Sekunden](aufgaben/wochenplan-bearbeiten.md).
 
 Im Reiter „Stundenplan“ gibt es zusätzlich „Rückgängig“ und „Wiederholen“ im [Menüband](aufgaben/wochenplan-bearbeiten.md).

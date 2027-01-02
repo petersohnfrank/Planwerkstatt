@@ -133,6 +133,7 @@ Die Schritte 1 und 2 entsprechen Stufe 2, die Schritte 3 bis 6 Stufe 3.
 **Oberfläche des Stundenplans (Planung abgeschlossen, Umsetzung erst nach Freigabe)**
 
 Vom User festgelegt:
+- **Maßgeblich ist der anklickbare Entwurf,** auch für Reihenfolge, Farben und Texte.
 - **Aufbau:** ein Menüband über die ganze Breite, darunter drei Boxen: links Auswahl, in der Mitte der Wochenplan, rechts die UVs.
 - **Links, Auswahl:** Auswahlboxen für Lehrkräfte, Klassen, Räume und Fächer, später bei Bedarf weitere Reiter. Darüber ein Ziehbereich: Er enthält die ausgewählten Lehrkräfte, Klassen, Räume und das Fach und wird als Ganzes auf eine Zeit im Plan gezogen. Dort entsteht ein Planeintrag, zunächst wöchentlich.
 - **Mitte, Wochenplan:** Spalten sind die Unterrichtstage aus den Einstellungen, Zeilen die Zeiten der Stundentafel.
@@ -160,7 +161,7 @@ Vom User festgelegt:
 - **Dauer beim Verlängern:** Bei einer durch Ablegen entstandenen UV mit einer einzigen Planstunde wachsen Dauer und Verteilung mit. Sobald Dauer oder Verteilung von Hand geändert sind, bleibt die UV unverändert und die App warnt.
 - **„Daneben eintragen“:** dritte Möglichkeit neben „Ergänzen“ und „Ersetzen“, legt eine neue UV zur selben Zeit an, z. B. für einen vierzehntägigen Wechsel.
 - **UVs zusammenfassen:** ein Knopf, nur auf Wunsch, vereint UVs, die sich nur in Dauer und Verteilung unterscheiden (z. B. dreimal 1 Stunde zu 1-1-1). Ihre Stunden bleiben im Plan, „Rückgängig“ trennt sie wieder. UVs in Blöcken sind ausgenommen, weil dort alle dieselbe Verteilung haben müssen.
-- **Pläne verwalten:** im Menüband „Neuer Plan als Kopie“, „Umbenennen“ und „Löschen“ (mit Rückfrage und „Rückgängig“), jeweils mit Name und „gültig ab“. Der letzte Plan lässt sich nicht löschen.
+- **Pläne verwalten:** im Menüband „Neu als Kopie“, „Umbenennen“ und „Löschen“ (mit Rückfrage und „Rückgängig“), jeweils mit Name und „gültig ab“. Der letzte Plan lässt sich nicht löschen.
 - **Sperrzeiten eintragen:** Wochenraster zum Anklicken für die Lehrkraft, die Klasse oder den Raum des angezeigten Plans, auch für Pausen. Ein Klick auf einen Tag oder eine Stunde schaltet die ganze Spalte oder Zeile um. Übernommen wird erst mit „Speichern“, „Abbrechen“ verwirft, `Esc` fragt bei Änderungen nach.
 - **Übersicht der Konflikte:** linke Box umschaltbar zwischen Auswahl und Konflikten (rechts ist Platz für UVs oder den zweiten Plan), auch über „Konflikte“ im Menüband. Sie listet alle Konflikte des Plans nach Tag und Stunde, jeden einmal: doppelt belegte Lehrkräfte, Klassen und Räume, Sperrzeiten sowie Konflikte bei Aufsichten. Ein Klick springt in den Plan, in dem beide Einträge nebeneinander stehen, und markiert sie.
 - **Unbesetzte Aufsichten:** eigener, einklappbarer Abschnitt unter den Konflikten, damit die echten Überschneidungen nicht untergehen. Die Zahl im Menüband zählt nur Konflikte. Ein Klick springt zur Pause im Plan des Aufsichtsbereichs.

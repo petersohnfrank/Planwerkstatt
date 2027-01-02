@@ -17,7 +17,7 @@ UI.addPart({
         event.preventDefault();
         // Die rechte Box wird nach links breiter.
         const width = Number(split.getAttribute('aria-valuenow')) + (key === 'courseWidth' ? -step : step);
-        ViewSettings.set(key, this.setBoxWidth(key, width));
+        this.saveBoxWidth(key, this.setBoxWidth(key, width));
       });
     }
     document.addEventListener('pointermove', (event) => this.moveWeekDrag(event));
@@ -32,14 +32,16 @@ UI.addPart({
     if (button || this.weekDrag) return;
     const base = { pointerId, pane: this.activePane, x: clientX, y: clientY, isActive: false };
     const card = target.closest('.week-card');
-    const handle = target.closest('[data-place]');
+    const handle = target.closest('[data-place], [data-handle]');
     const [boxKey] = Object.entries(this.sideBoxes).find(([, { split }]) => split === target) ?? [];
     if (boxKey) {
       this.weekDrag = { ...base, kind: 'split', boxKey };
     } else if (target.closest('#palette-source')) {
       if (!this.paletteSource.disabled) this.weekDrag = { ...base, kind: 'palette' };
     } else if (handle) {
-      if (!handle.disabled) this.weekDrag = { ...base, kind: 'place', courseId: handle.dataset.place };
+      const courseId = handle.dataset.place ?? handle.dataset.handle;
+      const course = this.weekPlan.findCourse(courseId);
+      if (course && this.weekPlan.getState(course).next) this.weekDrag = { ...base, kind: 'place', courseId };
     } else if (card) {
       // Mit dem Finger scrollt der Plan, bis eine Stunde ausgewählt ist. Erst dann lässt sie sich ziehen.
       if (pointerType === 'touch' && !card.classList.contains('is-picked')) return;
@@ -197,7 +199,7 @@ UI.addPart({
     const { kind, courseId, lessonId, supervisionId, to } = drag;
     // Beim Verschieben ändert sich nur die Zeit. Gehört der Eintrag nicht zum Plan unter dem Zeiger, bleibt der bisherige aktiv.
     if (to && (!(lessonId || supervisionId) || this.getEntryViews({ courseId, supervisionId })[this.weekPanes[to.pane].view.type]?.includes(this.weekPanes[to.pane].view.id))) this.setPane(to.pane);
-    if (kind === 'split') ViewSettings.set(drag.boxKey, drag.width);
+    if (kind === 'split') this.saveBoxWidth(drag.boxKey, drag.width);
     else if (kind === 'supervision') {
       if (drag.isOut) this.deleteSupervision(drag.supervisionId);
       else if (to) this.moveSupervision(drag.supervisionId, to.day, this.weekPlan.rows[to.row].period.id);
