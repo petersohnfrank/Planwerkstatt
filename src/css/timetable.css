@@ -1,0 +1,15 @@
+/* ===== Stundenplan ===== */
+/* Die Planauswahl steht im Menüband neben den Buttons. */
+.ribbon .timetable-select {
+  align-self: center;
+  max-width: 16rem;
+  min-height: 2rem;
+  margin-inline: var(--space-1);
+  padding: 0 var(--space-2);
+  color: var(--text-color);
+  font: inherit;
+  background: var(--surface-color);
+  border: 1px solid var(--control-border-color);
+  border-radius: var(--radius);
+}
+.ribbon .timetable-select.other-view { display: none; }

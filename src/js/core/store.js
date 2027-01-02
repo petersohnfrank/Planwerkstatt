@@ -132,7 +132,7 @@ class Store {
   }
 
   hasData() {
-    return this.hasMasterData() || this.data.entries.length > 0
+    return this.hasMasterData() || this.data.timetables.length > 0 || this.data.entries.length > 0
       || this.data.absences.length > 0 || this.data.events.length > 0 || this.data.exportLog.length > 0;
   }
 
@@ -267,8 +267,9 @@ class Store {
 
   /** Werte eines Eintragsfelds, die in den Stammdaten fehlen (Groß-/Kleinschreibung zählt nicht). */
   getUnknownValues(field, text) {
-    const { list: name, isList, builtIn = [] } = ADOPTABLE_FIELDS[field];
-    const known = new Set([...builtIn, ...this.data[name].map((item) => item[LISTS[name].key])]
+    const { list: name, isList, builtIn = [], known: other } = ADOPTABLE_FIELDS[field];
+    const known = new Set([...builtIn, ...this.data[name].map((item) => item[LISTS[name].key]),
+      ...(other ? this.data[other.list].map((item) => item[other.key]) : [])]
       .map((value) => value.toLowerCase()));
     return (isList ? splitList(text) : [text.trim()]).filter((value) => {
       // Platzhalter wie "---" sind keine Stammdaten.
@@ -319,6 +320,41 @@ class Store {
       teacher: short, timestamp: new Date().toISOString(), entries: [...others, ...sent]
     });
     this.persist();
+  }
+
+  /* ----- Stundenpläne ----- */
+
+  /** Legt einen Plan an, mit sourceId als Kopie dieses Plans. */
+  addTimetable(values, sourceId) {
+    const source = this.data.timetables.find(({ id }) => id === sourceId);
+    const timetable = source ? Timetables.copy(source, values) : Timetables.create(values);
+    this.data.timetables.push(timetable);
+    this.persist();
+    return timetable;
+  }
+
+  /** Ändert Name, Datum und Entwurf. Rückgabe: der Plan oder null, wenn es ihn nicht mehr gibt. */
+  updateTimetable(id, { name, validFrom, isDraft }) {
+    const timetable = this.data.timetables.find((item) => item.id === id);
+    if (!timetable) return null;
+    Object.assign(timetable, { name, validFrom, isDraft });
+    this.persist();
+    return timetable;
+  }
+
+  /** Rückgabe: Funktion zum Rückgängigmachen oder null, wenn es den Plan nicht gibt oder er der letzte ist. */
+  deleteTimetable(id) {
+    const { timetables } = this.data;
+    return timetables.length > 1 && timetables.some((item) => item.id === id) ? this.#deleteWithUndo('timetables', [id]) : null;
+  }
+
+  /** Wo Stammdaten im Stundenplan und bei Aufsichtsbereichen vorkommen, als Satz für Rückfragen; sonst ''. */
+  describeUses(ids) {
+    const areas = this.data.supervisionAreas.filter(({ id, periodIds }) =>
+      !ids.includes(id) && periodIds.some((periodId) => ids.includes(periodId))).length;
+    const uses = [Timetables.describeUses(this.data.timetables, ids),
+      areas && `${areas} ${areas === 1 ? 'Aufsichtsbereich' : 'Aufsichtsbereiche'}`].filter(Boolean).join(', ');
+    return uses ? `Noch verwendet: ${uses}. Dort fehlt dann diese Angabe, sonst bleibt alles erhalten.` : '';
   }
 
   deleteEntry(id) {
@@ -427,14 +463,14 @@ class Store {
     return this.storage.whenSaved();
   }
 
-  /** Übernimmt nur Stammdaten; Planeinträge, Ausnahmen, Termine, Export-Log und Einstellungen bleiben erhalten. */
+  /** Übernimmt nur Stammdaten; Stundenpläne, Planeinträge, Ausnahmen, Termine, Export-Log und Einstellungen bleiben erhalten. */
   replaceMasterData(data) {
     this.#keepApiKey(data);
-    const { entries, absences, events, notifications, exportLog, settings } = this.data;
+    const { timetables, entries, absences, events, notifications, exportLog, settings } = this.data;
     // Unbekannte Bereiche können Planeinträge neuerer Versionen sein, daher gelten hier die vorhandenen.
     const known = Object.keys(Store.createEmptyData());
     const masterData = Object.fromEntries(known.map((key) => [key, data[key]]));
-    this.data = { ...Migrations.getUnknown(this.data, known), ...masterData, entries, absences, events, notifications, exportLog, settings };
+    this.data = { ...Migrations.getUnknown(this.data, known), ...masterData, timetables, entries, absences, events, notifications, exportLog, settings };
     this.persist();
   }
 
@@ -463,9 +499,11 @@ class Store {
       classes: [],
       groups: [],
       rooms: [],
+      supervisionAreas: [],
       noteTemplates: [],
       kindTemplates: [],
       absenceNotes: [],
+      timetables: [],
       entries: [],
       absences: [],
       events: [],

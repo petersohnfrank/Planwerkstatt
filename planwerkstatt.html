@@ -833,6 +833,22 @@
     .ribbon .btn[aria-pressed="true"] { color: var(--accent-color); background: var(--accent-soft-color); }
     #event-delete { margin-right: auto; }
 
+    /* ===== Stundenplan ===== */
+    /* Die Planauswahl steht im Menüband neben den Buttons. */
+    .ribbon .timetable-select {
+      align-self: center;
+      max-width: 16rem;
+      min-height: 2rem;
+      margin-inline: var(--space-1);
+      padding: 0 var(--space-2);
+      color: var(--text-color);
+      font: inherit;
+      background: var(--surface-color);
+      border: 1px solid var(--control-border-color);
+      border-radius: var(--radius);
+    }
+    .ribbon .timetable-select.other-view { display: none; }
+
     /* ===== Meldungen ===== */
     /* Bleibt beim Scrollen am oberen Rand sichtbar. */
     #notices { position: sticky; top: calc(var(--header-height, 0px) + var(--space-2)); z-index: 3; }
@@ -993,6 +1009,7 @@
       <h1 class="app-title">Planwerkstatt</h1>
       <nav class="app-nav" aria-label="Hauptnavigation">
         <ul>
+          <li id="timetable-tab"><a href="#stundenplan">Stundenplan</a></li>
           <li><a href="#plan">Vertretungen</a></li>
           <li><a href="#ausnahmen">Ausnahmen</a></li>
           <li><a href="#kalender">Kalender</a></li>
@@ -1012,6 +1029,15 @@
           <button class="btn" type="button" id="save-file" title="Als Datei speichern (Strg+S)"><svg aria-hidden="true"><use href="#icon-save"></use></svg>Speichern</button>
         </div>
         <span class="ribbon-label" id="ribbon-file">Datei</span>
+      </div>
+      <div class="ribbon-group" role="group" aria-labelledby="ribbon-timetable">
+        <div>
+          <select class="timetable-select" id="timetable-select" data-views="stundenplan" aria-label="Plan auswählen"></select>
+          <button class="btn" type="button" id="copy-timetable" data-views="stundenplan" title="Alt+N oder Strg+N"><svg aria-hidden="true"><use href="#icon-copy"></use></svg><span></span></button>
+          <button class="btn" type="button" id="rename-timetable" data-views="stundenplan" title="Name, Datum und Entwurf ändern"><svg aria-hidden="true"><use href="#icon-edit"></use></svg>Umbenennen</button>
+          <button class="btn btn-danger" type="button" id="delete-timetable" data-views="stundenplan"><svg aria-hidden="true"><use href="#icon-delete"></use></svg>Löschen</button>
+        </div>
+        <span class="ribbon-label" id="ribbon-timetable">Plan</span>
       </div>
       <div class="ribbon-group" role="group" aria-labelledby="ribbon-add">
         <div>
@@ -1095,6 +1121,12 @@
       <button class="btn" type="button" id="update-question-yes">Ja, wöchentlich suchen</button>
       <button class="btn" type="button" id="update-question-no">Nein</button>
     </div>
+
+    <section class="view" data-view="stundenplan" aria-labelledby="timetable-title" hidden>
+      <h2 id="timetable-title">Stundenplan</h2>
+      <p class="hint">Jeder Plan hat einen Namen und ein Datum, ab dem er gilt. So lässt sich ein Wechsel im Schuljahr in Ruhe als Entwurf vorbereiten. Unterricht und Aufsichten lassen sich in dieser Version noch nicht eintragen.</p>
+      <div id="timetable-content"></div>
+    </section>
 
     <section class="view" data-view="plan" aria-labelledby="plan-title">
       <h2 id="plan-title" class="visually-hidden">Vertretungen</h2>
@@ -1268,6 +1300,10 @@
         <div class="panel form-fields">
           <h3 style="margin:0">Funktionen</h3>
           <div class="field">
+            <label class="check"><input type="checkbox" id="setting-timetable" aria-describedby="setting-timetable-hint">Stundenplan</label>
+            <p class="hint" id="setting-timetable-hint">Zeigt den Reiter „Stundenplan“. Ausgeschaltet bleiben vorhandene Pläne erhalten. Wird mit „Speichern“ in die Datei übernommen und beim Öffnen daraus geladen.</p>
+          </div>
+          <div class="field">
             <label class="check"><input type="checkbox" id="setting-email" aria-describedby="setting-email-hint">E-Mail-Benachrichtigung</label>
             <p class="hint" id="setting-email-hint">Zeigt im Reiter „Vertretungen“ den Button „Benachrichtigen“. Wird mit „Speichern“ in die Datei übernommen und beim Öffnen daraus geladen.</p>
           </div>
@@ -1291,13 +1327,13 @@
       <div class="view" data-settings="daten">
         <div class="panel form-fields">
           <h3 id="clear-title" tabindex="-1" style="margin:0">Kalender, Stammdaten und Vorlagen leeren</h3>
-          <p>Löscht jeweils den gesamten Inhalt einer Liste, zum Beispiel zum Beginn eines neuen Schuljahres. Vertretungen und Ausnahmen bleiben erhalten.</p>
+          <p>Löscht jeweils den gesamten Inhalt einer Liste, zum Beispiel zum Beginn eines neuen Schuljahres. Vertretungen, Stundenpläne und Ausnahmen bleiben erhalten.</p>
           <p class="hint">Schon gespeicherte Dateien ändern sich dadurch nicht. Wer sichergehen will, klickt vorher auf „Speichern“.</p>
           <ul class="clear-lists" id="clear-lists" aria-labelledby="clear-title"></ul>
         </div>
         <div class="panel form-fields">
           <h3 style="margin:0">Daten in diesem Browser</h3>
-          <p>Die App speichert Plan, Ausnahmen, Termine, Stammdaten, Vorlagen, API-Key, Export-Log und Einstellungen in diesem Browser zwischen. Hier lässt sich alles restlos entfernen, zum Beispiel an einem gemeinsam genutzten Rechner.</p>
+          <p>Die App speichert Vertretungen, Stundenpläne, Ausnahmen, Termine, Stammdaten, Vorlagen, API-Key, Export-Log und Einstellungen in diesem Browser zwischen. Hier lässt sich alles restlos entfernen, zum Beispiel an einem gemeinsam genutzten Rechner.</p>
           <p class="hint">Gespeicherte Dateien im Download-Ordner und der Browserverlauf bleiben erhalten. Der Verlauf kann Adressen und Texte geöffneter Mails enthalten.</p>
           <div id="backup-row">
             <p>Vor der letzten Umstellung auf ein neues Datenformat hat die App den vorherigen Stand gesichert.</p>
@@ -1368,6 +1404,27 @@
       <div class="actions">
         <button class="btn" type="button" id="copy-cancel">Abbrechen</button>
         <button class="btn btn-primary" type="submit">Kopieren</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="timetable-dialog" aria-labelledby="timetable-dialog-title">
+    <h2 id="timetable-dialog-title"></h2>
+    <form id="timetable-form" method="dialog" autocomplete="off">
+      <div class="form-fields">
+        <div class="entry-grid">
+          <div class="field"><label for="timetable-name">Name</label><input type="text" id="timetable-name" name="name"></div>
+          <div class="field"><label for="timetable-from">Gültig ab</label><input type="date" id="timetable-from" name="validFrom"></div>
+        </div>
+        <div class="field">
+          <label class="check"><input type="checkbox" id="timetable-draft" name="isDraft" aria-describedby="timetable-draft-hint">Entwurf</label>
+          <p class="hint" id="timetable-draft-hint">Ein Entwurf gilt nie, auch wenn sein Datum erreicht ist.</p>
+        </div>
+        <div role="status"><ul class="issue-list" id="timetable-issues"></ul></div>
+      </div>
+      <div class="actions">
+        <button class="btn" type="button" id="timetable-cancel">Abbrechen</button>
+        <button class="btn btn-primary" type="submit">Speichern</button>
       </div>
     </form>
   </dialog>
@@ -1732,6 +1789,18 @@
         }],
         compare: (a, b) => compareText(a.name, b.name)
       },
+      supervisionAreas: {
+        slug: 'aufsichtsbereiche', title: 'Aufsichtsbereiche', singular: 'Aufsichtsbereich', key: 'short',
+        optional: true,
+        info: () => 'Orte für Aufsichten, zum Beispiel Schulhof oder Bushaltestelle. Sie gehören zum Stundenplan.',
+        fields: [
+          { key: 'short', label: 'Kürzel', required: true, hint: 'Bitte ohne Komma.' },
+          { key: 'name', label: 'Bezeichnung', hint: 'Bitte ohne Komma. Sie steht bei Vertretungen im Feld „Raum“.' },
+          { key: 'staff', label: 'Benötigte Lehrkräfte', type: 'number', hint: 'Ohne Angabe reicht eine.' },
+          { key: 'periodIds', label: 'Besetzte Zeiten', type: 'periods' }
+        ],
+        compare: (a, b) => compareText(a.name || a.short, b.name || b.short)
+      },
       noteTemplates: {
         view: 'vorlagen', slug: 'hinweisvorlagen', title: 'Hinweisvorlagen', singular: 'Vorlage', key: 'text',
         optional: true,
@@ -1768,7 +1837,22 @@
     const getListView = (name) => LISTS[name].view ?? 'stammdaten';
 
     /** Feldtypen, deren Wert eine Liste ist. */
-    const isMultiField = (field) => ['classes', 'absenceTypes', 'weeks'].includes(field.type);
+    const isMultiField = (field) => ['classes', 'periods', 'absenceTypes', 'weeks'].includes(field.type);
+
+    /**
+     * Feldtypen, die Einträge einer anderen Liste zum Ankreuzen anbieten. Gespeichert werden deren Kennungen.
+     * missing: Text für Kennungen, deren Eintrag gelöscht ist. Sie bleiben bis zum Abwählen erhalten.
+     */
+    const LINKED_LISTS = {
+      classes: { list: 'classes', empty: 'Noch keine Klassen vorhanden. Sie lassen sich später zuordnen.' },
+      periods: { list: 'periods', missing: 'fehlende Zeit', empty: 'Noch keine Zeiten in der Stundentafel vorhanden. Sie lassen sich später zuordnen.' }
+    };
+
+    /** Anzahl als Text, z. B. "2"; Ungültiges ergibt "". */
+    function normalizeCount(value) {
+      const number = value.trim() ? Number(value) : 0;
+      return Number.isInteger(number) && number > 0 ? String(number) : '';
+    }
 
     /** Wandelt "7:40" oder "07:40:00" in "07:40" um; Ungültiges ergibt "". */
     function normalizeTime(value) {
@@ -1846,11 +1930,15 @@
 
     const PRESET_NOTES = ENTRY_PRESETS.map((preset) => preset.note.trim());
 
+    /** Bei einer Pausenaufsicht steht im Feld „Raum“ die Bezeichnung des Aufsichtsbereichs. */
+    const KNOWN_AREAS = { list: 'supervisionAreas', key: 'name' };
+
     /**
      * Eintragsfelder, deren unbekannte Werte sich per Klick in die Stammdaten übernehmen lassen.
      * isList: Mehrere Werte sind möglich, durch Komma getrennt.
      * hasPicker: false = ohne Auswahlliste für mehrere Werte.
      * builtIn: fest eingebaute Werte, die nicht angeboten werden.
+     * known: weitere Liste, deren Werte ebenfalls als bekannt gelten.
      */
     const ADOPTABLE_FIELDS = {
       class: { list: 'classes', isList: true },
@@ -1864,8 +1952,8 @@
       substitute: { list: 'teachers', isList: true },
       subject: { list: 'subjects' },
       subjectOld: { list: 'subjects' },
-      room: { list: 'rooms', isList: true },
-      roomOld: { list: 'rooms', isList: true }
+      room: { list: 'rooms', isList: true, known: KNOWN_AREAS },
+      roomOld: { list: 'rooms', isList: true, known: KNOWN_AREAS }
     };
 
     /** "5a, 5b" wird zu ["5a", "5b"]. */
@@ -1899,10 +1987,11 @@
       const toDate = (value) => SchoolYear.isDate(value) ? value : '';
       return {
         // Einstellungen neuerer App-Versionen bleiben erhalten.
-        ...Migrations.getUnknown(settings ?? {}, ['zoom', 'emailNotifications', 
+        ...Migrations.getUnknown(settings ?? {}, ['zoom', 'emailNotifications', 'timetable',
           'schoolYearFrom', 'schoolYearTo', 'secondHalfFrom', 'schoolDays']),
         zoom: ZOOM_LEVELS.includes(settings?.zoom) ? settings.zoom : 100,
         emailNotifications: settings?.emailNotifications !== false,
+        timetable: settings?.timetable !== false,
         schoolYearFrom: toDate(settings?.schoolYearFrom),
         schoolYearTo: toDate(settings?.schoolYearTo),
         secondHalfFrom: toDate(settings?.secondHalfFrom),
@@ -2220,7 +2309,8 @@
                 item[field.key] = Array.isArray(source[field.key]) ? source[field.key].map(toText) : [];
               } else {
                 const value = toText(source[field.key]);
-                item[field.key] = field.type === 'time' ? normalizeTime(value) : value;
+                item[field.key] = field.type === 'time' ? normalizeTime(value)
+                  : field.type === 'number' ? normalizeCount(value) : value;
               }
             }
             return item;
@@ -2233,10 +2323,14 @@
           cycle.weeks = Cycles.normalizeWeeks(cycle.weeks);
           cycle.factor = Cycles.normalizeFactor(cycle.factor);
         }
+        // Fehlt eine Zeit in der Stundentafel, bleibt der Verweis stehen, z. B. bis zum „Rückgängig“.
+        for (const area of data.supervisionAreas) area.periodIds = [...new Set(area.periodIds)].filter(Boolean);
         const classIds = new Set(data.classes.map((item) => item.id));
         for (const group of data.groups) {
           group.classIds = [...new Set(group.classIds)].filter((id) => classIds.has(id));
         }
+
+        if (Array.isArray(raw.timetables)) data.timetables = Timetables.normalizeList(raw.timetables.filter(isObject));
 
         if (Array.isArray(raw.entries)) {
           const usedIds = new Set();
@@ -3281,6 +3375,174 @@
       }
     }
 
+    /* ===== Stundenpläne: Datenmodell, Gültigkeit, Kopie und Verwendung von Stammdaten ===== */
+    /**
+     * Ein Plan: { id, name, validFrom, isDraft, blocks, courses, lessons, supervisions, locks }.
+     * Alle Verweise laufen über die id. Fehlt das Ziel, bleibt der Verweis stehen, damit nichts stillschweigend verschwindet.
+     */
+    class Timetables {
+      /**
+       * Felder der Datensätze eines Plans, der Wert nennt die Art der Angabe:
+       *   id, ids   Verweis auf einen oder mehrere Datensätze
+       *   count     ganze Zahl ab 1; counts: mehrere davon
+       *   day       Wochentag, 1 = Montag bis 7 = Sonntag, 0 ohne gültige Angabe
+       *   factor    Text mit drei Nachkommastellen ab "0.000", leer ohne Angabe
+       */
+      static RECORDS = {
+        // UVs desselben Blocks finden immer zur gleichen Zeit statt.
+        blocks: { label: ['Block', 'Blöcke'], fields: { name: 'text' } },
+        // Unterrichtsveranstaltungen (UV): wer, was und wo, ohne Zeitpunkt.
+        courses: {
+          label: ['Unterrichtsveranstaltung', 'Unterrichtsveranstaltungen'],
+          fields: {
+            classIds: 'ids', teacherIds: 'ids', roomIds: 'ids', subjectId: 'id', groupId: 'id', cycleId: 'id', blockId: 'id',
+            note: 'text', classFactor: 'factor', teacherFactor: 'factor', duration: 'count', distribution: 'counts'
+          }
+        },
+        // Zeitpunkt einer UV. Bei einem Block steht er nur einmal, mit blockId statt courseId.
+        // periodIds nennt jede belegte Zeit einzeln. So bleibt der Unterricht stehen, wenn sich die Stundentafel ändert,
+        // und eine Pause dazwischen ist nicht belegt.
+        lessons: {
+          label: ['Unterrichtsstunde', 'Unterrichtsstunden'],
+          fields: { courseId: 'id', blockId: 'id', day: 'day', periodIds: 'ids' }
+        },
+        supervisions: {
+          label: ['Aufsicht', 'Aufsichten'],
+          fields: { areaId: 'id', teacherIds: 'ids', cycleId: 'id', day: 'day', periodId: 'id' }
+        },
+        // Sperrzeit einer Lehrkraft, einer Klasse oder eines Raums (type wie bei den Ausnahmen).
+        locks: { label: ['Sperrzeit', 'Sperrzeiten'], fields: { type: 'text', targetId: 'id', day: 'day', periodId: 'id' } }
+      };
+
+      static KEYS = ['name', 'validFrom', 'isDraft', ...Object.keys(Timetables.RECORDS)];
+
+      static create({ name, validFrom, isDraft }) {
+        return {
+          id: createId(), name, validFrom, isDraft,
+          ...Object.fromEntries(Object.keys(Timetables.RECORDS).map((kind) => [kind, []]))
+        };
+      }
+
+      /* ----- Einlesen ----- */
+
+      static normalizeList(list) {
+        return Timetables.#normalizeRecords(list, (source) => {
+          const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+          const validFrom = normalizeDate(Timetables.#toText(source.validFrom));
+          const timetable = {
+            ...Migrations.getUnknown(source, Timetables.KEYS),
+            name: Timetables.#toText(source.name),
+            validFrom: parseDate(validFrom) ? validFrom : '',
+            isDraft: source.isDraft === true
+          };
+          for (const [kind, { fields }] of Object.entries(Timetables.RECORDS)) {
+            const records = Array.isArray(source[kind]) ? source[kind].filter(isObject) : [];
+            timetable[kind] = Timetables.#normalizeRecords(records, (record) => ({
+              ...Migrations.getUnknown(record, Object.keys(fields)),
+              ...Object.fromEntries(Object.entries(fields).map(([key, type]) => [key, Timetables.#normalizeValue(type, record[key])]))
+            }));
+          }
+          return timetable;
+        });
+      }
+
+      /** Jeder Datensatz erhält eine eindeutige Kennung. */
+      static #normalizeRecords(list, normalize) {
+        const usedIds = new Set();
+        return list.map((source) => {
+          let id = Timetables.#toText(source.id);
+          if (!id || usedIds.has(id)) id = createId();
+          usedIds.add(id);
+          return { ...normalize(source), id };
+        });
+      }
+
+      static #toText(value) {
+        return ['string', 'number'].includes(typeof value) ? String(value).trim() : '';
+      }
+
+      static #normalizeValue(type, value) {
+        const list = Array.isArray(value) ? value : [];
+        const isCount = (number) => Number.isInteger(number) && number > 0;
+        if (type === 'ids') return [...new Set(list.map(Timetables.#toText).filter(Boolean))];
+        if (type === 'count') return isCount(value) ? value : 1;
+        if (type === 'counts') return list.filter(isCount);
+        if (type === 'day') return isCount(value) && value <= 7 ? value : 0;
+        const text = Timetables.#toText(value);
+        return type === 'factor' ? Timetables.normalizeFactor(text) : text;
+      }
+
+      /** Wie Cycles.normalizeFactor(), aber auch 0, z. B. damit Religion und Ethik nicht doppelt zählen. */
+      static normalizeFactor(value) {
+        const text = value.trim().replace(',', '.');
+        return /^(\d+\.?\d*|\.\d+)$/.test(text) ? Number(text).toFixed(3) : '';
+      }
+
+      /* ----- Gültigkeit ----- */
+
+      /** Der heute gültige Plan. Entwürfe zählen nicht; bei gleichem Datum gilt der zuletzt angelegte. */
+      static getCurrent(timetables, today) {
+        return timetables.filter(({ isDraft, validFrom }) => !isDraft && validFrom && validFrom <= today)
+          .reduce((best, item) => (best && best.validFrom > item.validFrom ? best : item), null);
+      }
+
+      static describeStatus(timetable, timetables, today) {
+        if (timetable.isDraft) return 'Entwurf';
+        if (!timetable.validFrom) return 'Ohne Datum';
+        if (timetable.validFrom > today) return 'Gilt später';
+        return Timetables.getCurrent(timetables, today) === timetable ? 'Gilt jetzt' : 'Abgelöst';
+      }
+
+      /** Andere Pläne, die ab demselben Tag gelten. Entwürfe stören nicht. */
+      static findSameStart({ id, validFrom, isDraft }, timetables) {
+        return isDraft || !validFrom ? []
+          : timetables.filter((item) => item.id !== id && !item.isDraft && item.validFrom === validFrom);
+      }
+
+      static compare(a, b) {
+        return compareText(a.validFrom || '9999', b.validFrom || '9999') || compareText(a.name, b.name);
+      }
+
+      /* ----- Kopie ----- */
+
+      /** Kopiert einen Plan samt Inhalt. Alle Datensätze erhalten neue Kennungen, Verweise untereinander folgen. */
+      static copy(timetable, values) {
+        const copy = { ...structuredClone(timetable), ...values, id: createId() };
+        const newIds = new Map();
+        for (const kind of Object.keys(Timetables.RECORDS)) {
+          for (const record of copy[kind]) {
+            const id = createId();
+            newIds.set(record.id, id);
+            record.id = id;
+          }
+        }
+        for (const lesson of copy.lessons) lesson.courseId = newIds.get(lesson.courseId) ?? lesson.courseId;
+        for (const record of [...copy.lessons, ...copy.courses]) record.blockId = newIds.get(record.blockId) ?? record.blockId;
+        return copy;
+      }
+
+      /* ----- Verwendung ----- */
+
+      /** Beschreibt, wie viele Datensätze aller Pläne die Bedingung erfüllen, z. B. "2 Aufsichten"; sonst ''. */
+      static #describeMatches(timetables, test) {
+        return Object.entries(Timetables.RECORDS).map(([kind, { label, fields }]) => {
+          const count = timetables.flatMap((timetable) => timetable[kind]).filter((record) => test(record, fields)).length;
+          return count ? `${count} ${label[count === 1 ? 0 : 1]}` : '';
+        }).filter(Boolean).join(', ');
+      }
+
+      /** ids: Kennungen von Stammdaten. */
+      static describeUses(timetables, ids) {
+        const wanted = new Set(ids);
+        return Timetables.#describeMatches(timetables, (record, fields) => Object.entries(fields).some(([key, type]) =>
+          (type === 'id' && wanted.has(record[key])) || (type === 'ids' && record[key].some((id) => wanted.has(id)))));
+      }
+
+      static describeDayUses(timetables, day) {
+        return Timetables.#describeMatches(timetables, (record, fields) => Boolean(fields.day) && record.day === day);
+      }
+    }
+
     /* ===== Termine übernehmen: aus dem Schulportal oder aus dem Ferienabruf ===== */
     class CalendarImport {
       static COLUMNS = { title: 'Titel', kind: 'Art', from: 'Von_Datum', timeFrom: 'Von_Uhrzeit', to: 'Bis_Datum', timeTo: 'Bis_Uhrzeit' };
@@ -4111,7 +4373,7 @@
       }
 
       hasData() {
-        return this.hasMasterData() || this.data.entries.length > 0
+        return this.hasMasterData() || this.data.timetables.length > 0 || this.data.entries.length > 0
           || this.data.absences.length > 0 || this.data.events.length > 0 || this.data.exportLog.length > 0;
       }
 
@@ -4246,8 +4508,9 @@
 
       /** Werte eines Eintragsfelds, die in den Stammdaten fehlen (Groß-/Kleinschreibung zählt nicht). */
       getUnknownValues(field, text) {
-        const { list: name, isList, builtIn = [] } = ADOPTABLE_FIELDS[field];
-        const known = new Set([...builtIn, ...this.data[name].map((item) => item[LISTS[name].key])]
+        const { list: name, isList, builtIn = [], known: other } = ADOPTABLE_FIELDS[field];
+        const known = new Set([...builtIn, ...this.data[name].map((item) => item[LISTS[name].key]),
+          ...(other ? this.data[other.list].map((item) => item[other.key]) : [])]
           .map((value) => value.toLowerCase()));
         return (isList ? splitList(text) : [text.trim()]).filter((value) => {
           // Platzhalter wie "---" sind keine Stammdaten.
@@ -4298,6 +4561,41 @@
           teacher: short, timestamp: new Date().toISOString(), entries: [...others, ...sent]
         });
         this.persist();
+      }
+
+      /* ----- Stundenpläne ----- */
+
+      /** Legt einen Plan an, mit sourceId als Kopie dieses Plans. */
+      addTimetable(values, sourceId) {
+        const source = this.data.timetables.find(({ id }) => id === sourceId);
+        const timetable = source ? Timetables.copy(source, values) : Timetables.create(values);
+        this.data.timetables.push(timetable);
+        this.persist();
+        return timetable;
+      }
+
+      /** Ändert Name, Datum und Entwurf. Rückgabe: der Plan oder null, wenn es ihn nicht mehr gibt. */
+      updateTimetable(id, { name, validFrom, isDraft }) {
+        const timetable = this.data.timetables.find((item) => item.id === id);
+        if (!timetable) return null;
+        Object.assign(timetable, { name, validFrom, isDraft });
+        this.persist();
+        return timetable;
+      }
+
+      /** Rückgabe: Funktion zum Rückgängigmachen oder null, wenn es den Plan nicht gibt oder er der letzte ist. */
+      deleteTimetable(id) {
+        const { timetables } = this.data;
+        return timetables.length > 1 && timetables.some((item) => item.id === id) ? this.#deleteWithUndo('timetables', [id]) : null;
+      }
+
+      /** Wo Stammdaten im Stundenplan und bei Aufsichtsbereichen vorkommen, als Satz für Rückfragen; sonst ''. */
+      describeUses(ids) {
+        const areas = this.data.supervisionAreas.filter(({ id, periodIds }) =>
+          !ids.includes(id) && periodIds.some((periodId) => ids.includes(periodId))).length;
+        const uses = [Timetables.describeUses(this.data.timetables, ids),
+          areas && `${areas} ${areas === 1 ? 'Aufsichtsbereich' : 'Aufsichtsbereiche'}`].filter(Boolean).join(', ');
+        return uses ? `Noch verwendet: ${uses}. Dort fehlt dann diese Angabe, sonst bleibt alles erhalten.` : '';
       }
 
       deleteEntry(id) {
@@ -4406,14 +4704,14 @@
         return this.storage.whenSaved();
       }
 
-      /** Übernimmt nur Stammdaten; Planeinträge, Ausnahmen, Termine, Export-Log und Einstellungen bleiben erhalten. */
+      /** Übernimmt nur Stammdaten; Stundenpläne, Planeinträge, Ausnahmen, Termine, Export-Log und Einstellungen bleiben erhalten. */
       replaceMasterData(data) {
         this.#keepApiKey(data);
-        const { entries, absences, events, notifications, exportLog, settings } = this.data;
+        const { timetables, entries, absences, events, notifications, exportLog, settings } = this.data;
         // Unbekannte Bereiche können Planeinträge neuerer Versionen sein, daher gelten hier die vorhandenen.
         const known = Object.keys(Store.createEmptyData());
         const masterData = Object.fromEntries(known.map((key) => [key, data[key]]));
-        this.data = { ...Migrations.getUnknown(this.data, known), ...masterData, entries, absences, events, notifications, exportLog, settings };
+        this.data = { ...Migrations.getUnknown(this.data, known), ...masterData, timetables, entries, absences, events, notifications, exportLog, settings };
         this.persist();
       }
 
@@ -4442,9 +4740,11 @@
           classes: [],
           groups: [],
           rooms: [],
+          supervisionAreas: [],
           noteTemplates: [],
           kindTemplates: [],
           absenceNotes: [],
+          timetables: [],
           entries: [],
           absences: [],
           events: [],
@@ -4889,7 +5189,8 @@
         // Der Reiter „Ausnahmen“ hieß früher „Fehlzeiten“; gespeicherte Adressen gelten weiter.
         if (location.hash === '#fehlzeiten') history.replaceState(null, '', '#ausnahmen');
         const [requested, area] = location.hash.slice(1).split('/');
-        const isKnown = this.views.some((view) => view.dataset.view === requested);
+        const isKnown = this.views.some((view) => view.dataset.view === requested)
+          && (requested !== 'stundenplan' || this.store.data.settings.timetable);
         this.activeView = isKnown ? requested : UI.DEFAULT_VIEW;
 
         for (const view of this.views) {
@@ -5166,7 +5467,7 @@
         const data = JSON_Handler.parse(content.text, { settings: this.store.data.settings },
           (appVersion) => { oldVersion = appVersion; });
         if (this.store.hasData() && !await this.confirm('Datei öffnen?',
-          `„${file.name}“ ersetzt alle aktuellen Stammdaten, Vorlagen, Planeinträge, Ausnahmen, Termine, Einstellungen und das Export-Log.`, 'Ersetzen')) return;
+          `„${file.name}“ ersetzt alle aktuellen Stammdaten, Vorlagen, Stundenpläne, Planeinträge, Ausnahmen, Termine, Einstellungen und das Export-Log.`, 'Ersetzen')) return;
         const isSaved = await this.store.replaceAll(data, content.vault);
         if (content.vault && isSaved) {
           // Ein für die bisherigen Daten gemerktes Gerät kennt den neuen Schlüssel nicht.
@@ -5182,12 +5483,15 @@
         const content = await this.readAppFile(file, false);
         if (!content) return;
         const data = JSON_Handler.parse(content.text, this.store.data);
+        const newIds = new Set(Object.keys(LISTS).flatMap((name) => data[name].map(({ id }) => id)));
+        const uses = this.store.describeUses(Object.keys(LISTS)
+          .flatMap((name) => this.store.data[name].map(({ id }) => id)).filter((id) => !newIds.has(id)));
         if (this.store.hasMasterData() && !await this.confirm('Stammdaten ersetzen?',
-          `Die Stammdaten aus „${file.name}“ ersetzen alle aktuellen Stammdaten einschließlich Schule, API-Key und Vorlagen. Planeinträge bleiben erhalten.`,
+          `Die Stammdaten aus „${file.name}“ ersetzen alle aktuellen Stammdaten einschließlich Schule, API-Key und Vorlagen. Stundenpläne und Planeinträge bleiben erhalten.${uses ? ` Einige Stammdaten fehlen in der Datei. ${uses}` : ''}`,
           'Ersetzen')) return;
         this.store.replaceMasterData(data);
         this.render();
-        this.notify(`Stammdaten und Vorlagen aus „${file.name}“ wurden übernommen. Planeinträge sind unverändert.`);
+        this.notify(`Stammdaten und Vorlagen aus „${file.name}“ wurden übernommen. Stundenpläne und Planeinträge sind unverändert.`);
       }
 
       downloadFile(fileName, text, type) {
@@ -5211,6 +5515,182 @@
         if (location.hash === '#export') this.renderLog();
         const hasKey = this.store.data.school.apiKey && !this.store.isProtected;
         this.notify(`„${fileName}“ wird heruntergeladen.${hasKey ? ' Der API-Key ist nicht enthalten, weil kein Passwort eingerichtet ist.' : ''}`);
+      }
+    });
+
+    /* ===== Ansicht „Stundenplan“: Pläne anlegen, kopieren, umbenennen und löschen. ===== */
+    UI.addPart({
+      view: 'stundenplan',
+
+      setup() {
+        const byId = (id) => document.getElementById(id);
+        this.timetableContent = byId('timetable-content');
+        this.timetableSelect = byId('timetable-select');
+        this.timetableDialog = byId('timetable-dialog');
+        this.timetableForm = byId('timetable-form');
+        // Gewählter Plan; ohne gültige Wahl erscheint der heute gültige.
+        this.timetableId = null;
+        // Formular: Plan, der umbenannt (id) oder kopiert wird (sourceId).
+        this.editedTimetable = { id: null, sourceId: null };
+
+        this.timetableSelect.addEventListener('change', () => {
+          this.timetableId = this.timetableSelect.value;
+          this.renderTimetables();
+        });
+        byId('copy-timetable').addEventListener('click', () => this.openTimetableForm(true));
+        byId('rename-timetable').addEventListener('click', () => this.openTimetableForm(false));
+        byId('delete-timetable').addEventListener('click', () => this.deleteTimetable());
+        byId('timetable-cancel').addEventListener('click', () => this.timetableDialog.close());
+        this.registerForm(this.timetableDialog, this.timetableForm, () => this.submitTimetable());
+        this.timetableForm.addEventListener('input', () => this.showTimetableIssues());
+        this.timetableForm.addEventListener('submit', (event) => {
+          event.preventDefault();
+          this.submitTimetable();
+        });
+      },
+
+      render() {
+        this.renderTimetables();
+      },
+
+      create() {
+        this.openTimetableForm(true);
+      }
+    }, class {
+      /** Der gewählte Plan oder null, solange es keinen gibt. */
+      getTimetable() {
+        const { timetables } = this.store.data;
+        return this.findTimetable(this.timetableId)
+          ?? Timetables.getCurrent(timetables, toIsoDate(new Date())) ?? timetables[0] ?? null;
+      }
+
+      findTimetable(id) {
+        return this.store.data.timetables.find((timetable) => timetable.id === id) ?? null;
+      }
+
+      renderTimetables() {
+        // Die Reihenfolge im Speicher entscheidet, welcher Plan zuletzt angelegt wurde. Sortiert wird nur die Anzeige.
+        const all = this.store.data.timetables;
+        const timetables = [...all].sort(Timetables.compare);
+        const selected = this.getTimetable();
+        this.timetableSelect.replaceChildren(...timetables.map(({ id, name }) => el('option', { value: id }, name)));
+        this.timetableSelect.value = selected?.id ?? '';
+        this.timetableSelect.hidden = !selected;
+        document.querySelector('#copy-timetable span').textContent = selected ? 'Neuer Plan als Kopie' : 'Ersten Plan anlegen';
+        document.getElementById('rename-timetable').disabled = !selected;
+        const deleteButton = document.getElementById('delete-timetable');
+        deleteButton.disabled = timetables.length < 2;
+        deleteButton.title = timetables.length === 1 ? 'Der letzte Plan lässt sich nicht löschen.' : 'Löscht den gewählten Plan';
+
+        if (!selected) {
+          this.timetableContent.replaceChildren(this.createEmptyState('Noch kein Stundenplan vorhanden.',
+            'Über „Ersten Plan anlegen“ beginnt der erste Plan.'));
+          return;
+        }
+        const today = toIsoDate(new Date());
+        this.timetableContent.replaceChildren(this.createTable('Stundenpläne', ['Plan', 'Gültig ab', 'Status'],
+          timetables.map((timetable) => {
+            const status = el('td', {}, Timetables.describeStatus(timetable, all, today));
+            const same = Timetables.findSameStart(timetable, all);
+            if (same.length) status.append(el('span', { class: 'warning-text' }, this.describeSameStart(same)));
+            const name = el('td', { class: 'key-cell' }, timetable.name);
+            if (timetable === selected) name.append(el('span', { class: 'secondary' }, 'ausgewählt'));
+            return el('tr', {}, name, el('td', {}, this.formatDate(timetable.validFrom)), status);
+          })));
+      }
+
+      describeSameStart(timetables) {
+        return `Ab demselben Tag: ${timetables.map(({ name }) => `„${name}“`).join(', ')}. Es gilt der zuletzt angelegte Plan.`;
+      }
+
+      openTimetableForm(isNew) {
+        const source = this.getTimetable();
+        if (!isNew && !source) return;
+        this.editedTimetable = { id: isNew ? null : source.id, sourceId: source?.id ?? null };
+        document.getElementById('timetable-dialog-title').textContent = !isNew ? 'Plan umbenennen'
+          : source ? `Neuer Plan als Kopie von „${source.name}“` : 'Ersten Plan anlegen';
+        const { name, validFrom, isDraft } = this.timetableForm.elements;
+        name.value = !source ? 'Stundenplan' : isNew ? `${source.name} (Kopie)` : source.name;
+        validFrom.value = source ? source.validFrom : this.store.data.settings.schoolYearFrom || toIsoDate(new Date());
+        // Eine Kopie soll den gültigen Plan nicht unbemerkt ablösen.
+        isDraft.checked = source ? isNew || source.isDraft : false;
+        this.showTimetableIssues();
+        this.savedFormState = this.getFormState(this.timetableForm);
+        this.timetableDialog.showModal();
+        this.markEmptyDates();
+        name.select();
+      }
+
+      readTimetableForm() {
+        const { name, validFrom, isDraft } = this.timetableForm.elements;
+        return { name: name.value.trim(), validFrom: validFrom.value, isDraft: isDraft.checked };
+      }
+
+      /** Nur Hinweise, sie verhindern das Speichern nicht. */
+      showTimetableIssues() {
+        const values = this.readTimetableForm();
+        const fallback = this.findTimetable(this.editedTimetable.sourceId)?.validFrom;
+        const same = Timetables.findSameStart({ id: this.editedTimetable.id, ...values }, this.store.data.timetables);
+        const issues = [
+          !values.name && 'Der Name fehlt. Gespeichert wird „Ohne Namen“.',
+          !values.validFrom && (fallback ? '„Gültig ab“ fehlt. Gespeichert wird das Datum des bisherigen Plans.'
+            : '„Gültig ab“ fehlt. Der Plan gilt dann nie.'),
+          same.length && this.describeSameStart(same)
+        ].filter(Boolean);
+        // Nur bei neuem Inhalt ersetzen, sonst lesen Screenreader die Hinweise bei jedem Buchstaben vor.
+        const list = document.getElementById('timetable-issues');
+        if ([...list.children].map((item) => item.textContent).join('\n') === issues.join('\n')) return;
+        list.replaceChildren(...issues.map((text) => el('li', {}, text)));
+      }
+
+      submitTimetable() {
+        const { id, sourceId } = this.editedTimetable;
+        const source = this.findTimetable(sourceId);
+        const values = this.readTimetableForm();
+        values.name ||= 'Ohne Namen';
+        values.validFrom ||= source?.validFrom ?? '';
+        const isNew = !id;
+        // Der Plan kann inzwischen in einem anderen Tab gelöscht sein.
+        const isMissing = sourceId && !source;
+        const saved = isMissing ? null : isNew ? this.store.addTimetable(values, sourceId) : this.store.updateTimetable(id, values);
+        this.timetableDialog.close();
+        if (!saved) {
+          this.notify(`Der Plan ist nicht mehr vorhanden und wurde nicht ${isNew ? 'kopiert' : 'geändert'}.`, 'warning');
+        } else {
+          this.timetableId = saved.id;
+          this.notify(!isNew ? `„${saved.name}“ ist gespeichert.`
+            : `„${saved.name}“ ist angelegt und ausgewählt.${source ? ' Änderungen wirken nur in diesem Plan.' : ''}`);
+        }
+        this.render();
+        document.getElementById(isNew ? 'copy-timetable' : 'rename-timetable').focus();
+      }
+
+      async deleteTimetable() {
+        const timetable = this.getTimetable();
+        if (!timetable || this.store.data.timetables.length < 2) return;
+        const { id, name } = timetable;
+        if (!await this.confirm('Plan löschen?',
+          `„${name}“ wird mit dem gesamten Inhalt gelöscht. Die anderen Pläne bleiben erhalten.`,
+          'Löschen')) return;
+        const undo = this.store.deleteTimetable(id);
+        if (!undo) {
+          this.render();
+          this.notify('Der Plan ist nicht mehr vorhanden oder der letzte. Es wurde nichts gelöscht.', 'warning');
+          return;
+        }
+        this.timetableId = null;
+        this.render();
+        this.timetableSelect.focus();
+        this.notify(`„${name}“ ist gelöscht.`, 'info', {
+          label: 'Rückgängig',
+          run: () => {
+            undo();
+            this.timetableId = id;
+            this.render();
+            this.notify(`„${name}“ ist wiederhergestellt.`);
+            this.timetableSelect.focus();
+          }
+        });
       }
     });
 
@@ -6983,6 +7463,12 @@
           ...list.fields.map((field) => field.label), 'Aktionen'], rows);
       }
 
+      /** Kennungen eines Felds, zu denen es keinen Eintrag mehr gibt. */
+      getMissingLinks(item, field) {
+        const { list, missing } = LINKED_LISTS[field.type];
+        return missing && item ? item[field.key].filter((id) => !this.store.find(list, id)) : [];
+      }
+
       formatValue(item, field) {
         if (field.type === 'absenceTypes') {
           return item.types.length ? Object.entries(Absences.TYPES)
@@ -6990,10 +7476,11 @@
         }
         if (field.type === 'weeks') return String(Cycles.countWeeks(item, this.store.getSchoolYear()));
         if (field.type === 'factor') return Cycles.formatFactor(item[field.key]) || '–';
-        if (field.type !== 'classes') return item[field.key] || '–';
-        const names = this.store.sorted('classes')
-          .filter((entry) => item.classIds.includes(entry.id)).map((entry) => entry.name);
-        return names.join(', ') || '–';
+        if (!LINKED_LISTS[field.type]) return item[field.key] || '–';
+        const { list } = LINKED_LISTS[field.type];
+        const names = this.store.sorted(list)
+          .filter((entry) => item[field.key].includes(entry.id)).map((entry) => entry[LISTS[list].key]);
+        return [...names, ...this.getMissingLinks(item, field).map(() => LINKED_LISTS[field.type].missing)].join(', ') || '–';
       }
 
       openEdit(name, id = null) {
@@ -7012,16 +7499,18 @@
       createEditField(field, item) {
         if (field.type === 'weeks') return this.createWeeksField(field, item);
         const isFactor = field.type === 'factor';
-        if (field.type === 'classes') {
-          const classes = this.store.sorted('classes');
-          const boxes = classes.map((entry) => el('label', { class: 'check' },
+        if (LINKED_LISTS[field.type]) {
+          const { list, empty, missing } = LINKED_LISTS[field.type];
+          const entries = [...this.store.sorted(list).map((entry) => [entry.id, entry[LISTS[list].key]]),
+            ...this.getMissingLinks(item, field).map((id) => [id, missing])];
+          const boxes = entries.map(([id, label]) => el('label', { class: 'check' },
             el('input', {
-              type: 'checkbox', name: field.key, value: entry.id,
-              checked: item?.classIds.includes(entry.id) ?? false
-            }), entry.name));
+              type: 'checkbox', name: field.key, value: id,
+              checked: item?.[field.key].includes(id) ?? false
+            }), label));
           return el('fieldset', { class: 'checks' }, el('legend', {}, field.label),
-            classes.length ? el('div', { class: 'check-list' }, ...boxes)
-              : el('p', { class: 'hint' }, 'Noch keine Klassen vorhanden. Sie lassen sich später zuordnen.'));
+            entries.length ? el('div', { class: 'check-list' }, ...boxes)
+              : el('p', { class: 'hint' }, empty));
         }
         if (field.type === 'absenceTypes') {
           return el('fieldset', { class: 'checks' }, el('legend', {}, field.label),
@@ -7033,6 +7522,7 @@
         const input = el('input', {
           id: `edit-${field.key}`, name: field.key, type: isFactor ? 'text' : field.type ?? 'text',
           inputmode: isFactor ? 'decimal' : null,
+          step: field.type === 'number' ? 'any' : null,
           required: Boolean(field.required),
           'aria-describedby': field.hint ? `edit-${field.key}-hint` : null,
           list: field.suggest ? `edit-${field.key}-list` : null,
@@ -7072,10 +7562,17 @@
           document.getElementById(`edit-${key}`).setCustomValidity(values[key] ? '' : 'Bitte einen Faktor von 0,001 bis 1,000 angeben.');
         }
         if (!this.editForm.reportValidity()) return;
+        const badCounts = [];
+        for (const { key, label } of list.fields.filter(({ type }) => type === 'number')) {
+          const count = normalizeCount(values[key]);
+          if (values[key] && !count) badCounts.push(`„${label}“`);
+          values[key] = count;
+        }
 
         const saved = this.store.saveItem(name, values, id);
         this.showListItem(name, saved.id);
         this.render();
+        if (badCounts.length) this.notify(`${badCounts.join(', ')}: Möglich sind ganze Zahlen ab 1. Das Feld ist leer geblieben.`, 'warning');
         if (addNext) this.openEdit(name);
         this.editing.lastId = saved.id;
         if (!addNext) this.editDialog.close();
@@ -7100,6 +7597,8 @@
             text += ` Die Zuordnung in diesen Lerngruppen entfällt: ${groups.map((group) => group.name).join(', ')}.`;
           }
         }
+        const uses = this.store.describeUses([id]);
+        if (uses) text += ` ${uses}`;
         if (!await this.confirm(`${list.singular} löschen?`, text, 'Löschen')) return;
         const undo = this.store.deleteItem(name, id);
         this.render();
@@ -7128,6 +7627,8 @@
         const groups = name === 'classes'
           ? this.store.data.groups.filter((group) => group.classIds.some((id) => ids.includes(id))).length : 0;
         if (groups) text += ` Die Zuordnung entfällt in ${groups === 1 ? '1 Lerngruppe' : `${groups} Lerngruppen`}.`;
+        const uses = this.store.describeUses(ids);
+        if (uses) text += ` ${uses}`;
         if (!await this.confirm(`${label} löschen?`, text, 'Löschen')) return;
         const undo = this.store.deleteItems(name, ids);
         this.render();
@@ -8096,6 +8597,7 @@
         this.darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
         this.zoomSelect = byId('setting-zoom');
         this.emailCheckbox = byId('setting-email');
+        this.timetableCheckbox = byId('setting-timetable');
         this.settingsLinks = [...byId('settings-nav').querySelectorAll('a')];
         this.settingsAreas = [...document.querySelectorAll('[data-settings]')];
 
@@ -8128,6 +8630,10 @@
         });
         this.emailCheckbox.addEventListener('change', () => {
           this.store.updateSetting('emailNotifications', this.emailCheckbox.checked);
+          this.applySettings();
+        });
+        this.timetableCheckbox.addEventListener('change', () => {
+          this.store.updateSetting('timetable', this.timetableCheckbox.checked);
           this.applySettings();
         });
         this.schoolYearInputs = { schoolYearFrom: byId('school-year-from'), schoolYearTo: byId('school-year-to'),
@@ -8166,11 +8672,13 @@
       }
 
       applySettings() {
-        const { zoom, emailNotifications } = this.store.data.settings;
+        const { zoom, emailNotifications, timetable } = this.store.data.settings;
         document.documentElement.style.setProperty('--zoom', zoom / 100);
         document.getElementById('open-notify').hidden = !emailNotifications;
         this.zoomSelect.value = zoom;
         this.emailCheckbox.checked = emailNotifications;
+        document.getElementById('timetable-tab').hidden = !timetable;
+        this.timetableCheckbox.checked = timetable;
         for (const [key, input] of Object.entries(this.schoolYearInputs)) {
           if (input.value !== this.store.data.settings[key]) input.value = this.store.data.settings[key];
         }
@@ -8185,8 +8693,13 @@
           input.checked = true;
           return;
         }
+        const day = Number(input.value);
+        const uses = input.checked ? '' : Timetables.describeDayUses(this.store.data.timetables, day);
         this.store.updateSetting('schoolDays', days);
         this.renderSchoolYear();
+        if (uses) {
+          this.notify(`${WEEKDAYS[day - 1]} ist kein Unterrichtstag mehr. Im Stundenplan stehen dort noch: ${uses}. Sie bleiben erhalten.`, 'warning');
+        }
       }
 
       /** Halb eingetippte Daten überschreiben den gespeicherten Wert nicht. */
@@ -8215,7 +8728,7 @@
         const lockHint = this.store.isSphLocked
           ? ' Achtung: Die Ansicht im Schulportal kann noch gesperrt sein. Bitte vorher unter „Export & Log“ freigeben.' : '';
         if (!await this.confirm('Alle Daten aus dem Browser löschen?',
-          `Plan, Ausnahmen, Termine, Stammdaten, Vorlagen, API-Key, Export-Log und Einstellungen werden aus diesem Browser entfernt. Was nicht über „Speichern“ gesichert ist, geht endgültig verloren.${lockHint}`,
+          `Vertretungen, Stundenpläne, Ausnahmen, Termine, Stammdaten, Vorlagen, API-Key, Export-Log und Einstellungen werden aus diesem Browser entfernt. Was nicht über „Speichern“ gesichert ist, geht endgültig verloren.${lockHint}`,
           'Endgültig löschen')) return;
         if (!await this.store.wipe()) {
           this.notify('Der Browser hat das Löschen nicht vollständig zugelassen. Bitte die Websitedaten in den Browsereinstellungen löschen.', 'error');
@@ -8269,7 +8782,8 @@
       async clearList(name, title) {
         const count = this.describeCount(this.store.data[name].length);
         const text = [`Entfernt wird der gesamte Inhalt (${count}).`, this.describeClearing(name),
-          'Vertretungen, Ausnahmen und die übrigen Listen bleiben erhalten.'].filter(Boolean).join(' ');
+          this.store.describeUses(this.store.data[name].map(({ id }) => id)),
+          'Vertretungen, Stundenpläne, Ausnahmen und die übrigen Listen bleiben erhalten.'].filter(Boolean).join(' ');
         if (!await this.confirm(`${title} leeren?`, text, 'Leeren')) return;
         const undo = this.store.clearList(name);
         this.render();

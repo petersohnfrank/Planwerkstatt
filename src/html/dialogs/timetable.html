@@ -1,0 +1,20 @@
+<dialog id="timetable-dialog" aria-labelledby="timetable-dialog-title">
+  <h2 id="timetable-dialog-title"></h2>
+  <form id="timetable-form" method="dialog" autocomplete="off">
+    <div class="form-fields">
+      <div class="entry-grid">
+        <div class="field"><label for="timetable-name">Name</label><input type="text" id="timetable-name" name="name"></div>
+        <div class="field"><label for="timetable-from">Gültig ab</label><input type="date" id="timetable-from" name="validFrom"></div>
+      </div>
+      <div class="field">
+        <label class="check"><input type="checkbox" id="timetable-draft" name="isDraft" aria-describedby="timetable-draft-hint">Entwurf</label>
+        <p class="hint" id="timetable-draft-hint">Ein Entwurf gilt nie, auch wenn sein Datum erreicht ist.</p>
+      </div>
+      <div role="status"><ul class="issue-list" id="timetable-issues"></ul></div>
+    </div>
+    <div class="actions">
+      <button class="btn" type="button" id="timetable-cancel">Abbrechen</button>
+      <button class="btn btn-primary" type="submit">Speichern</button>
+    </div>
+  </form>
+</dialog>

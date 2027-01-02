@@ -90,7 +90,8 @@ class UI {
     // Der Reiter „Ausnahmen“ hieß früher „Fehlzeiten“; gespeicherte Adressen gelten weiter.
     if (location.hash === '#fehlzeiten') history.replaceState(null, '', '#ausnahmen');
     const [requested, area] = location.hash.slice(1).split('/');
-    const isKnown = this.views.some((view) => view.dataset.view === requested);
+    const isKnown = this.views.some((view) => view.dataset.view === requested)
+      && (requested !== 'stundenplan' || this.store.data.settings.timetable);
     this.activeView = isKnown ? requested : UI.DEFAULT_VIEW;
 
     for (const view of this.views) {

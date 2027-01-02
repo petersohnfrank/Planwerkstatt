@@ -5,6 +5,11 @@ Die Nummern folgen dem Muster `Haupt.Neben.Fehler`:
 - **Neben:** neue Funktionen
 - **Fehler:** nur Korrekturen
 
+## Unveröffentlicht
+
+- Neuer Reiter „Stundenplan“, der erste Teil des Stundenplanmoduls: Pläne lassen sich anlegen, kopieren, umbenennen und löschen. Jeder Plan hat ein Datum, ab dem er gilt, oder ist ein Entwurf. Unterricht und Aufsichten lassen sich noch nicht eintragen. Wer keinen Stundenplan braucht, schaltet den Reiter unter „Einstellungen“, Bereich „Funktionen“ aus.
+- Neue Liste „Aufsichtsbereiche“ in den Stammdaten mit der Anzahl der benötigten Lehrkräfte und den Zeiten, zu denen der Bereich besetzt sein muss.
+
 ## 0.12.4
 
 - Neuer Bereich „Planung“ in den Einstellungen: Dort lassen sich Beginn und Ende des Schuljahres, der Beginn des 2. Halbjahres und die Unterrichtstage festlegen. Wer samstags unterrichtet, wählt den Samstag dazu. Danach richten sich auch der Abgleich der Ausnahmen, der voreingestellte Zeitraum der Vertretungen und das Kopieren auf den nächsten Schultag.

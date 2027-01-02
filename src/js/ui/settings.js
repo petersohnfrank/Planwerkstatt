@@ -8,6 +8,7 @@ UI.addPart({
     this.darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
     this.zoomSelect = byId('setting-zoom');
     this.emailCheckbox = byId('setting-email');
+    this.timetableCheckbox = byId('setting-timetable');
     this.settingsLinks = [...byId('settings-nav').querySelectorAll('a')];
     this.settingsAreas = [...document.querySelectorAll('[data-settings]')];
 
@@ -40,6 +41,10 @@ UI.addPart({
     });
     this.emailCheckbox.addEventListener('change', () => {
       this.store.updateSetting('emailNotifications', this.emailCheckbox.checked);
+      this.applySettings();
+    });
+    this.timetableCheckbox.addEventListener('change', () => {
+      this.store.updateSetting('timetable', this.timetableCheckbox.checked);
       this.applySettings();
     });
     this.schoolYearInputs = { schoolYearFrom: byId('school-year-from'), schoolYearTo: byId('school-year-to'),
@@ -78,11 +83,13 @@ UI.addPart({
   }
 
   applySettings() {
-    const { zoom, emailNotifications } = this.store.data.settings;
+    const { zoom, emailNotifications, timetable } = this.store.data.settings;
     document.documentElement.style.setProperty('--zoom', zoom / 100);
     document.getElementById('open-notify').hidden = !emailNotifications;
     this.zoomSelect.value = zoom;
     this.emailCheckbox.checked = emailNotifications;
+    document.getElementById('timetable-tab').hidden = !timetable;
+    this.timetableCheckbox.checked = timetable;
     for (const [key, input] of Object.entries(this.schoolYearInputs)) {
       if (input.value !== this.store.data.settings[key]) input.value = this.store.data.settings[key];
     }
@@ -97,8 +104,13 @@ UI.addPart({
       input.checked = true;
       return;
     }
+    const day = Number(input.value);
+    const uses = input.checked ? '' : Timetables.describeDayUses(this.store.data.timetables, day);
     this.store.updateSetting('schoolDays', days);
     this.renderSchoolYear();
+    if (uses) {
+      this.notify(`${WEEKDAYS[day - 1]} ist kein Unterrichtstag mehr. Im Stundenplan stehen dort noch: ${uses}. Sie bleiben erhalten.`, 'warning');
+    }
   }
 
   /** Halb eingetippte Daten überschreiben den gespeicherten Wert nicht. */
@@ -127,7 +139,7 @@ UI.addPart({
     const lockHint = this.store.isSphLocked
       ? ' Achtung: Die Ansicht im Schulportal kann noch gesperrt sein. Bitte vorher unter „Export & Log“ freigeben.' : '';
     if (!await this.confirm('Alle Daten aus dem Browser löschen?',
-      `Plan, Ausnahmen, Termine, Stammdaten, Vorlagen, API-Key, Export-Log und Einstellungen werden aus diesem Browser entfernt. Was nicht über „Speichern“ gesichert ist, geht endgültig verloren.${lockHint}`,
+      `Vertretungen, Stundenpläne, Ausnahmen, Termine, Stammdaten, Vorlagen, API-Key, Export-Log und Einstellungen werden aus diesem Browser entfernt. Was nicht über „Speichern“ gesichert ist, geht endgültig verloren.${lockHint}`,
       'Endgültig löschen')) return;
     if (!await this.store.wipe()) {
       this.notify('Der Browser hat das Löschen nicht vollständig zugelassen. Bitte die Websitedaten in den Browsereinstellungen löschen.', 'error');

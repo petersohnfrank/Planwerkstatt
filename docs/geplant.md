@@ -53,7 +53,7 @@
 - **Offene Fragen:** Wer betreibt den Server, Schule oder Schulträger? Wer vergibt die Zugänge? Funktioniert der SPH-Upload auch, wenn die App vom Server geladen wird?
 
 ## Geplantes Projektziel: Stundenplanmodul (Stufe 1 umgesetzt)
-**Status:** Stufe 1 (Perioden) ist umgesetzt. Die weiteren Stufen erst nach ausdrücklicher Freigabe durch den User beginnen, Stufe für Stufe mit Bestätigung.
+**Status:** Stufe 1 (Perioden) und Schritt 1 der Umsetzung (Grundlage) sind umgesetzt. Die weiteren Schritte erst nach ausdrücklicher Freigabe durch den User beginnen, Stufe für Stufe mit Bestätigung.
 
 - **Ziel:** Einen kompletten Stundenplan von Grund auf aus den Stammdaten erstellen und damit Vertretungen gezielter planen.
 - **Zielgruppe:** Kleine Schulen, für die sich ein kostenpflichtiges Planungsprogramm nicht lohnt. **Zuerst Grundschulen**, perspektivisch auch Berufsschulen und andere Schulformen.
@@ -100,6 +100,8 @@ Vom User festgelegt:
 - **Aufteilen im Block:** Wird eine UV eines Blocks aufgeteilt, teilt die App alle UVs des Blocks gleich auf und legt für den abgetrennten Teil einen neuen Block an. Die Ressource ändert sich nur bei der gewählten UV.
 - **Mehrere Pläne:** Jeder Plan hat einen Namen, „gültig ab“ und eigene UVs, Unterrichtsstunden und Aufsichten. Ein neuer Plan entsteht als Kopie, Änderungen wirken nur in ihm.
 - **Sperrzeiten:** je Lehrkraft, Klasse und Raum, nur „nicht verfügbar“, keine weitere Abstufung. Sie gelten je Wochentag und Zeit der Stundentafel für alle Wochen, gehören zum Plan (und werden mit ihm kopiert) und führen auch bei Aufsichten zu einer Warnung.
+- **Geänderte Stundentafel oder Unterrichtstage:** Der Plan verweist auf die `id` der Zeit, Umbenennen ändert ihn also nicht. Vor dem Löschen warnt die App, und entfällt ein Unterrichtstag, meldet sie die dort eingetragenen Stunden. Nichts wird stillschweigend entfernt.
+- **Gleiches „gültig ab“:** ist erlaubt. Die Tabelle der Pläne zeigt, welcher gilt. Bei der Umsetzung ergänzt: das Kästchen „Entwurf“ (gilt nie, bei Kopien vorbelegt).
 - **Ohne Periode wöchentlich:** Jede UV und jeder Planeintrag gilt als wöchentlich, solange das Feld Periode leer ist.
 
 Später (vom User zurückgestellt):
@@ -111,11 +113,13 @@ Technische Vorgaben:
 - `Cycles.normalizeFactor()` lässt 0 nicht zu, die Faktoren der UV brauchen eine eigene Prüfung.
 - **Gemeinsames Arbeiten vorbereiten** (Ordner oder Server, Umsetzung später): Jeder Datensatz hat von Anfang an eine dauerhaft eindeutige `id`. Jede Änderung läuft als abgeschlossene Aktion über eine einzige Stelle im Code, auch wenn sie mehrere Datensätze betrifft.
 - Der Zeitpunkt wird je Block nur einmal gespeichert, damit die Stunden nicht auseinanderlaufen.
+- Eine Unterrichtsstunde nennt jede belegte Zeit einzeln (`periodIds`), nicht Beginn und Länge. Sonst würde sich der Unterricht verschieben, wenn eine Zeit gelöscht oder eingefügt wird.
+- Mit Schritt 2: Der volle Lerngruppen-Import löscht Lerngruppen. Seine Vorschau muss dann nennen, ob UVs sie verwenden (`Store.describeUses()`).
 - Stunden über eine Pause hinweg (z. B. 1–4) belegen die Pause nicht, damit Aufsichten dort möglich bleiben.
 
-**Vorschlag für die Umsetzung** (noch nicht freigegeben, nach jedem Schritt Bestätigung durch den User)
+**Vorschlag für die Umsetzung** (vom User angenommen, nach jedem Schritt Bestätigung durch den User)
 
-1. **Grundlage:** Aufsichtsbereiche in den Stammdaten, Datenmodell der Pläne, Reiter „Stundenplan“ mit Plänen verwalten, abschaltbar in den Einstellungen.
+1. **Grundlage (umgesetzt: `js/core/timetables.js`, `js/ui/timetable.js`):** Aufsichtsbereiche in den Stammdaten, Datenmodell der Pläne, Reiter „Stundenplan“ mit Plänen verwalten, abschaltbar in den Einstellungen.
 2. **UVs:** Tabelle, Formular, Zusammenfassen und Sperrzeiten.
 3. **Wochenplan:** Ansichten, Wochenauswahl, Setzen, Verschieben und Verlängern per Maus und Tastatur, Blöcke, Warnungen.
 4. **Ziehbereich und Aufsichten:** Auswahlboxen links, Ablegen mit Rückfrage, Aufsichten, Plan je Aufsichtsbereich.
@@ -125,8 +129,6 @@ Technische Vorgaben:
 Die Schritte 1 und 2 entsprechen Stufe 2, die Schritte 3 bis 6 Stufe 3.
 
 **Noch zu klären**
-- Vor Schritt 1: Was geschieht mit Planstunden, Aufsichten und Sperrzeiten, wenn Zeiten der Stundentafel umbenannt oder gelöscht werden oder ein Unterrichtstag entfällt? Vorschlag: auf die `id` der Zeit verweisen, vor dem Löschen warnen und nichts stillschweigend entfernen.
-- Vor Schritt 1: Dürfen zwei Pläne dasselbe „gültig ab“ haben (z. B. zwei Entwürfe)? Vorschlag: ja, mit einer Kennzeichnung, welcher gilt.
 - Vor Stufe 4: Die Verknüpfung mit Ausnahmen und Vertretungen ist nur in Grundzügen beschrieben und braucht eine eigene Planungsrunde, u. a. zu mehreren Klassen und zur Lerngruppe im Export und zur Reihenfolge der vorgeschlagenen Lehrkräfte.
 
 **Oberfläche des Stundenplans (Planung abgeschlossen, Umsetzung erst nach Freigabe)**

@@ -7,6 +7,15 @@
     </div>
     <span class="ribbon-label" id="ribbon-file">Datei</span>
   </div>
+  <div class="ribbon-group" role="group" aria-labelledby="ribbon-timetable">
+    <div>
+      <select class="timetable-select" id="timetable-select" data-views="stundenplan" aria-label="Plan auswählen"></select>
+      <button class="btn" type="button" id="copy-timetable" data-views="stundenplan" title="Alt+N oder Strg+N"><svg aria-hidden="true"><use href="#icon-copy"></use></svg><span></span></button>
+      <button class="btn" type="button" id="rename-timetable" data-views="stundenplan" title="Name, Datum und Entwurf ändern"><svg aria-hidden="true"><use href="#icon-edit"></use></svg>Umbenennen</button>
+      <button class="btn btn-danger" type="button" id="delete-timetable" data-views="stundenplan"><svg aria-hidden="true"><use href="#icon-delete"></use></svg>Löschen</button>
+    </div>
+    <span class="ribbon-label" id="ribbon-timetable">Plan</span>
+  </div>
   <div class="ribbon-group" role="group" aria-labelledby="ribbon-add">
     <div>
       <button class="btn" type="button" id="add-absence" data-views="plan ausnahmen" data-primary="ausnahmen"><svg aria-hidden="true"><use href="#icon-absence"></use></svg>Ausnahme hinzufügen</button>

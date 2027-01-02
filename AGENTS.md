@@ -19,6 +19,7 @@ Die Anwendung verwaltet folgende Stammdaten (CRUD-Operationen):
 - **Klassen:** Bezeichnung.
 - **Lerngruppen:** Bezeichnung (LUSD-Name), Fach (Kürzel), Beschreibung, Lehrkräfte (Kürzel, durch Komma getrennt), zugeordnete Klasse(n).
 - **Räume:** Bezeichnung (eindeutig, z.B. "Nr. 28 (Bauteil C)").
+- **Aufsichtsbereiche** (`supervisionAreas`): Kürzel (eindeutig), Bezeichnung (gilt im Feld `Raum` als bekannt), Anzahl der benötigten Lehrkräfte (`staff`), besetzte Zeiten der Stundentafel (`periodIds`).
 
 Im eigenen Reiter „Vorlagen“ (vom User so gewünscht, weil die Stammdaten mit dem Stundenplanmodul wachsen; `view: 'vorlagen'` in `LISTS`). Aufbau, Speicherung und JSON-Import sind dieselben wie bei den Stammdaten:
 - **Hinweisvorlagen:** Hinweistext (eindeutig), wird im Eintragsformular als Vorschlag für `Hinweis` und `Hinweis2` angeboten.
@@ -83,6 +84,12 @@ Der Aufbau eines Vertretungsplan-Eintrags orientiert sich zwingend an der SPH-CS
 - Die App kennt keinen Stundenplan und kann deshalb nicht prüfen, ob jede betroffene Stunde vertreten ist.
 - Ausnahmen gehen weder an das SPH noch in Ausdruck oder E-Mails. Krankheitsangaben sollen nicht erfasst werden.
 
+## Stundenplan
+- Vor Arbeiten am Stundenplan den Abschnitt „Stundenplanmodul“ in `docs/geplant.md` lesen. Umgesetzt ist Schritt 1: eigener Reiter `#stundenplan` vor „Vertretungen“ mit Planverwaltung, Datenmodell in `js/core/timetables.js`, gespeichert als `timetables`.
+- **Verweise** laufen immer über die `id`, auch auf die Zeiten der Stundentafel. Fehlt das Ziel, bleibt der Verweis stehen. Vor dem Löschen verwendeter Stammdaten nennt `Store.describeUses()` die betroffenen Stellen, entfernt wird dort nichts (vom User so entschieden).
+- **Gültigkeit:** Es gilt der Plan mit dem jüngsten erreichten „gültig ab“. Entwürfe gelten nie, eine Kopie ist zunächst ein Entwurf. Bei gleichem Datum gilt der zuletzt angelegte, mit Warnung.
+- Der letzte Plan lässt sich nicht löschen. Der Import „Nur Stammdaten“ lässt die Pläne unverändert.
+
 ## Kalender
 - Vor Arbeiten am Kalender, an unterrichtsfreien Zeiten, am Terminimport oder Ferienabruf `docs/kalender.md` lesen.
 - Eigener Reiter „Kalender“ mit Schulterminen (`events` in der JSON-Datei). „Unterrichtsfrei“ gilt für die ganze Schule, ganztägig oder für Teile des Tages. Dort zählt der Abgleich der Ausnahmen keine offenen Tage, und Planeinträge erhalten eine Warnung.
@@ -96,6 +103,7 @@ Der Aufbau eines Vertretungsplan-Eintrags orientiert sich zwingend an der SPH-CS
 - **Schuljahr** (`schoolYearFrom`, `schoolYearTo`, `secondHalfFrom`, Bereich „Planung“): Beginn, Ende und Beginn des 2. Halbjahres, ohne Voreinstellung. `SchoolYear` (`js/core/school-year.js`) teilt es in Kalenderwochen ein, Grundlage für die Perioden.
 - **Unterrichtstage** (`schoolDays`, 1 = Montag bis 7 = Sonntag, Standard Montag bis Freitag): Wochentage immer mit `isSchoolDay()` prüfen, nie Samstag und Sonntag fest annehmen (vom User so gewünscht).
 - **E-Mail-Benachrichtigung** (`emailNotifications`): blendet die Benachrichtigung der Lehrkräfte ein oder aus.
+- **Stundenplan** (`timetable`): blendet den Reiter „Stundenplan“ ein (Standard) oder aus, vorhandene Pläne bleiben erhalten.
 - **Verschlüsselung:** Passwort einrichten oder ändern, Gerät merken, sperren, ausschalten.
 - **Einzelne Listen leeren:** Kalender und jede Stammdaten-Liste (`Store.clearList()`), mit Rückfrage und „Rückgängig“. Vertretungen und Ausnahmen bleiben unverändert. Beim Leeren der Klassen entfallen die Zuordnungen in den Lerngruppen.
 - **Daten löschen:** Entfernt nach Rückfrage alle `localStorage`-Schlüssel mit dem Präfix `vertretungsplan.` und die Datenbank `vertretungsplan` in `IndexedDB`. Neue Schlüssel müssen dieses Präfix verwenden. Das Export-Log lässt sich unter „Export & Log“ einzeln löschen.
@@ -142,7 +150,7 @@ Aufbau von `src/` (Einzelheiten in `README.md`):
 ## Geplante Projektziele (noch nicht umgesetzt)
 - **Kalender:** Verknüpfung mit Ausnahmen (`docs/geplant.md`).
 - **Gemeinsame Plandatei** (zurückgestellt), **Server im Schulnetz** (später, freiwillig) und **Stundenplanmodul** (geplant, zuerst für Grundschulen): Beschreibung in `docs/geplant.md`.
-- Alle erst nach ausdrücklicher Freigabe durch den User beginnen, das Stundenplanmodul Stufe für Stufe mit Bestätigung. Umgesetzt ist Stufe 1 (Perioden).
+- Alle erst nach ausdrücklicher Freigabe durch den User beginnen, das Stundenplanmodul Stufe für Stufe mit Bestätigung. Umgesetzt sind Stufe 1 (Perioden) und Schritt 1 der Stufe 2 (Grundlage).
 
 ## Anweisungen für die KI
 - Achte penibel darauf, dass der Code in `src/` und die erzeugte `planwerkstatt.html` nicht durch fehlende schließende Tags oder Syntaxfehler zerstört wird.

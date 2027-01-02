@@ -25,7 +25,9 @@ Erledigte Punkte werden hier und an der markierten Stelle entfernt.
 - [ ] [Lehrkräfte per E-Mail benachrichtigen](aufgaben/lehrkraefte-benachrichtigen.md): Dialog „Lehrkräfte benachrichtigen“ mit erfundenen Lehrkräften
 - [ ] [Perioden anlegen](aufgaben/perioden-anlegen.md): Formular einer Periode mit Wochenauswahl
 - [ ] [Stammdaten importieren](aufgaben/stammdaten-importieren.md): Dialog „Lerngruppen importieren“ mit Vorschau
+- [ ] [Stammdaten pflegen](aufgaben/stammdaten-pflegen.md): Formular „Aufsichtsbereich hinzufügen“ mit Beispieldaten und angekreuzten Zeiten
 - [ ] [Stammdaten pflegen](aufgaben/stammdaten-pflegen.md): Liste „Lehrkräfte“ mit Suche und Seitenleiste
+- [ ] [Stundenpläne verwalten](aufgaben/stundenplaene-verwalten.md): Reiter „Stundenplan“ mit zwei Beispielplänen, davon einer als Entwurf
 - [ ] [Termine importieren und Ferien abrufen](aufgaben/termine-uebernehmen.md): Dialog „Termine übernehmen“
 - [ ] [Vertretung eintragen](aufgaben/vertretung-eintragen.md): Formular „Vertretung hinzufügen“ mit Beispieldaten
 - [ ] [Vertretungen finden, ändern und löschen](aufgaben/vertretungen-bearbeiten.md): Plan mit zwei Tagen, Spaltenfiltern und einem Eintrag mit Warnsymbol

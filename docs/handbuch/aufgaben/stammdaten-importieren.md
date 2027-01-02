@@ -58,7 +58,7 @@ Nach dem Import können Sie in der Meldung auf „Rückgängig“ klicken. Das g
 
 ## Alle Stammdaten aus einer gespeicherten Datei
 
-So übernehmen Sie Stammdaten und Vorlagen aus einer früher gespeicherten JSON-Datei, ohne den Plan zu ändern.
+So übernehmen Sie Stammdaten und Vorlagen aus einer früher gespeicherten JSON-Datei, ohne Vertretungen und Stundenpläne zu ändern.
 
 1. Öffnen Sie „Stammdaten“, Bereich „Schule“.
 2. Klicken Sie auf „Alle importieren (JSON)“.
@@ -66,4 +66,6 @@ So übernehmen Sie Stammdaten und Vorlagen aus einer früher gespeicherten JSON-
 4. Geben Sie bei einer verschlüsselten Datei das Passwort ein.
 5. Bestätigen Sie mit „Ersetzen“.
 
-Die vorhandenen Stammdaten werden **überschrieben**, auch Schule, API-Key und Vorlagen. Vertretungen, Ausnahmen, Termine, Einstellungen und Export-Log bleiben erhalten.
+Die vorhandenen Stammdaten werden **überschrieben**, auch Schule, API-Key und Vorlagen. Vertretungen, Stundenpläne, Ausnahmen, Termine, Einstellungen und Export-Log bleiben erhalten.
+
+Fehlen in der Datei Stammdaten, die noch in einem Aufsichtsbereich oder Stundenplan verwendet werden, nennt die Rückfrage das: „Einige Stammdaten fehlen in der Datei. Noch verwendet: …“ Brechen Sie in diesem Fall ab, wenn Sie die Angaben behalten möchten.

@@ -51,7 +51,8 @@ class JSON_Handler {
             item[field.key] = Array.isArray(source[field.key]) ? source[field.key].map(toText) : [];
           } else {
             const value = toText(source[field.key]);
-            item[field.key] = field.type === 'time' ? normalizeTime(value) : value;
+            item[field.key] = field.type === 'time' ? normalizeTime(value)
+              : field.type === 'number' ? normalizeCount(value) : value;
           }
         }
         return item;
@@ -64,10 +65,14 @@ class JSON_Handler {
       cycle.weeks = Cycles.normalizeWeeks(cycle.weeks);
       cycle.factor = Cycles.normalizeFactor(cycle.factor);
     }
+    // Fehlt eine Zeit in der Stundentafel, bleibt der Verweis stehen, z. B. bis zum „Rückgängig“.
+    for (const area of data.supervisionAreas) area.periodIds = [...new Set(area.periodIds)].filter(Boolean);
     const classIds = new Set(data.classes.map((item) => item.id));
     for (const group of data.groups) {
       group.classIds = [...new Set(group.classIds)].filter((id) => classIds.has(id));
     }
+
+    if (Array.isArray(raw.timetables)) data.timetables = Timetables.normalizeList(raw.timetables.filter(isObject));
 
     if (Array.isArray(raw.entries)) {
       const usedIds = new Set();

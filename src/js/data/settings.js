@@ -17,10 +17,11 @@ function normalizeSettings(settings) {
   const toDate = (value) => SchoolYear.isDate(value) ? value : '';
   return {
     // Einstellungen neuerer App-Versionen bleiben erhalten.
-    ...Migrations.getUnknown(settings ?? {}, ['zoom', 'emailNotifications', 
+    ...Migrations.getUnknown(settings ?? {}, ['zoom', 'emailNotifications', 'timetable',
       'schoolYearFrom', 'schoolYearTo', 'secondHalfFrom', 'schoolDays']),
     zoom: ZOOM_LEVELS.includes(settings?.zoom) ? settings.zoom : 100,
     emailNotifications: settings?.emailNotifications !== false,
+    timetable: settings?.timetable !== false,
     schoolYearFrom: toDate(settings?.schoolYearFrom),
     schoolYearTo: toDate(settings?.schoolYearTo),
     secondHalfFrom: toDate(settings?.secondHalfFrom),

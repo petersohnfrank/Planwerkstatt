@@ -67,11 +67,15 @@ function periodOrder(value) {
 
 const PRESET_NOTES = ENTRY_PRESETS.map((preset) => preset.note.trim());
 
+/** Bei einer Pausenaufsicht steht im Feld „Raum“ die Bezeichnung des Aufsichtsbereichs. */
+const KNOWN_AREAS = { list: 'supervisionAreas', key: 'name' };
+
 /**
  * Eintragsfelder, deren unbekannte Werte sich per Klick in die Stammdaten übernehmen lassen.
  * isList: Mehrere Werte sind möglich, durch Komma getrennt.
  * hasPicker: false = ohne Auswahlliste für mehrere Werte.
  * builtIn: fest eingebaute Werte, die nicht angeboten werden.
+ * known: weitere Liste, deren Werte ebenfalls als bekannt gelten.
  */
 const ADOPTABLE_FIELDS = {
   class: { list: 'classes', isList: true },
@@ -85,8 +89,8 @@ const ADOPTABLE_FIELDS = {
   substitute: { list: 'teachers', isList: true },
   subject: { list: 'subjects' },
   subjectOld: { list: 'subjects' },
-  room: { list: 'rooms', isList: true },
-  roomOld: { list: 'rooms', isList: true }
+  room: { list: 'rooms', isList: true, known: KNOWN_AREAS },
+  roomOld: { list: 'rooms', isList: true, known: KNOWN_AREAS }
 };
 
 /** "5a, 5b" wird zu ["5a", "5b"]. */

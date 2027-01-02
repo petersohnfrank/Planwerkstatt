@@ -41,7 +41,8 @@ UI.addPart({
   async clearList(name, title) {
     const count = this.describeCount(this.store.data[name].length);
     const text = [`Entfernt wird der gesamte Inhalt (${count}).`, this.describeClearing(name),
-      'Vertretungen, Ausnahmen und die übrigen Listen bleiben erhalten.'].filter(Boolean).join(' ');
+      this.store.describeUses(this.store.data[name].map(({ id }) => id)),
+      'Vertretungen, Stundenpläne, Ausnahmen und die übrigen Listen bleiben erhalten.'].filter(Boolean).join(' ');
     if (!await this.confirm(`${title} leeren?`, text, 'Leeren')) return;
     const undo = this.store.clearList(name);
     this.render();

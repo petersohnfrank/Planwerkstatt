@@ -94,6 +94,18 @@ const LISTS = {
     }],
     compare: (a, b) => compareText(a.name, b.name)
   },
+  supervisionAreas: {
+    slug: 'aufsichtsbereiche', title: 'Aufsichtsbereiche', singular: 'Aufsichtsbereich', key: 'short',
+    optional: true,
+    info: () => 'Orte für Aufsichten, zum Beispiel Schulhof oder Bushaltestelle. Sie gehören zum Stundenplan.',
+    fields: [
+      { key: 'short', label: 'Kürzel', required: true, hint: 'Bitte ohne Komma.' },
+      { key: 'name', label: 'Bezeichnung', hint: 'Bitte ohne Komma. Sie steht bei Vertretungen im Feld „Raum“.' },
+      { key: 'staff', label: 'Benötigte Lehrkräfte', type: 'number', hint: 'Ohne Angabe reicht eine.' },
+      { key: 'periodIds', label: 'Besetzte Zeiten', type: 'periods' }
+    ],
+    compare: (a, b) => compareText(a.name || a.short, b.name || b.short)
+  },
   noteTemplates: {
     view: 'vorlagen', slug: 'hinweisvorlagen', title: 'Hinweisvorlagen', singular: 'Vorlage', key: 'text',
     optional: true,
@@ -130,7 +142,22 @@ const LIST_VIEWS = { stammdaten: 'Stammdaten', vorlagen: 'Vorlagen' };
 const getListView = (name) => LISTS[name].view ?? 'stammdaten';
 
 /** Feldtypen, deren Wert eine Liste ist. */
-const isMultiField = (field) => ['classes', 'absenceTypes', 'weeks'].includes(field.type);
+const isMultiField = (field) => ['classes', 'periods', 'absenceTypes', 'weeks'].includes(field.type);
+
+/**
+ * Feldtypen, die Einträge einer anderen Liste zum Ankreuzen anbieten. Gespeichert werden deren Kennungen.
+ * missing: Text für Kennungen, deren Eintrag gelöscht ist. Sie bleiben bis zum Abwählen erhalten.
+ */
+const LINKED_LISTS = {
+  classes: { list: 'classes', empty: 'Noch keine Klassen vorhanden. Sie lassen sich später zuordnen.' },
+  periods: { list: 'periods', missing: 'fehlende Zeit', empty: 'Noch keine Zeiten in der Stundentafel vorhanden. Sie lassen sich später zuordnen.' }
+};
+
+/** Anzahl als Text, z. B. "2"; Ungültiges ergibt "". */
+function normalizeCount(value) {
+  const number = value.trim() ? Number(value) : 0;
+  return Number.isInteger(number) && number > 0 ? String(number) : '';
+}
 
 /** Wandelt "7:40" oder "07:40:00" in "07:40" um; Ungültiges ergibt "". */
 function normalizeTime(value) {

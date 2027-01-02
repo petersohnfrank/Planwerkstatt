@@ -32,9 +32,12 @@ Die Unterrichtstage gelten für die Kalenderwochen, den Abgleich der Ausnahmen, 
 
 | Einstellung | Standard | Gilt |
 |---|---|---|
+| Stundenplan | ein | Datei |
 | E-Mail-Benachrichtigung | ein | Datei |
 
-Ausgeschaltet verschwindet der Button „Benachrichtigen“.
+„Stundenplan“ zeigt den Reiter [Stundenplan](aufgaben/stundenplaene-verwalten.md). Ausgeschaltet verschwindet der Reiter. Vorhandene Pläne bleiben erhalten.
+
+Ist „E-Mail-Benachrichtigung“ ausgeschaltet, verschwindet der Button „Benachrichtigen“.
 
 ## Sicherheit
 

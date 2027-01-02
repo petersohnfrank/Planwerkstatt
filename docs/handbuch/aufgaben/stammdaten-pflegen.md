@@ -22,6 +22,7 @@ Stammdaten liefern die Vorschläge beim Eintragen. Sie finden sie im Reiter „S
 | Klassen | Bezeichnung (Pflicht) |
 | Lerngruppen | Bezeichnung (Pflicht), Fach, Beschreibung, Lehrkräfte (Kürzel), Zugeordnete Klassen |
 | Räume | Bezeichnung (Pflicht) |
+| Aufsichtsbereiche | Kürzel (Pflicht), Bezeichnung, Benötigte Lehrkräfte, Besetzte Zeiten |
 
 Hinweise:
 
@@ -29,6 +30,23 @@ Hinweise:
 - Verwenden Sie in Namen kein Komma. Im Plan trennt das Komma mehrere Werte.
 - Bei klassenübergreifenden Kursen tragen Sie als Bezeichnung der Lerngruppe die LUSD-Bezeichnung samt Zweig ein, zum Beispiel `01DEU12-ÜG`.
 - Mehrere Lehrkräfte einer Lerngruppe trennen Sie durch Komma, zum Beispiel `MUS, BEI`.
+
+## Aufsichtsbereiche
+
+Aufsichtsbereiche sind Orte für Aufsichten, zum Beispiel Schulhof oder Bushaltestelle. Sie gehören zum [Stundenplan](stundenplaene-verwalten.md). Aufsichten selbst lassen sich dort noch nicht eintragen.
+
+| Feld | Was Sie eintragen |
+|---|---|
+| Kürzel | Zum Beispiel `HOF`. Pflichtfeld, ohne Komma. |
+| Bezeichnung | Zum Beispiel `Schulhof`. Ohne Komma. |
+| Benötigte Lehrkräfte | Eine ganze Zahl ab 1. Ohne Angabe reicht eine. |
+| Besetzte Zeiten | Haken bei den Zeiten der Stundentafel, zu denen der Bereich besetzt sein muss. |
+
+Legen Sie zuerst die Stundentafel an, damit Sie Zeiten ankreuzen können.
+
+Die Bezeichnung steht bei Vertretungen im Feld „Raum“. Sie gilt dort als bekannt: Die App bietet nicht an, sie in die Räume zu übernehmen.
+
+<!-- SCREENSHOT: Formular „Aufsichtsbereich hinzufügen“ mit Beispieldaten und angekreuzten Zeiten -->
 
 ## Eintrag hinzufügen
 
@@ -43,6 +61,16 @@ Hinweise:
 2. Bestätigen Sie beim Löschen mit „Löschen“.
 
 Löschen Sie eine Klasse, entfällt ihre Zuordnung in den Lerngruppen. Nach dem Löschen bietet die Meldung „Rückgängig“ an.
+
+### Hinweis „Noch verwendet“
+
+Wird ein Eintrag noch in einem Aufsichtsbereich oder Stundenplan verwendet, nennt die Rückfrage das vor dem Löschen, zum Beispiel:
+
+„Noch verwendet: 1 Aufsichtsbereich. Dort fehlt dann diese Angabe, sonst bleibt alles erhalten.“
+
+Löschen Sie eine Zeit der Stundentafel, steht beim Aufsichtsbereich danach „fehlende Zeit“. Den Haken bei „fehlende Zeit“ können Sie beim Bearbeiten entfernen.
+
+Denselben Hinweis sehen Sie beim Löschen mehrerer Einträge und beim Leeren einer Liste.
 
 ## Suchen und blättern
 

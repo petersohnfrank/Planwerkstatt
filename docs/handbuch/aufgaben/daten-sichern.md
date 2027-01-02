@@ -23,7 +23,7 @@ Ohne Passwort enthält die Datei den SPH-API-Key **nicht**. Mit [Passwort](daten
 3. Geben Sie bei Bedarf das Passwort ein.
 4. Bestätigen Sie mit „Ersetzen“.
 
-**Die Datei ersetzt alle aktuellen Daten:** Stammdaten, Vorlagen, Planeinträge, Ausnahmen, Termine, Einstellungen und Export-Log. Das lässt sich nicht rückgängig machen. Speichern Sie vorher.
+**Die Datei ersetzt alle aktuellen Daten:** Stammdaten, Vorlagen, Stundenpläne, Planeinträge, Ausnahmen, Termine, Einstellungen und Export-Log. Das lässt sich nicht rückgängig machen. Speichern Sie vorher.
 
 Enthält die Datei keinen API-Key und gehört sie zur selben Schulnummer, bleibt Ihr vorhandener Key erhalten.
 
@@ -45,7 +45,7 @@ Zum Beginn eines Schuljahres können Sie einzelne Listen leeren.
 2. Klicken Sie bei der Liste auf „Leeren“.
 3. Bestätigen Sie mit „Leeren“.
 
-Vertretungen und Ausnahmen bleiben erhalten. In der Meldung können Sie „Rückgängig“ wählen.
+Vertretungen, Stundenpläne und Ausnahmen bleiben erhalten. Wird ein Eintrag der Liste noch in einem Aufsichtsbereich oder Stundenplan verwendet, nennt die Rückfrage das („Noch verwendet: …“). In der Meldung können Sie „Rückgängig“ wählen.
 
 ## Alle Daten aus dem Browser löschen
 
@@ -55,5 +55,7 @@ Zum Beispiel an einem gemeinsam genutzten Rechner.
 2. Öffnen Sie „Einstellungen“, Bereich „Daten“.
 3. Klicken Sie auf „Alle Daten aus dem Browser löschen“.
 4. Bestätigen Sie mit „Endgültig löschen“.
+
+Gelöscht werden Vertretungen, Stundenpläne, Ausnahmen, Termine, Stammdaten, Vorlagen, API-Key, Export-Log und Einstellungen.
 
 Gespeicherte Dateien im Download-Ordner und der Browserverlauf bleiben erhalten. Der Verlauf kann Adressen und Texte geöffneter Mails enthalten.

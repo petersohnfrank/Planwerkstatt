@@ -2,6 +2,15 @@
 
 Hier stehen die sichtbaren Änderungen, die neuesten zuerst.
 
+## Noch nicht veröffentlicht
+
+Diese Neuerungen sind in Version 0.12.4 noch nicht enthalten.
+
+- Neuer Reiter „Stundenplan“: Sie können Pläne anlegen, kopieren, umbenennen und löschen. Unterricht und Aufsichten lassen sich noch nicht eintragen. Siehe [Stundenpläne verwalten](aufgaben/stundenplaene-verwalten.md).
+- Neue Liste „Aufsichtsbereiche“ in den Stammdaten. Siehe [Stammdaten pflegen](aufgaben/stammdaten-pflegen.md).
+- Vor dem Löschen und Leeren von Stammdaten und beim „Alle importieren (JSON)“ weist die App darauf hin, wenn Angaben noch verwendet werden.
+- Neue Einstellung „Stundenplan“ im Bereich „Funktionen“. Siehe [Einstellungen](einstellungen.md).
+
 ## 0.12.4
 
 - Kürzel und Bezeichnungen in Stammdaten und Vorlagen gelten auch dann als doppelt, wenn sie sich nur in Groß- und Kleinschreibung unterscheiden. Der CSV-Import legt solche Einträge nicht doppelt an und nennt die zusammengeführten. Siehe [Stammdaten importieren](aufgaben/stammdaten-importieren.md).

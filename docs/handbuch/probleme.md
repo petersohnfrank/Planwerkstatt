@@ -37,6 +37,27 @@ Nicht gewarnt wird bei gewollten Überschneidungen: bei der Art „Mitbetreuung�
 | „…“ ist bereits vorhanden. | Ein anderes Kürzel oder eine andere Bezeichnung wählen. Groß- und Kleinschreibung zählt nicht: „Mus“ und „MUS“ gelten als gleich. |
 | Bitte einen Faktor von 0,001 bis 1,000 angeben. | Faktor der Periode ändern. |
 
+## Stundenplan
+
+| Meldung oder Problem | Lösung |
+|---|---|
+| Der Reiter „Stundenplan“ fehlt. | „Stundenplan“ unter „Einstellungen“, Bereich „Funktionen“ einschalten. |
+| Der Name fehlt. Gespeichert wird „Ohne Namen“. | Bei „Name“ eine Bezeichnung eintragen. |
+| „Gültig ab“ fehlt. Gespeichert wird das Datum des bisherigen Plans. | Bei Bedarf ein Datum wählen. |
+| „Gültig ab“ fehlt. Der Plan gilt dann nie. | Ein Datum wählen. |
+| Ab demselben Tag: „…“. Es gilt der zuletzt angelegte Plan. | Bei einem der Pläne das Datum ändern oder „Entwurf“ setzen. |
+| Der Plan ist nicht mehr vorhanden und wurde nicht kopiert. / … nicht geändert. | Der Plan wurde inzwischen gelöscht, zum Beispiel in einem anderen Tab. Vorhandene Pläne prüfen. |
+| Der Plan ist nicht mehr vorhanden oder der letzte. Es wurde nichts gelöscht. | Vorhandene Pläne prüfen. |
+| Der letzte Plan lässt sich nicht löschen. | Zuerst einen weiteren Plan anlegen. |
+
+## Stammdaten und Unterrichtstage
+
+| Meldung | Lösung |
+|---|---|
+| Noch verwendet: … Dort fehlt dann diese Angabe, sonst bleibt alles erhalten. | Nur bestätigen, wenn die Angabe dort entfallen darf. Sonst „Abbrechen“. |
+| „Benötigte Lehrkräfte“: Möglich sind ganze Zahlen ab 1. Das Feld ist leer geblieben. | Den [Aufsichtsbereich](aufgaben/stammdaten-pflegen.md) bearbeiten und eine ganze Zahl eintragen. |
+| … ist kein Unterrichtstag mehr. Im Stundenplan stehen dort noch: … Sie bleiben erhalten. | Soll der Tag weiter gelten, unter „Einstellungen“, Bereich „Planung“ wieder ankreuzen. |
+
 ## Speichern und Öffnen
 
 | Meldung | Ursache | Lösung |

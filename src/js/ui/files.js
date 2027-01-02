@@ -61,7 +61,7 @@ UI.addPart({
     const data = JSON_Handler.parse(content.text, { settings: this.store.data.settings },
       (appVersion) => { oldVersion = appVersion; });
     if (this.store.hasData() && !await this.confirm('Datei öffnen?',
-      `„${file.name}“ ersetzt alle aktuellen Stammdaten, Vorlagen, Planeinträge, Ausnahmen, Termine, Einstellungen und das Export-Log.`, 'Ersetzen')) return;
+      `„${file.name}“ ersetzt alle aktuellen Stammdaten, Vorlagen, Stundenpläne, Planeinträge, Ausnahmen, Termine, Einstellungen und das Export-Log.`, 'Ersetzen')) return;
     const isSaved = await this.store.replaceAll(data, content.vault);
     if (content.vault && isSaved) {
       // Ein für die bisherigen Daten gemerktes Gerät kennt den neuen Schlüssel nicht.
@@ -77,12 +77,15 @@ UI.addPart({
     const content = await this.readAppFile(file, false);
     if (!content) return;
     const data = JSON_Handler.parse(content.text, this.store.data);
+    const newIds = new Set(Object.keys(LISTS).flatMap((name) => data[name].map(({ id }) => id)));
+    const uses = this.store.describeUses(Object.keys(LISTS)
+      .flatMap((name) => this.store.data[name].map(({ id }) => id)).filter((id) => !newIds.has(id)));
     if (this.store.hasMasterData() && !await this.confirm('Stammdaten ersetzen?',
-      `Die Stammdaten aus „${file.name}“ ersetzen alle aktuellen Stammdaten einschließlich Schule, API-Key und Vorlagen. Planeinträge bleiben erhalten.`,
+      `Die Stammdaten aus „${file.name}“ ersetzen alle aktuellen Stammdaten einschließlich Schule, API-Key und Vorlagen. Stundenpläne und Planeinträge bleiben erhalten.${uses ? ` Einige Stammdaten fehlen in der Datei. ${uses}` : ''}`,
       'Ersetzen')) return;
     this.store.replaceMasterData(data);
     this.render();
-    this.notify(`Stammdaten und Vorlagen aus „${file.name}“ wurden übernommen. Planeinträge sind unverändert.`);
+    this.notify(`Stammdaten und Vorlagen aus „${file.name}“ wurden übernommen. Stundenpläne und Planeinträge sind unverändert.`);
   }
 
   downloadFile(fileName, text, type) {

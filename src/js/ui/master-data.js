@@ -166,6 +166,12 @@ UI.addPart({
       ...list.fields.map((field) => field.label), 'Aktionen'], rows);
   }
 
+  /** Kennungen eines Felds, zu denen es keinen Eintrag mehr gibt. */
+  getMissingLinks(item, field) {
+    const { list, missing } = LINKED_LISTS[field.type];
+    return missing && item ? item[field.key].filter((id) => !this.store.find(list, id)) : [];
+  }
+
   formatValue(item, field) {
     if (field.type === 'absenceTypes') {
       return item.types.length ? Object.entries(Absences.TYPES)
@@ -173,10 +179,11 @@ UI.addPart({
     }
     if (field.type === 'weeks') return String(Cycles.countWeeks(item, this.store.getSchoolYear()));
     if (field.type === 'factor') return Cycles.formatFactor(item[field.key]) || '–';
-    if (field.type !== 'classes') return item[field.key] || '–';
-    const names = this.store.sorted('classes')
-      .filter((entry) => item.classIds.includes(entry.id)).map((entry) => entry.name);
-    return names.join(', ') || '–';
+    if (!LINKED_LISTS[field.type]) return item[field.key] || '–';
+    const { list } = LINKED_LISTS[field.type];
+    const names = this.store.sorted(list)
+      .filter((entry) => item[field.key].includes(entry.id)).map((entry) => entry[LISTS[list].key]);
+    return [...names, ...this.getMissingLinks(item, field).map(() => LINKED_LISTS[field.type].missing)].join(', ') || '–';
   }
 
   openEdit(name, id = null) {
@@ -195,16 +202,18 @@ UI.addPart({
   createEditField(field, item) {
     if (field.type === 'weeks') return this.createWeeksField(field, item);
     const isFactor = field.type === 'factor';
-    if (field.type === 'classes') {
-      const classes = this.store.sorted('classes');
-      const boxes = classes.map((entry) => el('label', { class: 'check' },
+    if (LINKED_LISTS[field.type]) {
+      const { list, empty, missing } = LINKED_LISTS[field.type];
+      const entries = [...this.store.sorted(list).map((entry) => [entry.id, entry[LISTS[list].key]]),
+        ...this.getMissingLinks(item, field).map((id) => [id, missing])];
+      const boxes = entries.map(([id, label]) => el('label', { class: 'check' },
         el('input', {
-          type: 'checkbox', name: field.key, value: entry.id,
-          checked: item?.classIds.includes(entry.id) ?? false
-        }), entry.name));
+          type: 'checkbox', name: field.key, value: id,
+          checked: item?.[field.key].includes(id) ?? false
+        }), label));
       return el('fieldset', { class: 'checks' }, el('legend', {}, field.label),
-        classes.length ? el('div', { class: 'check-list' }, ...boxes)
-          : el('p', { class: 'hint' }, 'Noch keine Klassen vorhanden. Sie lassen sich später zuordnen.'));
+        entries.length ? el('div', { class: 'check-list' }, ...boxes)
+          : el('p', { class: 'hint' }, empty));
     }
     if (field.type === 'absenceTypes') {
       return el('fieldset', { class: 'checks' }, el('legend', {}, field.label),
@@ -216,6 +225,7 @@ UI.addPart({
     const input = el('input', {
       id: `edit-${field.key}`, name: field.key, type: isFactor ? 'text' : field.type ?? 'text',
       inputmode: isFactor ? 'decimal' : null,
+      step: field.type === 'number' ? 'any' : null,
       required: Boolean(field.required),
       'aria-describedby': field.hint ? `edit-${field.key}-hint` : null,
       list: field.suggest ? `edit-${field.key}-list` : null,
@@ -255,10 +265,17 @@ UI.addPart({
       document.getElementById(`edit-${key}`).setCustomValidity(values[key] ? '' : 'Bitte einen Faktor von 0,001 bis 1,000 angeben.');
     }
     if (!this.editForm.reportValidity()) return;
+    const badCounts = [];
+    for (const { key, label } of list.fields.filter(({ type }) => type === 'number')) {
+      const count = normalizeCount(values[key]);
+      if (values[key] && !count) badCounts.push(`„${label}“`);
+      values[key] = count;
+    }
 
     const saved = this.store.saveItem(name, values, id);
     this.showListItem(name, saved.id);
     this.render();
+    if (badCounts.length) this.notify(`${badCounts.join(', ')}: Möglich sind ganze Zahlen ab 1. Das Feld ist leer geblieben.`, 'warning');
     if (addNext) this.openEdit(name);
     this.editing.lastId = saved.id;
     if (!addNext) this.editDialog.close();
@@ -283,6 +300,8 @@ UI.addPart({
         text += ` Die Zuordnung in diesen Lerngruppen entfällt: ${groups.map((group) => group.name).join(', ')}.`;
       }
     }
+    const uses = this.store.describeUses([id]);
+    if (uses) text += ` ${uses}`;
     if (!await this.confirm(`${list.singular} löschen?`, text, 'Löschen')) return;
     const undo = this.store.deleteItem(name, id);
     this.render();
@@ -311,6 +330,8 @@ UI.addPart({
     const groups = name === 'classes'
       ? this.store.data.groups.filter((group) => group.classIds.some((id) => ids.includes(id))).length : 0;
     if (groups) text += ` Die Zuordnung entfällt in ${groups === 1 ? '1 Lerngruppe' : `${groups} Lerngruppen`}.`;
+    const uses = this.store.describeUses(ids);
+    if (uses) text += ` ${uses}`;
     if (!await this.confirm(`${label} löschen?`, text, 'Löschen')) return;
     const undo = this.store.deleteItems(name, ids);
     this.render();
