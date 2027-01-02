@@ -52,8 +52,8 @@
 
 - **Offene Fragen:** Wer betreibt den Server, Schule oder Schulträger? Wer vergibt die Zugänge? Funktioniert der SPH-Upload auch, wenn die App vom Server geladen wird?
 
-## Geplantes Projektziel: Stundenplanmodul (Stufen 1 und 2 umgesetzt)
-**Status:** Stufe 1 (Perioden), Stufe 2 (Schritte 1 und 2 der Umsetzung) und von Stufe 3 die Schritte 3 (Wochenplan), 4 (Ziehbereich und Aufsichten) und 5 (Übersicht, zweiter Plan) sind umgesetzt. Die weiteren Schritte erst nach ausdrücklicher Freigabe durch den User beginnen, Stufe für Stufe mit Bestätigung.
+## Geplantes Projektziel: Stundenplanmodul (Stufen 1 bis 3 umgesetzt)
+**Status:** Stufe 1 (Perioden), Stufe 2 (Schritte 1 und 2 der Umsetzung) und Stufe 3 (Schritte 3 bis 6) sind umgesetzt. Die weiteren Stufen erst nach ausdrücklicher Freigabe durch den User beginnen, Stufe für Stufe mit Bestätigung.
 
 - **Ziel:** Einen kompletten Stundenplan von Grund auf aus den Stammdaten erstellen und damit Vertretungen gezielter planen.
 - **Zielgruppe:** Kleine Schulen, für die sich ein kostenpflichtiges Planungsprogramm nicht lohnt. **Zuerst Grundschulen**, perspektivisch auch Berufsschulen und andere Schulformen.

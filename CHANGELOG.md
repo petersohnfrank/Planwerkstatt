@@ -5,7 +5,7 @@ Die Nummern folgen dem Muster `Haupt.Neben.Fehler`:
 - **Neben:** neue Funktionen
 - **Fehler:** nur Korrekturen
 
-## Unveröffentlicht
+## 0.13.0
 
 - Neuer Reiter „Stundenplan“, der erste Teil des Stundenplanmoduls: Pläne lassen sich anlegen, kopieren, umbenennen und löschen. Jeder Plan hat ein Datum, ab dem er gilt, oder ist ein Entwurf. Wer keinen Stundenplan braucht, schaltet den Reiter unter „Einstellungen“, Bereich „Funktionen“ aus.
 - Unterrichtsveranstaltungen (UV) im Stundenplan: wer was wo unterrichtet, mit Dauer, Verteilung, Periode, Block und Faktoren. Sie lassen sich im Formular oder direkt in der Tabelle bearbeiten und nach Klasse, Lehrkraft oder Raum anzeigen, mit Summe der Stunden. Gleiche UVs lassen sich zusammenfassen, vorhandene duplizieren.

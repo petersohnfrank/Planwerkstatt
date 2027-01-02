@@ -157,7 +157,7 @@ Aufbau von `src/` (Einzelheiten in `README.md`):
 ## Geplante Projektziele (noch nicht umgesetzt)
 - **Kalender:** Verknüpfung mit Ausnahmen (`docs/geplant.md`).
 - **Gemeinsame Plandatei** (zurückgestellt), **Server im Schulnetz** (später, freiwillig) und **Stundenplanmodul** (geplant, zuerst für Grundschulen): Beschreibung in `docs/geplant.md`.
-- Alle erst nach ausdrücklicher Freigabe durch den User beginnen, das Stundenplanmodul Stufe für Stufe mit Bestätigung. Umgesetzt sind Stufe 1 (Perioden), Stufe 2 (Schritte 1 und 2: Grundlage, UVs und Sperrzeiten) und von Stufe 3 die Schritte 3 (Wochenplan), 4 (Ziehbereich und Aufsichten), 5 (Übersicht, zweiter Plan) und 6 (Ausdruck).
+- Alle erst nach ausdrücklicher Freigabe durch den User beginnen, das Stundenplanmodul Stufe für Stufe mit Bestätigung. Umgesetzt sind Stufe 1 (Perioden), Stufe 2 (Schritte 1 und 2: Grundlage, UVs und Sperrzeiten) und Stufe 3 (Schritte 3 bis 6: Wochenplan, Ziehbereich und Aufsichten, Übersicht und zweiter Plan, Ausdruck).
 
 ## Anweisungen für die KI
 - Achte penibel darauf, dass der Code in `src/` und die erzeugte `planwerkstatt.html` nicht durch fehlende schließende Tags oder Syntaxfehler zerstört wird.

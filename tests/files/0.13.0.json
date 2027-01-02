@@ -1,0 +1,304 @@
+{
+  "app": "vertretungsplan",
+  "version": 1,
+  "appVersion": "0.13.0",
+  "school": {
+    "name": "Beispielschule",
+    "number": "0000",
+    "apiKey": "BEISPIEL-KEY",
+    "mailUrl": "https://mail.example.org/owa/",
+    "state": ""
+  },
+  "teachers": [
+    {
+      "id": "beispiel-1",
+      "short": "Mü",
+      "lastName": "Müller",
+      "firstName": "Änne",
+      "email": "mue@example.org"
+    }
+  ],
+  "subjects": [
+    {
+      "id": "beispiel-2",
+      "short": "Deu",
+      "name": "Deutsch"
+    }
+  ],
+  "periods": [
+    {
+      "id": "beispiel-3",
+      "short": "2/3",
+      "name": "2/3 Pause",
+      "start": "09:10",
+      "end": "09:30"
+    },
+    {
+      "id": "beispiel-15",
+      "short": "1",
+      "name": "1. Stunde",
+      "start": "07:45",
+      "end": "08:30"
+    }
+  ],
+  "cycles": [
+    {
+      "id": "beispiel-4",
+      "short": "UW",
+      "name": "Ungerade Wochen",
+      "weeks": [
+        "2099-W03",
+        "2099-W05"
+      ],
+      "factor": "0.500"
+    }
+  ],
+  "classes": [
+    {
+      "id": "beispiel-5",
+      "name": "5a"
+    }
+  ],
+  "groups": [
+    {
+      "id": "beispiel-6",
+      "name": "01DEU12-ÜG",
+      "title": "Deutsch",
+      "subject": "Deu",
+      "teachers": "Mü",
+      "classIds": [
+        "beispiel-5"
+      ]
+    }
+  ],
+  "rooms": [
+    {
+      "id": "beispiel-7",
+      "name": "Nr. 28 (Bauteil C)"
+    }
+  ],
+  "supervisionAreas": [
+    {
+      "id": "beispiel-8",
+      "short": "SH",
+      "name": "Schulhof",
+      "staff": "2",
+      "periodIds": [
+        "beispiel-3"
+      ]
+    }
+  ],
+  "noteTemplates": [
+    {
+      "id": "beispiel-9",
+      "text": "Aufgaben im Schulportal"
+    }
+  ],
+  "kindTemplates": [
+    {
+      "id": "beispiel-10",
+      "text": "Projekttag"
+    }
+  ],
+  "absenceNotes": [
+    {
+      "id": "beispiel-11",
+      "text": "Fortbildung",
+      "types": [
+        "teacher"
+      ]
+    }
+  ],
+  "timetables": [
+    {
+      "id": "beispiel-plan",
+      "name": "Beispielplan",
+      "validFrom": "2098-08-01",
+      "isDraft": false,
+      "blocks": [
+        {
+          "id": "beispiel-block",
+          "name": "A"
+        }
+      ],
+      "courses": [
+        {
+          "id": "beispiel-uv-1",
+          "classIds": [
+            "beispiel-5"
+          ],
+          "teacherIds": [
+            "beispiel-1"
+          ],
+          "roomIds": [
+            "beispiel-7"
+          ],
+          "subjectId": "beispiel-2",
+          "groupId": "beispiel-6",
+          "cycleId": "beispiel-4",
+          "blockId": "",
+          "note": "Beispiel",
+          "classFactor": "0.500",
+          "teacherFactor": "0.500",
+          "duration": 3,
+          "distribution": [
+            2,
+            1
+          ],
+          "isAuto": false
+        },
+        {
+          "id": "beispiel-uv-2",
+          "classIds": [
+            "beispiel-5"
+          ],
+          "teacherIds": [
+            "beispiel-1"
+          ],
+          "roomIds": [
+            "beispiel-7"
+          ],
+          "subjectId": "beispiel-2",
+          "groupId": "beispiel-6",
+          "cycleId": "",
+          "blockId": "beispiel-block",
+          "note": "",
+          "classFactor": "1.000",
+          "teacherFactor": "1.000",
+          "duration": 1,
+          "distribution": [
+            1
+          ],
+          "isAuto": true
+        }
+      ],
+      "lessons": [
+        {
+          "id": "beispiel-stunde-1",
+          "courseId": "beispiel-uv-1",
+          "blockId": "",
+          "day": 1,
+          "periodIds": [
+            "beispiel-15"
+          ]
+        },
+        {
+          "id": "beispiel-stunde-2",
+          "courseId": "",
+          "blockId": "beispiel-block",
+          "day": 5,
+          "periodIds": [
+            "beispiel-15"
+          ]
+        }
+      ],
+      "supervisions": [
+        {
+          "id": "beispiel-aufsicht",
+          "areaId": "beispiel-8",
+          "teacherIds": [
+            "beispiel-1"
+          ],
+          "cycleId": "",
+          "day": 2,
+          "periodId": "beispiel-3"
+        }
+      ],
+      "locks": [
+        {
+          "id": "beispiel-sperre",
+          "type": "room",
+          "targetId": "beispiel-7",
+          "day": 3,
+          "periodId": "beispiel-15"
+        }
+      ]
+    }
+  ],
+  "entries": [
+    {
+      "id": "beispiel-12",
+      "date": "2099-01-12",
+      "teacher": "Mü",
+      "period": "1-2",
+      "class": "5a",
+      "kind": "Vertretung",
+      "substitute": "Li",
+      "subject": "Deu",
+      "room": "Nr. 28 (Bauteil C)",
+      "note": "Stunde; \"vorgezogen\"",
+      "roomOld": "",
+      "subjectOld": "",
+      "classOld": "",
+      "note2": "",
+      "group": "01DEU12-ÜG"
+    }
+  ],
+  "absences": [
+    {
+      "id": "beispiel-13",
+      "type": "teacher",
+      "name": "Mü",
+      "from": "2099-01-12",
+      "to": "2099-01-13",
+      "periodFrom": "2",
+      "periodTo": "",
+      "note": "Fortbildung"
+    }
+  ],
+  "events": [
+    {
+      "id": "beispiel-14",
+      "title": "Beispielferien",
+      "kind": "Ferien",
+      "from": "2099-04-06",
+      "to": "2099-04-17",
+      "timeFrom": "",
+      "timeTo": "",
+      "periodFrom": "",
+      "periodTo": "",
+      "place": "",
+      "description": "",
+      "audience": "alle",
+      "responsible": "",
+      "isFree": true
+    }
+  ],
+  "notifications": [
+    {
+      "teacher": "Li",
+      "timestamp": "2099-01-01T08:00:00.000Z",
+      "entries": [
+        {
+          "id": "beispiel-12",
+          "date": "2099-01-12",
+          "text": "Stunde 1 - 2"
+        }
+      ]
+    }
+  ],
+  "exportLog": [
+    {
+      "timestamp": "2099-01-01T08:00:00.000Z",
+      "action": "Test",
+      "target": "Beispiel",
+      "status": "Erfolgreich"
+    }
+  ],
+  "settings": {
+    "zoom": 125,
+    "emailNotifications": false,
+    "timetable": true,
+    "schoolYearFrom": "2098-08-01",
+    "schoolYearTo": "2099-07-31",
+    "secondHalfFrom": "2099-02-01",
+    "schoolDays": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  }
+}
